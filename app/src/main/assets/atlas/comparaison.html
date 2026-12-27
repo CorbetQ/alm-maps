@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00685d">
+<title>Contrôle de la voirie · Angers Loire Métropole</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172d32;--muted:#465e64;--brand:#00685d;--line:#d5e4de;--mint:#e7f5ef;--sea:#eef6f3}
+body{margin:0;color:var(--ink);background:#f5f8f6;font:1rem/1.5 system-ui,-apple-system,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav,main{max-width:1390px;margin:auto;padding:0 clamp(14px,3vw,48px)}
+nav,.row,.foot,.switch{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+nav{min-height:74px;padding-top:.45rem;padding-bottom:.45rem}
+a{color:var(--brand);text-underline-offset:.2em}
+button,input,select,a{font:inherit}
+button,select,input{font-size:.96rem;min-height:44px;background:white;border-radius:10px;border:1px solid #99b4ac;padding:.52rem .7rem;color:var(--ink);max-width:100%}
+button,select,a{cursor:pointer}
+button{min-width:44px;font-weight:650}
+button:hover,a.btn:hover,button[aria-pressed=true]{background:var(--mint);color:#00594e}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;text-decoration:none;padding:.55rem .8rem;border-radius:10px;color:#00584f;font-weight:675}
+a.btn.primary{background:var(--brand);color:#fff;padding:.85rem 1rem;flex-grow:1}
+a.primary:hover{background:#004e46}
+:focus-visible{outline:3px solid #1555a5;outline-offset:3px}
+svg{display:block}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.7rem,3vw,2.38rem);line-height:1.13;letter-spacing:-.043em;font-weight:730}
+h2{font-size:1.45rem;letter-spacing:-.03em;line-height:1.22}
+h3{font-size:1rem}
+.intro{margin:1.55rem 0 1.15rem;align-items:flex-end}
+.intro p,.foot,p,.help,small{color:var(--muted)}
+.intro p{margin-top:.45rem}
+.kicker{font-size:.76rem;letter-spacing:.11em;text-transform:uppercase;font-weight:760;color:var(--brand)}
+.pill{background:#dcefe7;color:#125b4d;padding:.43rem .8rem;border-radius:100px;font-size:.88rem;font-weight:675}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 11px #15342708;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(325px,1fr);gap:1.1rem;align-items:start}
+.filters{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;padding:1rem 1.15rem}
+label{display:flex;flex-direction:column;gap:.3rem;font-size:.84rem;font-weight:680;min-width:0}
+select{font-weight:550;width:100%;text-overflow:ellipsis}
+#field{position:relative;background:#edf5f2;isolation:isolate;border-block:1px solid var(--line)}
+#map{display:block;width:100%;height:clamp(370px,54vh,675px);cursor:crosshair;outline-offset:-4px;touch-action:pan-y}
+#map:active{cursor:grabbing}
+#labels{text-anchor:middle;fill:#163939;font:650 13px system-ui;paint-order:stroke;stroke-width:3px;stroke:#f9fffdf5;pointer-events:none}
+#frame{fill:none;stroke:#35625d;stroke-opacity:.56;stroke-width:.8}
+#marker{pointer-events:none}
+.zoom{display:grid;gap:4px;position:absolute;right:11px;top:11px}
+.zoom button{box-shadow:0 2px 6px #26483714;font-size:1.23rem;padding:0}
+#bar{position:absolute;left:15px;bottom:15px;pointer-events:none;background:#fffD;padding:.3rem .6rem;border-radius:6px;color:#174943;text-align:center;font-size:.8rem;font-weight:650}
+#scale{border:2px solid #254a47;height:7px;border-top:0}
+#compass{position:absolute;left:15px;top:12px;pointer-events:none}
+#tip{position:absolute;max-width:220px;color:white;background:#123d3a;padding:.62rem .75rem;border-radius:9px;font-size:.84rem;box-shadow:0 2px 9px #0e2b2430;pointer-events:none}
+#tip strong{display:block}
+#legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-variant-numeric:tabular-nums;font-size:.81rem}
+#legend span{display:inline-flex;align-items:center;gap:.32rem}
+#legend i{border-radius:4px;display:inline-block;width:19px;height:15px;border:1px solid #08252044}
+.lower{padding:1rem 1.15rem}
+.help,small{font-size:.865rem}
+.help{margin-top:.75rem}
+.side{padding:clamp(16px,1.65vw,26px)}
+.side h2{margin:.32rem 0}
+.side .strip{display:flex;gap:.45rem;align-items:center;justify-content:space-between;margin-top:.7rem}
+#rank{width:5.7rem;padding-left:.6rem;font-variant-numeric:tabular-nums}
+#headcount{font-size:.87rem;font-weight:620;white-space:nowrap;color:var(--muted)}
+#active{background:var(--mint);padding:1rem 1.1rem;border-radius:12px;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin:1.05rem 0 .4rem}
+#active strong{font-size:1.68rem;letter-spacing:-.04em;line-height:1.16;font-variant-numeric:tabular-nums}
+#metric{color:#23554e;font-size:.9rem;font-weight:630}
+table{width:100%;font-size:.89rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;font-weight:600;padding:.5rem 0 .5rem .3rem;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;padding-left:0;font-weight:500}
+thead th{font-weight:665;color:var(--muted)}
+.focus{display:flex;gap:.6rem;align-items:end;margin:.85rem 0 .5rem;flex-wrap:wrap}
+.focus label{flex:1}
+#place{margin-top:.5rem;line-height:1.3}
+#coord{font-variant-numeric:tabular-nums}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.1rem;padding:1.2rem}
+.summary div{min-width:0}
+.summary b{display:block;color:#12584e;font-size:1.2rem;font-weight:725;letter-spacing:-.02em}
+details{margin-top:1.1rem;padding:1rem 1.25rem}
+summary{cursor:pointer;font-weight:675;color:#10584e;padding:.25rem 0}
+details p{max-width:90ch;margin:.8rem 0}
+.foot{font-size:.86rem;padding:1rem 0 2rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr) 335px}.filters{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.intro{margin-top:1rem}}
+@media(max-width:785px){.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}#map{height:clamp(295px,70vw,505px)}.zoom{right:7px;top:7px}nav{min-height:62px}nav a.btn{padding:.4rem .1rem;font-size:.92rem}.side{scroll-margin-top:12px}}
+@media(max-width:525px){.filters{grid-template-columns:1fr;padding:.8rem;gap:.5rem}.intro .pill{display:none}.lower{padding:.85rem}#legend{gap:.42rem .6rem}.summary{padding:1rem;gap:.75rem}.summary b{font-size:1.05rem}.summary small{font-size:.8rem}.row{align-items:flex-start}#tip{max-width:165px}.brandName{display:none}.intro p{font-size:.91rem}#compass{left:6px;top:6px}#bar{left:5px;bottom:5px}.focus label{min-width:6.5rem}}
+@media(prefers-contrast:more){:root{--muted:#203639;--line:#496762}#frame{stroke-opacity:1}}
+@media(forced-colors:active){#map{forced-color-adjust:none;background:white}#legend i{forced-color-adjust:none}}
+</style></head>
+<body>
+<header><nav aria-label="Navigation principale">
+<a href="./" class="btn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à la carte</a>
+<span class="brandName kicker">Angers Loire Métropole</span>
+<a href="rapport-v8.pdf" class="btn">Rapport PDF <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12"/></svg></a>
+</nav></header>
+<main>
+<div class="intro row"><div><h1>Les chaussées, secteur par secteur</h1><p>Comparez les versions 7 et 8 du jumeau numérique avec les couleurs de la vue aérienne IGN.</p></div><span class="pill" id="total">Analyse au pas de 1 m</span></div>
+<p id="status" role="status">Chargement des secteurs…</p>
+<noscript>Activez JavaScript pour explorer les secteurs. Le rapport PDF présente les principaux résultats.</noscript>
+<section id="app" hidden>
+<div class="grid">
+<section class="panel" aria-label="Carte interactive">
+<div class="filters">
+<label>Commune du point de visite<select id="city"><option value="">Toute la métropole</option></select></label>
+<label>Indicateur en m² par secteur<select id="measure">
+<option value="green8">V8 · Chaussée sous du vert apparent</option>
+<option value="green7">V7 · Chaussée sous du vert apparent</option>
+<option value="change">V8 − V7 · Variation de chaussée</option>
+<option value="roads8">V8 · Surface de chaussée</option>
+<option value="roads7">V7 · Surface de chaussée</option>
+<option value="neutral8">V8 · Chaussée sur tons neutres</option>
+<option value="dark">IGN · Pixels très sombres</option>
+</select></label>
+</div>
+<div id="field">
+<svg id="map" role="img" aria-label="Carte des secteurs de voirie" aria-describedby="instructions" tabindex="0" xmlns="http://www.w3.org/2000/svg">
+<g id="world"><g id="tiles"></g><g id="frame"></g></g><g id="labels"></g>
+<g id="marker"><rect id="square" fill="#fffffe36" stroke="#1b4144" stroke-width="2"/><circle r="8" fill="#fff" stroke="#102f39" stroke-width="2"/><circle r="4" fill="#e55433"/></g>
+</svg>
+<svg id="compass" viewBox="0 0 34 62" width="32" height="58" aria-label="Nord géographique"><g transform="rotate(2.8 17 31)"><text x="17" y="13" text-anchor="middle" fill="#19433f" style="font:bold 12px system-ui">N</text><path d="M17 18 27 47 17 42 7 47Z" fill="#fff" stroke="#19433f" stroke-width="1.5"/><path d="M17 18 17 42 7 47Z" fill="#19433f"/></g></svg>
+<div class="zoom"><button id="plus" aria-label="Zoom avant">+</button><button id="minus" aria-label="Zoom arrière">−</button><button id="reset" aria-label="Recadrer la zone sélectionnée">⌖</button></div>
+<div id="bar"><span id="distance"></span><div id="scale"></div></div>
+<div id="tip" hidden aria-hidden="true"></div>
+</div>
+<div class="lower"><div id="legend" aria-label="Légende en mètres carrés"></div>
+<p class="help" id="instructions">Survolez pour lire une valeur, cliquez pour choisir un secteur. Au clavier, utilisez les flèches sur la carte, + et − pour le zoom, puis Entrée pour visiter le point.</p></div>
+</section>
+<section class="panel side" id="sheet" aria-label="Détail du secteur">
+<div class="kicker" id="code"></div><h2 id="town"></h2>
+<p id="location" class="help"></p>
+<div id="active"><strong id="value"></strong><span id="metric"></span></div>
+<table aria-label="Comparaison des chaussées du secteur en mètres carrés"><thead><tr><th scope="col">Dans ce secteur</th><th scope="col">V7</th><th scope="col">V8</th></tr></thead><tbody id="local"></tbody></table>
+<p class="help" id="place"></p>
+<div class="focus"><label>Orientation<select id="heading"><option value="0">Nord</option><option value="45">Nord-est</option><option value="90">Est</option><option value="135">Sud-est</option><option value="180">Sud</option><option value="225">Sud-ouest</option><option value="270">Ouest</option><option value="315">Nord-ouest</option></select></label><a id="visit" class="btn primary" href="./">Visiter ce point ↗</a></div>
+<small id="coord"></small>
+<hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
+<h3>Parcourir par valeur décroissante</h3>
+<div class="strip"><button id="prev" aria-label="Secteur précédent">←</button><label class="sr" for="rank">Rang du secteur</label><input id="rank" type="number" min="1" inputmode="numeric"><span id="headcount"></span><button id="next" aria-label="Secteur suivant">→</button></div>
+</section>
+</div>
+<section class="panel summary" aria-label="Totaux du territoire sélectionné" id="summary"></section>
+<details open class="panel"><summary>Comment interpréter les écarts ?</summary>
+<p>Chaque carré mesure 250 m de côté. Les comptages proviennent d’une grille Lambert-93 de 1 m sur le territoire métropolitain, soit au plus 62 500 pixels par secteur. Un pixel compté représente 1 m². Les secteurs de bordure peuvent être très partiels.</p>
+<p>Les couleurs de l’orthophotographie IGN fournissent des indices. Du vert au-dessus d’une chaussée peut provenir d’un arbre qui la surplombe. Des tons neutres peuvent correspondre à un toit, à de la pierre ou à de l’enrobé. Les ombres, véhicules et dates des prises de vue influencent les résultats. Ces mesures ne valident ni la géométrie à un mètre près, ni les façades, ni les volumes 3D.</p>
+<p>Le point de visite vise en priorité un groupe de pixels verts sur la chaussée V8, puis la chaussée proche du centre, puis le territoire si le secteur est sans route. Une case traversée par une limite communale est rattachée à la commune du point. Ses valeurs couvrent toute sa partie métropolitaine. Les totaux communaux ci-dessus utilisent les limites administratives et peuvent donc différer de la somme des secteurs affichés.</p>
+<p>La variation est la différence nette des surfaces de chaussée. Une valeur nulle peut aussi masquer des déplacements. Les ponts et bâtiments prioritaires sont exclus du comptage routier. Les contours communaux sont simplifiés pour l’affichage.</p>
+</details>
+<div class="foot"><span>IGN · Orthophotographies via Géoplateforme • Voirie ALM et © contributeurs OpenStreetMap • Limites communales</span><a href="./">Retour à la carte</a></div>
+<p id="live" class="sr" aria-live="polite"></p>
+</section>
+</main>
+<script>
+'use strict'
+const cities=[{"insee":"49007","nom":"Angers","area":44447517,"image":44447517,"dark":757742,"light":227669,"roads7":3411188,"roads8":3463865,"green7":131415,"green8":132579,"neutral7":2835457,"neutral8":2884304,"new":58142,"removed":5465,"newGreen":1438,"removedGreen":274,"newNeutral":53332,"removedNeutral":4485,"unmapped":4036116,"houses":6700080,"bridges":34978,"shape":"M8503,8682 8417,8888 8645,8983 8649,9150 8334,8973 8216,9011 8121,9213 8092,9195 7940,9310 7770,9343 7693,9391 7392,9385 7348,9375 7373,9239 7235,9263 7182,9304 7062,9532 6986,9476 6949,9522 6649,9211 6231,8902 6319,8853 6288,8817 6227,8822 6304,8753 6234,8698 6246,8550 6039,8501 6036,8672 5975,8687 5923,8692 5811,8585 5705,8673 5676,8611 5522,8683 5519,8602 5416,8443 5453,8365 5558,8287 5649,8363 5771,8312 5790,8242 5692,8211 5696,8118 5572,7954 5740,7894 5920,7891 5716,7770 5708,7182 5775,7197 5772,7242 5847,7298 5993,7312 5989,7424 6376,7490 6546,7569 6579,7486 6518,7418 6531,7362 6635,7151 6709,7103 6662,6993 6818,6831 6747,6779 6797,6734 6803,6593 6907,6561 7018,6459 7061,6468 6970,6201 6979,6119 7070,6106 7071,6062 7136,6059 7172,6103 7158,5891 7511,6011 7810,6005 7909,5940 8049,5702 8114,5642 8189,5627 8301,5765 8363,6054 8356,6204 8269,6413 8025,6801 8232,6962 8223,7004 8321,7053 8334,7096 8703,7216 8694,7246 8772,7293 8599,7539 8639,7576 8554,7793 8519,8007 8427,8058 8381,8184 8403,8214 8368,8250 8404,8287 8379,8422 8533,8506 8470,8603 8473,8664 8503,8682Z","center":[7354,8173],"label":"Angers"},{"insee":"49015","nom":"Avrillé","area":15972186,"image":15972186,"dark":138274,"light":33242,"roads7":788283,"roads8":801975,"green7":37521,"green8":37904,"neutral7":649581,"neutral8":662308,"new":15002,"removed":1310,"newGreen":468,"removedGreen":85,"newNeutral":13769,"removedNeutral":1042,"unmapped":3182078,"houses":1033552,"bridges":2182,"shape":"M5708,7182 5723,7156 5569,7084 5586,7037 5556,6948 5491,6895 5422,6864 5340,6903 5172,6799 5230,6696 5334,6650 5031,6493 5042,6436 5104,6446 5112,6391 5066,6375 5092,6256 5131,6245 5141,6116 5100,6086 5145,5975 4978,5899 5031,5770 5091,5818 5120,5710 4998,5697 5028,5663 5080,5636 5105,5680 5139,5633 5188,5674 5272,5671 5289,5643 5348,5704 5377,5678 5522,5740 5624,5634 5752,5764 5827,5696 5903,5708 6018,5670 6082,5706 6161,5631 6256,5625 6283,5692 6435,5827 6513,5802 6656,5887 6723,5868 6796,6030 6855,6068 6896,6029 6974,6020 6970,6201 7061,6468 7018,6459 6907,6561 6803,6593 6797,6734 6747,6779 6818,6831 6662,6993 6709,7103 6635,7151 6531,7362 6518,7418 6579,7486 6546,7569 6376,7490 5989,7424 5993,7312 5847,7298 5772,7242 5775,7197 5708,7182Z","center":[6052,6435],"label":""},{"insee":"49020","nom":"Beaucouzé","area":17931562,"image":17931562,"dark":13314,"light":34878,"roads7":830297,"roads8":844274,"green7":45019,"green8":45281,"neutral7":709367,"neutral8":722433,"new":14987,"removed":1010,"newGreen":334,"removedGreen":72,"newNeutral":13883,"removedNeutral":817,"unmapped":5824927,"houses":903972,"bridges":10030,"shape":"M5199,6727 5172,6799 5340,6903 5422,6864 5491,6895 5556,6948 5586,7037 5569,7084 5723,7156 5716,7770 5920,7891 5740,7894 5572,7954 5696,8118 5692,8211 5790,8236 5771,8312 5649,8363 5558,8287 5487,8316 5416,8443 5519,8602 5522,8683 5351,8859 5226,8858 5148,8977 4998,9033 4916,8979 4683,8919 4534,8744 4392,8641 4438,8560 4301,8420 4248,8312 4261,8272 4217,8258 4165,8163 4243,7963 4205,7913 4198,7784 4295,7723 4302,7778 4330,7784 4368,7698 4307,7612 4352,7559 4280,7527 4285,7677 4176,7711 3968,7603 3929,7527 3891,7519 3894,7435 4091,7274 4151,7384 4205,7341 4210,7295 4697,7339 4630,7171 4585,7134 4496,7148 4478,7110 4437,7143 4465,7092 4445,7041 4413,7045 4436,7027 4369,6941 4370,6890 4317,6880 4305,6912 4249,6885 4332,6780 4267,6725 4294,6670 4342,6700 4384,6656 4396,6685 4434,6672 4585,6786 4661,6799 4693,6704 4668,6672 4757,6608 4767,6561 4838,6628 5073,6638 5155,6720 5199,6727Z","center":[4925,8009],"label":""},{"insee":"49028","nom":"Béhuard","area":2240980,"image":2240980,"dark":1133,"light":109,"roads7":29590,"roads8":29697,"green7":7282,"green8":7289,"neutral7":11048,"neutral8":11097,"new":158,"removed":51,"newGreen":19,"removedGreen":12,"newNeutral":70,"removedNeutral":21,"unmapped":157195,"houses":15753,"bridges":1322,"shape":"M4557,12057 4284,12252 3860,12426 3680,12423 3387,12360 3539,12267 3667,12236 3787,12111 3886,12059 4144,12114 4234,12099 4626,11630 4980,11376 4864,11558 4807,11776 4557,12057Z","center":[3910,12231],"label":""},{"insee":"49035","nom":"Bouchemaine","area":20597152,"image":20597152,"dark":19282,"light":14638,"roads7":485338,"roads8":490238,"green7":72603,"green8":72865,"neutral7":332932,"neutral8":337354,"new":5545,"removed":645,"newGreen":384,"removedGreen":122,"newNeutral":4816,"removedNeutral":394,"unmapped":4930934,"houses":543895,"bridges":1883,"shape":"M5378,10738 5136,11043 5069,11189 4984,11151 4854,11177 4864,11096 4760,11129 4639,10956 4477,10847 4353,10698 4249,10296 4164,10233 4230,10182 4190,10050 4409,9872 4223,9674 4086,9461 4064,9367 4113,9270 4203,9209 4195,9095 4394,8895 4417,8657 4683,8919 4916,8979 5006,9033 5148,8977 5226,8858 5351,8859 5461,8720 5676,8611 5705,8673 5811,8585 5923,8692 5965,8689 6036,8672 6039,8501 6246,8550 6234,8698 6304,8753 6227,8822 6288,8817 6319,8853 6131,8983 5824,9506 5773,9652 5771,9982 5736,10111 5461,10456 5378,10738Z","center":[5087,9740],"label":""},{"insee":"49048","nom":"Briollay","area":14457846,"image":14457846,"dark":150721,"light":41588,"roads7":211637,"roads8":213112,"green7":21787,"green8":21828,"neutral7":167340,"neutral8":168715,"new":1725,"removed":250,"newGreen":70,"removedGreen":29,"newNeutral":1565,"removedNeutral":190,"unmapped":2055262,"houses":281960,"bridges":1373,"shape":"M9190,4151 8989,4565 8873,4632 8690,4636 8595,4583 8480,4573 8416,4455 8410,4365 8353,4304 8351,4221 8201,4193 8139,4211 8126,4174 8153,4056 8226,4040 8272,4075 8362,4038 8494,4061 8719,3920 8593,3770 8527,3337 8679,3074 8849,3012 8977,2866 8927,2709 8941,2614 8870,2444 8910,2318 9000,2277 9059,2323 9185,2529 9322,2492 9422,2527 9472,2481 9532,2521 9698,2721 9699,2812 9802,2970 9966,2908 10102,2902 10342,2794 10493,2781 10526,2807 10440,2916 10355,2966 10289,3119 10337,3394 10242,3402 10175,3467 10149,3604 9804,3750 9527,3687 9472,3728 9351,3750 9246,3888 9276,3994 9190,4082 9190,4151Z","center":[9343,3211],"label":""},{"insee":"49055","nom":"Cantenay-Épinard","area":16565242,"image":16565242,"dark":324338,"light":6475,"roads7":211653,"roads8":214147,"green7":11507,"green8":11513,"neutral7":170175,"neutral8":172562,"new":2760,"removed":266,"newGreen":23,"removedGreen":17,"newNeutral":2591,"removedNeutral":204,"unmapped":4394742,"houses":208235,"bridges":689,"shape":"M7122,3817 7322,3896 7451,4110 7568,4136 7614,4191 7586,4209 7602,4238 7668,4307 7626,4353 7807,4554 7738,4578 7661,4764 7652,5158 7684,5269 7814,5401 8008,5485 8170,5624 8026,5725 7909,5940 7844,5995 7511,6011 7229,5930 7177,5887 7151,6005 7172,6103 7136,6059 7071,6062 7070,6106 6979,6119 6974,6020 6896,6029 6855,6068 6796,6030 6723,5868 6656,5887 6513,5802 6450,5834 6283,5692 6370,5632 6366,5595 6528,5572 6557,5441 6423,5419 6431,5367 6477,5340 6469,5275 6424,5280 6425,5250 6560,5245 6550,5143 6379,5141 6335,5008 6227,4919 6220,4865 6244,4738 6335,4623 6313,4597 6353,4525 6636,4174 6610,4077 6663,4005 6818,4274 6883,4006 6928,4023 7122,3817Z","center":[7051,4824],"label":""},{"insee":"49129","nom":"Écouflant","area":17587113,"image":17587113,"dark":274070,"light":81722,"roads7":461314,"roads8":466963,"green7":16183,"green8":16248,"neutral7":416465,"neutral8":421915,"new":6272,"removed":623,"newGreen":101,"removedGreen":36,"newNeutral":6003,"removedNeutral":553,"unmapped":5287060,"houses":702493,"bridges":7054,"shape":"M8790,7281 8702,7253 8690,7211 8334,7096 8321,7053 8223,7004 8232,6962 8025,6801 8343,6260 8363,6054 8301,5765 8119,5558 7844,5420 7731,5329 7653,5182 7661,4764 7730,4590 8034,4449 8024,4368 8060,4273 8183,4194 8351,4221 8353,4304 8410,4365 8416,4455 8489,4582 8595,4583 8690,4636 8873,4632 8989,4565 9122,4288 9195,4408 9172,4476 9326,4657 9357,4875 9306,4937 9399,4952 9442,4994 9409,5075 9444,5111 9259,5387 9151,5452 9050,5581 8960,5588 8981,5608 8929,5657 9038,5740 8969,5782 8954,5892 8771,5851 8746,6011 8594,6251 8646,6337 8751,6399 8821,6398 9000,6527 8951,6591 8958,6665 8997,6651 9080,6714 9113,6678 9236,6787 9181,6877 9230,6899 9001,7033 8790,7281Z","center":[8572,5186],"label":""},{"insee":"49130","nom":"Écuillé","area":12574512,"image":12574512,"dark":180238,"light":2634,"roads7":145538,"roads8":145886,"green7":14915,"green8":14919,"neutral7":97447,"neutral8":97753,"new":542,"removed":194,"newGreen":26,"removedGreen":22,"newNeutral":428,"removedNeutral":122,"unmapped":6919874,"houses":77831,"bridges":244,"shape":"M7585,761 7557,824 7640,912 7603,950 7700,1036 7646,1142 7630,1336 7804,1426 7878,1410 8075,1576 8179,1589 8208,1637 8419,1624 8431,1683 8533,1755 8535,1860 8408,1886 8323,1843 8170,2056 8186,2126 8143,2198 8041,2259 7965,2260 7942,2613 7899,2622 7600,2478 7600,2438 7456,2426 7237,2298 7151,2318 7094,2408 6909,2196 6855,2073 6715,1893 6714,1773 6782,1770 6884,1571 6753,1476 6771,1390 6721,1336 6729,1252 6650,1226 6716,1060 6759,1036 6744,906 6828,758 6898,781 6953,708 6979,718 7003,607 7128,643 7168,614 7268,628 7364,653 7426,717 7585,761Z","center":[7404,1803],"label":""},{"insee":"49135","nom":"Feneu","area":25909713,"image":25909713,"dark":345448,"light":8166,"roads7":342017,"roads8":344605,"green7":36124,"green8":36192,"neutral7":222680,"neutral8":225118,"new":3025,"removed":437,"newGreen":130,"removedGreen":62,"newNeutral":2691,"removedNeutral":253,"unmapped":15949344,"houses":253139,"bridges":33,"shape":"M5280,2044 5545,1799 5819,1790 5830,1829 5884,1837 5945,1833 5952,1796 6122,1821 6202,1797 6302,1641 6677,1446 6785,1485 6884,1571 6782,1770 6714,1773 6715,1893 7071,2391 7048,2641 7079,2666 7049,2739 7080,2884 7019,3213 7086,3247 7067,3286 7106,3304 7016,3579 7021,3644 7059,3663 7019,3744 7122,3817 6928,4023 6883,4006 6818,4274 6663,4005 6610,4077 6636,4174 6313,4597 6275,4400 6097,4376 6076,4231 5902,4289 5921,4112 5845,3799 5514,3625 5389,3790 5354,3743 5361,3678 5399,3614 5464,3633 5508,3620 5496,3597 4994,3352 5067,3172 5051,3132 5126,3019 5094,2868 5223,2645 5169,2591 5287,2441 5215,2390 5299,2232 5404,2124 5350,2121 5357,2048 5280,2044Z","center":[6132,2849],"label":"Feneu"},{"insee":"49200","nom":"Longuenée-en-Anjou","area":54793899,"image":54793899,"dark":19971,"light":20989,"roads7":894665,"roads8":899646,"green7":65574,"green8":65689,"neutral7":733583,"neutral8":738350,"new":6131,"removed":1150,"newGreen":246,"removedGreen":131,"newNeutral":5603,"removedNeutral":836,"unmapped":14452974,"houses":718348,"bridges":2720,"shape":"M5419,1932 5280,2044 5357,2048 5350,2121 5404,2124 5299,2232 5215,2390 5287,2441 5169,2591 5223,2645 5094,2868 5126,3019 5051,3132 5067,3172 4994,3352 5449,3565 5508,3620 5391,3625 5269,3576 5309,3979 5399,4290 5072,4428 4573,4742 4703,4957 4892,5015 4758,5236 4796,5310 4860,5165 4956,5150 5050,5207 5110,5290 5081,5336 5112,5401 5092,5488 5145,5570 4998,5697 5120,5710 5091,5818 5031,5770 4978,5899 5145,5975 5100,6086 5141,6116 5131,6245 5092,6256 5066,6375 5112,6391 5104,6446 5042,6436 5031,6493 5334,6650 5182,6728 5073,6638 4838,6628 4767,6561 4757,6608 4668,6672 4693,6704 4661,6799 4585,6786 4384,6656 4342,6700 4294,6670 4262,6707 4234,6623 4155,6726 3936,6598 3879,6664 3821,6640 3859,6571 3700,6420 3596,6270 3575,6259 3543,6386 3478,6387 3457,6287 3527,6293 3592,6203 3549,6169 3491,6215 3405,6187 3353,6283 3298,6253 3321,6210 3242,6185 3198,6263 3053,6081 3063,6060 3125,6086 3133,6045 3017,5966 3075,5981 3091,5943 3051,5929 3060,5903 3012,5894 2970,5966 2910,5960 2832,5900 2878,5852 2800,5827 2808,5754 2670,5755 2645,5617 2694,5544 2751,5564 2764,5520 2724,5507 2815,5397 2740,5371 2756,5338 2814,5360 2875,5269 2820,5233 2810,5131 2931,5126 2981,5024 2937,5005 2971,4913 2911,4876 2846,4898 2804,4822 2816,4698 2932,4608 2875,4590 2880,4563 3032,4534 2948,4431 3026,4336 2941,4303 2880,4217 2609,4016 2567,4022 2028,3774 2161,3646 2264,3722 2394,3678 2495,3826 2568,3849 2651,3686 2925,3877 2919,3819 3003,3718 3110,3661 3128,3605 3221,3623 3306,3480 3445,3412 3423,3392 3507,3336 3426,3033 3436,2927 3606,2721 3641,2434 3904,2601 3921,2573 4208,2548 4398,2431 4487,2315 4502,2213 4646,2090 4847,2001 5014,1843 5278,1936 5399,1906 5419,1932Z","center":[3846,5326],"label":"Longuenée"},{"insee":"49214","nom":"Montreuil-Juigné","area":14410933,"image":14410933,"dark":11008,"light":11334,"roads7":459776,"roads8":465958,"green7":23125,"green8":23263,"neutral7":378048,"neutral8":383808,"new":7175,"removed":993,"newGreen":179,"removedGreen":41,"newNeutral":6579,"removedNeutral":819,"unmapped":1848122,"houses":603865,"bridges":896,"shape":"M5391,3625 5348,3709 5389,3790 5514,3625 5845,3799 5921,4112 5902,4289 6076,4231 6097,4376 6275,4400 6335,4623 6244,4738 6224,4913 6330,5000 6379,5141 6550,5143 6560,5245 6425,5250 6424,5280 6469,5275 6477,5340 6431,5367 6423,5419 6557,5441 6527,5574 6366,5595 6370,5632 6281,5681 6256,5625 6161,5631 6082,5706 6018,5670 5903,5708 5827,5696 5752,5764 5624,5634 5522,5740 5377,5678 5348,5704 5289,5643 5272,5671 5188,5674 5139,5633 5105,5680 5080,5636 5145,5570 5092,5488 5112,5401 5081,5336 5110,5290 5050,5207 4956,5150 4860,5165 4796,5310 4758,5236 4892,5015 4703,4957 4573,4742 5072,4428 5399,4290 5309,3979 5269,3576 5391,3625Z","center":[5601,4909],"label":""},{"insee":"49223","nom":"Mûrs-Erigné","area":17408184,"image":17408184,"dark":290199,"light":22523,"roads7":460545,"roads8":465072,"green7":22612,"green8":22658,"neutral7":386848,"neutral8":391015,"new":5047,"removed":520,"newGreen":91,"removedGreen":45,"newNeutral":4580,"removedNeutral":413,"unmapped":5081302,"houses":494413,"bridges":4666,"shape":"M6851,10597 7509,10410 7528,10542 7584,10537 7742,11018 8000,10987 8072,10942 8074,11012 8328,11134 8337,11156 8271,11198 8216,11392 8222,11719 8184,11847 8008,11730 7967,11751 7953,11984 8037,12075 7973,12255 7782,12425 7758,12500 7644,12466 7439,12468 7404,12288 7432,12219 7425,11922 7212,11923 7210,11957 7119,12006 6981,12154 6923,12142 6744,12294 6721,12360 6668,12271 6626,12287 6564,12189 6409,12049 6422,11784 6340,11753 6245,11566 6252,11468 6382,11444 6308,11271 6256,11227 6271,11197 6220,11112 6250,11081 6172,10956 6211,10894 6205,10682 6214,10654 6438,10681 6487,10846 6611,10763 6647,10786 6715,10740 6712,10706 6859,10668 6851,10597Z","center":[7102,11269],"label":""},{"insee":"49241","nom":"Le Plessis-Grammoire","area":9469502,"image":9469502,"dark":143360,"light":17394,"roads7":200539,"roads8":203125,"green7":30162,"green8":30231,"neutral7":156735,"neutral8":159236,"new":2837,"removed":251,"newGreen":115,"removedGreen":46,"newNeutral":2682,"removedNeutral":181,"unmapped":2001074,"houses":282826,"bridges":0,"shape":"M10629,8098 10603,7938 10512,7981 10421,7979 10490,7713 10353,7701 10215,7583 10301,7298 10270,7139 10330,7046 10438,6968 10550,6952 10578,6911 10641,6950 10633,6973 10674,6986 10693,6959 10844,6705 10954,6587 10861,6502 10875,6465 10839,6415 10813,6422 10905,6252 10985,6245 10988,6216 11314,6233 11348,6260 11334,6374 11251,6704 11324,6773 11382,6762 11438,6807 11290,6943 11429,7031 11562,7058 11503,7164 11502,7266 11549,7316 11537,7359 11481,7329 11468,7351 11497,7384 11429,7569 11620,7728 11577,7762 11600,7849 11494,7834 11466,7861 11408,7820 11375,7903 11292,7924 11277,7796 11045,7746 10991,8004 10994,8157 10941,8123 10629,8098Z","center":[10994,7293],"label":""},{"insee":"49246","nom":"Les Ponts-de-Cé","area":19518550,"image":19518550,"dark":522139,"light":99822,"roads7":704439,"roads8":719363,"green7":18249,"green8":18347,"neutral7":623559,"neutral8":637821,"new":15835,"removed":911,"newGreen":120,"removedGreen":22,"newNeutral":15072,"removedNeutral":810,"unmapped":4416298,"houses":1220725,"bridges":31501,"shape":"M8649,9150 8636,9206 8815,9297 8820,9425 8937,9475 8979,9464 9001,9538 9051,9546 9029,9583 9093,9551 9219,9551 9243,9417 9340,9422 9458,9488 9528,9590 9787,9733 9842,9805 9759,9967 9554,10059 9601,10154 9568,10239 9584,10288 9750,10270 9837,10304 9812,10575 9445,10551 9060,10459 8722,10447 8714,10495 8925,10632 8892,10804 8765,10920 8687,10906 8665,10863 8479,10877 8497,10978 8540,11020 8492,11131 8352,11105 8328,11134 8074,11012 8072,10942 8000,10987 7742,11018 7584,10537 7528,10542 7509,10410 7606,10378 7904,10367 8133,10305 7790,10114 7539,10152 7569,10020 7489,9855 7507,9832 7467,9730 7283,9637 7348,9375 7693,9391 7770,9343 7940,9310 8092,9195 8121,9213 8216,9011 8334,8973 8649,9150Z","center":[8344,9753],"label":""},{"insee":"49267","nom":"Saint-Barthélemy-d'Anjou","area":14675956,"image":14675956,"dark":356179,"light":179297,"roads7":782835,"roads8":798226,"green7":25260,"green8":25379,"neutral7":700833,"neutral8":715682,"new":16353,"removed":962,"newGreen":171,"removedGreen":52,"newNeutral":15668,"removedNeutral":819,"unmapped":3170373,"houses":1493476,"bridges":5893,"shape":"M8599,7539 8799,7275 8934,7306 9098,7395 9701,7456 10010,7400 10195,7249 10304,7235 10265,7477 10215,7583 10353,7701 10490,7713 10421,7979 10512,7981 10603,7938 10637,8148 10608,8237 10543,8337 10425,8238 10407,8262 10336,8215 10332,8254 10267,8238 10222,8383 10087,8382 10115,8432 10065,8447 10052,8420 9994,8477 9940,8474 9933,8541 9842,8513 9749,8626 9269,8825 9210,8799 9246,8754 9202,8700 8896,8633 8839,8750 8623,8652 8492,8676 8470,8603 8533,8506 8379,8422 8404,8287 8368,8250 8403,8214 8381,8184 8427,8058 8519,8007 8554,7793 8639,7576 8599,7539Z","center":[9166,8040],"label":""},{"insee":"49271","nom":"Saint-Clément-de-la-Place","area":33506198,"image":33506198,"dark":32413,"light":4145,"roads7":369271,"roads8":370571,"green7":60786,"green8":60782,"neutral7":249632,"neutral8":250926,"new":1807,"removed":507,"newGreen":114,"removedGreen":118,"newNeutral":1590,"removedNeutral":296,"unmapped":2912699,"houses":290086,"bridges":258,"shape":"M2028,3774 2567,4022 2609,4016 2880,4217 2941,4303 3026,4336 2948,4431 3032,4534 2880,4563 2875,4590 2932,4608 2816,4698 2804,4822 2846,4898 2911,4876 2971,4913 2937,5005 2981,5024 2931,5126 2810,5131 2820,5233 2875,5269 2814,5360 2756,5338 2740,5371 2815,5397 2724,5507 2764,5520 2751,5564 2694,5544 2645,5617 2670,5755 2808,5754 2800,5827 2878,5852 2832,5900 2910,5960 2970,5966 3012,5894 3060,5903 3051,5929 3091,5943 3075,5981 3017,5966 3133,6045 3125,6086 3063,6060 3053,6081 3198,6263 3242,6185 3321,6210 3298,6253 3353,6283 3405,6187 3491,6215 3549,6169 3592,6203 3527,6293 3457,6287 3478,6387 3543,6386 3575,6259 3679,6371 3557,6458 3571,6531 3629,6553 3584,6670 3635,6691 3597,6747 3565,6666 3502,6630 3456,6710 3454,6600 3367,6575 3381,6526 3342,6522 3366,6472 3329,6444 3349,6757 3321,6767 3291,6881 3210,6853 3175,6883 3196,6967 3152,6997 3002,6972 2742,6868 2682,6798 2638,6794 2623,6743 2577,6767 2634,6624 2614,6617 2576,6613 2523,6670 2373,6623 2320,6564 2268,6596 2151,6563 2110,6652 1985,6545 1946,6545 1931,6654 1897,6652 1897,6552 1851,6539 1859,6498 1767,6483 1748,6386 1653,6363 1539,6414 1512,6309 1534,6147 1506,6197 1381,6162 1420,6040 1379,6026 1365,6059 1102,5979 447,5530 465,5415 643,5102 846,5169 965,5168 992,5056 861,5007 876,4917 1008,4924 1075,4897 1130,4821 1130,4685 1169,4711 1210,4510 1177,4491 1175,4266 1241,4247 1242,4130 1301,4135 1310,4059 1250,4046 1305,3905 1241,3890 1249,3850 1410,3857 1808,3724 2028,3774Z","center":[1884,5232],"label":"Saint-Clément"},{"insee":"49278","nom":"Sainte-Gemmes-sur-Loire","area":14697457,"image":14697457,"dark":184666,"light":77543,"roads7":357913,"roads8":362631,"green7":19147,"green8":19213,"neutral7":306022,"neutral8":310496,"new":5201,"removed":483,"newGreen":87,"removedGreen":21,"newNeutral":4880,"removedNeutral":406,"unmapped":4091670,"houses":1022272,"bridges":872,"shape":"M7606,10378 7109,10544 6825,10601 6342,10472 5800,10492 5666,10521 5463,10648 5378,10738 5461,10456 5736,10111 5771,9982 5791,9577 6131,8983 6231,8902 6649,9211 6949,9522 6986,9476 7062,9532 7182,9304 7235,9263 7373,9239 7283,9637 7467,9730 7507,9832 7489,9855 7569,10020 7539,10152 7790,10114 8133,10305 7904,10367 7606,10378Z","center":[6390,9842],"label":""},{"insee":"49294","nom":"Saint-Lambert-la-Potherie","area":14145341,"image":14145341,"dark":10426,"light":4313,"roads7":288425,"roads8":290777,"green7":32370,"green8":32492,"neutral7":212838,"neutral8":214976,"new":2678,"removed":326,"newGreen":169,"removedGreen":47,"newNeutral":2344,"removedNeutral":206,"unmapped":2385169,"houses":248960,"bridges":820,"shape":"M4262,6707 4332,6780 4249,6885 4305,6912 4317,6880 4370,6890 4369,6941 4436,7027 4413,7045 4445,7041 4465,7092 4437,7143 4478,7110 4496,7148 4585,7134 4630,7171 4697,7339 4210,7295 4205,7341 4151,7384 4091,7274 3894,7435 3891,7519 3929,7527 3968,7603 4176,7711 4285,7677 4280,7527 4352,7559 4307,7612 4368,7698 4330,7784 4302,7778 4295,7723 4198,7784 4235,7992 4119,7842 4052,7831 4001,7881 3987,7801 3830,7801 3838,7772 3752,7760 3744,7791 3517,7767 3329,7910 3201,7904 2954,7679 2644,7520 2541,7499 2459,7393 2512,7350 2451,7340 2419,7293 2226,7258 2156,7319 2133,7456 1939,7241 1885,7097 1880,6825 1952,6755 1946,6545 1985,6545 2110,6652 2151,6563 2268,6596 2320,6564 2373,6623 2523,6670 2576,6613 2634,6624 2577,6767 2623,6743 2638,6794 2682,6798 2742,6868 3002,6972 3152,6997 3196,6967 3175,6883 3210,6853 3291,6881 3321,6767 3349,6757 3329,6444 3366,6472 3342,6522 3381,6526 3367,6575 3454,6600 3456,6710 3502,6630 3565,6666 3605,6739 3635,6691 3584,6670 3586,6640 3629,6553 3571,6531 3557,6458 3679,6371 3859,6571 3821,6640 3879,6664 3936,6598 4155,6726 4234,6623 4262,6707Z","center":[3441,7336],"label":""},{"insee":"49298","nom":"Saint-Léger-de-Linières","area":24461199,"image":24461199,"dark":27397,"light":30286,"roads7":650562,"roads8":655275,"green7":56883,"green8":57050,"neutral7":516869,"neutral8":521335,"new":5521,"removed":808,"newGreen":270,"removedGreen":103,"newNeutral":5028,"removedNeutral":562,"unmapped":4467783,"houses":491920,"bridges":2213,"shape":"M1942,7246 2133,7456 2156,7319 2226,7258 2438,7302 2451,7340 2512,7350 2459,7393 2541,7499 2644,7520 2954,7679 3201,7904 3329,7910 3545,7763 3974,7796 4008,7828 4001,7881 4052,7831 4119,7842 4235,7992 4165,8163 4217,8258 4261,8272 4248,8312 4301,8420 4438,8560 4392,8631 4423,8793 4394,8895 4195,9095 4203,9209 4113,9270 4073,9351 3947,9317 3943,9214 3972,9187 3939,9157 3950,9070 3904,9047 3934,8995 3887,8837 3907,8819 3771,8740 3485,8929 3391,8792 3306,8770 3019,8802 2966,8753 2230,8945 1875,9021 1766,9005 1706,9053 1510,9076 1565,8922 1414,8797 1382,8673 1404,8607 1290,8378 1058,8425 1010,8383 1098,8298 1085,8198 1117,8108 1086,8104 1142,7893 1187,7870 1194,7822 1236,7826 1283,7678 1335,7692 1347,7658 1460,7707 1431,7768 1478,7780 1477,7811 1496,7733 1599,7752 1626,7659 1676,7663 1686,7561 1832,7519 1767,7292 1881,7365 1942,7246Z","center":[2189,8192],"label":"Saint-Léger"},{"insee":"49306","nom":"Saint-Martin-du-Fouilloux","area":14938445,"image":14938445,"dark":3150,"light":8572,"roads7":238439,"roads8":240503,"green7":30150,"green8":30121,"neutral7":180368,"neutral8":182433,"new":2333,"removed":269,"newGreen":36,"removedGreen":65,"newNeutral":2231,"removedNeutral":166,"unmapped":2040188,"houses":229662,"bridges":332,"shape":"M3998,9340 3646,9615 3309,9700 3192,9866 3118,9905 2913,9908 2831,9874 2765,10127 2734,10148 2591,9956 2317,9914 2165,10001 2053,9972 1959,9903 1919,9927 1669,9636 1569,9577 1576,9433 1125,9486 1137,9268 1101,9051 1200,9038 1372,9102 1706,9053 1766,9005 1875,9021 2966,8753 3019,8802 3306,8770 3391,8792 3485,8929 3771,8740 3907,8819 3887,8837 3934,8995 3904,9047 3950,9070 3939,9157 3972,9187 3943,9214 3947,9317 3998,9340Z","center":[2889,9331],"label":""},{"insee":"49307","nom":"Loire-Authion","area":114642230,"image":114642230,"dark":2324886,"light":223594,"roads7":1855502,"roads8":1868465,"green7":436616,"green8":436869,"neutral7":1280382,"neutral8":1292832,"new":15392,"removed":2429,"newGreen":999,"removedGreen":746,"newNeutral":13889,"removedNeutral":1439,"unmapped":23189091,"houses":2223475,"bridges":4020,"shape":"M9812,10575 9837,10304 9750,10270 9584,10288 9568,10239 9601,10154 9554,10059 9759,9967 9797,9856 10081,9540 10408,9501 10481,9462 10472,9357 10535,9368 10579,9241 10794,9108 10719,8943 10680,8948 10682,8818 10570,8805 10627,8592 10543,8337 10608,8237 10629,8098 10941,8123 10994,8157 10991,8004 11045,7746 11277,7796 11292,7924 11375,7903 11408,7820 11466,7861 11494,7834 11600,7849 11577,7762 11620,7728 11429,7569 11497,7384 11468,7351 11481,7329 11537,7359 11549,7316 11502,7266 11503,7164 11562,7058 11429,7031 11290,6943 11438,6807 11414,6782 11528,6574 11519,6515 11667,6330 11811,6364 11817,6431 11960,6424 12087,6523 12213,6500 12299,6522 12257,6779 12184,6760 12157,6825 12216,7034 12419,7074 12386,7193 12411,7193 12360,7273 12339,7265 12317,7403 12415,7387 12500,7413 12514,7361 12538,7369 12659,7245 12685,7258 12706,7222 12795,7249 12932,7027 13078,6950 13042,6934 13024,6857 12986,6853 12995,6806 12854,6806 12612,6746 12560,6662 12559,6593 12488,6516 12424,6457 12269,6409 12486,6151 12734,6194 12803,6114 12813,6034 12963,6109 13040,6008 13250,6159 13442,6359 13672,6124 13828,6012 14144,5501 14258,5366 14310,5340 14376,5384 14420,5362 14574,5406 14631,5369 14661,5604 14702,5642 14697,5732 14806,5963 14911,6034 14850,6109 14891,6189 14864,6278 14908,6314 15013,6590 14958,6858 14869,6859 14870,6914 14757,6843 14704,6850 14695,7038 14470,7269 14466,7337 14535,7411 14578,7522 14210,7643 13925,7665 13891,8007 13990,8008 13988,8087 14192,8142 14363,8132 14417,8220 14530,8251 14408,8502 14100,8835 14087,9015 14122,9233 13962,9764 14067,9654 14156,9630 14438,9743 14472,9815 14593,9896 14555,9958 14741,10087 14756,10069 14851,10134 15096,10216 15224,10338 15265,10421 15358,10457 15435,10580 15489,10600 15580,10563 15637,10396 15746,10463 15775,10616 15848,10712 15831,10801 15713,10902 15477,10975 15439,11034 15472,11065 15416,11261 15313,11316 15115,11537 14972,11475 14736,11296 13925,11120 12570,10704 12357,10674 12307,10696 12089,10625 11448,10626 11482,10768 11144,10816 10930,10733 10550,10676 10338,10689 10104,10560 9812,10575Z","center":[12530,9102],"label":"Loire-Authion"},{"insee":"49323","nom":"Verrières-en-Anjou","area":25666593,"image":25666593,"dark":393367,"light":150802,"roads7":889358,"roads8":901440,"green7":69539,"green8":69707,"neutral7":741837,"neutral8":753345,"new":13128,"removed":1046,"newGreen":285,"removedGreen":117,"newNeutral":12333,"removedNeutral":825,"unmapped":7145517,"houses":1176328,"bridges":4540,"shape":"M8790,7281 9001,7033 9230,6899 9181,6877 9236,6787 9113,6678 9080,6714 8997,6651 8958,6665 8951,6591 9000,6527 8821,6398 8751,6399 8624,6315 8594,6251 8746,6011 8771,5851 8951,5896 8969,5782 9038,5740 8929,5657 8981,5608 8970,5572 9050,5581 9151,5452 9259,5387 9444,5111 9632,5291 9778,5336 9777,5380 9914,5344 9943,5380 10159,5220 10200,5143 10148,4840 10175,4761 10277,4736 10323,4687 10585,4954 10585,5177 10596,5261 10646,5284 10639,5415 10721,5439 11066,5423 11090,5615 11006,5956 10985,6245 10899,6257 10813,6422 10839,6415 10875,6465 10861,6502 10954,6587 10844,6705 10674,6986 10578,6911 10550,6952 10428,6973 10439,6993 10316,7066 10270,7139 10267,7219 10010,7400 9708,7455 9404,7434 9098,7395 8973,7320 8790,7281Z","center":[9951,6266],"label":""},{"insee":"49326","nom":"Sarrigné","area":3081481,"image":3081481,"dark":66521,"light":3104,"roads7":50689,"roads8":50887,"green7":10566,"green8":10582,"neutral7":36223,"neutral8":36404,"new":270,"removed":72,"newGreen":37,"removedGreen":21,"newNeutral":223,"removedNeutral":42,"unmapped":374401,"houses":74008,"bridges":0,"shape":"M11683,6315 11764,6242 11795,6296 11890,6285 12175,6463 12240,6403 12424,6457 12559,6593 12560,6662 12612,6746 12854,6806 12995,6806 12986,6853 13024,6857 13078,6963 12932,7027 12795,7249 12706,7222 12685,7258 12659,7245 12538,7369 12514,7361 12500,7413 12415,7387 12317,7403 12339,7265 12360,7273 12411,7193 12386,7193 12419,7074 12216,7034 12157,6825 12184,6760 12257,6779 12299,6522 12213,6500 12087,6523 11960,6424 11817,6431 11811,6364 11683,6315Z","center":[12620,6980],"label":""},{"insee":"49329","nom":"Savennières","area":21327725,"image":21327725,"dark":6972,"light":1959,"roads7":265484,"roads8":266068,"green7":46653,"green8":46647,"neutral7":157925,"neutral8":158504,"new":968,"removed":384,"newGreen":75,"removedGreen":81,"newNeutral":783,"removedNeutral":204,"unmapped":2025400,"houses":189666,"bridges":644,"shape":"M5069,11189 4980,11376 4626,11630 4270,12074 4144,12114 3902,12055 3803,12099 3716,12187 3556,11865 3550,11777 3661,11661 3362,11532 3112,11469 3105,11078 3039,10986 3021,10755 2741,10661 2748,10622 2903,10545 2922,10428 2886,10346 2793,10271 2768,10148 2831,9874 2913,9908 3118,9905 3192,9866 3309,9700 3458,9646 3578,9648 3785,9528 3998,9340 4073,9351 4081,9449 4153,9569 4409,9872 4190,10050 4230,10182 4164,10233 4249,10296 4353,10698 4484,10855 4655,10972 4760,11129 4864,11096 4854,11177 4984,11151 5069,11189Z","center":[3682,10719],"label":""},{"insee":"49338","nom":"Soulaines-sur-Aubance","area":12900193,"image":12900193,"dark":274343,"light":5908,"roads7":157980,"roads8":158542,"green7":14076,"green8":14117,"neutral7":126433,"neutral8":126942,"new":780,"removed":218,"newGreen":68,"removedGreen":27,"newNeutral":666,"removedNeutral":157,"unmapped":1723322,"houses":135552,"bridges":341,"shape":"M7954,14150 7934,14072 7762,14061 7691,14093 7621,14043 7567,14080 7457,14077 7362,13967 7391,13920 7510,13933 7476,13782 7579,13615 7701,13497 7656,13304 7709,13117 7717,12692 7774,12438 7963,12270 8037,12075 7953,11984 7967,11751 8008,11730 8320,11925 8403,12052 8472,11966 8517,11961 8558,12156 8791,12376 8759,12378 8828,12468 8774,12561 8808,12567 8758,12682 8767,12747 8664,12891 8727,13088 8654,13308 8686,13431 8649,13450 8663,13511 8592,13572 8529,13828 8582,13987 8438,14052 8332,14037 8158,14165 8039,14133 7954,14150Z","center":[8209,13062],"label":"Soulaines"},{"insee":"49339","nom":"Soulaire-et-Bourg","area":18384583,"image":18384583,"dark":109269,"light":7926,"roads7":261938,"roads8":262793,"green7":27364,"green8":27358,"neutral7":197980,"neutral8":198796,"new":1199,"removed":344,"newGreen":47,"removedGreen":53,"newNeutral":1038,"removedNeutral":222,"unmapped":13945569,"houses":166091,"bridges":44,"shape":"M7807,4554 7626,4353 7668,4307 7602,4238 7586,4209 7614,4191 7568,4136 7451,4110 7322,3896 7019,3744 7059,3663 7021,3644 7016,3579 7106,3304 7067,3286 7086,3247 7019,3213 7080,2884 7049,2739 7079,2666 7048,2641 7071,2391 7094,2408 7151,2318 7237,2298 7456,2426 7600,2438 7600,2478 7899,2622 7942,2613 7965,2260 8224,2256 8364,2347 8460,2340 8520,2291 8659,2324 8759,2390 8874,2404 8977,2866 8849,3012 8679,3074 8525,3348 8593,3770 8710,3942 8494,4061 8362,4038 8272,4075 8226,4040 8153,4056 8124,4116 8139,4211 8074,4252 8028,4348 8034,4449 7807,4554Z","center":[7819,3369],"label":""},{"insee":"49353","nom":"Trélazé","area":12221231,"image":12221231,"dark":510858,"light":64656,"roads7":542288,"roads8":551534,"green7":20001,"green8":20302,"neutral7":484229,"neutral8":492774,"new":9967,"removed":721,"newGreen":342,"removedGreen":41,"newNeutral":9154,"removedNeutral":609,"unmapped":2695587,"houses":1023337,"bridges":1240,"shape":"M10543,8337 10627,8592 10570,8805 10682,8818 10680,8948 10719,8943 10794,9108 10579,9241 10535,9368 10472,9357 10481,9462 10408,9501 10081,9540 9842,9805 9787,9733 9528,9590 9458,9488 9340,9422 9243,9417 9219,9551 9093,9551 9029,9583 9051,9546 9001,9538 8979,9464 8937,9475 8820,9425 8815,9297 8636,9206 8645,8983 8417,8888 8503,8682 8550,8647 8839,8750 8896,8633 9169,8685 9246,8754 9210,8799 9269,8825 9749,8626 9842,8513 9933,8541 9940,8474 9994,8477 10052,8420 10065,8447 10115,8432 10087,8382 10222,8383 10267,8238 10332,8254 10336,8215 10407,8262 10425,8238 10543,8337Z","center":[10033,9028],"label":"Trélazé"},{"insee":"49377","nom":"Rives-du-Loir-en-Anjou","area":48009228,"image":48009228,"dark":593316,"light":51175,"roads7":732117,"roads8":736477,"green7":106272,"green8":106377,"neutral7":533554,"neutral8":537678,"new":5373,"removed":1013,"newGreen":303,"removedGreen":198,"newNeutral":4813,"removedNeutral":689,"unmapped":23847608,"houses":645383,"bridges":2219,"shape":"M9122,4288 9190,4151 9190,4082 9276,3994 9246,3888 9351,3750 9472,3728 9527,3687 9804,3750 10149,3604 10175,3467 10242,3402 10337,3394 10289,3119 10355,2966 10521,2837 10669,2662 11158,2287 11427,2011 11507,2025 11648,2119 11713,2280 11823,2327 11900,2433 12012,2673 12048,2828 12290,3246 12268,3374 12332,3454 12523,3899 12410,3978 12328,4091 12338,4264 12310,4322 12108,4384 12100,4514 12177,4873 12177,5030 12002,5185 12045,5292 11532,5662 11571,5742 11564,5889 11611,5927 11567,6094 11710,6135 11758,6203 11519,6515 11528,6574 11414,6782 11324,6773 11251,6704 11348,6260 11282,6223 11174,6242 10988,6216 11006,5956 11090,5615 11066,5423 10721,5439 10639,5415 10646,5284 10596,5261 10585,5177 10585,4954 10323,4687 10277,4736 10175,4761 10148,4840 10200,5143 10166,5213 9943,5380 9914,5344 9777,5380 9778,5336 9632,5291 9409,5075 9429,4979 9306,4937 9357,4875 9326,4657 9172,4476 9195,4408 9122,4288Z","center":[11139,4042],"label":"Rives-du-Loir"}]
+
+const $=id=>document.getElementById(id)
+const text=(id,v)=>{$(id).textContent=v}
+const fmt=new Intl.NumberFormat('fr-FR'),n=v=>fmt.format(v),m=v=>n(v)+' m²',signed=v=>(v>0?'+':'')+m(v)
+const names=new Map(cities.map(c=>[c.insee,c]))
+const style={
+ green8:['de vert sur chaussée V8',[0,50,150,300,600]],
+ green7:['de vert sur chaussée V7',[0,50,150,300,600]],
+ change:['de variation nette',[-201,-21,-1,0,20,200]],
+ roads8:['de chaussée V8',[0,500,1500,3000,6000]],
+ roads7:['de chaussée V7',[0,500,1500,3000,6000]],
+ neutral8:['de tons neutres sur chaussée V8',[0,500,1500,3000,6000]],
+ dark:['très sombres sur la vue IGN',[0,250,1000,2500,5000]]
+}
+const mint=['#f8faf6','#d3eae2','#95cfbb','#47ae98','#127e70','#064b4d']
+const split=['#9d450f','#e89455','#f6d5aa','#f9fbf6','#bce3d8','#47a991','#065651']
+const map=$('map')
+let all=[],list=[],lookup=new Map(),mode='green8',pick,rank=0,center=[0,0],zoom=1,unit=1,base=1,w=0,h=0,dx=0,dy=0,drag=null,delay
+const key=(i,j)=>i+1000*j
+function selectedTown(){return $('city').value}
+function metric(r){return mode==='change'?r.roads8-r.roads7:r[mode]}
+function pretty(r){return mode==='change'?signed(metric(r)):m(metric(r))}
+function label(r){return 'Secteur '+String(r.i+1).padStart(3,'0')+' · '+String(r.j+1).padStart(3,'0')}
+function encode(r){
+ const origin=grid[r.j][r.i],a=grid[r.j][r.i+1],b=grid[r.j+1][r.i],u=a[0]-origin[0],v=a[1]-origin[1],s=b[0]-origin[0],t=b[1]-origin[1]
+ const X=r.x-origin[0],Y=r.y-origin[1],det=u*t-v*s
+ r.px=100*(r.i+(X*t-Y*s)/det);r.py=100*(r.j+(Y*u-X*v)/det)
+ return r
+}
+let grid=[]
+function field(){
+ const by=selectedTown(),colors=mode==='change'?split:mint,limits=style[mode][1]
+ const bins=colors.map(()=>[]),other=[]
+ for(const r of all){
+  const piece='M'+r.i*100+','+r.j*100+'h100v100h-100Z'
+  if(by&&r.insee!==by){other.push(piece);continue}
+  const value=metric(r)
+  let k=0
+  while(k<limits.length&&value>limits[k])k++
+  bins[k].push(piece)
+ }
+ // One path per class keeps the overview responsive.
+ const d=(pieces,c)=>'<path d="'+pieces.join('')+'" fill="'+c+'" stroke="'+c+'" stroke-width=".28" vector-effect="non-scaling-stroke" />'
+ $('tiles').innerHTML=d(other,'#dde8e3')+bins.map((v,i)=>d(v,colors[i])).join('')
+ $('frame').innerHTML=cities.map(c=>'<path vector-effect="non-scaling-stroke" d="'+c.shape+'" '+(by===c.insee?'stroke="#183e42" stroke-width="2.1"':'')+'/>').join('')
+ const labels=mode==='change'?['≤ −201','−200 à −21','−20 à −1','0','+1 à +20','+21 à +200','≥ +201']:colors.map((_,i)=>!i?'0':i===limits.length?'> '+n(limits[i-1]):n(limits[i-1]+1)+' à '+n(limits[i]))
+ $('legend').innerHTML=colors.map((c,i)=>'<span><i aria-hidden="true" style="background:'+c+'"></i>'+labels[i]+'</span>').join('')+'<span>m²</span>'
+ $('tip').hidden=true
+}
+function sum(){
+ const city=names.get(selectedTown()),a=city?[city]:cities
+ const val=k=>a.reduce((v,r)=>v+r[k],0)
+ const box=(label,v)=>'<div><small>'+label+'</small><b>'+v+'</b></div>'
+ $('summary').innerHTML=box(city?city.nom:'Métropole',(val('area')/1e6).toLocaleString('fr-FR',{maximumFractionDigits:2})+' km²')+box('Chaussée V7',m(val('roads7')))+box('Chaussée V8',m(val('roads8')))+box('Variation nette',signed(val('roads8')-val('roads7')))
+}
+function place(){
+ if(!pick)return
+ const x=dx+pick.px*unit,y=dy+pick.py*unit
+ const group=$('marker')
+ group.setAttribute('transform','translate('+x+' '+y+')')
+ const box=$('square')
+ box.setAttribute('x',(pick.i*100-pick.px)*unit);box.setAttribute('y',(pick.j*100-pick.py)*unit)
+ box.setAttribute('width',100*unit);box.setAttribute('height',100*unit)
+ box.setAttribute('opacity',unit>.12?1:0)
+}
+function draw(){
+ if(!list.length)return
+ const rect=map.getBoundingClientRect()
+ w=rect.width||740;h=rect.height||510
+ map.setAttribute('viewBox','0 0 '+w+' '+h)
+ const box=list.reduce((a,r)=>[Math.min(r.i,a[0]),Math.min(r.j,a[1]),Math.max(r.i+1,a[2]),Math.max(r.j+1,a[3])],[1000,1000,0,0])
+ base=Math.min((w-32)/(100*(box[2]-box[0])),(h-34)/(100*(box[3]-box[1])))
+ if(zoom===1)center=[50*(box[0]+box[2]),50*(box[1]+box[3])]
+ unit=base*zoom
+ dx=w/2-center[0]*unit;dy=h/2-center[1]*unit
+ $('world').setAttribute('transform','translate('+dx+' '+dy+') scale('+unit+')')
+ const maxM=2.5*Math.min(w*.23,112)/unit
+ const scale=[10,20,50,100,200,500,1000,2000,5000,10000].filter(k=>k<=maxM).pop()||10
+ $('scale').style.width=scale*unit/2.5+'px'
+ text('distance',scale>=1000?n(scale/1000)+' km':n(scale)+' m')
+ $('plus').disabled=unit>=1.15
+ $('minus').disabled=zoom===1
+ const shown=[]
+ for(const c of cities){
+  const u=c.center[0]*unit+dx,v=c.center[1]*unit+dy
+  const name=selectedTown()?(c.insee===selectedTown()?c.nom:''):c.label
+  const width=name.length*7+10
+  if(!name||u<width/2||u>w-width/2||v<16||v>h-15||shown.some(s=>Math.abs(s.u-u)<(s.width+width)/2&&Math.abs(s.v-v)<21))continue
+  if(Math.hypot(u-(pick.px*unit+dx),v-(pick.py*unit+dy))<26)continue
+  shown.push({u,v,name,width})
+ }
+ $('labels').innerHTML=shown.map(s=>'<text x="'+s.u+'" y="'+s.v+'">'+s.name+'</text>').join('')
+ place()
+}
+function visit(){
+ $('visit').href='./?rue='+pick.x.toFixed(2)+','+pick.y.toFixed(2)+','+$('heading').value
+ $('visit').setAttribute('aria-label','Visiter ce point à '+names.get(pick.insee).nom+' vers le '+$('heading').selectedOptions[0].text.toLowerCase())
+}
+function show(r,move=true){
+ if(!r)return
+ pick=r;rank=r.rank
+ text('town',names.get(r.insee).nom);text('code',label(r));text('value',pretty(r));text('metric',style[mode][0])
+ text('location',m(r.image)+' étudiés'+(r.area<62500?' · secteur partiel':' · 250 m × 250 m'))
+ $('rank').value=rank+1
+ $('rank').max=list.length
+ text('headcount','sur '+n(list.length))
+ $('prev').disabled=rank===0;$('next').disabled=rank===list.length-1
+ const line=(name,v7,v8)=>'<tr><th scope="row">'+name+'</th><td>'+n(v7)+'</td><td>'+n(v8)+'</td></tr>'
+ $('local').innerHTML=line('Chaussée (m²)',r.roads7,r.roads8)+line('Dont vert (m²)',r.green7,r.green8)+line('Dont neutre (m²)',r.neutral7,r.neutral8)
+ text('place',r.green8?'Point ciblé sous du vert apparent. Des arbres peuvent masquer la chaussée.':r.roads8?'Point sur la chaussée V8 près du centre.':'Point sans chaussée V8 dans cette case. Le terrain peut être peu détaillé.')
+ text('coord','Repère local en mètres · X '+n(r.x)+' · Y '+n(r.y))
+ visit()
+ const x=r.px*unit+dx,y=r.py*unit+dy
+ if(move&&zoom>1&&(x<32||x>w-54||y<30||y>h-32))center=[r.px,r.py]
+ draw()
+ clearTimeout(delay)
+ delay=setTimeout(()=>text('live',label(r)+', '+names.get(r.insee).nom+', '+pretty(r)+' '+style[mode][0]+'. Rang '+n(rank+1)+' sur '+n(list.length)),150)
+}
+function refresh(reset){
+ const code=selectedTown()
+ mode=$('measure').value
+ list=all.filter(r=>!code||r.insee===code)
+ list.sort((a,b)=>metric(b)-metric(a)||a.j-b.j||a.i-b.i)
+ lookup=new Map(list.map((r,i)=>{r.rank=i;return[key(r.i,r.j),r]}))
+ if(reset)zoom=1
+ field();sum();show(reset?list[0]:pick)
+}
+function changeZoom(f){
+ if(f>1&&unit>=1.15)return
+ zoom=Math.max(1,Math.min(1.7/base,zoom*f))
+ if(f>1)center=[pick.px,pick.py]
+ $('tip').hidden=true;draw()
+}
+function screen(e){
+ const b=map.getBoundingClientRect()
+ return [e.clientX-b.left,e.clientY-b.top]
+}
+function hover(x,y){
+ return lookup.get(key(Math.floor((x-dx)/(unit*100)),Math.floor((y-dy)/(unit*100))))
+}
+function step(i,j){
+ let result=null,best=Infinity
+ for(const t of list){
+  const a=t.i-pick.i,b=t.j-pick.j
+  if(i*a+j*b<=0)continue
+  const d=Math.hypot(a,b)+1.4*Math.abs(j*a-i*b)
+  if(d<best){result=t;best=d}
+ }
+ if(result)show(result)
+}
+$('city').onchange=()=>refresh(true)
+$('measure').onchange=()=>refresh(false)
+$('prev').onclick=()=>show(list[rank-1])
+$('next').onclick=()=>show(list[rank+1])
+$('heading').onchange=visit
+$('plus').onclick=()=>changeZoom(1.8)
+$('minus').onclick=()=>changeZoom(1/1.8)
+$('reset').onclick=()=>{zoom=1;draw()}
+$('rank').onchange=e=>show(list[Math.max(0,Math.min(list.length-1,Math.round(Number(e.target.value))-1))])
+$('rank').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rank').onchange(e)}}
+map.onkeydown=e=>{
+ const actions={ArrowUp:()=>step(0,-1),ArrowDown:()=>step(0,1),ArrowLeft:()=>step(-1,0),ArrowRight:()=>step(1,0),'+':()=>changeZoom(1.8),'=':()=>changeZoom(1.8),'-':()=>changeZoom(1/1.8),Home:()=>show(list[0]),End:()=>show(list[list.length-1]),Enter:()=>$('visit').click(),Escape:()=>{$('tip').hidden=true}}
+ if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
+}
+map.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||zoom===1)return
+ const [x,y]=screen(e)
+ drag={x,y,c:center.slice(),moved:false}
+ map.setPointerCapture?.(e.pointerId)
+}
+map.onpointermove=e=>{
+ const [x,y]=screen(e)
+ if(drag&&e.buttons){
+  if(Math.hypot(x-drag.x,y-drag.y)<5)return
+  drag.moved=true
+  center=[Math.max(0,Math.min(16000,drag.c[0]+(drag.x-x)/unit)),Math.max(0,Math.min(14500,drag.c[1]+(drag.y-y)/unit))]
+  $('tip').hidden=true;draw();return
+ }
+ const r=hover(x,y)
+ $('tip').hidden=!r
+ if(!r)return
+ const tip=$('tip')
+ tip.innerHTML='<strong>'+names.get(r.insee).nom+'</strong>'+label(r)+'<br>'+pretty(r)
+ tip.style.left=Math.max(3,Math.min(x+15,w-tip.offsetWidth-5))+'px'
+ tip.style.top=Math.max(3,Math.min(y+15,h-tip.offsetHeight-5))+'px'
+}
+map.onpointerleave=()=>{$('tip').hidden=true}
+map.onpointercancel=()=>{drag=null}
+map.onclick=e=>{
+ const moved=drag?.moved;drag=null
+ if(moved)return
+ const r=hover(...screen(e))
+ if(!r)return
+ $('tip').hidden=true;show(r,false)
+ if(innerWidth<786)$('sheet').scrollIntoView?.({block:'nearest'})
+}
+window.addEventListener('resize',()=>draw())
+async function init(){
+ try{
+  const res=await fetch('./data/regards/secteurs.json')
+  if(!res.ok)throw Error('Secteurs indisponibles')
+  const data=await res.json()
+  grid=data.grid
+  all=data.data.map(values=>encode(Object.fromEntries(data.fields.map((k,i)=>[k,values[i]]))))
+  if(!all.length||!all.every(r=>names.has(r.insee)&&Number.isFinite(r.px)&&Number.isFinite(r.py)))throw Error('Données incomplètes')
+  for(const c of [...cities].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')))$('city').add(new Option(c.nom,c.insee))
+  text('total',n(all.length)+' secteurs · pas de 1 m')
+  $('app').hidden=false
+  $('status').hidden=true
+  refresh(true)
+ }catch(error){
+  $('status').hidden=false
+  $('app').hidden=true
+  $('status').innerHTML='La grille n’a pas pu être ouverte. <a href="./comparaison.html">Réessayer</a> ou <a href="rapport-v8.pdf">lire le rapport</a>.'
+ }
+}
+init()
+</script>
+</body></html>

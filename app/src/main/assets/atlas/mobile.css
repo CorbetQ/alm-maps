@@ -1,0 +1,17 @@
+.natif main,.natif #map {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.natif #skips,.natif #panel,.natif #map > :not(#canvas,#trams,#markers,#mobile-track,#credits,#scale,#position-info,#canvas-help) {display:none!important}
+.natif #credits {display:block!important;bottom:2px!important;right:4px;left:auto;max-width:96%;font-size:10px;line-height:14px;color:#213e40;background:#fffffff2;border-radius:4px}
+.natif #credits a {color:inherit;text-decoration:none}
+.natif #scale {bottom:23px!important;left:12px!important;font-weight:700;color:#1b363a;font-size:12px;background:#ffffffbc}
+.natif #mobile-track {z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body:not(.natif) #mobile-track {display:none}
+.natif .pin-label {font-size:14px;max-width:156px;line-height:18px;text-overflow:ellipsis;overflow:hidden;font-weight:700;border-radius:8px;padding:3px 6px}
+.natif .pin .drop {scale:1.04}
+.natif.lisible .pin-label {font-size:17px;background:#fff;color:#0b1821;line-height:22px;border:1px solid}
+.natif.lisible #canvas {filter:contrast(1.13)}
+.natif #w-fiche,.natif #w-sky {display:none!important}
+#walk button {min-width:44px;min-height:44px}
+.natif #markers {z-index:1!important}
+.natif #trams {pointer-events:none!important}
+.natif #canvas,.natif #map { touch-action:none; overscroll-behavior:contain }
+.natif #scale,.natif #credits {pointer-events:none}

@@ -1,22 +1,26 @@
-name: Compilation Android
+name: Android · La Doutre
 on:
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'tests/**'
-      - 'outils/**'
-      - '*.gradle'
-      - 'gradle.properties'
-      - '.github/workflows/android.yml'
+    paths: ['app/**','tests/**','outils/**','*.gradle','gradle.properties','versions/atlas-1.1.0.sha256','.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      distribution:
+        description: Préparer le brouillon signé de La Doutre
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
+concurrency: android-doutre
+env:
+  TAG: v1.1.0
+  BASE: Angers-Loire-Carte-1.1.0
+  GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,48 +32,86 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.10.2'
-      - name: Compiler les modules Kotlin disponibles
+      - name: Vérifier les données et le code
+        run: |
+          bash outils/installer_atlas.sh
+          python3 -m compileall -q outils tests
+          python3 tests/PlacesCheck.py
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compilation
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+  signer:
+    needs: compiler
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 1.1.0]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: compilation
+          path: bin/release
+      - name: Signer avec le certificat de Ralliement
+        id: signature
+        env:
+          ALC_SIGNING_PASSWORD: ${{ secrets.ALC_SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
-          root=app/src/main/java/fr/angersloire/carte
-          files=("$root/Geo.kt")
-          for file in Places Routes Irigo; do
-            if [[ -f "$root/$file.kt" ]]; then files+=("$root/$file.kt"); fi
-          done
-          kotlinc "${files[@]}" -jvm-target 17 -d "$RUNNER_TEMP/metropole.jar"
-          if [[ -d outils ]]; then python3 -m compileall -q outils; fi
-      - name: Récupérer le lot archivé si la publication existe
-        id: donnees
-        run: |
-          if curl -fsSL "https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0-donnees.zip" -o "$RUNNER_TEMP/alm.zip"; then
-            unzip -qn "$RUNNER_TEMP/alm.zip" -d app/src/main/assets
-            echo "archive=oui" >> "$GITHUB_OUTPUT"
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ -z "$ALC_SIGNING_PASSWORD" ]] || ! git rev-parse --verify --quiet origin/signature-android; then
+            echo "::error::Vérifier le secret de dépôt ALC_SIGNING_PASSWORD. Le brouillon reste privé."
+            exit 1
+          else
+            mkdir -p fichiers
+            tmp=$(mktemp -d "$RUNNER_TEMP/carte.XXXXXXXX")
+            trap 'rm -rf "$tmp"' EXIT
+            export GNUPGHOME="$tmp/gnupg"
+            mkdir -m 700 "$GNUPGHOME"
+            git show origin/signature-android:carte.p12.gpg > "$tmp/cle.gpg"
+            printf '%s' "$ALC_SIGNING_PASSWORD" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --no-symkey-cache --decrypt --output "$tmp/cle.p12" "$tmp/cle.gpg"
+            export STOREPASS="$(printf '%s' "$ALC_SIGNING_PASSWORD" | sha256sum | cut -d' ' -f1)"
+            apk="$BASE.apk"
+            id=fr.angersloire.carte
+            "$tools/apksigner" sign --ks "$tmp/cle.p12" --ks-key-alias carte --ks-pass env:STOREPASS --v4-signing-enabled false --out "fichiers/$apk" bin/release/app-release-unsigned.apk
+            expected=$(git show origin/signature-android:certificat.der | sha256sum | cut -d' ' -f1)
+            test "$expected" = 71e8552cd12a6eb7092f2b6fc9a17ae4c1efc1f0c3541704af2b70a3ae530ff7
+            "$tools/apksigner" verify --print-certs "fichiers/$apk" | grep -F "certificate SHA-256 digest: $expected"
+            unset STOREPASS
           fi
-      - name: Récupérer les quatre lots de Ralliement
-        if: steps.donnees.outputs.archive != 'oui'
-        uses: actions/download-artifact@v6
-        with:
-          github-token: ${{ github.token }}
-          run-id: 52171191800
-          pattern: donnees-*
-          merge-multiple: true
-          path: app/src/main/assets
-      - name: Compiler le module Android
-        if: hashFiles('app/build.gradle') != ''
-        run: gradle --no-daemon :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
-      - name: Rapport des tests
-        if: always()
-        run: grep '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml || true
+          unset ALC_SIGNING_PASSWORD
+          "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
+          "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='2' versionName='1.1.0'" "$RUNNER_TEMP/badging"
+          grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          cd fichiers
+          for f in *.apk; do sha256sum "$f" | tee "$f.sha256"; done
+
+      - name: Contrôler chaque fichier intégré au paquet signé
+        run: |
+          bash outils/installer_atlas.sh
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          python3 tests/apk.py "fichiers/$BASE.apk"
       - uses: actions/upload-artifact@v6
-        if: always() && hashFiles('app/build/outputs/apk/debug/*.apk') != ''
         with:
-          name: android
-          path: app/build/outputs/apk/*/*.apk
+          name: signee
+          compression-level: 0
+          path: fichiers/
           if-no-files-found: error
-          retention-days: 10
+          retention-days: 7
   telephone:
+    needs: signer
     runs-on: ubuntu-24.04
-    needs: compiler
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v6
@@ -77,15 +119,16 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v6
         with:
-          name: android
-          path: bin
-      - name: Accélération de l’émulateur
+          name: signee
+          path: fichiers
+      - name: Préparer le contrôle de l’APK de distribution
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          bash -n tests/mobile.sh
           python3 -m pip install -q Pillow
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0.apk" -o ancienne.apk
+          echo "c6d4deeb643009c99daea3b909f1991cbee9f17242d590d46e8a74d9aeae5eae  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -94,9 +137,54 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash tests/mobile.sh bin/debug/app-debug.apk
+          disk-size: 4096M
+          script: |
+            adb install ancienne.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=1.0.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-1.1.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=1.1.0
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: verification-telephone
+          name: controle-android
           path: verification/
+  publier:
+    needs: telephone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: signee
+          path: fichiers
+      - name: Préparer les fichiers pour la publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          bash outils/installer_atlas.sh
+          python3 outils/lot_atlas.py "fichiers/$BASE-donnees.zip"
+          git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
+          (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
+          gh release upload "$TAG" fichiers/* --clobber
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/1.1.0.md
+          gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
+          python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
+          from pathlib import Path
+          import sys,json,hashlib
+          assets={v["name"]:v for v in json.load(open(sys.argv[1]))["assets"]}
+          for p in Path("fichiers").iterdir():
+              a=assets[p.name]
+              assert a["size"]==p.stat().st_size
+              with p.open('rb') as f:assert a["digest"]=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
+              print(p.name,a["size"],a["digest"])
+          PY

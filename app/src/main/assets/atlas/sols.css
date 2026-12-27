@@ -1,0 +1,48 @@
+#sols{position:absolute;display:flex;align-items:center;gap:7px;top:74px;left:calc(20px + 17rem);min-height:42px;padding:0 12px;font-size:.88rem;z-index:2}
+#sols svg{color:#00685d}
+#map:has(.pop:not([hidden])) #sols,#map:has(#facade-card:not([hidden])) #sols{visibility:hidden}
+#open-streets{font-weight:700;color:#00665b;background:#e6f4ee;padding-inline:10px;margin-bottom:5px}
+#layer-window:has([data-sol]){width:min(330px,calc(100% - 24px))}
+#layer-window [data-sol]{display:grid;grid-template-columns:57px minmax(0,1fr);align-items:center;gap:11px;line-height:1.28;border-bottom:1px solid #e3ebe9;padding:10px 6px}
+#layer-window [data-sol] img{width:57px;height:51px;display:block;object-fit:cover;border-radius:8px}
+#layer-window [data-sol] strong,#layer-window [data-sol] small{display:block;line-height:1.32;overflow-wrap:anywhere}
+#layer-window [data-sol] small{font-size:.8rem;color:#486362;margin:3px 0 0}
+#street-card{font-size:.85rem;line-height:1.52;color:#2d4d50;background:#e9f4f1;border-radius:9px;padding:10px;margin-block:5px 10px}
+#street-card strong{display:block;color:#154845}
+#map .surface-switch{display:flex;align-items:center;justify-content:space-between;background:#e9efed;padding:4px;gap:3px;border-radius:10px}
+#map .surface-switch button{width:auto;display:inline-flex;font-size:.85rem;justify-content:center;min-height:39px;border-radius:7px;flex:auto;padding:5px 10px;font-weight:650;color:#234843}
+#map .surface-switch button[aria-pressed=true]{background:#00685d;color:white}
+#map .surface-switch button:hover:not([aria-pressed=true]){background:white}
+#map .surface-switch #leave-ground{flex:none;padding-inline:8px}
+#map #compare-surface{position:absolute;bottom:53px;left:20px;z-index:3;display:flex;flex-direction:column;background:#fff;box-shadow:0 1px 5px #142c321c,0 6px 20px #142c3220;padding:5px;border-radius:13px;font-size:.83rem;color:#214442}
+#coverage-street{padding:3px 7px 6px;font-weight:640}
+#map:has(#compare-surface:not([hidden])) #environment,#map:has(.pop:not([hidden])) #compare-surface,#map:has(#building:not([hidden])) #compare-surface,#map:has(#legend:not([hidden])) #compare-surface{display:none}
+#map:has(#compare-surface:not([hidden])) #toast,#map:has(#compare-surface:not([hidden])) #status{bottom:145px}
+#layer-window .surface-switch + small{display:block;margin:10px 5px;line-height:1.43}
+#cycle-key b:nth-child(1){color:#85417b}#cycle-key b:nth-child(2){color:#006a97}#cycle-key b:nth-child(3){color:#007354}
+@media(max-width:1020px){#sols{left:calc(12px + 17rem)}#sols i{display:none}}
+@media(max-width:840px) and (min-width:761px){#sols{display:none}}
+@media(max-width:760px),(max-height:570px){#sols{top:61px;min-height:38px;left:calc(12px + 15.6rem);padding:0 10px}
+#map #compare-surface{left:10px;bottom:57px;max-width:calc(100% - 72px)}
+#map .surface-switch button{font-size:.8rem;padding:5px 7px;min-height:40px}
+#map #compare-surface .surface-switch{flex-wrap:wrap}
+#map #compare-surface #coverage-street{font-size:.78rem}
+#sols i{display:none}}
+@media(max-width:385px){#sols{left:calc(11px + 15rem);font-size:.83rem}}
+@media(max-width:350px){#sols{display:none}#map #compare-surface .surface-switch button{padding-inline:4px;font-size:.76rem}}
+@media(max-height:490px){#map #compare-surface{bottom:30px}#map #compare-surface #coverage-street{padding-block:1px}}
+@media(forced-colors:active){#map .surface-switch button[aria-pressed=true]{outline:2px solid ButtonText}}
+
+#select-town{display:flex;gap:6px;align-items:center}
+#sol-ville{font:inherit;background:#f4f8f6;border:1px solid #879e97;border-radius:8px;min-width:0;color:#173b38;flex:1;padding:8px;height:44px}
+#sol-ville:focus-visible{outline:3px solid #326c64;outline-offset:2px}
+#layer-window #town-open{background:#00685d;color:white;font-weight:650;width:auto;min-width:58px;justify-content:center}
+
+.street-shots{margin:.4rem 0;padding:.5rem;border-radius:.65rem;background:#edf5f2}
+.street-shots summary{cursor:pointer;min-height:44px;line-height:1.4;padding:.6rem 0;font-weight:650;font-size:.88rem;color:#00574c}
+.street-shots figure{margin:.1rem 0 1.1rem}
+#layer-window [data-street-shot]{display:block;padding:0 0 .4rem;line-height:1.4;color:#164846}
+.street-shots img{display:block;width:100%;height:auto;border-radius:.45rem;margin-bottom:.35rem}
+.street-shots figcaption{font-size:.84rem;line-height:1.5;color:#2c494b}
+.street-shots a{display:block;color:#005e53}
+.street-shots summary:focus-visible{outline:3px solid #00685d}

@@ -1,0 +1,106 @@
+// La carte est l'unique propriétaire de la projection et des altitudes.
+export function mobile(map,places,plane,wgs,inspect) {
+ const bridge=window.Angers, canvas=document.createElement('canvas'), body=document.body
+ canvas.id='mobile-track';canvas.setAttribute('aria-hidden','true')
+ document.getElementById('map').append(canvas)
+ const c=canvas.getContext('2d'), walk=document.getElementById('walk')
+ let line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
+ let center='',timer,clickTimer
+ function send(action,value){bridge.message(JSON.stringify([action,value]))}
+ const xy=p=>map.trackScreen(...p)
+ function dot(p,r,color,outline='#fff',border=3){
+   c.beginPath();c.arc(...xy(p),r,0,Math.PI*2);c.fillStyle=color;c.fill()
+   if(border){c.strokeStyle=outline;c.lineWidth=border;c.stroke()}
+ }
+ function paint(){
+   if(classic)return
+   if(canvas.width!==map.el.width || canvas.height!==map.el.height){canvas.width=map.el.width;canvas.height=map.el.height}
+   c.setTransform(map.d,0,0,map.d,0,0);c.clearRect(0,0,map.w,map.h)
+   if(line.length){
+     c.lineCap=c.lineJoin='round'
+     function draw(a,b,width,tint){
+       c.beginPath()
+       for(let i=a;i<b;i++)c[i===a?'moveTo':'lineTo'](...xy(line[i]))
+       c.lineWidth=width;c.strokeStyle=tint;c.stroke()
+     }
+     draw(0,line.length,11,'#ffffff');draw(0,line.length,7,'#4050d2')
+     if(progress>0)draw(0,Math.min(progress+1,line.length),7,'#536572')
+     dot(line[0],6,'#163734')
+   }
+   if(goal){
+     const [x,y]=xy(goal)
+     c.save();c.translate(x,y);c.beginPath()
+     c.moveTo(0,0);c.bezierCurveTo(35,-35,7,-46,0,-46);c.bezierCurveTo(-7,-46,-35,-35,0,0)
+     c.fillStyle='#be3c2a';c.fill();c.strokeStyle='white';c.lineWidth=3;c.stroke()
+     c.beginPath();c.arc(0,-29,6,0,Math.PI*2);c.fillStyle='white';c.fill();c.restore()
+   }
+   if(position){
+     dot(position,Math.min(170,Math.max(14,accuracy*map.s)),'#216af226','#125ee990',1)
+     if(bearing!==null){
+       c.save();c.translate(...xy(position));c.rotate(bearing*Math.PI/180+map.angle)
+       c.beginPath();c.moveTo(0,-25);c.lineTo(9,-9);c.lineTo(-9,-9);c.closePath()
+       c.fillStyle='#034aba';c.fill();c.lineWidth=2;c.strokeStyle='white';c.stroke();c.restore()
+     }
+     dot(position,8,'#105ce0')
+   }
+ }
+ function update(){
+   paint()
+   if(map.moving)return
+   const pt=wgs([map.X,map.Y]),key=[...pt,map.s,map.pitch,map.angle].join()
+   if(center!==key){center=key;clearTimeout(timer);timer=setTimeout(()=>send('center',[...pt,map.pitch>.02,map.at(map.X,map.Y)?.name||'',map.s,map.angle]),100)}
+ }
+ const pins=map.showPins, hit=map.hit.bind(map)
+ map.showPins=p=>{const ret=pins(p);update();return ret}
+ map.hit=(x,y)=>{
+   if(classic)return hit(x,y)
+   const coord=wgs(map.point(x,y));clearTimeout(clickTimer)
+   clickTimer=setTimeout(()=>send('tap',coord),300)
+ }
+ map.el.addEventListener('dblclick',()=>clearTimeout(clickTimer))
+ map.el.addEventListener('pointerdown',()=>{fit=false;send('drag',true)})
+ document.addEventListener('click',e=>{
+   if(classic)return
+   const el=e.target.closest('[data-open]'),p=el&&places.find(p=>p.id===el.dataset.open)
+   if(p){e.preventDefault();e.stopImmediatePropagation();send('pin',[p.lon,p.lat,p.name])}
+ },true)
+ new MutationObserver(()=>send('walk',walk.open)).observe(walk,{attributes:true,attributeFilter:['open']})
+ function frame(){
+   if(!line.length)return
+   let x1=1e6,x2=-1e6,y1=1e6,y2=-1e6
+   for(const [x,y] of line){x1=Math.min(x,x1);x2=Math.max(x,x2);y1=Math.min(y,y1);y2=Math.max(y,y2)}
+   const s=Math.max(.006,Math.min(6,(map.w-105)/Math.max(1,x2-x1),(map.h-150)/Math.max(1,y2-y1)))
+   map.fly(wgs([(x1+x2)/2,(y1+y2)/2]),s,0,0,true)
+ }
+ new ResizeObserver(()=>{if(fit)requestAnimationFrame(frame)}).observe(map.el)
+ window.carte=(op,v)=>{
+   switch(op) {
+     case 'view': fit=false;map.fly(v[0],v[1],v[2],v[3],!!v[4]);break
+     case 'goal': goal=v?plane(v):null;paint();break
+     case 'route': line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
+     case 'gps':
+       position=v?plane(v[0]):null
+       if(v){accuracy=v[1];bearing=v[2];progress=v[3]
+         if(v[4]){fit=false;const angle=v[5]&&bearing!==null?-bearing*Math.PI/180:map.angle
+           map.fly(v[0],v[5]?2.1:Math.max(.95,map.s),angle,map.pitch,true)}}
+       paint();break
+     case 'tilt':fit=false;map.change({pitch:v?.83:0});break
+     case 'zoom':fit=false;map.change({scale:map.s*v});break
+     case 'turn':
+       fit=false
+       map.fly(wgs([map.X,map.Y]),map.s,Math.atan2(Math.sin(map.angle+v),Math.cos(map.angle+v)),map.pitch,true)
+       break
+     case 'north':fit=false;map.change({angle:0});break
+     case 'walk':map.rueMobile(v||undefined);break
+     case 'back':if(walk.open)document.getElementById('w-back').click();else if(classic)window.carte('classic',false);break
+     case 'classic':
+       classic=v;body.classList.toggle('natif',!v)
+       if(!v){map.transit?.close();inspect(null);document.querySelectorAll('dialog[open]').forEach(x=>x.close())}
+       map.redraw();break
+     case 'settings':
+       map.reduceMotion=v[0];body.classList.toggle('lisible',v[1])
+       Object.assign(map.layers,v[2]);map.redraw();break
+   }
+ }
+ send('ready',true);map.redraw()
+}

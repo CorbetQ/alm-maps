@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Angers Loire Métropole · Jumeau numérique</title>
+<meta name="description" content="Explorez les 29 communes d’Angers Loire Métropole en 2D et 3D. Comparez les marquages au sol et les vues IGN. Explorez les places, les ponts, les toits LiDAR et le tramway d’Angers au rythme des horaires GTFS.">
+<meta name="theme-color" content="#00685d"><link rel="icon" href="logo.svg"><link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reseau.css">
+<link rel="stylesheet" href="navigation.css"><link rel="stylesheet" href="lieux.css"><link rel="stylesheet" href="sols.css">
+<link rel="stylesheet" href="marche.css"><link rel="stylesheet" href="mobile.css"></head>
+<body class="natif">
+<nav id="skips" aria-label="Accès rapides"><a href="#canvas">Aller à la carte</a><a href="#query">Rechercher un lieu</a><a href="#navigator">Naviguer et inspecter</a></nav>
+<main>
+<aside id="panel" aria-label="Explorer les lieux">
+<button id="handle" aria-label="Développer ou réduire le volet"></button>
+<header><button id="home" title="Revenir à la vue initiale"><img src="logo.svg" alt="" width="44" height="44"><span><strong>Angers Loire Métropole</strong><small>Jumeau numérique · LiDAR HD</small></span></button><button class="ico" id="favorites" aria-label="Mes favoris" title="Mes favoris" data-i="bookmark" aria-pressed="false"></button></header>
+<section id="explore">
+<div class="query"><i data-i="search"></i><input id="query" type="search" placeholder="Rechercher un lieu, une rue…" aria-label="Rechercher un lieu, une rue ou une commune" autocomplete="off"><button class="ico" data-i="x" aria-label="Effacer la recherche" id="clear" hidden></button><kbd title="Alt + /">Alt + /</kbd></div>
+<a class="visites" href="catalogue.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 21H22M4 21V10L10 6V21M10 19V3L20 7V21M14 9H16M14 13H16M14 17H16"/></svg><span>Architecture et lieux</span><small>260 fiches</small><span aria-hidden="true">→</span></a>
+<nav id="filters" aria-label="Catégories"></nav>
+<div class="result-head"><h1>Lieux d’intérêt</h1><span id="nb"></span><button id="see">Voir la liste</button><button id="sort"><i data-i="arrow-up-down"></i><span>Trier</span></button></div>
+<div class="list" id="list"></div>
+</section>
+<section id="detail" hidden></section><section id="transport" aria-label="Simulation du tramway" hidden></section>
+<footer><button id="about"><i data-i="info"></i>Sources et méthode</button><a href="catalogue.html#rapport" target="_blank" rel="noopener"><i data-i="file-text"></i>Rapports et photos</a></footer>
+</aside>
+<section id="map" aria-label="Carte interactive">
+<canvas id="canvas" tabindex="0" aria-label="Carte interactive d’Angers" aria-describedby="canvas-help" aria-keyshortcuts="Enter Space"></canvas>
+<div class="readable" id="canvas-help">Flèches pour avancer, Maj et flèches pour un pas fin, plus et moins pour le zoom, Q et D pour tourner. Entrée ou Espace inspecte le centre. Le bouton Naviguer donne aussi la liste des bâtiments proches.</div>
+<div class="readable" id="position-info" role="status" aria-atomic="true"></div>
+<canvas id="trams" aria-hidden="true"></canvas>
+<button id="navigator" class="float" aria-controls="movement" aria-expanded="false"><i data-i="crosshair"></i>Naviguer</button>
+<button id="structures" class="float" aria-controls="layer-window" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" stroke-width="1.85" stroke-linecap="round"><path d="M2 9h20M4 13V5m16 0v8M4 14q8-10 16 0M2 18q3-2 5 0t5 0 5 0 5 0"/></svg><span>Ouvrages</span></button>
+<button id="sols" class="float" aria-controls="layer-window" aria-expanded="false" aria-label="Sols et voies" title="Places, trottoirs et marquages"><i data-i="layers-3"></i>Sols</button>
+<button id="dans-rue" aria-haspopup="dialog" class="float" title="Explorer à hauteur de piéton"><svg viewBox="0 0 24 24" height="21" width="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.8" cy="3.6" r="1.75"/><path d="M5 13l1.5-4 5-2 3.8 4 3.5.8M12 8l-1.6 6 4.2 2.4 1.5 5M10.4 14 9 18.5 5.2 21"/></svg>Dans la rue</button><section id="compare-surface" aria-label="Comparateur des sols" hidden></section>
+<section id="movement" hidden class="pop float" aria-label="Naviguer et inspecter">
+<div class="move-head"><strong>Déplacer la carte</strong><button class="ico exit" aria-label="Fermer la navigation" data-i="x"></button></div>
+<div id="pad" role="group" aria-label="Déplacement et rotation">
+<button data-go="ccw" aria-label="Tourner à gauche" data-i="rotate-ccw"></button><button data-pan="0,-1" aria-label="Vers le haut" data-i="chevron-up"></button><button data-go="cw" aria-label="Tourner à droite" data-i="rotate-cw"></button>
+<button data-pan="-1,0" aria-label="Vers la gauche" data-i="chevron-left"></button><button data-center aria-label="Inspecter au centre" data-i="crosshair"></button><button data-pan="1,0" aria-label="Vers la droite" data-i="chevron-right"></button>
+<button data-go="minus" aria-label="Zoom arrière" data-i="minus"></button><button data-pan="0,1" aria-label="Vers le bas" data-i="chevron-down"></button><button data-go="plus" aria-label="Zoom avant" data-i="plus"></button>
+</div>
+<label><input type="checkbox" id="fine-pan"> Petits déplacements</label>
+<button class="nav-act" data-center>Inspecter le centre</button><button class="nav-act" id="neighbors">Bâtiments proches</button>
+<button data-go="north">Orienter au nord</button><button data-go="locate">Me localiser</button>
+<button id="shortcuts">Aide au clavier</button></section>
+<div id="markers"></div>
+<div id="top-left">
+<button id="collapse" class="float ico" title="Réduire le volet" aria-label="Réduire le volet" data-i="panel-left-close"></button>
+<button id="cities" aria-controls="city-window" class="float" aria-expanded="false"><i data-i="map-pin"></i><span>Angers</span><i data-i="chevron-down"></i></button>
+</div>
+<div id="top-right"><button id="layers" aria-controls="layer-window" class="float" aria-expanded="false" aria-label="Couches"><i data-i="layers"></i><span>Couches</span></button>
+<div class="float switch" role="group" aria-label="Mode de représentation"><button id="flat" aria-pressed="false">2D</button><button id="volume" aria-pressed="true"><i data-i="box"></i>3D</button></div></div>
+<div id="tools">
+<button id="north" class="float compass" title="Réorienter au nord" aria-label="Réorienter au nord"><span><b>N</b><svg viewBox="0 0 26 27"><path d="M13 1 4 25l9-5 9 5Z" fill="#1e393c"/><path d="M13 1v19l9 5Z" fill="#f06455"/></svg></span></button>
+<div class="float pair" id="orbit"><button data-i="rotate-ccw" class="ico" title="Tourner à gauche" aria-label="Tourner à gauche" id="ccw"></button><button data-i="rotate-cw" class="ico" title="Tourner à droite" aria-label="Tourner à droite" id="cw"></button></div>
+<div class="float pair"><button data-i="plus" class="ico" title="Zoom avant" aria-label="Zoom avant" id="plus"></button><button data-i="minus" class="ico" title="Zoom arrière" aria-label="Zoom arrière" id="minus"></button></div>
+<button class="float ico" id="fit" title="Voir toute la métropole" aria-label="Voir toute la métropole" data-i="scan"></button>
+<button class="float ico" id="locate" title="Me localiser" aria-label="Me localiser" data-i="locate-fixed"></button>
+</div>
+<div id="environment">
+<button id="tram-btn" class="float" aria-label="Simulation du tramway" aria-pressed="false" title="Simuler le tramway"><i data-i="train-front"></i><span>Tramway</span></button>
+<button id="compact-tools" class="float" aria-haspopup="dialog"><i data-i="layers"></i>Explorer</button>
+<button id="facades" class="float" aria-label="Explorer les façades" title="Explorer les façades"><i data-i="building-2"></i><span>Façades</span></button>
+<button id="relief" class="float" aria-label="Relief LiDAR HD · altitude au centre de la carte" title="Altitude du sol au centre de la carte"><i data-i="mountain"></i><span>Relief LiDAR HD</span></button>
+<button id="water" class="float" aria-label="Niveau de la Maine à Angers" title="Niveau de la Maine"><i data-i="waves"></i><span>La Maine</span></button></div>
+<div id="water-window" role="region" aria-label="Niveau de la Maine" class="pop float" hidden></div>
+<div id="facade-card" class="float" hidden><button class="ico" id="prev-wall" title="Façade précédente" aria-label="Façade précédente" data-i="chevron-left"></button><div><strong></strong><small>Vue dégagée · Photo stylisée</small></div><button class="ico" id="next-wall" title="Façade suivante" aria-label="Façade suivante" data-i="chevron-right"></button><button class="ico" id="stop-wall" title="Retour à la carte" aria-label="Retour à la carte" data-i="x"></button></div>
+<div id="relief-factor" class="float" hidden></div><div id="center-point" aria-hidden="true" hidden></div>
+<div id="scale"></div><div id="credits"><a href="https://data.angers.fr/" target="_blank" rel="noopener">ALM</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://geoservices.ign.fr/bdtopo" target="_blank" rel="noopener">IGN · BD TOPO® · LiDAR HD · BD ORTHO®</a></div>
+<div id="legend" class="float" hidden></div>
+<div id="building" class="float" role="region" aria-label="Caractéristiques du bâtiment" tabindex="-1" hidden></div>
+<div id="city-window" role="region" aria-label="Communes" class="pop float" hidden></div><div id="layer-window" role="region" aria-label="Couches de la carte" class="pop float" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="status" role="status">Chargement de la carte…</div>
+</section>
+</main>
+<dialog id="modal" aria-label="Informations et réglages"><button class="ico" aria-label="Fermer" data-i="x" id="close-modal"></button><div id="dialog-content"></div></dialog>
+<dialog id="walk" aria-label="Promenade à hauteur de piéton">
+ <div id="viewport" tabindex="0" role="application" aria-label="Dans la rue" aria-describedby="walk-instructions">
+  <canvas id="eye"></canvas><canvas id="reel" hidden></canvas>
+ </div>
+ <div id="w-head">
+  <div id="w-nav">
+   <button id="w-back" aria-label="Revenir à la carte"><i data-i="chevron-left"></i><span>Carte</span></button>
+   <select id="w-lieux" aria-label="Choisir le point de départ"></select><button id="w-level" type="button" aria-label="Descendre à hauteur de piéton" title="Descendre à hauteur de piéton" hidden>À pied</button>
+  </div>
+  <div id="w-switch" hidden>
+   <div role="group" aria-label="Comparer avec le panorama le plus proche">
+    <button id="w-3d" aria-pressed="true">Modèle 3D</button>
+    <button id="w-split" aria-pressed="false">Comparer</button>
+    <button id="w-real" aria-pressed="false">Photo 360°</button>
+   </div>
+   <a id="w-credit" href="https://panoramax.ign.fr" target="_blank" rel="noopener"></a>
+  </div>
+ </div>
+ <input id="w-range" aria-label="Part du panorama visible à gauche" type="range" min="1" max="99" value="50" hidden>
+ <div id="w-where">
+  <canvas width="250" height="250" id="w-plan" aria-hidden="true"></canvas>
+  <div><strong id="w-road"></strong><small id="w-city"></small></div>
+ </div>
+ <div id="w-message" role="status" hidden></div>
+ <div id="w-help" hidden>
+  <strong>Se déplacer</strong>
+  <p id="walk-instructions">Glissez pour regarder autour de vous. Avancez avec ↑ et reculez avec ↓. Tournez avec ← et →. Utilisez aussi ZQSD ou WASD pour marcher, Maj pour accélérer. Échap revient à la carte.</p>
+  <p>La comparaison vous place au point de prise de vue disponible. Faites glisser la poignée entre la photo à gauche et le modèle à droite. Revenez en 3D pour marcher.</p>
+  <p id="w-availability"></p>
+  <p>Vue illustrée et approximative. Des obstacles sont traversables et certains ponts restent au niveau du terrain. Les feux sont fixes.</p>
+  <span id="w-sky" hidden><a href="./">Vue du ciel</a> · </span><a id="w-fiche" href="catalogue.html">Architecture et comparatifs</a> · <a href="comparaison.html">Voir les contrôles par commune</a>
+ </div>
+ <div id="w-foot">
+  <button id="w-info" aria-label="Aide à la promenade" aria-expanded="false" aria-controls="w-help">?</button>
+  <div id="w-move" role="group" aria-label="Se déplacer">
+   <button data-k="arrowleft" aria-label="Tourner à gauche" data-i="rotate-ccw"></button>
+   <button data-k="arrowup" aria-label="Avancer" data-i="chevron-up"></button>
+   <button data-k="arrowdown" aria-label="Reculer" data-i="chevron-down"></button>
+   <button data-k="arrowright" aria-label="Tourner à droite" data-i="rotate-cw"></button>
+  </div>
+ </div>
+ <a href="data/regards/sources.html" id="w-sources" target="_blank" rel="noopener">IGN · ALM · © OpenStreetMap · Sources</a>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body></html>

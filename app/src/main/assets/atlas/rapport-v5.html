@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00685d"><title>Ponts, berges et voies rapides · Angers Loire Métropole</title><link rel="icon" href="logo.svg"><style>
+@font-face{font-family:Atlas;src:url(fonts/sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#f1f5ef;color:#163738;font:1.04rem/1.57 Atlas,system-ui,sans-serif}
+main,nav{max-width:1020px;margin:auto}nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1rem 2rem;gap:.8rem}nav img{width:38px;vertical-align:middle;margin-right:.65rem}
+a{color:#006459;text-underline-offset:.25rem;font-weight:650}nav a{text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,[tabindex]:focus-visible{outline:3px solid #13453e;outline-offset:3px}
+nav a:last-child{padding:.69em 1.15em;background:#065f56;color:white;border-radius:12px}
+section{padding:clamp(24px,5vw,60px);background:white;border-bottom:1px solid #c8dcd3}
+section:first-child{border-radius:1rem 1rem 0 0}.meta{color:#00685d;text-transform:uppercase;letter-spacing:.11em;font-size:.81rem;font-weight:740}h1,h2,h3{line-height:1.13;letter-spacing:-.03em;text-wrap:balance;color:#12383a;margin:.8rem 0}h1{font-size:clamp(2rem,5.6vw,4.2rem)}h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{margin-top:1.8rem}
+p{margin:.5em 0;max-width:80ch}.lead{font-weight:550;color:#00665b;font-size:1.13rem}section img{width:100%;height:auto;display:block;margin:1.45rem 0 .45rem;border-radius:10px}.pair,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0 0 1rem}.small,figcaption{font-size:.92rem;color:#486363}.visit{display:inline-block;margin:1em 1.45em 0 0;padding:.3em 0}
+.table{overflow:auto;margin:1.75rem 0 1rem}table{width:100%;border-collapse:collapse;font-size:.96rem;text-align:left}th,td{padding:9px 12px;min-width:106px;vertical-align:top}thead{background:#12383a;color:white}tbody tr:nth-child(odd),aside,.stats div{background:#edf5ef}
+aside{padding:18px 22px;border-left:4px solid #00685d;margin:1.5rem 0}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:1.6rem 0}.stats div{padding:14px 20px;border-radius:12px}.stats b{font-size:1.8rem;color:#00685d;display:block}
+svg{margin:1.2rem 0;width:100%;display:block}
+@media(max-width:680px){nav{padding:.9rem 1.2rem}.pair,.stats{grid-template-columns:1fr;gap:.5rem}.stats b{font-size:1.4rem;display:inline;margin-right:.6em}.visit{display:block}.table{font-size:.9rem}}
+@media print{body{background:white;font-size:10pt}nav{display:none}section{break-before:page;padding:0}section:first-child{break-before:auto}section img{max-height:36vh;object-fit:contain}td,th{padding:3px}aside{break-inside:avoid}}
+</style></head>
+<body><nav aria-label="Carte et documents"><a href="./"><img src="logo.svg" alt="">Angers Loire Métropole</a><a href="#p10">Les 29 communes</a><a href="data/ouvrages.csv" download>Inventaire CSV</a><a href="rapport-v5.pdf" download>Télécharger le PDF</a></nav>
+<main><section id="p1" class="page">
+<p class="meta">Angers Loire Métropole · Jumeau numérique V5</p><h1>Ponts, berges et voies rapides</h1>
+<p>Rapport de modélisation 3D et comparaison avec la version 4</p>
+<img loading="lazy" alt="L’arc clair du pont Confluences domine la Maine et les deux chaussées de la D 323." src="data/vues/v5-after-confluences.webp">
+<p class="small">Pont Confluences, à Angers. Rendu du moteur de la carte, sans les commandes de navigation.</p>
+<div class="stats">
+<div><b>29</b>communes couvertes</div>
+<div><b>184</b>tabliers communs en 3D</div>
+<div><b>28</b>tubes souterrains</div>
+</div>
+<h3>Trois niveaux à explorer</h3><p>Les tabliers franchissent désormais les voies basses. Les trémies descendent sous les carrefours et une coupe permet de suivre le tracé des tunnels. Les vues de ce rapport sont accessibles depuis le menu Ouvrages.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=confluences">Ouvrir le pont Confluences en 3D</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/ouvrages.csv">Télécharger l’inventaire des ouvrages</a>
+</section>
+<section id="p2" class="page">
+<p class="meta">01   /   Bilan</p><h2>Ce qui change sur la carte</h2>
+<p class="lead">La nouvelle couche prend le relais du plan général à l’échelle d’un quartier. Elle rassemble 7 287 portions d’axes routiers, piétons et ferroviaires, soit environ 1 086 km cumulés.</p>
+<div class="table" tabindex="0" role="region" aria-label="Famille"><table><thead><tr><th scope="col">Famille</th><th scope="col">Inventaire de la V5</th><th scope="col">Changement visible</th></tr></thead><tbody>
+<tr><th scope="row">Voies sur berges</th><td>11 murs sur 1,59 km</td><td>Quais, soutènements et chaussées séparées</td></tr>
+<tr><th scope="row">Franchissements</th><td>849 tronçons sur ouvrage</td><td>Tabliers au-dessus du terrain et des voies</td></tr>
+<tr><th scope="row">Tranchées ouvertes</th><td>22 portions sur 2,15 km</td><td>Profils encaissés et rebords de soutènement</td></tr>
+<tr><th scope="row">Souterrains</th><td>30 portions et 56 entrées</td><td>28 tubes et leurs entrées distinctes</td></tr>
+<tr><th scope="row">Bretelles</th><td>488 portions sur 66,69 km</td><td>Largeurs et marquages propres aux raccords</td></tr>
+<tr><th scope="row">Autoroutes</th><td>232 portions sur 96,52 km</td><td>A11, A87 et A85, hors bretelles</td></tr>
+</tbody></table></div>
+<h3>Comment lire les chiffres</h3><p>Chaque chaussée est comptée dans son sens de circulation si elle possède son propre tracé. Plusieurs tronçons peuvent appartenir à un même pont ou à une même bretelle. Les 184 plateformes communes et les 11 murs sont inventoriés à part. Les 7 482 lignes du CSV regroupent ces trois catégories.</p>
+<h3>Comment accéder aux ouvrages</h3><p>Ouvrez Ouvrages sur la carte ou Couches puis Ponts et voirie. Choisissez l’une des 16 vues, puis faites pivoter la scène. Les vues souterraines activent la coupe. Le bouton Coupe active permet de rouvrir le menu pour revenir à la surface.</p>
+<aside><strong>Conseil de lecture</strong><p>En plan léger, le fond initial reste disponible. L’ouverture d’une vue d’ouvrage charge les données détaillées et rétablit le relief à son échelle réelle. Les libellés, les bâtiments et les arbres restent réglables dans Couches.</p></aside>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/">Accéder à la carte</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/ouvrages.md">Consulter les méthodes et les sources</a>
+</section>
+<section id="p3" class="page">
+<p class="meta">02   /   La Maine</p><h2>La D 323 au pied du château</h2>
+<p class="lead">Le quai de Ligny est un bon point de comparaison. Au sud du pont de Verdun, les voies longent la rivière puis s’enfoncent sous les espaces publics.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Le tracé clair du quai se distingue peu de ses abords." src="data/vues/v5-before-berges.webp">
+<figcaption>V4   /   Le quai et son tracé uniforme</figcaption></figure><figure>
+<img loading="lazy" alt="La chaussée plus sombre laisse apparaître les lignes de rive et les deux sens." src="data/vues/v5-after-berges.webp">
+<figcaption>V5   /   Les deux sens et leurs marquages</figcaption></figure></div>
+<img loading="lazy" alt="Au quai de Ligny, deux ouvertures distinctes sous un parvis relient les chaussées aux tubes." src="data/vues/v5-after-ligny.webp">
+<p class="small">V5   /   Tête sud du passage couvert, côté château. La surface du quai reste visible au-dessus.</p>
+<h3>Des raccords aux deux extrémités</h3><p>Entre Ligny et René-Bazin, quatre morceaux de voie forment deux tubes continus d’environ 239 m et 235 m. Seules les extrémités exposées portent un cadre. Les raccords intérieurs ne créent plus de faux portails.</p>
+<h3>Le long de l’eau</h3><p>Le traitement suit onze murs cartographiés près de la D 323 et de la Maine. Leur hauteur dépend du relief de part et d’autre. La couleur et le couronnement en pierre claire sont illustratifs.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=berges">Voir les berges</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=ligny">Voir l’entrée de Ligny</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=maine">Passer en coupe</a>
+</section>
+<section id="p4" class="page">
+<p class="meta">03   /   Franchissements</p><h2>Des tabliers au-dessus de la Maine</h2>
+<p class="lead">Le relief seul confond parfois le niveau du pont et celui de l’eau. La carte calcule désormais séparément le terrain, la plateforme porteuse et les voies qui l’empruntent.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Le pont blanc traverse la surface de l’eau." src="data/vues/v5-before-verdun.webp">
+<figcaption>V4   /   Pont de Verdun sur le fond de plan</figcaption></figure><figure>
+<img loading="lazy" alt="Les piles, le parapet et la chaussée se lisent séparément." src="data/vues/v5-after-verdun.webp">
+<figcaption>V5   /   Sept piles et huit ouvertures</figcaption></figure></div>
+<img loading="lazy" alt="Vue de profil sur le grand arc du pont Confluences et les suspentes qui rejoignent le tablier." src="data/vues/v5-extra-arche.webp">
+<p class="small">Pont Confluences   /   L’arc mesuré occupe environ 108 m sur un axe de plateforme de 294 m.</p>
+<h3>Un arc reconstruit en 55 sections</h3><p>La ligne supérieure provient de 3 431 retours LiDAR. Son sommet atteint 40,85 m NGF, environ 15,5 m au-dessus des rails. Le modèle simplifie son épaisseur et l’espacement des suspentes. Les rames échantillonnent la hauteur de la voie à chaque articulation.</p>
+<h3>Sous les ponts</h3><p>Dans le centre, le rendu illustré ramène localement l’eau au niveau voisin de la Maine lorsque le terrain suit le tablier. Cette correction graphique reste indépendante du niveau d’eau observé par Hub’Eau.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=verdun">Voir Verdun</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=confluences">Voir Confluences</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=arts">Voir Arts et Métiers</a>
+</section>
+<section id="p5" class="page">
+<p class="meta">04   /   Structures</p><h2>Un dessin adapté à chaque pont</h2>
+<p class="lead">Les tracés de ponts comprennent 768 portions de voirie, chemins et pistes, 75 portions ferroviaires et 6 de tramway. La longueur cumulée de ces axes atteint 28,36 km.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Pont suspendu sur la Maine, deux portiques et deux câbles principaux." src="data/vues/v5-after-suspendu.webp">
+<figcaption>Bouchemaine   /   Portiques et câbles</figcaption></figure><figure>
+<img loading="lazy" alt="Série de piles en maçonnerie et d’arches sur la Loire." src="data/vues/v5-extra-arb.webp">
+<figcaption>Dumnacus   /   Voûtes de maçonnerie</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Plateforme"><table><thead><tr><th scope="col">Plateforme</th><th scope="col">Longueur</th><th scope="col">Largeur¹</th><th scope="col">Appuis intermédiaires</th></tr></thead><tbody>
+<tr><th scope="row">Verdun à Angers</th><td>114,2 m</td><td>11,4 m</td><td>7 cartographiés</td></tr>
+<tr><th scope="row">Basse-Chaîne</th><td>168,3 m</td><td>16,9 m</td><td>2 cartographiés</td></tr>
+<tr><th scope="row">Haute-Chaîne</th><td>110,3 m</td><td>15,5 m</td><td>2 cartographiés</td></tr>
+<tr><th scope="row">Arts et Métiers</th><td>133,7 m</td><td>14,8 m</td><td>Non déterminés</td></tr>
+<tr><th scope="row">Confluences</th><td>294,4 m</td><td>20,4 m</td><td>4 déduits du LiDAR</td></tr>
+<tr><th scope="row">Bouchemaine</th><td>192,0 m</td><td>8,3 m</td><td>2 interprétés sur orthophoto</td></tr>
+<tr><th scope="row">Dumnacus</th><td>297,5 m</td><td>11,4 m</td><td>10 cartographiés</td></tr>
+</tbody></table></div>
+<p class="small">¹ Largeur médiane de la plateforme reconstruite, trottoirs et espaces partagés compris.</p>
+<h3>Ce que l’on sait des appuis</h3><p>Sur 18 plateformes, 79 positions intermédiaires ont été placées. OpenStreetMap en fournit 24. Les autres viennent des photos aériennes (15), du LiDAR (4), d’une interprétation mixte (5) ou d’une répartition estimée (31). L’absence de pile visible peut traduire un manque de données.</p>
+<h3>Les détails restent schématiques</h3><p>À Bouchemaine, un premier portique d’environ 15 m guide la symétrie du câble et du second portique. Les montants des ponts à treillis et les voûtes des ponts de pierre sont des formes simplifiées.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=suspendu">Voir Bouchemaine</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=dumnacus">Voir Dumnacus</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=viaduc">Voir le viaduc de l’A11</a>
+</section>
+<section id="p6" class="page">
+<p class="meta">05   /   Tranchée couverte</p><h2>L’A11 sous Angers et Avrillé</h2>
+<p class="lead">Les deux chaussées de L’Océane suivent des axes distincts. Leur partie couverte mesure environ 1 684 m et 1 674 m. À l’ouest, le décalage entre les portails est conservé.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Deux tubes côte à côte à l’est de la tranchée couverte." src="data/vues/v5-after-tunnel.webp">
+<figcaption>Tête est   /   Portails voisins</figcaption></figure><figure>
+<img loading="lazy" alt="Décalage des deux entrées à l’ouest." src="data/vues/v5-after-ouest.webp">
+<figcaption>Tête ouest   /   Portails décalés</figcaption></figure></div>
+<svg role="img" aria-label="Profil de la couverture d’Angers–Avrillé. De l’est vers l’ouest, la chaussée descend de 45,49 m à 28,79 m sous le terrain." viewBox="0 0 530 165"><text x="0" y="118.80555555555554" font-size="12">25 m</text><path d="M37 114.80555555555554H510" stroke="#d2e3df"/><text x="0" y="86.86111111111109" font-size="12">35 m</text><path d="M37 82.86111111111109H510" stroke="#d2e3df"/><text x="0" y="54.916666666666686" font-size="12">45 m</text><path d="M37 50.916666666666686H510" stroke="#d2e3df"/><text x="0" y="22.97222222222223" font-size="12">55 m</text><path d="M37 18.97222222222223H510" stroke="#d2e3df"/><polyline points="39.0,36.9 40.6,25.9 42.2,25.0 43.8,24.9 45.4,24.7 47.0,24.8 48.7,25.0 50.3,24.7 51.9,24.7 53.5,24.4 55.1,24.6 56.7,25.3 58.3,25.4 59.9,25.1 61.5,24.9 63.1,24.7 64.8,24.4 66.4,24.1 68.0,24.1 69.6,24.1 71.2,24.0 72.8,24.1 74.4,24.1 76.0,24.1 77.6,24.2 79.2,24.3 80.9,24.4 82.5,24.4 84.1,24.4 85.7,24.4 87.3,24.4 88.9,24.6 90.5,24.7 92.1,24.7 93.7,24.5 95.3,24.2 96.9,24.1 98.6,24.1 100.2,24.2 101.8,24.7 103.4,24.1 105.0,24.5 106.6,24.7 108.2,24.6 109.9,24.4 111.5,24.3 113.1,24.2 114.7,24.1 116.3,23.5 117.9,21.7 119.5,19.8 121.2,19.3 122.8,19.8 124.4,21.1 126.0,22.4 127.6,23.1 129.2,23.6 130.8,23.5 132.5,23.9 134.1,24.1 135.7,24.3 137.3,24.8 138.9,25.1 140.5,25.0 142.1,25.3 143.7,24.9 145.4,23.9 147.0,23.4 148.6,24.5 150.3,22.8 151.9,20.2 153.6,18.1 155.2,18.1 156.8,18.6 158.5,19.1 160.1,19.6 161.8,20.1 163.4,20.7 165.1,21.4 166.7,21.8 168.4,22.8 170.0,23.8 171.7,24.5 173.3,25.5 174.9,26.1 176.6,26.4 178.2,26.7 179.9,26.6 181.5,26.6 183.2,26.9 184.8,26.7 186.5,26.6 188.1,27.0 189.8,27.7 191.4,28.4 193.0,28.5 194.7,27.9 196.3,27.1 198.0,27.2 199.6,27.1 201.2,26.7 202.9,26.1 204.5,25.4 206.1,24.4 207.8,23.6 209.4,23.1 211.0,23.2 212.6,23.6 214.3,24.3 215.9,25.0 217.5,25.8 219.1,26.5 220.8,27.0 222.4,27.5 224.0,27.8 225.6,28.1 227.3,28.2 228.9,28.2 230.5,28.3 232.1,28.5 233.8,28.6 235.4,28.6 237.0,28.6 238.6,28.6 240.3,28.6 241.9,28.7 243.5,29.2 245.1,29.3 246.7,29.2 248.3,29.4 249.9,29.8 251.5,29.8 253.1,30.1 254.7,30.2 256.3,30.3 257.9,30.2 259.5,30.6 261.1,31.4 262.7,32.9 264.3,33.7 265.9,33.7 267.5,33.3 269.1,32.6 270.7,32.4 272.3,32.6 273.9,33.0 275.5,33.3 277.1,33.3 278.7,33.4 280.3,33.8 281.9,34.3 283.5,34.7 285.0,35.0 286.4,35.4 287.8,35.7 289.2,36.1 290.6,36.3 292.0,36.5 293.6,36.7 295.1,36.9 296.7,36.9 298.3,36.9 299.9,36.7 301.4,36.7 303.0,36.4 304.6,36.0 306.2,34.7 307.7,34.1 309.3,34.6 310.9,34.6 312.4,34.4 314.0,34.1 315.5,34.0 317.1,34.1 318.6,34.5 320.0,34.4 321.4,34.8 322.8,34.9 324.2,35.2 325.6,35.5 327.0,35.8 328.6,35.9 330.1,35.5 331.7,34.9 333.3,35.3 334.9,37.2 336.5,39.3 338.0,40.2 339.6,41.2 341.2,41.8 342.8,42.3 344.3,43.0 345.9,43.5 347.5,44.0 349.1,44.3 350.7,44.9 352.2,45.4 353.8,46.0 355.4,46.3 356.9,46.8 358.5,47.3 360.1,47.4 361.6,47.7 363.2,48.0 364.7,48.4 366.3,48.7 367.9,49.0 369.4,49.1 371.0,49.5 372.5,49.9 374.1,50.2 375.7,50.3 377.2,51.0 378.8,51.7 380.3,52.2 381.9,52.4 383.4,52.9 384.9,53.3 386.4,53.5 387.9,52.6 389.4,53.1 390.9,53.8 392.4,54.2 393.9,54.6 395.4,55.3 396.9,55.6 398.4,55.6 399.9,55.5 401.4,55.2 402.9,54.8 404.3,54.5 405.8,54.1 407.3,54.1 408.8,54.1 410.3,54.1 411.9,54.5 413.4,55.0 415.0,55.8 416.6,56.5 418.1,57.0 419.7,57.7 421.2,58.2 422.8,58.9 424.3,59.7 425.8,60.6 427.4,61.5 428.9,62.0 430.4,62.3 431.9,62.5 433.4,62.9 435.0,63.3 436.7,63.5 438.3,63.9 439.9,64.4 441.5,64.8 443.1,65.0 444.7,65.0 446.3,65.1 447.9,65.3 449.5,65.6 451.1,65.8 452.7,66.3 454.4,66.7 456.0,67.2 457.6,67.6 459.2,68.1 460.8,68.4 462.4,68.7 464.1,69.1 465.7,69.4 467.3,69.8 468.9,69.8 470.5,70.2 472.1,70.4 473.7,70.6 475.3,70.7 476.9,70.9 478.5,71.0 480.1,71.1 481.7,71.4 483.3,71.4 484.9,71.9 486.5,72.8 488.2,73.8 489.8,74.4 491.4,74.6 493.1,74.4 494.7,76.1 496.4,78.5 498.0,80.4 499.6,83.1 501.3,94.3" stroke="#00685d" stroke-width="2" fill="none"/><polyline points="39.0,49.4 40.6,49.6 42.2,49.9 43.8,50.1 45.4,50.4 47.0,50.7 48.7,51.0 50.3,51.2 51.9,51.5 53.5,51.8 55.1,52.1 56.7,52.4 58.3,52.6 59.9,52.9 61.5,53.2 63.1,53.5 64.8,53.7 66.4,54.0 68.0,54.3 69.6,54.6 71.2,54.8 72.8,55.1 74.4,55.4 76.0,55.7 77.6,56.0 79.2,56.2 80.9,56.5 82.5,56.8 84.1,57.1 85.7,57.3 87.3,57.6 88.9,57.9 90.5,58.2 92.1,58.5 93.7,58.7 95.3,59.0 96.9,59.3 98.6,59.6 100.2,59.8 101.8,60.1 103.4,60.4 105.0,60.7 106.6,60.9 108.2,61.2 109.9,61.5 111.5,61.8 113.1,62.1 114.7,62.4 116.3,62.6 117.9,62.9 119.5,63.2 121.2,63.4 122.8,63.7 124.4,64.0 126.0,64.3 127.6,64.6 129.2,64.8 130.8,65.1 132.5,65.4 134.1,65.7 135.7,66.0 137.3,66.2 138.9,66.5 140.5,66.8 142.1,67.1 143.7,67.3 145.4,67.6 147.0,67.9 148.6,68.2 150.3,68.5 151.9,68.7 153.6,69.0 155.2,69.3 156.8,69.6 158.5,69.9 160.1,70.1 161.8,70.3 163.4,70.5 165.1,70.7 166.7,70.9 168.4,71.1 170.0,71.3 171.7,71.5 173.3,71.7 174.9,71.9 176.6,72.1 178.2,72.3 179.9,72.5 181.5,72.7 183.2,72.9 184.8,73.1 186.5,73.3 188.1,73.5 189.8,73.7 191.4,73.9 193.0,74.0 194.7,74.2 196.3,74.5 198.0,74.7 199.6,74.8 201.2,75.0 202.9,75.2 204.5,75.4 206.1,75.6 207.8,75.8 209.4,76.0 211.0,76.2 212.6,76.3 214.3,76.5 215.9,76.7 217.5,76.9 219.1,77.0 220.8,77.2 222.4,77.4 224.0,77.5 225.6,77.7 227.3,77.9 228.9,78.0 230.5,78.2 232.1,78.4 233.8,78.6 235.4,78.7 237.0,78.9 238.6,79.1 240.3,79.3 241.9,79.4 243.5,79.6 245.1,79.8 246.7,80.0 248.3,80.1 249.9,80.3 251.5,80.4 253.1,80.6 254.7,80.7 256.3,80.9 257.9,81.0 259.5,81.2 261.1,81.4 262.7,81.5 264.3,81.6 265.9,81.8 267.5,82.0 269.1,82.1 270.7,82.3 272.3,82.4 273.9,82.6 275.5,82.7 277.1,82.9 278.7,83.0 280.3,83.2 281.9,83.3 283.5,83.5 285.0,83.6 286.4,83.7 287.8,83.9 289.2,84.0 290.6,84.1 292.0,84.2 293.6,84.4 295.1,84.5 296.7,84.7 298.3,84.9 299.9,85.0 301.4,85.2 303.0,85.4 304.6,85.5 306.2,85.7 307.7,85.9 309.3,86.1 310.9,86.2 312.4,86.3 314.0,86.4 315.5,86.5 317.1,86.6 318.6,86.8 320.0,86.9 321.4,87.0 322.8,87.1 324.2,87.2 325.6,87.3 327.0,87.4 328.6,87.6 330.1,87.7 331.7,87.8 333.3,88.0 334.9,88.1 336.5,88.3 338.0,88.4 339.6,88.5 341.2,88.6 342.8,88.8 344.3,88.9 345.9,89.1 347.5,89.2 349.1,89.3 350.7,89.5 352.2,89.6 353.8,89.8 355.4,89.9 356.9,90.0 358.5,90.2 360.1,90.3 361.6,90.5 363.2,90.6 364.7,90.8 366.3,90.9 367.9,91.1 369.4,91.2 371.0,91.4 372.5,91.5 374.1,91.6 375.7,91.8 377.2,91.9 378.8,92.0 380.3,92.2 381.9,92.3 383.4,92.4 384.9,92.5 386.4,92.6 387.9,92.8 389.4,92.9 390.9,93.0 392.4,93.1 393.9,93.2 395.4,93.4 396.9,93.5 398.4,93.6 399.9,93.7 401.4,93.9 402.9,93.9 404.3,94.1 405.8,94.2 407.3,94.3 408.8,94.4 410.3,94.6 411.9,94.7 413.4,94.8 415.0,94.9 416.6,95.1 418.1,95.2 419.7,95.3 421.2,95.4 422.8,95.6 424.3,95.7 425.8,95.8 427.4,96.0 428.9,96.1 430.4,96.2 431.9,96.3 433.4,96.5 435.0,96.6 436.7,96.8 438.3,96.9 439.9,97.0 441.5,97.1 443.1,97.3 444.7,97.4 446.3,97.6 447.9,97.7 449.5,97.8 451.1,98.0 452.7,98.1 454.4,98.3 456.0,98.4 457.6,98.5 459.2,98.7 460.8,98.8 462.4,99.0 464.1,99.1 465.7,99.2 467.3,99.4 468.9,99.5 470.5,99.7 472.1,99.8 473.7,100.0 475.3,100.1 476.9,100.3 478.5,100.5 480.1,100.7 481.7,100.8 483.3,101.0 484.9,101.2 486.5,101.4 488.2,101.5 489.8,101.7 491.4,101.8 493.1,102.0 494.7,102.1 496.4,102.3 498.0,102.4 499.6,102.6 501.3,102.7" stroke="#c45d25" stroke-width="2" fill="none"/><text x="36" y="146" font-size="12">Est · 0 m</text><text x="412" y="146" font-size="12">Ouest · 1 684 m</text></svg><p>Le vert indique le terrain et l’ocre la chaussée. Les altitudes sont en mètres NGF.</p>
+<p class="small">Distance depuis l’entrée est. Échelle verticale amplifiée. Source du sol, MNT LiDAR HD de l’IGN.</p>
+<h3>Lecture de la coupe</h3><p>Le profil de chaussée passe de 45,49 m à 28,79 m NGF d’est en ouest. L’écart vertical avec le terrain atteint environ 16,6 m. Cette différence inclut l’espace du tunnel et la structure. Elle ne donne ni l’épaisseur de la dalle ni le gabarit disponible.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=tunnel">Voir la tête est</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=ouest">Voir la tête ouest</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=coupe">Ouvrir la coupe</a>
+</section>
+<section id="p7" class="page">
+<p class="meta">06   /   Trémies et tunnels</p><h2>Ce qui se passe sous le carrefour</h2>
+<p class="lead">La vue de surface montre les accès et les murs. La coupe retire visuellement la couverture dans l’axe des tubes, avec une bordure orange pour en signaler l’emprise.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Ancienne représentation peu différenciée des voies au débouché du pont." src="data/vues/v5-before-basse.webp">
+<figcaption>V4   /   À la Basse-Chaîne</figcaption></figure><figure>
+<img loading="lazy" alt="Les portails de la D 323 apparaissent sous la traversée du boulevard de Gaulle." src="data/vues/v5-after-basse.webp">
+<figcaption>V5   /   Les deux niveaux du carrefour</figcaption></figure></div>
+<img loading="lazy" alt="Les deux chaussées souterraines sont visibles dans la coupe de la D 323 au quai René-Bazin." src="data/vues/v5-after-couverte.webp">
+<p class="small">Coupe pédagogique   /   La chaussée reste à sa cote modélisée. Les espaces publics sont ouverts pour la vue.</p>
+<h3>Des pentes raccordées au terrain</h3><p>Les 73 portions de rampes vers les passages inférieurs suivent les axes de voirie. Les ouvertures comportent des piédroits, un linteau, des rives et un fond sombre. Les éléments architecturaux sont stylisés. Quatre petites couvertures de surface, dont deux au péage, restent des auvents.</p>
+<h3>Le tracé dans le plan 2D</h3><p>En plan, les passages souterrains sont en pointillés. En activant la coupe, on voit le tracé continu. Les profondeurs et le franchissement des voies supérieures sont plus faciles à examiner en 3D.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=basse">Voir la Basse-Chaîne</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=rocade">Voir Estienne d’Orves</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=maine">Explorer les tubes</a>
+</section>
+<section id="p8" class="page">
+<p class="meta">07   /   Autoroutes</p><h2>Lire les échangeurs voie par voie</h2>
+<p class="lead">Les bretelles et les chaussées principales conservent leurs axes distincts. La carte adapte le tracé des rives, les séparateurs et le marquage discontinu au niveau de zoom.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Les bretelles ont des largeurs uniformes et les abords sont peu différenciés." src="data/vues/v5-before-echangeur.webp">
+<figcaption>V4   /   Jonction A11 et A87</figcaption></figure><figure>
+<img loading="lazy" alt="Les boucles de la jonction se détachent sur le fond vert et les tabliers passent au-dessus." src="data/vues/v5-after-echangeur.webp">
+<figcaption>V5   /   Bretelles et abords végétalisés</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Autoroute"><table><thead><tr><th scope="col">Autoroute</th><th scope="col">Sections¹</th><th scope="col">Axes principaux</th><th scope="col">Bretelles rattachées²</th></tr></thead><tbody>
+<tr><th scope="row">A11</th><td>127</td><td>62,073 km</td><td>87 portions · 15,119 km</td></tr>
+<tr><th scope="row">A87</th><td>102</td><td>29,443 km</td><td>100 portions · 15,151 km</td></tr>
+<tr><th scope="row">A85</th><td>3</td><td>5,000 km</td><td>Aucune dans le périmètre</td></tr>
+<tr><th scope="row">A11 et A87</th><td>—</td><td>—</td><td>43 portions partagées · 5,662 km</td></tr>
+</tbody></table></div>
+<p class="small">¹ Hors bretelles, chaque axe séparé compte. Les longueurs affichées sont arrondies indépendamment.</p>
+<p class="small">² Rattachement selon la connexion au réseau autoroutier. Les 43 portions partagées sont comptées une fois.</p>
+<h3>230 portions de bretelles autoroutières</h3><p>Elles totalisent 35,93 km sur les 66,69 km de bretelles, toutes classes de routes confondues. Les largeurs indiquées par OpenStreetMap sont utilisées en priorité. Quand elles manquent, le nombre de voies ou la catégorie routière donne une approximation.</p>
+<h3>Des accotements replacés dans leur paysage</h3><p>La classification de trois extraits de la BD ORTHO de l’IGN ajoute 522 zones de végétation probable, soit 148,28 ha. Les trois secteurs sont la couverture d’Angers–Avrillé, Troussebouc et la jonction de l’A11 avec l’A87.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=echangeur">Voir la jonction A11 et A87</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?ouvrage=troussebouc">Voir Troussebouc</a>
+</section>
+<section id="p9" class="page">
+<p class="meta">08   /   Altimétrie</p><h2>Vérifier les voies qui se croisent</h2>
+<p class="lead">Une route passant sous un pont peut être classée au niveau du sol dans la carte de départ. Le modèle de terrain reprend parfois le dessus du pont. Un contrôle spécifique recherche ces incohérences.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Passage de la route sous le faisceau ferroviaire du Pont Noir." src="data/vues/v5-after-noir.webp">
+<figcaption>Pont Noir   /   Sous les voies ferrées</figcaption></figure><figure>
+<img loading="lazy" alt="Les chaussées de la rue de la Foucaudière passent sous les tabliers de l’A87." src="data/vues/v5-after-foucaudiere.webp">
+<figcaption>Rue de la Foucaudière   /   Sous l’A87</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Contrôle géométrique"><table><thead><tr><th scope="col">Contrôle géométrique</th><th scope="col">Résultat</th><th scope="col">Interprétation</th></tr></thead><tbody>
+<tr><th scope="row">Raccords aux ponts</th><td>624 nœuds</td><td>Hauteurs reprises des tabliers</td></tr>
+<tr><th scope="row">Jonctions du premier calcul</th><td>5 305</td><td>Aucun saut supérieur à 2 cm</td></tr>
+<tr><th scope="row">Croisements des tunnels</th><td>43</td><td>Écart minimal du modèle de 4,90 m</td></tr>
+<tr><th scope="row">Ponts sur routes¹</th><td>425</td><td>114 écarts sous 4 m avant reprise</td></tr>
+<tr><th scope="row">Après reprise des voies basses</th><td>425</td><td>3 écarts sous 4 m, sur une même rue</td></tr>
+</tbody></table></div>
+<p class="small">¹ Intersections intérieures de ponts avec des voies de classe 3 ou plus. Les extrémités proches sont exclues.</p>
+<h3>Les reprises ciblées</h3><p>Pour 51 axes de voie basse, l’équipe a ajouté ou repris 163 profils en tenant compte des branches de raccordement. Les 210 jonctions du complément respectent la tolérance de 2 cm. Au Pont Noir, le plus petit écart est désormais de 5,84 m sous les voies ferrées.</p>
+<aside><strong>Ne pas utiliser ces valeurs comme hauteur libre</strong><p>Rue de la Foucaudière, trois passages ont un écart de 3,32 à 3,33 m entre niveaux de circulation. La limite signalée est de 2,60 m. La structure du tablier occupe une partie de cet écart. Seuls les panneaux et les données du gestionnaire font foi pour un trajet.</p></aside>
+</section>
+<section id="p10" class="page">
+<p class="meta">09   /   Territoire</p><h2>Les 29 communes dans le modèle</h2>
+<p class="lead">Le tableau compte les portions qui traversent chaque commune. Une portion à cheval sur deux communes figure dans les deux lignes. Les colonnes de droite sont des sous-ensembles des axes.</p>
+<div class="table" tabindex="0" role="region" aria-label="Commune"><table><thead><tr><th scope="col">Commune</th><th scope="col">Axes</th><th scope="col">Sur pont</th><th scope="col">En tunnel</th><th scope="col">Bretelles</th></tr></thead><tbody>
+<tr><th scope="row">Angers</th><td>2 375</td><td>408</td><td>17</td><td>161</td></tr>
+<tr><th scope="row">Avrillé</th><td>451</td><td>23</td><td>3</td><td>25</td></tr>
+<tr><th scope="row">Beaucouzé</th><td>397</td><td>42</td><td>2</td><td>60</td></tr>
+<tr><th scope="row">Bouchemaine</th><td>162</td><td>23</td><td>1</td><td>3</td></tr>
+<tr><th scope="row">Briollay</th><td>99</td><td>10</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Béhuard</th><td>10</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Cantenay-Épinard</th><td>72</td><td>9</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Feneu</th><td>80</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Le Plessis-Grammoire</th><td>65</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Les Ponts-de-Cé</th><td>444</td><td>42</td><td>0</td><td>16</td></tr>
+<tr><th scope="row">Loire-Authion</th><td>443</td><td>36</td><td>0</td><td>6</td></tr>
+<tr><th scope="row">Longuenée-en-Anjou</th><td>268</td><td>26</td><td>0</td><td>5</td></tr>
+<tr><th scope="row">Montreuil-Juigné</th><td>198</td><td>7</td><td>0</td><td>3</td></tr>
+<tr><th scope="row">Mûrs-Erigné</th><td>186</td><td>23</td><td>0</td><td>15</td></tr>
+<tr><th scope="row">Rives-du-Loir-en-Anjou</th><td>166</td><td>15</td><td>0</td><td>9</td></tr>
+<tr><th scope="row">Saint-Barthélemy-d&#x27;Anjou</th><td>433</td><td>53</td><td>5</td><td>59</td></tr>
+<tr><th scope="row">Saint-Clément-de-la-Place</th><td>93</td><td>5</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Saint-Lambert-la-Potherie</th><td>105</td><td>5</td><td>0</td><td>8</td></tr>
+<tr><th scope="row">Saint-Léger-de-Linières</th><td>285</td><td>11</td><td>0</td><td>43</td></tr>
+<tr><th scope="row">Saint-Martin-du-Fouilloux</th><td>60</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Sainte-Gemmes-sur-Loire</th><td>130</td><td>10</td><td>3</td><td>1</td></tr>
+<tr><th scope="row">Sarrigné</th><td>16</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Savennières</th><td>85</td><td>19</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">Soulaines-sur-Aubance</th><td>61</td><td>6</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Soulaire-et-Bourg</th><td>35</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Trélazé</th><td>294</td><td>30</td><td>0</td><td>16</td></tr>
+<tr><th scope="row">Verrières-en-Anjou</th><td>314</td><td>27</td><td>1</td><td>24</td></tr>
+<tr><th scope="row">Écouflant</th><td>235</td><td>35</td><td>0</td><td>46</td></tr>
+<tr><th scope="row">Écuillé</th><td>37</td><td>10</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p class="small">La sélection couvre 29 communes. Aucun axe sur pont n’a été retenu au Plessis-Grammoire.</p>
+<p class="small">Un zéro décrit la sélection cartographique. Il ne prouve pas l’absence physique d’un ouvrage.</p>
+</section>
+<section id="p11" class="page">
+<p class="meta">10   /   Sources et qualité</p><h2>Mesures, calculs et estimations</h2>
+<p class="lead">Les profils associent des données hétérogènes. Une position de pile renseignée et une position estimée sont distinguées dans l’inventaire, même lorsque le dessin est similaire.</p>
+<div class="table" tabindex="0" role="region" aria-label="Élément"><table><thead><tr><th scope="col">Élément</th><th scope="col">Donnée privilégiée</th><th scope="col">Complément du modèle</th></tr></thead><tbody>
+<tr><th scope="row">Tracé des voies</th><td>Géométries OpenStreetMap</td><td>Découpe aux limites des communes</td></tr>
+<tr><th scope="row">Largeur de chaussée</th><td>642 portions renseignées¹</td><td>Nombre de voies ou catégorie</td></tr>
+<tr><th scope="row">Profils de tunnel</th><td>27 sur 30 reliés à la BD TOPO</td><td>3 estimés par relief et raccords</td></tr>
+<tr><th scope="row">Tabliers</th><td>LiDAR HD, MNS et BD TOPO</td><td>Interpolation et lissage des profils</td></tr>
+<tr><th scope="row">Support des ponts</th><td>OSM, orthophoto, LiDAR</td><td>31 stations estimées sur 79</td></tr>
+<tr><th scope="row">Végétation</th><td>BD ORTHO sur trois secteurs</td><td>Classification chromatique</td></tr>
+</tbody></table></div>
+<p class="small">¹ Sur 6 794 portions de la sélection routière initiale. Une autre porte une largeur explicitement estimée.</p>
+<h3>Interpréter les mesures de hauteur</h3><p>Le modèle numérique de terrain (MNT) donne le sol. Le modèle numérique de surface (MNS) inclut les objets au-dessus du sol. Le LiDAR classé « pont » aide à retrouver un tablier, mais un survol ne mesure pas directement l’intérieur des tubes.</p>
+<h3>Cohérence interne des tabliers</h3><p>Sur 11 447 positions comparées au MNS ayant servi au calcul, 89,12 % des écarts sont inférieurs à 70 cm. Cette proportion atteint 98,58 % sur les routes de classe 3 à 8 et 74,86 % sur les voies plus petites. La végétation et les parapets compliquent particulièrement la lecture des passerelles.</p>
+<h3>Deux séries d’ajustements</h3><p>Rue de Villechien et sur la D 106, deux profils souterrains ont été abaissés de 1,13 m et 1,52 m dans le modèle. Pour les ponts sur voies basses, 17 croisements ont nécessité une contrainte complémentaire. Les raccords et le gabarit visé guident ces adaptations.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/ouvrages.md">Lire les méthodes détaillées</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/ouvrages.csv">Consulter le fichier CSV</a>
+</section>
+<section id="p12" class="page">
+<p class="meta">11   /   Validation</p><h2>Ce qui reste à vérifier</h2>
+<p class="lead">Les essais portent sur le code et sur les images produites par le moteur de la carte. Le niveau de détail vise l’exploration urbaine, sans valeur de plan d’exécution.</p>
+<h3>Essais de navigation et de rendu</h3><p>Les 16 vues ont été parcourues au format ordinateur et au format mobile dans un environnement de test local. Le menu, la coupe, le plan 2D, le retour à l’accueil et la présence des 82 lieux ont été contrôlés. Les images du rapport sont des rendus de la carte sans son interface. Les paires V4 et V5 utilisent les mêmes caméras.</p>
+<h3>Chargement et usage</h3><p>Le fichier géométrique compressé pèse environ 1,03 Mo. Le mode léger reporte son chargement. Un index de mailles de 750 m limite les objets envoyés au rendu. L’aperçu navigateur de Sites n’a pas pu démarrer. Les temps de chargement en réseau, l’ergonomie tactile et l’affichage sur appareils réels restent à vérifier.</p>
+<h3>Priorités de la prochaine vérification</h3><p>Relever les passages de faible hauteur et les pentes fortes avec les gestionnaires. Vérifier les appuis estimés du viaduc de la Maine et les tabliers masqués par les arbres. Compléter les voies de service et les petites traversées par des coupes techniques et des relevés au sol. Tester enfin les 16 cadrages sur téléphones de différentes tailles.</p>
+<h3>Sources et droits</h3>
+<p>© Contributeurs d’OpenStreetMap, extrait Geofabrik des Pays de la Loire du 25 décembre 2026, ODbL 1.0. IGN, BD TOPO, LiDAR HD et BD ORTHO, Licence Ouverte 2.0. Contours de l’API Découpage administratif. Les levés LiDAR datent de 2024 à début 2025. Les dates des photos aériennes varient selon le secteur.</p>
+<a href="https://www.openstreetmap.org/copyright" class="visit">Droits OpenStreetMap</a>
+<a href="https://geoservices.ign.fr/bdtopo" class="visit">BD TOPO</a>
+<a href="https://www.data.gouv.fr/datasets/lidar-hd/" class="visit">LiDAR HD</a>
+<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" class="visit">Licence Ouverte 2.0</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/">Ouvrir la carte</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/rapport-v5.html">Lire la version web</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/ouvrages.csv">Inventaire détaillé</a>
+</section></main></body></html>

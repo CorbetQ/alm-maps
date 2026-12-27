@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00685d"><title>Sols, voies et marquages · Angers Loire Métropole</title><link rel="icon" href="logo.svg"><style>
+@font-face{font-family:Atlas;src:url(fonts/sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#f1f5ef;color:#163738;font:1.04rem/1.57 Atlas,system-ui,sans-serif}
+main,nav{max-width:1020px;margin:auto}nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1rem 2rem;gap:.8rem}nav img{width:38px;vertical-align:middle;margin-right:.65rem}
+a{color:#006459;text-underline-offset:.25rem;font-weight:650}nav a{text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,[tabindex]:focus-visible{outline:3px solid #13453e;outline-offset:3px}
+nav a:last-child{padding:.69em 1.15em;background:#065f56;color:white;border-radius:12px}
+section{padding:clamp(24px,5vw,60px);background:white;border-bottom:1px solid #c8dcd3}
+section:first-child{border-radius:1rem 1rem 0 0}.meta{color:#00685d;text-transform:uppercase;letter-spacing:.11em;font-size:.81rem;font-weight:740}h1,h2,h3{line-height:1.13;letter-spacing:-.03em;text-wrap:balance;color:#12383a;margin:.8rem 0}h1{font-size:clamp(2rem,5.6vw,4.2rem)}h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{margin-top:1.8rem}
+p{margin:.5em 0;max-width:80ch}.lead{font-weight:550;color:#00665b;font-size:1.13rem}section img{width:100%;height:auto;display:block;margin:1.45rem 0 .45rem;border-radius:10px}.pair,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0 0 1rem}.small,figcaption{font-size:.92rem;color:#486363}.visit{display:inline-block;margin:1em 1.45em 0 0;padding:.3em 0}
+.table{overflow:auto;margin:1.75rem 0 1rem}table{width:100%;border-collapse:collapse;font-size:.96rem;text-align:left}th,td{padding:9px 12px;min-width:106px;vertical-align:top}thead{background:#12383a;color:white}tbody tr:nth-child(odd),aside,.stats div{background:#edf5ef}
+aside{padding:18px 22px;border-left:4px solid #00685d;margin:1.5rem 0}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:1.6rem 0}.stats div{padding:14px 20px;border-radius:12px}.stats b{font-size:1.8rem;color:#00685d;display:block}
+svg{margin:1.2rem 0;width:100%;display:block}
+@media(max-width:680px){nav{padding:.9rem 1.2rem}.pair,.stats{grid-template-columns:1fr;gap:.5rem}.stats b{font-size:1.4rem;display:inline;margin-right:.6em}.visit{display:block}.table{font-size:.9rem}}
+@media print{body{background:white;font-size:10pt}nav{display:none}section{break-before:page;padding:0}section:first-child{break-before:auto}section img{max-height:36vh;object-fit:contain}td,th{padding:3px}aside{break-inside:avoid}}
+.observation{display:grid;grid-template-columns:34% 1fr;gap:22px;border-bottom:1px solid #d6e5dc;padding:22px 0}.observation h3,.observation img{margin:0}.observation .visit{margin-top:.25em}@media(max-width:620px){.observation{display:block}.observation img{margin:1rem 0}}td{font-variant-numeric:tabular-nums}th[scope=row]{min-width:220px}td{min-width:74px}td:nth-child(6){min-width:138px}</style></head>
+<body><nav aria-label="Carte et documents"><a href="./"><img src="logo.svg" alt="">Angers Loire Métropole</a><a href="#p6">Les 29 communes</a><a href="data/sols/couverture.csv" download>Inventaire CSV</a><a href="rapport-v6.pdf" download>Télécharger le PDF</a></nav>
+<main><section id="p1" class="page">
+<p class="meta">Jumeau numérique · Version 6 · 27 décembre 2026</p><h1>Sols, voies et marquages</h1><p class="lead">Où les tracés reposent-ils sur une observation, et où la carte doit-elle encore estimer les formes au sol ?</p>
+<img loading="lazy" alt="Place Monprofit en 3D avec couloirs de bus et passages piétons." src="data/vues/v6-tour-m065.webp">
+<p class="small">Place Monprofit, Angers. Les bandes rouges repèrent les voies réservées du dessin illustré.</p>
+<div class="stats">
+<div><b>33 383</b>tronçons motorisés</div>
+<div><b>1 185 km</b>d’axes de trottoir</div>
+<div><b>19 356</b>bandes piétonnes retracées</div>
+</div>
+<h3>Ce que la carte permet de comparer</h3><p>Dans les 29 communes, le menu Sols et voies permet de passer du dessin aux traces de peinture isolées sur les photos aériennes, puis au cliché IGN. La précision varie selon la rue. Seule une partie du territoire a fait l’objet de cette analyse photographique.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m065">Explorer la place Monprofit</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m004">Comparer le carrefour Maine–Buffon</a>
+</section>
+<section id="p2" class="page">
+<p class="meta">01    /    Chaussées</p><h2>Largeurs et nombre de voies</h2>
+<p class="lead">Les axes proviennent d’OpenStreetMap et du référentiel commun d’Angers Loire Métropole et de l’IGN. Leur concordance dépend du découpage de chaque chaussée.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Sortie d’autoroute et zébras au sol." src="data/vues/v6-tour-m019.webp">
+<figcaption>A87 · Saint-Barthélemy-d’Anjou</figcaption></figure><figure>
+<img loading="lazy" alt="Files séparées sur l’autoroute." src="data/vues/v6-tour-m100.webp">
+<figcaption>A11 · secteur de Troussebouc</figcaption></figure></div>
+<h3>Rapprocher deux réseaux</h3><p>Sur 64 072 tronçons du référentiel public, la comparaison des positions et des directions a donné 21 371 correspondances côté OSM. La largeur a été complétée sur 14 764 portions et le nombre de voies sur 13 544. Les 128 ajouts du référentiel représentent 7,52 km sans tracé voisin identifié.</p>
+<div class="table" tabindex="0" role="region" aria-label="Information"><table><thead><tr><th scope="col">Information</th><th scope="col">Documentée</th><th scope="col">Estimée</th><th scope="col">Part documentée</th></tr></thead><tbody>
+<tr><th scope="row">Nombre de voies</th><td>19 349</td><td>14 034</td><td>58,0 %</td></tr>
+<tr><th scope="row">Largeur</th><td>16 309</td><td>17 074</td><td>48,9 %</td></tr>
+</tbody></table></div>
+<h3>Des sources qui divergent</h3><p>À 1 294 endroits, les deux sources indiquent des nombres de voies différents. Les valeurs explicites d’OSM sont conservées. Ces divergences demandent un contrôle local, surtout près des insertions. Une voie de service peut compter comme un tronçon.</p>
+<aside><strong>Lire le dessin</strong><p>Les doubles chaussées gardent leurs axes. Les flèches suivent les affectations de voies quand elles sont renseignées. Les couleurs vélo et bus sont symboliques. Sur les tabliers et dans les tunnels, les traits restent schématiques.</p></aside>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m019">Voir la jonction sur l’A87</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m100">Voir Troussebouc</a>
+</section>
+<section id="p3" class="page">
+<p class="meta">02    /    Marquages</p><h2>Du cliché à la bande peinte</h2>
+<p class="lead">Au croisement des rues du Maine et de Buffon, 22 bandes piétonnes ont été redessinées sur quatre branches. Les trois vues utilisent le même cadrage.</p>
+<img loading="lazy" alt="Dessin des quatre passages de Maine–Buffon avec les bandes reconstruites." src="data/vues/v6-update-m004.webp">
+<p class="small">Dessin · Les contours sont régularisés à partir de la lumière mesurée sur les clichés.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Pixels de peinture détectés sur le revêtement." src="data/vues/v6-update-m004-peinture.webp">
+<figcaption>Traces · détection avant régularisation</figcaption></figure><figure>
+<img loading="lazy" alt="Orthophotographie de la même intersection." src="data/vues/v6-update-m004-photo.webp">
+<figcaption>Photo IGN · projection sur les sols</figcaption></figure></div>
+<h3>Mesure et sélection</h3><p>363 fenêtres de 300 m de côté représentent 32,67 km² de scènes. Seules certaines surfaces routières y sont traitées. Le contraste local, la largeur et la répétition des traits ont permis de rapprocher 3 888 portions de traversée d’un marquage sur 13 700 portions cartographiées.</p>
+<h3>Ce que la photo ne tranche pas</h3><p>3 457 portions ont été vectorisées. Les 431 autres gardent les traces brutes. Peinture usée, ombres et véhicules peuvent interrompre des bandes. Le pas de 15 cm de la grille de lecture ne garantit pas la précision géographique.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m004">Ouvrir le dessin</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m004&amp;fond=peinture">Voir les traces</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=m004&amp;fond=photo">Voir la photo IGN</a>
+</section>
+<section id="p4" class="page">
+<p class="meta">03    /    Places</p><h2>Distinguer les places et leurs matériaux</h2>
+<p class="lead">460 emprises de circulation piétonne couvrent ensemble 33,81 hectares. Une place peut regrouper plusieurs polygones. Les bassins et parterres peuvent recouvrir une partie de cette surface.</p>
+<img loading="lazy" alt="Place du Ralliement en perspective, voies du tramway, bassins et arbres." src="data/vues/v6-tour-ralliement.webp">
+<p class="small">Ralliement · Le revêtement, les bassins et les rails restent visibles entre les bâtiments.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Étendue pavée de la place du Pilori." src="data/vues/v6-tour-pilori.webp">
+<figcaption>Place du Pilori</figcaption></figure><figure>
+<img loading="lazy" alt="Terrasses de la place Kennedy et socle du roi René." src="data/vues/v6-tour-kennedy.webp">
+<figcaption>Place du Président-Kennedy</figcaption></figure></div>
+<h3>Trois origines pour les contours</h3><p>243 polygones sont renseignés dans OSM. 45 ont été dessinés sur des vues aériennes IGN. Les 172 autres correspondent aux espaces déduits après retrait du bâti, de la chaussée et d’autres occupations connues à l’intérieur des contours de places.</p>
+<h3>Les chantiers changent la lecture des photos</h3><p>À Kennedy, un plan municipal plus récent complète une vue aérienne de chantier. Pour 278 emprises, le matériau reste indéterminé. Les tons et les motifs du dessin sont indicatifs.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=ralliement">Ralliement</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=pilori">Pilori</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=kennedy">Kennedy</a>
+</section>
+<section id="p5" class="page">
+<p class="meta">04    /    Cheminements</p><h2>Bordures, îlots et stationnement</h2>
+<p class="lead">Les traversées et les cheminements sont séparés du réseau routier pour suivre les trottoirs de chaque côté et représenter les aménagements connus aux extrémités.</p>
+<div class="pair"><figure>
+<img loading="lazy" alt="Chaussées, couloir réservé et traversées près du tramway." src="data/vues/v6-tour-mairie.webp">
+<figcaption>Rue du Mail · passage près de la mairie</figcaption></figure><figure>
+<img loading="lazy" alt="Détail d’une traversée dans les Hauts-Saint-Aubin." src="data/vues/v6-tour-a11.webp">
+<figcaption>Hauts-Saint-Aubin · piste et traversée</figcaption></figure></div>
+<h3>Un relief de proximité</h3><p>Les 16 589 axes de trottoir comprennent 744 lignes décalées du bord de la chaussée d’après le côté renseigné dans OSM. En gros plan 3D, une bordure de 12 cm et des rampes abaissées illustrent la continuité avec la chaussée. Ces hauteurs sont conventionnelles.</p>
+<h3>Aux traversées</h3><p>3 732 portions portent une indication de dalle tactile à au moins une extrémité. Pour 2 087 portions, les deux bordures renseignées guident un élargissement local de la chaussée. Les 608 éléments d’îlot mêlent des cheminements axiaux et quelques contours explicites.</p>
+<h3>Vélo, bus et stationnement</h3><p>La couche vélo affiche 2 679 aménagements ALM. La carte distingue aussi 28 664 emprises de stationnement tracées dans 24 communes, dont 1 109 réservées aux personnes à mobilité réduite. Une emprise peut contenir plusieurs cases. Les symboles bleus sont indicatifs.</p>
+<aside><strong>Accessibilité</strong><p>Un trottoir représenté ne garantit ni une largeur libre, ni un ressaut conforme, ni un parcours accessible. Les données ne permettent pas de guider un déplacement en sécurité.</p></aside>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=mairie">Rue du Mail</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=a11">Hauts-Saint-Aubin</a>
+</section>
+<section id="p6" class="page">
+<p class="meta">05    /    Couverture communale</p><h2>Les 29 communes   ·   1 sur 2</h2>
+<p class="lead">Chaque nom ouvre un secteur de la commune sur la carte. Les quantités portent sur des tronçons et des emprises. Elles ne dénombrent ni les rues ni les places publiques.</p>
+<div class="table" tabindex="0" role="region" aria-label="Commune"><table><thead><tr><th scope="col">Commune</th><th scope="col">Axes</th><th scope="col">Files</th><th scope="col">Trottoirs</th><th scope="col">Sols</th><th scope="col">Traversées</th><th scope="col">IGN</th></tr></thead><tbody>
+<tr><th scope="row"><a href="./?sol=c49007">Angers</a></th><td>9 957</td><td>6 074</td><td>621,6</td><td>301</td><td>1 919 / 6 395</td><td>140</td></tr>
+<tr><th scope="row"><a href="./?sol=c49015">Avrillé</a></th><td>1 699</td><td>1 073</td><td>76,9</td><td>8</td><td>262 / 900</td><td>26</td></tr>
+<tr><th scope="row"><a href="./?sol=c49020">Beaucouzé</a></th><td>1 829</td><td>851</td><td>74,5</td><td>7</td><td>109 / 655</td><td>15</td></tr>
+<tr><th scope="row"><a href="./?sol=c49035">Bouchemaine</a></th><td>1 037</td><td>577</td><td>32,4</td><td>4</td><td>36 / 217</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49048">Briollay</a></th><td>501</td><td>204</td><td>1,9</td><td>5</td><td>27 / 94</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49028">Béhuard</a></th><td>72</td><td>38</td><td>0,0</td><td>5</td><td>0 / 0</td><td>2</td></tr>
+<tr><th scope="row"><a href="./?sol=c49055">Cantenay-Épinard</a></th><td>350</td><td>182</td><td>2,9</td><td>2</td><td>27 / 77</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49135">Feneu</a></th><td>327</td><td>227</td><td>9,4</td><td>2</td><td>22 / 67</td><td>4</td></tr>
+<tr><th scope="row"><a href="./?sol=c49241">Le Plessis-Grammoire</a></th><td>327</td><td>213</td><td>0,0</td><td>1</td><td>24 / 80</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49246">Les Ponts-de-Cé</a></th><td>1 490</td><td>969</td><td>54,6</td><td>13</td><td>222 / 720</td><td>26</td></tr>
+<tr><th scope="row"><a href="./?sol=c49307">Loire-Authion</a></th><td>2 723</td><td>1 284</td><td>9,0</td><td>14</td><td>91 / 424</td><td>8</td></tr>
+<tr><th scope="row"><a href="./?sol=c49200">Longuenée-en-Anjou</a></th><td>984</td><td>616</td><td>22,6</td><td>10</td><td>37 / 226</td><td>4</td></tr>
+<tr><th scope="row"><a href="./?sol=c49214">Montreuil-Juigné</a></th><td>830</td><td>567</td><td>43,0</td><td>2</td><td>132 / 418</td><td>10</td></tr>
+<tr><th scope="row"><a href="./?sol=c49223">Mûrs-Erigné</a></th><td>781</td><td>465</td><td>6,2</td><td>1</td><td>49 / 189</td><td>6</td></tr>
+<tr><th scope="row"><a href="./?sol=c49377">Rives-du-Loir-en-Anjou</a></th><td>970</td><td>437</td><td>0,1</td><td>1</td><td>31 / 113</td><td>4</td></tr>
+</tbody></table></div>
+<h3>Comment lire les chiffres</h3><p>Axes indique le total motorisé et Files le sous-ensemble dont le nombre de voies est documenté. Trottoirs cumule les deux côtés en kilomètres. Sols compte les polygones de circulation piétonne. La colonne Traversées rapporte les portions recoupées sur image au total cartographié.</p>
+<aside><strong>Périmètre du comptage</strong><p>IGN désigne les fenêtres de détection par commune du centre de l’image. Les segments sont affectés à la commune de leur point médian. Un zéro peut signaler une absence de données.</p></aside>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/couverture.csv">Télécharger les valeurs détaillées (CSV)</a>
+</section>
+<section id="p7" class="page">
+<p class="meta">05    /    Couverture communale</p><h2>Les 29 communes   ·   2 sur 2</h2>
+<p class="lead">Chaque nom ouvre un secteur de la commune sur la carte. Les quantités portent sur des tronçons et des emprises. Elles ne dénombrent ni les rues ni les places publiques.</p>
+<div class="table" tabindex="0" role="region" aria-label="Commune"><table><thead><tr><th scope="col">Commune</th><th scope="col">Axes</th><th scope="col">Files</th><th scope="col">Trottoirs</th><th scope="col">Sols</th><th scope="col">Traversées</th><th scope="col">IGN</th></tr></thead><tbody>
+<tr><th scope="row"><a href="./?sol=c49267">Saint-Barthélemy-d&#x27;Anjou</a></th><td>1 893</td><td>1 046</td><td>78,9</td><td>18</td><td>215 / 826</td><td>20</td></tr>
+<tr><th scope="row"><a href="./?sol=c49271">Saint-Clément-de-la-Place</a></th><td>306</td><td>208</td><td>0,4</td><td>1</td><td>27 / 54</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49294">Saint-Lambert-la-Potherie</a></th><td>374</td><td>251</td><td>1,7</td><td>3</td><td>34 / 125</td><td>4</td></tr>
+<tr><th scope="row"><a href="./?sol=c49298">Saint-Léger-de-Linières</a></th><td>956</td><td>632</td><td>33,3</td><td>5</td><td>46 / 272</td><td>11</td></tr>
+<tr><th scope="row"><a href="./?sol=c49306">Saint-Martin-du-Fouilloux</a></th><td>249</td><td>163</td><td>0,8</td><td>3</td><td>7 / 63</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49278">Sainte-Gemmes-sur-Loire</a></th><td>665</td><td>399</td><td>23,8</td><td>11</td><td>60 / 212</td><td>6</td></tr>
+<tr><th scope="row"><a href="./?sol=c49326">Sarrigné</a></th><td>60</td><td>45</td><td>0,0</td><td>2</td><td>8 / 20</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49329">Savennières</a></th><td>298</td><td>149</td><td>0,5</td><td>4</td><td>8 / 20</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49338">Soulaines-sur-Aubance</a></th><td>222</td><td>164</td><td>0,0</td><td>2</td><td>8 / 19</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49339">Soulaire-et-Bourg</a></th><td>489</td><td>95</td><td>0,0</td><td>1</td><td>8 / 67</td><td>3</td></tr>
+<tr><th scope="row"><a href="./?sol=c49353">Trélazé</a></th><td>1 381</td><td>979</td><td>61,7</td><td>22</td><td>254 / 733</td><td>20</td></tr>
+<tr><th scope="row"><a href="./?sol=c49323">Verrières-en-Anjou</a></th><td>1 545</td><td>930</td><td>7,1</td><td>3</td><td>134 / 398</td><td>11</td></tr>
+<tr><th scope="row"><a href="./?sol=c49129">Écouflant</a></th><td>834</td><td>463</td><td>20,9</td><td>7</td><td>79 / 300</td><td>13</td></tr>
+<tr><th scope="row"><a href="./?sol=c49130">Écuillé</a></th><td>234</td><td>48</td><td>0,7</td><td>2</td><td>12 / 16</td><td>3</td></tr>
+<tr><th scope="row">Métropole</th><td>33 383</td><td>19 349</td><td>1 185,1</td><td>460</td><td>3 888 / 13 700</td><td>363</td></tr>
+</tbody></table></div>
+<h3>Comment lire les chiffres</h3><p>Axes indique le total motorisé et Files le sous-ensemble dont le nombre de voies est documenté. Trottoirs cumule les deux côtés en kilomètres. Sols compte les polygones de circulation piétonne. La colonne Traversées rapporte les portions recoupées sur image au total cartographié.</p>
+<aside><strong>Périmètre du comptage</strong><p>IGN désigne les fenêtres de détection par commune du centre de l’image. Les segments sont affectés à la commune de leur point médian. Un zéro peut signaler une absence de données.</p></aside>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/couverture.csv">Télécharger les valeurs détaillées (CSV)</a>
+</section>
+<section id="p8" class="page">
+<p class="meta">06    /    Vues de rue</p><h2>Sur le terrain   ·   1 sur 2</h2>
+<p class="lead">Les clichés Panoramax sont orientés depuis la chaussée. Le lien vers la carte vise un point situé devant le photographe. Selon les dates, les traces au sol peuvent différer de la vue aérienne.</p>
+<div class="observation"><img loading="lazy" src="data/sols/rue/m004-cross.jpg" alt="Bandes piétonnes, ligne d’arrêt et espace réservé aux vélos."><div>
+<h3>Rue du Maine et rue de Buffon</h3><span class="small">Angers   ·   13/06/2026</span><p>Bandes piétonnes, ligne d’arrêt et espace réservé aux vélos.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-m004-cross">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=45e55166-2850-4826-893b-bd508f23be83">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/mairie-cross.jpg" alt="Passage piéton à l’angle de l’hôtel de ville."><div>
+<h3>Rue du Mail</h3><span class="small">Angers   ·   08/05/2026</span><p>Passage piéton à l’angle de l’hôtel de ville.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-mairie-cross">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=17c5b5ca-bb7f-4342-9364-445e9e748356">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/carnot-cross.jpg" alt="Passages obliques, îlot et pictogramme vélo."><div>
+<h3>Quai Félix-Faure</h3><span class="small">Angers   ·   19/04/2026</span><p>Passages obliques, îlot et pictogramme vélo.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-carnot-cross">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=d0281296-a6ea-4618-9677-3cb9a9499fb6">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/basse-cross.jpg" alt="Flèches de direction, passage et piste cyclable. Une ligne jaune est visible sur le cliché."><div>
+<h3>Pont de la Basse-Chaîne</h3><span class="small">Angers   ·   20/06/2026</span><p>Flèches de direction, passage et piste cyclable. Une ligne jaune est visible sur le cliché.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-basse-cross">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=0e8f9255-0494-40ec-b375-7f6e7d2dd2b9">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/a11-cross.jpg" alt="Passage piéton et bande cyclable."><div>
+<h3>Avenue des Hauts-Saint-Aubin</h3><span class="small">Angers   ·   08/05/2026</span><p>Passage piéton et bande cyclable.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-a11-cross">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=d2c4286f-fdc9-4565-b67d-72291deb7bc0">Voir la photo originale</a>
+</div></div>
+<p class="small">Photographies © mw014 · Panoramax IGN · Licence Ouverte 2.0. Les vues restent dans leur format original.</p>
+<p class="small">Les photographies de rue documentent les formes et les usages à la date de prise de vue.</p>
+</section>
+<section id="p9" class="page">
+<p class="meta">06    /    Vues de rue</p><h2>Sur le terrain   ·   2 sur 2</h2>
+<p class="lead">Les clichés Panoramax sont orientés depuis la chaussée. Le lien vers la carte vise un point situé devant le photographe. Selon les dates, les traces au sol peuvent différer de la vue aérienne.</p>
+<div class="observation"><img loading="lazy" src="data/sols/rue/a11.jpg" alt="Lignes de rive et changement de file à l’entrée de la tranchée couverte."><div>
+<h3>A11 · Entrée est</h3><span class="small">Angers   ·   15/05/2026</span><p>Lignes de rive et changement de file à l’entrée de la tranchée couverte.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-a11">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=98d7fdba-cb2a-4579-8206-d7beb4814e8d">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/m005.jpg" alt="Zébras et lignes de rive à la jonction des bretelles."><div>
+<h3>Bretelle de la D 775</h3><span class="small">Avrillé   ·   15/05/2026</span><p>Zébras et lignes de rive à la jonction des bretelles.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-m005">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=bdee45c6-9623-4433-940c-e07ab2c7761a">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/m034.jpg" alt="Pictogramme vélo et intersection avec le tramway."><div>
+<h3>Chemin du Champ des Martyrs</h3><span class="small">Avrillé   ·   08/05/2026</span><p>Pictogramme vélo et intersection avec le tramway.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-m034">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=8c2b5b0e-3cf7-435a-bfe4-4f333203b136">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/m011.jpg" alt="Bande continue et pointillés sous les tabliers."><div>
+<h3>Jonction A11 et A87</h3><span class="small">Écouflant   ·   08/05/2026</span><p>Bande continue et pointillés sous les tabliers.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-m011">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=eea3c934-7960-4be6-a600-b2b08f419ee6">Voir la photo originale</a>
+</div></div>
+<div class="observation"><img loading="lazy" src="data/sols/rue/m019.jpg" alt="Zone hachurée et balises souples à la jonction des voies."><div>
+<h3>A87 · Bretelle</h3><span class="small">Saint-Barthélemy-d&#x27;Anjou   ·   20/06/2026</span><p>Zone hachurée et balises souples à la jonction des voies.</p>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/?sol=rue-m019">Voir la carte</a>
+<a class="visit" href="https://panoramax.ign.fr/#pic=3ddffb69-6b6c-4269-b0d3-731e3e4ee17f">Voir la photo originale</a>
+</div></div>
+<p class="small">Photographies © mw014 · Panoramax IGN · Licence Ouverte 2.0. Les vues restent dans leur format original.</p>
+<p class="small">Les photographies de rue documentent les formes et les usages à la date de prise de vue.</p>
+</section>
+<section id="p10" class="page">
+<p class="meta">07    /    Méthode et limites</p><h2>Jusqu’où se fier à la carte ?</h2>
+<p class="lead">Les trois modes sont complémentaires. Sur une même rue, le nombre de voies peut être renseigné alors que leur largeur ou le dessin des séparateurs restent approximatifs.</p>
+<h3>Trois rendus, trois niveaux de lecture</h3><p>Dessin combine les géométries d’OSM, les données ALM–IGN, les bandes vectorisées et les traits schématiques. Traces isole les détections avant régularisation. Photo IGN utilise 82 extraits locaux ou interroge la Géoplateforme à la demande. L’image peut inclure des voitures, des ombres et des travaux.</p>
+<h3>Plans, dates et observations</h3><p>À Trélazé, le raccordement des boulevards Bahonneau et de Gaulle au giratoire a été contrôlé. Les déviations temporaires et les projets non livrés ont été distingués des états existants. La consultation des documents communaux reste sélective. La date d’extraction ne donne pas celle de la prise de vue.</p>
+<h3>Essais et portée des résultats</h3><p>Les essais locaux ont parcouru les douze vues du menu sur deux formats d’écran, les 29 secteurs communaux et dix cadrages Panoramax. Les 363 masques ont été contrôlés par programme, dont 27 aussi à l’œil. Les tests de rendu ne valident pas chaque géométrie sur le terrain.</p>
+<aside><strong>Prochaines vérifications</strong><p>Pour accroître la fidélité, obtenir les plans de récolement géoréférencés, lever les bordures et la peinture au sol, dater chaque relevé et contrôler en premier les 1 294 désaccords sur le nombre de voies.</p></aside>
+<a class="visit" href="https://www.openstreetmap.org/copyright">OpenStreetMap · ODbL 1.0</a>
+<a class="visit" href="https://data.angers.fr/explore/dataset/troncons-voies-alm/">ALM et IGN · voies</a>
+<a class="visit" href="https://geoservices.ign.fr/bdortho">IGN · BD ORTHO</a>
+<a class="visit" href="https://data.angers.fr/explore/dataset/voies-cyclables-angers-loire-metropole/">ALM · aménagements cyclables</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/places.md">Plans et photos des places</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/documents.md">Documents des autres communes</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/photos.md">Détection et droits des clichés</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/zebras.md">Reconstruction des bandes</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/voies.md">Tronçons et marquages OSM</a>
+<a class="visit" href="https://atlas-angers-loire-metropole.qcorbet.chatgpt.site/data/sols/parking.md">Stationnement de surface</a>
+<p class="small">Consultation du 27 décembre 2026 · Atlas illustré à vocation exploratoire, sans valeur réglementaire.</p>
+<p><a class="visit" href="data/sols/notice.md">Méthodes et données téléchargeables</a> <a class="visit" href="data/sols/methode.md">Définition des indicateurs</a></p></section></main></body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture et lieux · Angers Loire Métropole</title>
+<link rel="stylesheet" href="catalogue.css">
+<link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<header><div class="bar"><a href="./" id="brand"><img src="logo.svg" width="38" height="38" alt=""><span>Angers Loire Métropole<small>Atlas 3D</small></span></a><nav aria-label="Navigation principale"><a href="#rapport">Le rapport</a><a href="./" class="button">Voir la carte <span aria-hidden="true">↗</span></a></nav></div></header>
+<main>
+<section id="intro"><p class="kicker">Carnet d’architecture &nbsp; / &nbsp; Édition 11</p>
+<h1>Angers dans le détail</h1>
+<p>Explorez 260 lieux des 29 communes. Comparez les deux versions de la maquette avec les photographies réelles, puis survolez chaque lieu en 3D ou explorez-le à pied.</p></section>
+<form role="search" id="filters">
+<label id="search"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="query" placeholder="Rechercher un lieu ou une rue" aria-label="Rechercher un lieu ou une rue" type="search"></label>
+<select id="cat" aria-label="Catégorie"><option value="">Tous les thèmes</option></select>
+<select id="town" aria-label="Commune"><option value="">Les 29 communes</option></select>
+<button type="reset">Effacer</button>
+</form>
+<div id="result"><p id="count" aria-live="polite">Chargement des fiches…</p><label><input id="street" type="checkbox" form="filters"> Avec vue terrestre</label></div>
+<section id="sheet" hidden aria-label="Fiche comparative"></section>
+<section id="grid" aria-label="Liste des lieux"></section>
+<a href="#intro" id="top">Revenir en haut ↑</a>
+<section id="rapport" tabindex="-1">
+ <p class="kicker">Sources &amp; méthode</p>
+ <h2>Comment lire les comparaisons</h2>
+ <div class="columns"><div>
+ <h3>Survoler ou marcher</h3><p>« Vue du ciel » cadre le lieu sur la carte en relief. Basculez entre 2D et 3D pour passer du plan aux volumes. « Explorer à pied » vous emmène directement sur place.</p>
+ <h3>Deux vues du modèle</h3><p>Les 42 stations de tramway comparent les versions 10 et 11 à la même heure simulée. Les autres fiches comparent les versions 8 et 9. Les deux images de chaque paire partagent le même point de vue. Certains cadrages sont surélevés pour dégager le sujet. Dans la visite 3D, choisissez « À pied » ou avancez pour retrouver une hauteur de 1,62 m.</p>
+ <h3>260 orthophotos et 167 vues terrestres</h3><p>Chaque vignette aérienne couvre environ 300 m de côté, nord en haut. Les prises de vue au sol peuvent être décalées dans le temps ou dans l’espace. Les mentions « Abords » désignent une vue indirecte. En l’absence de vue au sol exploitable, seule la photographie aérienne est présentée.</p>
+ </div><div>
+ <h3>Ce que la maquette restitue</h3><p>Le relief et les formes générales viennent de la BD TOPO et du LiDAR HD de l’IGN. Les traitements de façade, les ouvertures, la végétation et le mobilier suivent des conventions graphiques. Les mesures associées portent sur le bâtiment retenu ou sur le secteur étudié. Plusieurs services peuvent partager la même adresse.</p>
+ <h3>Crédits et licences</h3><p>© <a href="https://geoservices.ign.fr/">IGN</a>, orthophotographies, BD TOPO et LiDAR HD sous Licence Ouverte 2.0. © <a href="https://www.openstreetmap.org/copyright">Contributeurs OpenStreetMap</a>, ODbL. <a href="https://data.angers.fr/">Angers Loire Métropole et Irigo</a>. Vues de rue recadrées et extraits de panoramas crédités sur les fiches.</p>
+ </div></div>
+ <div class="links"><a class="button" href="rapport-v9.pdf" download>Rapport V9 · 265 pages</a><a class="button" download href="inventaire.csv">Inventaire CSV</a><a href="data/regards/sources.html">Sources de la carte</a><a href="rapport-v8.pdf">Rapport V8</a></div>
+</section>
+</main>
+<dialog id="grand"><form method="dialog"><button autofocus>Fermer ×</button></form><figure><img alt=""><figcaption></figcaption></figure></dialog>
+<script type="module" src="catalogue.js"></script>
+</body></html>

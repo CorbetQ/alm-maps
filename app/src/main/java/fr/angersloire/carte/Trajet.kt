@@ -1,494 +1,208 @@
 package fr.angersloire.carte
 
 import android.app.DatePickerDialog
+import androidx.compose.foundation.selection.*
 import android.app.TimePickerDialog
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import androidx.compose.ui.unit.*
+import kotlinx.coroutines.*
+import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
-private val routeZone = ZoneId.of("Europe/Paris")
-private val routeDay = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE)
-private val routeHour = DateTimeFormatter.ofPattern("HH 'h' mm", Locale.FRANCE)
-private enum class RouteField { FROM, TO }
-private data class RouteRequest(
-    val start: Geo, val end: Place, val profile: Mode, val time: ZonedDateTime
-)
-
-private fun routeLabel(mode: Mode): String = when (mode) {
-    Mode.WALK -> "À pied"
-    Mode.BIKE -> "Vélo"
-    Mode.CAR -> "Voiture"
-    Mode.TRANSIT -> "Irigo"
-}
-
-private fun routeIcon(mode: Mode): ImageVector = when (mode) {
-    Mode.WALK -> Icons.Outlined.DirectionsWalk
-    Mode.BIKE -> Icons.Outlined.DirectionsBike
-    Mode.CAR -> Icons.Outlined.DirectionsCar
-    Mode.TRANSIT -> Icons.Outlined.DirectionsTransit
-}
-
-@Composable
-private fun RouteStop(title: String, name: String, icon: ImageVector, choose: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp)
-            .clickable(onClickLabel = "Changer le point", onClick = choose)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = colors.primary)
-        Column(Modifier.weight(1f)) {
-            Text(title, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
-            Text(name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+@Composable fun Departures(m:CarteModel,pt:Geo,at:ZonedDateTime?=null){
+    val stops by key(pt,at){produceState<List<String>?>(null){
+        while(true){value=m.upcoming(pt,at?:paris());if(at!=null)break;delay(60000)}
+    }}
+    Frame{
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
+            Pic(R.drawable.i_bus,23,emerald);Label("Départs Irigo proches",18,B,mod=Modifier.semantics{heading()})
         }
+        Label("Horaires théoriques · heure de Paris",14,S,dim)
+        stops?.let{data->
+            if(data.isEmpty())Label("Aucun départ trouvé à moins d’un kilomètre pour le moment.",c=dim)
+            data.forEach{item->
+                HorizontalDivider(color=soft)
+                Label(item,15,S)
+            }
+        }?:Label("Lecture des horaires…",c=dim)
+        val ctx=LocalContext.current
+        Action("Site Irigo",R.drawable.i_external_link,Modifier.fillMaxWidth(),false){openLink(ctx,"https://www.irigo.fr/")}
     }
 }
-
-@Composable
-private fun RouteModes(mode: Mode, update: (Mode) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val scale = LocalDensity.current.fontScale
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val n = if (maxWidth / scale < 280.dp) 1 else if (maxWidth / scale < 540.dp) 2 else 4
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val modes = listOf(Mode.WALK, Mode.BIKE, Mode.CAR, Mode.TRANSIT)
-            for (group in modes.chunked(n)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (candidate in group) {
-                        val active = candidate == mode
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(18.dp),
-                            color = if (active) colors.primary else colors.surfaceVariant,
-                            contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                                    .selectable(active, role = Role.RadioButton) { update(candidate) }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)
-                            ) {
-                                Icon(routeIcon(candidate), contentDescription = null)
-                                Text(routeLabel(candidate), style = MaterialTheme.typography.titleSmall)
+@Composable fun Planner(m:CarteModel){
+    val ctx=LocalContext.current
+    val d=m.depart?:paris()
+    Column {
+        Header("Itinéraire",{m.back()})
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+            BoxWithConstraints(Modifier.fillMaxWidth()){
+                val ratio=maxWidth.value/androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val count=when{ratio<124f->1;ratio<285f->2;else->4}
+                Column(Modifier.fillMaxWidth().selectableGroup(),verticalArrangement=Arrangement.spacedBy(7.dp)){
+                    Mode.entries.chunked(count).forEach{modes->
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                            modes.forEach{mode->
+                                val on=m.mode==mode
+                                Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium).background(if(on)emerald else white)
+                                    .selectable(on,role=Role.RadioButton){
+                                        if(mode!=m.mode){m.clearJourney();m.mode=mode}
+                                    }.padding(vertical=10.dp,horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                                    verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                    Pic(modeIcon(mode),23,if(on)white else ink)
+                                    Label(mode.label,15,B,if(on)white else ink)
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun RouteTime(whenToGo: ZonedDateTime?, irigo: Irigo, update: (ZonedDateTime?) -> Unit) {
-    val context = LocalContext.current
-    val shown = whenToGo ?: ZonedDateTime.now(routeZone)
-    val today = shown.toLocalDate()
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            if (whenToGo == null) "Départ maintenant" else "Départ prévu, heure de Paris",
-            style = MaterialTheme.typography.titleMedium
-        )
-        OutlinedButton(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            onClick = {
-                DatePickerDialog(context, { _, y, m, d ->
-                    update(ZonedDateTime.of(LocalDate.of(y,m+1,d), shown.toLocalTime().withSecond(0).withNano(0), routeZone))
-                }, today.year, today.monthValue - 1, today.dayOfMonth).show()
+            Column(Modifier.fillMaxWidth().clip(round).background(white)){
+                Item(R.drawable.i_locate_fixed,"Départ",m.origin?.name?:"Choisir le point de départ"){m.search(Target.ORIGIN)}
+                Row(Modifier.fillMaxWidth().padding(horizontal=14.dp),Arrangement.spacedBy(9.dp),Alignment.CenterVertically){
+                    HorizontalDivider(Modifier.weight(1f),color=soft)
+                    Tool(R.drawable.i_arrow_up_down,"Inverser le trajet"){
+                        m.clearJourney();val old=m.origin;m.origin=m.destination;m.destination=old
+                    }
+                }
+                Item(R.drawable.i_map_pin,"Arrivée",m.destination?.name?:"Choisir une destination"){m.search(Target.DESTINATION)}
             }
-        ) {
-            Icon(Icons.Outlined.CalendarToday, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text("Date du " + today.format(routeDay))
-        }
-        OutlinedButton(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            onClick = {
-                TimePickerDialog(context, { _, h, minute ->
-                    update(ZonedDateTime.of(today, LocalTime.of(h,minute), routeZone))
-                }, shown.hour, shown.minute, true).show()
+            if(m.mode==Mode.TRANSIT){
+                Item(R.drawable.i_calendar_days,"Partir "+(m.depart?.format(DateTimeFormatter.ofPattern("'le' dd MMMM 'à' HH'h'mm",Locale.FRANCE))?:"maintenant"),"Choisir le jour et l’heure de Paris"){
+                    DatePickerDialog(ctx,{_,year,month,day->
+                        TimePickerDialog(ctx,{_,hh,mm->
+                            m.clearJourney();m.depart=ZonedDateTime.of(year,month+1,day,hh,mm,0,0,d.zone)
+                        },d.hour,d.minute,true).show()
+                    },d.year,d.monthValue-1,d.dayOfMonth).show()
+                }
+                if(m.depart!=null)Token("Revenir à maintenant",R.drawable.i_clock){m.clearJourney();m.depart=null}
+                Label("Bus et tram du 10/12/2026 au 21/02/2027. En dehors de ces dates, le calcul propose un exemple sur un jour comparable.",15,c=dim)
             }
-        ) {
-            Icon(Icons.Outlined.AccessTime, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text("Départ à " + shown.format(routeHour))
-        }
-        if (whenToGo != null) {
-            TextButton(onClick = { update(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Revenir à maintenant")
+            val enabled=m.origin!=null&&m.destination!=null&&!m.pending
+            Action(if(m.pending)"Calcul en cours…" else "Calculer le trajet",R.drawable.i_route,Modifier.fillMaxWidth(),enabled=enabled){
+                m.clearJourney();m.calculate()
             }
-        }
-        if (today < irigo.validFrom || today > irigo.validUntil) {
-            Text(
-                "Date hors période. Les horaires disponibles vont du " +
-                    irigo.validFrom.format(routeDay) + " au " + irigo.validUntil.format(routeDay) + ".",
-                style = MaterialTheme.typography.bodyMedium, color = colors.error
-            )
-            TextButton(onClick = {
-                update(ZonedDateTime.of(irigo.validFrom, LocalTime.of(8,0), routeZone))
-            }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Choisir le premier jour disponible")
-            }
-        } else {
-            Text(
-                "Horaires théoriques Irigo. Vérifiez les perturbations avant de partir.",
-                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun RouteLookup(
-    places: Places,
-    near: Geo,
-    field: RouteField,
-    here: Place,
-    onPick: (Place) -> Unit
-) {
-    var query by remember { mutableStateOf("") }
-    var matches by remember { mutableStateOf<List<Place>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    val focus = remember { FocusRequester() }
-    val manager = LocalFocusManager.current
-    val colors = MaterialTheme.colorScheme
-    val list = rememberLazyListState()
-    val anchor = remember { near }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    LaunchedEffect(query) {
-        matches = null
-        failed = false
-        if (query.isNotBlank()) delay(160)
-        val q = query
-        try {
-            matches = withContext(Dispatchers.Default) { places.search(q, anchor, null, 24) }
-            list.scrollToItem(0)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            failed = true
-        }
-    }
-    fun choose(p: Place) {
-        manager.clearFocus()
-        onPick(p)
-    }
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        OutlinedTextField(
-            value = query, onValueChange = { query = it.take(160) },
-            label = { Text(if (field == RouteField.FROM) "Point de départ" else "Destination") },
-            placeholder = { Text("Rue, lieu, commerce…") },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { manager.clearFocus() }),
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth().focusRequester(focus)
-        )
-        LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(bottom = 16.dp)) {
-            item {
-                TextButton(onClick = { choose(here) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Icon(Icons.Outlined.MyLocation, contentDescription = null)
-                    Spacer(Modifier.width(10.dp))
-                    Text("Utiliser " + here.name.lowercase(Locale.FRANCE))
+            if(m.pending)LinearProgressIndicator(Modifier.fillMaxWidth())
+            m.error?.let{Label(it,16,S,rust,Modifier.semantics{liveRegion=LiveRegionMode.Assertive})}
+            if(m.origin==null){
+                val f=m.fix
+                Item(R.drawable.i_locate_fixed,"Partir de ma position",when{
+                    f!=null->"Précision estimée ± ${f.accuracy.toInt()} m"
+                    m.locating->"Recherche du signal GPS…"
+                    else->"Utiliser le GPS du téléphone"
+                }){
+                    if(f!=null)m.station(Stopover("Ma position",f.point),Target.ORIGIN) else m.locate()
+                }
+                Item(R.drawable.i_crosshair,"Partir du centre de la carte",m.city){
+                    m.station(Stopover(coordinates(m.center),m.center),Target.ORIGIN)
                 }
             }
-            item {
-                when {
-                    failed -> Text("Recherche indisponible.", color = colors.error)
-                    matches == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                    matches?.isEmpty() == true -> Text("Aucun résultat. Essayez le nom de la rue ou de la commune.")
-                    query.isBlank() -> Text("À proximité", style = MaterialTheme.typography.titleMedium)
+            val near=m.origin?.point?:nearbyPoint(m)
+            if(m.mode==Mode.TRANSIT){
+                Label("Autour de "+(m.origin?.name?:if(m.fix!=null)"ma position" else "la carte · "+m.city),15,S,dim)
+                Departures(m,near,m.depart)
+            }
+            else Label("Calcul local dans les 29 communes. Les durées sont estimées, hors trafic et travaux. Respectez la signalisation.",15,c=dim)
+            if(m.mode!=Mode.TRANSIT){
+                val destination=m.destination?.name
+                val index=m.directory
+                val around by produceState<List<Place>>(emptyList(),index,near,destination){
+                    value=withContext(Dispatchers.Default){index?.search("",near,null,70).orEmpty().filter{
+                        it.category in setOf("Cafés","Restaurants","Culture","Patrimoine","Parcs","Commerces") && it.name!=destination
+                    }.take(3)}
+                }
+                if(around.isNotEmpty()){
+                    Heading(if(m.origin!=null)"Autour du départ" else "Idées à proximité")
+                    around.forEach{p->Item(categoryIcon(p.category),p.name,p.category+"  ·  "+metres(distance(near,p.point))+" à vol d’oiseau"){m.details(p)}}
                 }
             }
-            itemsIndexed(matches.orEmpty()) { _, p ->
-                Column(
-                    Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                        .clickable(onClickLabel = "Choisir ce lieu") { choose(p) }
-                        .padding(vertical = 12.dp, horizontal = 4.dp)
-                ) {
-                    Text(p.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        p.address.ifBlank { p.category } + " · " + metres(distance(anchor,p.point)),
-                        style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
-                    )
-                }
-                HorizontalDivider()
+            if(m.destination==null&&m.saved.isNotEmpty()){
+                Heading("Destinations favorites")
+                m.savedPlaces().take(6).forEach{p->PlaceRow(p,m){m.plan(p)}}
             }
         }
     }
 }
-
-@Composable
-fun Trajet(
-    places: Places, origin: Geo, hasFix: Boolean, destination: Place?,
-    routes: Routes, irigo: Irigo,
-    onStart: (Journey, Mode, Place) -> Unit, onClose: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val here = Place("@${origin.lat},${origin.lon}",
-        if (hasFix) "Ma position" else "Le centre de la carte", origin, "Repère")
-    var fixedStart by remember { mutableStateOf<Place?>(null) }
-    var goal by remember(destination?.id) { mutableStateOf(destination) }
-    var mode by remember { mutableStateOf(Mode.WALK) }
-    var date by remember { mutableStateOf<ZonedDateTime?>(null) }
-    var editing by remember { mutableStateOf<RouteField?>(null) }
-    var request by remember { mutableStateOf<RouteRequest?>(null) }
-    var result by remember { mutableStateOf<Journey?>(null) }
-    var issue by remember { mutableStateOf<String?>(null) }
-    val list = rememberLazyListState()
-    val from = fixedStart ?: here
-    val target = goal
-    val trip = result
-    val field = editing
-
-    fun reset() {
-        request = null
-        result = null
-        issue = null
-    }
-    fun closeOrBack() {
-        if (editing != null) editing = null else onClose()
-    }
-    BackHandler { closeOrBack() }
-    LaunchedEffect(request) {
-        val r = request ?: return@LaunchedEffect
-        val path = try {
-            withContext(Dispatchers.Default) {
-                if (r.profile == Mode.TRANSIT) irigo.route(r.start, r.end.point, r.time, routes)
-                else routes.route(r.start, r.end.point, r.profile)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            issue = "Impossible de lire les données du réseau."
-            null
+@Composable fun TripPanel(m:CarteModel,j:Journey){
+    val g=m.progress
+    val measured=m.fix?.timeMs
+    var stale by remember(measured,m.guiding){mutableStateOf(measured==null||instantMs()-measured>=15_000L)}
+    LaunchedEffect(measured,m.guiding){
+        if(m.guiding&&measured!=null&&!stale){
+            delay((measured+15_000L-instantMs()).coerceAtLeast(0L));stale=true
         }
-        if (request != r) return@LaunchedEffect
-        if (path == null || path.points.size < 2 || path.meters <= 0.0) {
-            if (issue == null) issue = if (r.profile == Mode.TRANSIT)
-                "Aucune liaison trouvée. Essayez une autre heure ou un arrêt proche."
-            else "Aucun trajet trouvé. Rapprochez le départ ou l’arrivée du réseau accessible."
-        } else {
-            result = path
+    }
+    Column(Modifier.fillMaxWidth().shadow(6.dp,round).background(white,round)
+        .verticalScroll(rememberScrollState()).padding(14.dp),Arrangement.spacedBy(9.dp)){
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
+            Pic(modeIcon(m.mode),25,emerald)
+            Column(Modifier.weight(1f)){
+                if(m.guiding&&g!=null){
+                    val f=m.fix
+                    val uncertain=stale||(f?.accuracy?:100.0)>40
+                    val msg=when{
+                        uncertain->"Position GPS incertaine"
+                        m.pending->"Nouveau calcul…"
+                        g.gap>45->"Hors de l’itinéraire"
+                        g.nextMeters<2->"Maintenant"
+                        else->"Dans "+metres(g.nextMeters)
+                    }
+                    Label(msg,20,B,if(uncertain)rust else emerald,Modifier.semantics{heading()})
+                    if(!uncertain)Label(j.steps.getOrNull(g.step)?.instruction.orEmpty(),17,B,mod=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
+                    Label("Reste ${metres(g.remaining)} · GPS ± ${f?.accuracy?.toInt()?:0} m",14,S,dim)
+                }else {
+                    Label(duration(j.seconds)+"  ·  "+metres(j.meters),21,B)
+                    Label(m.destination?.name.orEmpty(),15,c=dim)
+                }
+            }
+            Tool(R.drawable.i_x,if(m.guiding)"Arrêter le guidage" else "Fermer le trajet"){
+                if(m.guiding)m.stopGuidance() else m.clearJourney()
+            }
         }
-        request = null
-    }
-    LaunchedEffect(result, issue) {
-        if (result != null || issue != null) list.scrollToItem(2)
-    }
-    Surface(Modifier.fillMaxSize(), color = colors.background) {
-        Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { closeOrBack() }) {
-                    if (field == null) Icon(Icons.Outlined.Close, contentDescription = "Fermer l’itinéraire")
-                    else Icon(Icons.Outlined.ArrowBack, contentDescription = "Retour à l’itinéraire")
-                }
-                Text(
-                    when (field) {
-                        null -> "Itinéraire"
-                        RouteField.FROM -> "Choisir le départ"
-                        RouteField.TO -> "Choisir l’arrivée"
-                    },
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).semantics { heading() }
-                )
+        if(j.note.isNotBlank()&&(!m.guiding||m.mode==Mode.TRANSIT))Label(j.note,14,S,dim)
+        ActionPair({mod->
+            Action("Étapes",R.drawable.i_list_ordered,mod,false){m.page=Page.STEPS}
+        },{mod->
+            if(m.guiding){
+                Action("Arrêter",R.drawable.i_x,mod){m.stopGuidance();m.showRoute()}
+            }else if(m.mode==Mode.TRANSIT&&(m.depart!=null||j.note.startsWith("Exemple"))){
+                Action("Modifier",R.drawable.i_clock,mod){m.page=Page.ROUTE}
+            }else{
+                Action("Guider",R.drawable.i_navigation,mod,enabled=!m.pending){m.startGuidance()}
             }
-            if (field != null) {
-                RouteLookup(places, origin, field, here) { p ->
-                    reset()
-                    if (field == RouteField.FROM) fixedStart = if (p === here) null else p
-                    else goal = p
-                    editing = null
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    state = list,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        Surface(shape = RoundedCornerShape(22.dp),color = colors.surfaceContainer) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(end = 4.dp, top = 4.dp, bottom = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    RouteStop("Départ", from.name, Icons.Outlined.TripOrigin) {
-                                        editing = RouteField.FROM
-                                    }
-                                    HorizontalDivider(Modifier.padding(start = 46.dp, end = 10.dp))
-                                    RouteStop("Arrivée", target?.name ?: "Choisir une destination", Icons.Outlined.Place) {
-                                        editing = RouteField.TO
-                                    }
-                                }
-                                IconButton(
-                                    enabled = target != null,
-                                    onClick = {
-                                        reset()
-                                        fixedStart = target
-                                        goal = from
-                                    }
-                                ) {
-                                    Icon(Icons.Outlined.SwapVert, "Inverser le départ et l’arrivée")
-                                }
-                            }
-                        }
-                    }
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            RouteModes(mode) { next ->
-                                if (mode != next) {
-                                    reset()
-                                    mode = next
-                                }
-                            }
-                            if (mode == Mode.TRANSIT) {
-                                RouteTime(date,irigo) { next ->
-                                    reset()
-                                    date = next
-                                }
-                            }
-                        }
-                    }
-                    item {
-                        if (trip != null && target != null) {
-                            Surface(
-                                shape = RoundedCornerShape(22.dp), color = colors.primaryContainer,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    Modifier.padding(18.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Text(
-                                        routeLabel(mode) + " · " + metres(trip.meters),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(duration(trip.seconds), style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold)
-                                    if (trip.note.isNotBlank()) Text(trip.note, style = MaterialTheme.typography.bodyMedium)
-                                    Button(
-                                        onClick = { onStart(trip,mode,target) },
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                                    ) {
-                                        Icon(Icons.Outlined.Navigation, contentDescription = null)
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(if (fixedStart == null && hasFix && (mode != Mode.TRANSIT || date == null))
-                                            "Démarrer" else "Voir le trajet sur la carte")
-                                    }
-                                    TextButton(
-                                        onClick = { reset() },
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                    ) { Text("Modifier le trajet") }
-                                }
-                            }
-                        } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                issue?.let { message ->
-                                    Text(message, color = colors.error,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                                }
-                                Button(
-                                    enabled = request == null,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                                    onClick = {
-                                        reset()
-                                        when {
-                                            target == null -> editing = RouteField.TO
-                                            distance(from.point,target.point) < 5 -> issue = "Choisissez deux points distincts."
-                                            else -> request = RouteRequest(from.point,target,mode,date ?: ZonedDateTime.now(routeZone))
-                                        }
-                                    }
-                                ) {
-                                    if (request != null) {
-                                        CircularProgressIndicator(Modifier.size(20.dp), color = colors.onPrimary, strokeWidth = 2.dp)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("Calcul du trajet…")
-                                    } else Text(if (target == null) "Choisir une destination" else "Calculer l’itinéraire")
-                                }
-                                if (fixedStart == null && !hasFix) {
-                                    Text(
-                                        "Le départ correspond au centre de la carte. Touchez Départ pour choisir un autre lieu.",
-                                        style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (trip != null) {
-                        item {
-                            Text(
-                                "Étapes", style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.semantics { heading() }
-                            )
-                        }
-                        itemsIndexed(trip.steps) { index, step ->
-                            Row(
-                                Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(shape = CircleShape, color = colors.secondaryContainer) {
-                                    Box(Modifier.sizeIn(minWidth = 36.dp, minHeight = 36.dp), contentAlignment = Alignment.Center) {
-                                        Text((index + 1).toString(), Modifier.padding(6.dp), style = MaterialTheme.typography.labelLarge)
-                                    }
-                                }
-                                Text(step.instruction, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
+        })
+        if(!m.guiding&&(m.mode!=Mode.TRANSIT||m.depart==null&&!j.note.startsWith("Exemple")))Label("Le guidage repart de votre position GPS.",14,c=dim)
+    }
+}
+@Composable fun Steps(m:CarteModel){
+    val j=m.journey
+    Column {
+        Header("Étapes",{m.back()})
+        LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+            item{
+                Heading((m.origin?.name?:"")+" → "+(m.destination?.name?:""))
+                if(j!=null)Label(duration(j.seconds)+" · "+metres(j.meters),18,B,emerald)
+                if(!j?.note.isNullOrBlank())Label(j!!.note,15,c=dim)
+            }
+            if(j!=null)itemsIndexed(j.steps){idx,step->
+                Row(Modifier.fillMaxWidth().clip(medium).background(if(idx==m.progress?.step)mist else white)
+                    .semantics(mergeDescendants=true){if(idx==m.progress?.step)stateDescription="Étape en cours"}
+                    .padding(15.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Label((idx+1).toString().padStart(2,'0'),16,B,emerald)
+                    Label(step.instruction,16,S)
                 }
             }
+            item{Action("Modifier le trajet",R.drawable.i_route,Modifier.fillMaxWidth(),false){
+                m.clearJourney();m.page=Page.ROUTE
+            }}
         }
     }
 }

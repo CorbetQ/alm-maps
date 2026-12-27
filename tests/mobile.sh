@@ -8,7 +8,7 @@ if [[ $# != 1 || ! -s "$1" ]]; then
     exit 2
 fi
 apk="$1"
-pkg=fr.angersloire.carte.essai
+pkg=fr.angersloire.carte
 out=verification
 mkdir -p "$out"
 remote="/data/local/tmp/alc-ui-$$.xml"
@@ -182,3 +182,41 @@ PY
     fi
 done
 [[ "$visible" == 1 ]] || fail "La zone cartographique est restée vide."
+
+# Le plan allégé donne aussi une image colorée. Contrôler le moteur détaillé
+# après son délai de démarrage, puis mesurer l'effet de la rotation et du nord.
+sleep 6
+for action in droite nord; do
+    timeout 22 adb shell uiautomator dump "$remote"
+    timeout 6 adb exec-out cat "$remote" > "$out/$action.xml"
+    xy=$(python3 - "$out/$action.xml" "$action" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+nodes=list(ET.parse(sys.argv[1]).iter("node"))
+def label(n):return (n.get("content-desc","")+" "+n.get("text","")).lower()
+for t in ("promenade","atlas complet"):
+    assert any(t in label(n) for n in nodes), t+" introuvable"
+query="tourner à droite" if sys.argv[2]=="droite" else "orienter au nord"
+node=next(n for n in nodes if query in label(n))
+x1,y1,x2,y2=map(int,re.findall(r'\d+',node.get("bounds")))
+print((x1+x2)//2,(y1+y2)//2)
+PY
+    )
+    adb shell input tap $xy
+    sleep 6
+    timeout 12 adb exec-out screencap -p > "$out/$action.png"
+done
+python3 - "$out" <<'PY'
+from PIL import Image,ImageChops,ImageStat
+from pathlib import Path
+import sys
+def zone(name):
+    im=Image.open(Path(sys.argv[1])/(name+".png")).convert("RGB")
+    w,h=im.size
+    return im.crop((w//8,h//4,3*w//4,h*3//5))
+def delta(a,b):
+    return sum(ImageStat.Stat(ImageChops.difference(zone(a),zone(b))).mean)/3
+for a,b in [('accueil','droite'),('droite','nord')]:
+    d=delta(a,b)
+    print("Différence moyenne par canal",a,b,d)
+    assert d>2., "La vue est restée immobile"
+PY

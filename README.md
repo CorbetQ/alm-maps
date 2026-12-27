@@ -1,75 +1,43 @@
 # Angers Loire Carte
 
-**1.0.0 · Ralliement** est la première édition Android de la carte des 29 communes d’Angers Loire Métropole. Son nom vient de la place du Ralliement, à Angers. Chaque version porte le nom d’un lieu emblématique, d’un quartier ou d’une commune de la métropole.
+[Installer La Doutre pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0.apk) · [Notes de version](versions/1.1.0.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
-[Publications et téléchargements](https://github.com/CorbetQ/alm-maps/releases) · [Notes de Ralliement](versions/1.0.0.md) · [Compilations Android](https://github.com/CorbetQ/alm-maps/actions/workflows/android.yml)
+Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
-## Utiliser l’application
+## Se repérer
 
-Android 8.0 minimum. L’affichage natif fonctionne sans WebGL. Android System WebView à jour est nécessaire pour tester le mode WebGL optionnel. Ouvrir la publication et télécharger le fichier APK. Le ZIP de données sert à la compilation et les données sont déjà intégrées à l’APK.
+Faites glisser la carte avec un doigt. Pincez et tournez avec deux doigts, ou utilisez les boutons autour de la boussole. La boussole remet le nord en haut. Choisissez la commune, le plan 2D ou la vue 3D, puis ouvrez **Promenade** pour descendre dans la rue. **Atlas complet** donne accès aux outils du jumeau numérique. Dans les couches, activez le relief, les toits, la vue aérienne locale ou la coupe des tunnels. Les éléments fins apparaissent en se rapprochant.
 
-Si la publication porte la mention **Pre-release**, l’APK d’essai utilise le paquet `fr.angersloire.carte.essai`. Il peut cohabiter avec le futur paquet de distribution `fr.angersloire.carte`. Les favoris de ces deux installations sont indépendants. Seule l’édition de distribution propose les mises à jour intégrées.
+Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus récent et des fichiers locaux. En cas d’indisponibilité ou de démarrage incomplet, un plan vectoriel natif permet de continuer à naviguer. Utilisez **Carte détaillée** pour relancer le moteur. Le mode allégé peut aussi être choisi dans les réglages.
 
-- **Explorer** pour trouver une adresse ou consulter les fiches des restaurants, parcs et commerces. Les horaires, prix et informations d’accessibilité dépendent des données disponibles.
-- **Itinéraire** pour choisir un trajet à pied, à vélo, en voiture ou avec Irigo. Le départ peut être une adresse, le centre de la carte ou la position GPS.
-- **Irigo** pour lire les prochains départs théoriques à proximité. Les retards et perturbations ne sont pas pris en compte.
-- **Réglages** pour activer le contraste renforcé, l’agrandissement et les instructions vocales Android.
+## Couverture et limites
 
-Le GPS ne démarre que sur demande et le suivi se suspend en arrière-plan. Le calcul des itinéraires et de la recherche s’effectue sur le téléphone. Les favoris sont conservés dans le stockage privé de l’application. Les liens externes et la consultation des publications GitHub nécessitent Internet.
+L’atlas comprend 157 628 maillages de toiture sur 165 383 objets bâtis, 260 visites et 169 panoramas. Les formes sont mesurées ou reconstruites à partir des sources locales. Le dessin des matériaux et les détails de façade sont illustratifs. L’annuaire recense 16 071 fiches, 93 432 repères numérotés et 2 620 fiches avec horaires. Vérifiez les conditions d’accès auprès de l’établissement. Le calendrier Irigo couvre le 10 décembre 2026 au 21 février 2027. Les rames sont simulées, les horaires théoriques. Les itinéraires et le GPS nécessitent de tenir compte des conditions réelles.
 
-## Contenu de la carte
+La localisation est facultative et s’arrête en arrière-plan. Les favoris et préférences restent sur l’appareil. Les liens externes et la recherche explicite d’une mise à jour utilisent le réseau. Les services Android de localisation et de synthèse vocale dépendent du fournisseur configuré.
 
-Le moteur Android dessine les tuiles vectorielles locales en plan ou en relief stylisé. Le mode expérimental MapLibre GL JS peut être activé depuis les réglages pour une session. Les volumes des bâtiments suivent les emprises OpenStreetMap. Les hauteurs manquantes sont estimées à partir des étages ou du type de bâtiment. Les données couvrent aussi une petite marge autour de la métropole.
+## Compiler La Doutre
 
-| Couche | Contenu de Ralliement |
-| --- | ---: |
-| Bâtiments | 184 008 |
-| Objets de voirie, voies ferrées et cours d’eau linéaires | 80 962 |
-| Arbres ponctuels | 22 960 |
-| Graphe de déplacement | 116 030 nœuds et 153 550 tronçons |
-| Recherche | 16 165 fiches et 93 432 repères d’adresse |
-| Transport théorique | 37 lignes et 1 446 arrêts |
+JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
-Cette édition est une reconstruction à partir de données ouvertes. Elle ne contient pas les maillages LiDAR, les visites illustrées, les véhicules animés ni les objets sur mesure de l’atlas privé V13. Les ponts et tunnels sont hiérarchisés en plan. La géométrie des carrefours et des bâtiments reste indicative.
-
-## Compiler Ralliement
-
-Utiliser JDK 17, Android SDK 35 avec Build Tools 35.0.0 et Gradle 8.10.2. Le module Android combine Kotlin 2.0.21, Jetpack Compose, Material 3 et une WebView locale limitée aux fichiers de la carte.
-
-Depuis la racine du dépôt, après publication du lot de données, exécuter sous Linux les commandes suivantes.
-
-```bash
-gh release download v1.0.0 --repo CorbetQ/alm-maps --pattern '*-donnees.zip' --pattern '*-donnees.zip.sha256'
-sha256sum --check Angers-Loire-Carte-1.0.0-donnees.zip.sha256
-unzip -o Angers-Loire-Carte-1.0.0-donnees.zip -d app/src/main/assets
-gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+```sh
+bash outils/installer_atlas.sh
+python3 tests/PlacesCheck.py
+./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-L’APK de test est générée dans `app/build/outputs/apk/debug/`. Le variant de distribution sort sans signature et doit être signé séparément. La branche de publication est `main`. Le tag Git est `v1.0.0` et le nom de version Android reste `1.0.0`.
+Le script installe et vérifie le [lot de données versionné](https://github.com/CorbetQ/alm-maps/tree/atlas-1.1.0) à partir de son commit et du [manifeste](versions/atlas-1.1.0.sha256). Avec les sources extraites du ZIP, téléchargez aussi [les données](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0-donnees.zip), vérifiez leur SHA-256 puis passez le chemin du ZIP en argument au script. Les commandes de génération des données de Ralliement sont historiques et ne sont pas nécessaires à cette compilation.
 
-### Actualiser les données
+Les vérifications visuelles utilisent Playwright avec Chromium dans `/usr/bin/chromium`, puis les captures Compose sous Robolectric. Le paramètre de capture limite les données du paquet de test. Utilisez une compilation standard pour l’installation.
 
-Le [workflow de préparation](.github/workflows/donnees.yml) génère quatre lots à partir des données disponibles au jour de son exécution. Il est également possible de les régénérer sous Ubuntu 24.04, avec Python 3.12 en environnement virtuel et Node.js avec npm. Prévoir plusieurs gigaoctets pour le PBF et les fichiers temporaires.
-
-```bash
-sudo apt-get install -y osmium-tool gdal-bin
-python3 -m pip install 'osmium>=4,<5' 'shapely>=2.1,<3' requests
-export DATA_DIR="$PWD/.data"
-bash outils/generer_routes.sh
-bash outils/generer_lieux.sh
-bash outils/generer_irigo.sh
-bash outils/generer_carte.sh
+```sh
+python3 tests/carte.py
+./gradlew -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
+python3 tests/accessibilite.py
 ```
 
-Les horaires et certaines assertions d’intégration sont propres aux données figées de Ralliement. Le contrôle `tests/carte.cjs` charge les tuiles hors connexion dans Chromium. Le script `tests/mobile.sh` vérifie le lancement de l’APK d’essai sur émulateur.
+La distribution utilise `fr.angersloire.carte`, code 2. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.0.0 sur émulateur avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
-## Distribution
+## Sources et licences
 
-La signature de distribution repose sur le certificat public dont l’empreinte SHA-256 est `71e8552cd12a6eb7092f2b6fc9a17ae4c1efc1f0c3541704af2b70a3ae530ff7`. Les mises à jour devront conserver cette signature et augmenter le code de version Android. La compilation de distribution se fait sur une machine isolée et la signature s’effectue séparément. La branche de sauvegarde `signature-android` conserve le certificat public et le magasin PKCS12 chiffré. Conserver séparément le secret du dépôt dans un gestionnaire de mots de passe et faire une copie de la sauvegarde chiffrée.
-
-## Attributions
-
-- [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), données sous ODbL 1.0 via [Geofabrik](https://download.geofabrik.de/europe/france/pays-de-la-loire.html). Les bases dérivées OpenStreetMap sont disponibles dans le lot de données sous ODbL 1.0. [Détails du routage](ROUTES.md).
-- [Base Adresse Nationale](https://adresse.data.gouv.fr/) et [API Découpage administratif](https://geo.api.gouv.fr/) sous Licence Ouverte 2.0. [Détails de l’annuaire](SOURCES_LIEUX.md).
-- [Irigo](https://www.irigo.fr/) et Angers Loire Métropole, horaires GTFS. [Détails du calcul](IRIGO.md).
-- [MapLibre GL JS](https://maplibre.org/) et Open Sans. Les textes de licence figurent dans le dossier `carte` du lot embarqué.
+© contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright) sous ODbL 1.0, IGN LiDAR HD, BD TOPO et BD ORTHO, Angers Loire Métropole, Irigo, BAN, Acceslibre, Panoramax et auteurs des images. Les données, photographies et bibliothèques conservent leurs licences respectives. Voir [voirie](ROUTES.md), [transports](IRIGO.md), [lieux et licences](SOURCES_LIEUX.md), [photos](https://github.com/CorbetQ/alm-maps/blob/atlas-1.1.0/app/src/main/assets/atlas/data/credits.json), [sources des panoramas](https://github.com/CorbetQ/alm-maps/blob/atlas-1.1.0/app/src/main/assets/atlas/data/regards/sources.html) et les mentions de l’atlas. Les icônes Lucide sont accompagnées de leur [licence](app/src/main/assets/licence-lucide.txt).

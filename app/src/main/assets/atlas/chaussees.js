@@ -1,0 +1,227 @@
+import {floorKind,drawBlocks,layCourse} from './parvis.js'
+// Tangent fillets and roundabout surfaces. Coordinates are atlas metres.
+// One non-zero path preserves enclosed refuges, medians and covered entrances.
+const outlines=new WeakMap()
+const asphaltTables=new WeakMap()
+function edgeOf(r){
+ let p=outlines.get(r)
+ if(p)return p
+ p=new Path2D()
+ const [l,t,w,h]=r.cell||[]
+ for(const ring of [r.xy,...r.holes||[]]){
+  if(!ring.length)continue
+  let a=ring[ring.length-1]
+  p.moveTo(a[0],a[1])
+  for(const b of ring){
+   // A storage-cell cut has no physical curb.
+   const seam=(a[0]===b[0]&&(b[0]===l||b[0]===w))||(a[1]===b[1]&&(b[1]===t||b[1]===h))
+   if(seam)p.moveTo(b[0],b[1]);else p.lineTo(b[0],b[1])
+   a=b
+  }
+ }
+ outlines.set(r,p)
+ return p
+}
+export function asphaltPath(surfaces){
+ let path=asphaltTables.get(surfaces)
+ if(path)return path
+ path=new Path2D()
+ for(const r of surfaces||[])for(const xy of [r.xy,...r.holes||[]]){
+  if(xy.length<3)continue
+  path.moveTo(xy[0][0],xy[0][1])
+  for(let i=1;i<xy.length;i++)path.lineTo(xy[i][0],xy[i][1])
+  path.closePath()
+ }
+ if(surfaces)asphaltTables.set(surfaces,path)
+ return path
+}
+function line(c,p,w,col){
+ c.lineWidth=w;c.strokeStyle=col;c.stroke(p)
+}
+// Dominant materials and distinctive concentric features reviewed against
+// the IGN crops. Widened running aprons remain at street level.
+const paving=new Set([45,84,87,133,144,148,174,178,179,225,263,324,332,336,353,357,364,365,381,384,393,400,415,416,417,424,426,428,434,452])
+const planted=new Set([0,12,17,19,21,53,57,74,79,85,93,97,101,104,108,109,118,121,138,184,187,193,194,204,217,221,229,232,234,236,252,259,268,274,280,282,291,296,301,312,314,325,338,347,356,387,389,390,397,403,405,406,425,429,431,442])
+const hardApron={12:.75,17:.75,97:.76,109:.75,138:.66,184:.87,219:.735,232:.83,234:.8,259:.73,280:.66,296:.86,325:.77,338:.86,387:.77,405:.88,406:.68,429:.78,442:.79}
+const mini={66:[2.55,'#ac8a7b',1.8],435:[0,null,0],437:[2.25,'#f5f2e7',.66],454:[1.65,'#efeee7',2.4]}
+function disc(c,z,col){
+ c.beginPath();c.arc(0,0,z,0,Math.PI*2);c.fillStyle=col;c.fill()
+}
+function pattern(c,id,z,s){
+ if(id===31){
+  disc(c,z-.42,'#b1afb0');disc(c,z*.785,'#99999d')
+  for(const [a,b,t]of [[-11,-12,1.8],[-7,-9,2],[-13,-5,2],[-11,8,2],[-7,12,1.8],[11,10,2.1],[14,7,1.2]]){
+   c.beginPath();c.arc(a,b,t,0,Math.PI*2);c.fillStyle='#779861';c.fill()
+  }
+  for(const [a,b]of [[1,14],[-7,6],[7,10],[-5,1]]){
+   c.beginPath();c.moveTo(-2,-2);c.lineTo(a,b);c.lineWidth=.82;c.strokeStyle='#606778';c.stroke()
+   c.lineWidth=.48;c.strokeStyle='#f0f3f6';c.stroke()
+  }
+ }
+ if(id===74){
+  for(const [m,a,b]of [[.55,.88,1.5],[.82,1.02,1.65],[.74,.61,1.15],[.59,3.8,4.4],[.76,3.8,4.4]]){
+   c.beginPath();c.arc(0,0,z*m,a,b);c.lineWidth=.89;c.strokeStyle='#e7d9bb';c.stroke()
+  }
+ }
+ if(id===11||id===418)disc(c,z-.18,'#ae8078')
+ if(id===411||id===320||id===321||id===379)disc(c,z,'#f3f2e8')
+ const ratio=hardApron[id]
+ if(ratio){
+  c.beginPath();c.arc(0,0,z*(1+ratio)/2,0,Math.PI*2)
+  c.lineWidth=z*(1-ratio);c.strokeStyle='#c9c1b6';c.stroke()
+  if(s>3){c.setLineDash([.045,.76]);c.strokeStyle='#9f998e';c.stroke();c.setLineDash([])}
+ }
+ if(id===140||id===219){
+  // Stylised clustered planting on the heavily wooded centres.
+  const scale=z*(ratio||.94)
+  for(const [a,b,r]of [[.04,-.55,.38],[-.42,-.19,.41],[.38,-.16,.41],[-.3,.44,.37],[.27,.45,.39],[.04,.02,.4]]){
+   c.beginPath();c.arc(a*scale,b*scale,r*scale,0,Math.PI*2);c.fillStyle=b>.2?'#669757':'#78a962';c.fill()
+   c.lineWidth=.12;c.strokeStyle='#699659';c.stroke()
+  }
+ }
+}
+
+function center(c,r,s,level){
+ const [x,y]=r.center,z=r.radius,id=Number(r.id.slice(1)),grass=r.material==='grass'||planted.has(id),stone=r.material==='stone'||paving.has(id)
+ c.save();c.translate(x,y)
+ c.beginPath();c.arc(0,0,z,0,Math.PI*2)
+ if(mini[id]){
+  const [radius,color,dash]=mini[id]
+  if(level){
+   disc(c,z,level.startsWith('rgb')?'rgb(0,0,0)':level)
+   if(radius)disc(c,radius,level.startsWith('rgb')?'rgb(3,3,3)':level)
+
+  }else{
+   disc(c,z+.02,'#929da3')
+   if(radius)disc(c,radius,color)
+   c.beginPath();c.arc(0,0,z-.08,0,Math.PI*2)
+   c.strokeStyle='#faf9e9';c.lineWidth=dash ? .14 : .24
+   if(dash)c.setLineDash([dash,dash*.69])
+   c.stroke();c.setLineDash([])
+   if(id===66){c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.stroke()}
+  }
+  c.restore();return
+ }
+ if(level){
+  c.fillStyle=level;c.fill();c.restore();return
+ }
+ const tone=grass?['#a8c96e','#8dba6d']:stone?['#e3dace','#cbbeb1']:r.material==='earth'?['#c5ad84','#b29c71']:['#c2bb9d','#acb58c']
+ const g=c.createLinearGradient(-z,-z,z,z)
+ g.addColorStop(0,tone[0]);g.addColorStop(1,tone[1])
+ c.fillStyle=g;c.fill()
+ c.clip()
+ if(s>3){
+  let seed=Math.floor((x*x+y*y)%4294967296)
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const n=Math.min(2500,Math.floor(z*z*9))
+  for(let i=0;i<n;i++){
+   const a=rand()*6.2832,u=Math.sqrt(rand())*z,v=.04+rand()*.16
+   c.fillStyle=rand()<.5?'rgba(246,247,205,.18)':'rgba(48,49,26,.1)'
+   c.fillRect(Math.cos(a)*u,Math.sin(a)*u,v,.094)
+  }
+  if(stone){
+   c.beginPath();c.lineWidth=.038;c.strokeStyle='#a79e91'
+   for(let b=.4;b<z;b+=.48){
+    c.moveTo(b,0);c.arc(0,0,b,0,Math.PI*2)
+   }
+   c.stroke()
+  }
+ }
+ pattern(c,id,z,s)
+ c.beginPath();c.arc(0,0,z,0,Math.PI*2)
+ c.strokeStyle='#746f67';c.lineWidth=.56;c.stroke()
+ c.strokeStyle='#ece3d1';c.lineWidth=.43;c.stroke()
+ if(s>3.9){
+  c.setLineDash([.038,.78]);c.strokeStyle='#9d978b';c.stroke();c.setLineDash([])
+ }
+ c.restore()
+}
+export function drapeAsphalt(c,f,grade){
+ const tone=n=>grade?'rgb('+n+','+n+','+n+')':'#fff'
+ c.save();c.fillStyle=tone(0);c.fill(asphaltPath(f.surfaces),'nonzero')
+ for(const r of f.medians||[])center(c,r,0,tone(14))
+ c.restore()
+}
+export function drawAsphalt(c,f,s,ink,items){
+ const p=asphaltPath(f.surfaces)
+ c.save();c.lineCap='butt';c.lineJoin='round'
+ // Lay one continuous texture in map coordinates. Avoid repeated overlays
+ // at junctions and exactly coinciding cut lines between coloured cells.
+ c.fillStyle='#929da3';c.fill(p,'nonzero')
+ c.save();c.clip(p,'nonzero')
+ const exceptions=[]
+ for(const a of items){
+  const r=a.r
+  if(r.rail)continue
+  if(r.surface&&r.surface!=='asphalt'&&r.surface!=='paved'){
+   const mat=floorKind(r.surface)
+   if(mat!=='mineral')exceptions.push([a,mat])
+  }
+  if(a.fast)line(c,a.path,a.w+.1,'rgba(39,73,104,.14)')
+  else if(a.k<=2)line(c,a.path,a.w+.12,'rgba(228,215,181,.21)')
+ }
+ if(ink&&s>1.8){
+  const tile=ink('enrobe')
+  if(tile){
+   c.globalAlpha=.27*Math.max(0,Math.min(1,(s-1.8)/2))
+   c.fillStyle=tile;c.fill(p,'nonzero')
+   c.globalAlpha=1
+  }
+ }
+ if(s>4){
+  for(const a of items){
+   if(a.w<3.4||a.k<3||a.r.round||a.r.surface&&a.r.surface!=='asphalt'||a.r.rail)continue
+   line(c,a.path,a.w*.7,'rgba(64,72,76,.028)')
+  }
+ }
+ // Les matériaux cartographiés sont posés après l’enrobé, jamais
+ // recouverts par celui-ci. Le masque commun garde la forme des carrefours.
+ if(ink&&s>3.5)drawBlocks(c,p,'asphalt',0,s,'nonzero')
+ if(exceptions.length){
+  const palette={ground:'#cebda1',gravel:'#d5c7ae',grass:'#abc680',grass_paver:'#bbc392',slabs:'#c4c2b9',wood:'#c9ae89',cobble:'#b7afa9',pavers:'#c7bcb0'}
+  c.save();c.lineCap='round'
+  // Un seul sens de pose par point au raccord de deux voies. Le fond
+  // opaque de la branche qui continue masque les joints de la précédente.
+  exceptions.sort((a,b)=>a[0].w-b[0].w||a[0].r.uid-b[0].r.uid)
+  for(const [a,mat] of exceptions){
+   line(c,a.path,a.w+.44,palette[mat]||'#c3bdb3')
+   if(ink&&s>3)layCourse(c,a.r,a.path,a.w+.44,s,mat)
+  }
+  c.restore()
+ }
+ for(const r of f.surfaces){
+  if(r.appui)continue
+  const edge=edgeOf(r)
+  if(s>4)line(c,edge,.96,'rgba(47,52,61,.083)')
+  line(c,edge,Math.max(.66,1.26/s),'rgba(59,73,81,.32)')
+  line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
+  if(s>5.5)line(c,edge,.35,'rgba(237,229,205,.36)')
+  line(c,edge,Math.max(.182,.8/s),'#707a7d')
+  if(s>5.5){
+   c.setLineDash([.027,1.04]);line(c,edge,.49,'rgba(83,89,87,.43)');c.setLineDash([])
+  }
+ }
+ // Les anciennes bordures intérieures ne traversent pas les raccords.
+ // Ces polygones d'appui partagent la texture et le repère du sol.
+ const raccords=f.surfaces.filter(r=>r.appui)
+ if(raccords.length){
+  const u=asphaltPath(raccords)
+  c.fillStyle='#929da3';c.fill(u,'nonzero')
+  const tile=s>1.8&&ink&&ink('enrobe')
+  if(tile){
+   c.fillStyle=tile;c.globalAlpha=.27*Math.max(0,Math.min(1,(s-1.8)/2))
+   c.fill(u,'nonzero')
+  }
+  c.globalAlpha=1
+  for(const r of raccords)for(const pts of r.lisiere||[]){
+   const edge=new Path2D()
+   edge.moveTo(...pts[0])
+   for(let i=1;i<pts.length;i++)edge.lineTo(...pts[i])
+   line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
+   line(c,edge,Math.max(.182,.8/s),'#707a7d')
+  }
+ }
+ c.restore()
+ for(const r of f.medians||[])center(c,r,s)
+ c.restore()
+}

@@ -1,133 +1,221 @@
 package fr.angersloire.carte
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
+import android.content.Intent
+import androidx.core.content.FileProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import java.io.File
+import android.view.View
 import android.webkit.*
-import org.json.JSONObject
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.ByteArrayInputStream
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.util.zip.GZIPInputStream
 
-class Atlas(private val app:Context) {
-    val places=app.assets.open("lieux.bin").use(::Places)
-    val routes=app.assets.open("routes.bin").use(::Routes)
-    val irigo=app.assets.open("irigo.bin").use(::Irigo)
-    val cities=app.assets.open("atlas/data/territoire.json").bufferedReader().use {
-        val c=JSONObject(it.readText()).getJSONArray("cities")
-        List(c.length()) { i->
-            val o=c.getJSONObject(i)
-            val a=o.getJSONArray("center")
-            Place("commune:"+o.getString("code"),o.getString("name"),Geo(a.getDouble(1),a.getDouble(0)),"Commune")
-        }.sortedBy{it.name}
-    }
-    private val db:SQLiteDatabase
-    init {
-        val dir=app.noBackupFilesDir
-        val path=File(dir,"angers-"+BuildConfig.VERSION_CODE+".mbtiles")
-        if(!path.exists()){
-            val tmp=File(dir,"angers.tmp")
-            app.assets.open("carte/angers.mbtiles").use { src->tmp.outputStream().use { src.copyTo(it) } }
-            Files.move(tmp.toPath(),path.toPath(),StandardCopyOption.REPLACE_EXISTING)
-            dir.listFiles()?.filter{it!=path && it.name.endsWith(".mbtiles")}?.forEach{it.delete()}
+private const val HOST="appassets.androidplatform.net"
+private const val ORIGIN="https://$HOST/"
+private fun mime(file:String)=when(file.substringAfterLast('.')){
+    "html"->"text/html";"mjs","js"->"text/javascript";"css"->"text/css";"json","geojson"->"application/json"
+    "svg"->"image/svg+xml";"png"->"image/png";"webp"->"image/webp";"jpg","jpeg"->"image/jpeg";"woff2"->"font/woff2"
+    "pdf"->"application/pdf";else->"application/octet-stream"
+}
+private val documents=setOf("/comparaison.html","/data/regards/sources.html")
+private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=null, private val close:(()->Unit)?=null):WebViewClient(){
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun document(v:WebView,url:String){
+        val view=WebView(v.context)
+        val dialog=AlertDialog.Builder(v.context).setView(view).setPositiveButton("Retour à la carte",null).create()
+        view.settings.apply{
+            javaScriptEnabled=true
+            allowFileAccess=false
+            allowContentAccess=false
+            setGeolocationEnabled(false)
+            mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
-        db=SQLiteDatabase.openDatabase(path.path,null,SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS)
+        view.webViewClient=LocalAtlas(vm,v){dialog.dismiss()}
+        dialog.setOnDismissListener{
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            view.destroy()
+        }
+        dialog.show()
+        dialog.window?.setLayout(-1,-1)
+        view.loadUrl(url)
     }
-    fun getTile(z:Int,x:Int,y:Int):ByteArray {
-        if(z !in 10..16) return byteArrayOf()
-        val args=arrayOf(z.toString(),x.toString(),((1 shl z)-y-1).toString())
-        return db.rawQuery("SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?", args).use {
-            if(it.moveToFirst())it.getBlob(0) else byteArrayOf()
+    private fun pdf(v:WebView){
+        vm.viewModelScope.launch {
+            runCatching{
+                val path=withContext(Dispatchers.IO){
+                    val f=File(vm.app.cacheDir,"rapports/rapport-v8.pdf")
+                    f.parentFile?.mkdirs()
+                    vm.app.assets.open("atlas/rapport-v8.pdf").use{input->f.outputStream().use{output->input.copyTo(output)}}
+                    f
+                }
+                val uri=FileProvider.getUriForFile(vm.app,vm.app.packageName+".updates",path)
+                if(v.isAttachedToWindow)v.context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }.onFailure{vm.notice="Un lecteur de PDF est nécessaire pour consulter le rapport."}
         }
     }
-}
-
-object LocalData {
-    @Volatile private var instance:Atlas?=null
-    @Synchronized fun open(context:Context):Atlas = instance?:Atlas(context.applicationContext).also{ instance=it }
-}
-
-private fun response(type:String,data:ByteArray):WebResourceResponse {
-    val stream=ByteArrayInputStream(data)
-    val gzip=data.size>1 && data[0]==31.toByte() && data[1]==139.toByte()
-    return WebResourceResponse(type,if(type.startsWith("text/")) "UTF-8" else null,
-        if(gzip)GZIPInputStream(stream) else stream)
-}
-
-@SuppressLint("SetJavaScriptEnabled")
-class CarteView(context:Context, private val data:Atlas, val onPoint:(Geo)->Unit,
-    val onCenter:(Geo)->Unit, val onDetach:()->Unit, val onReady:(Boolean)->Unit):WebView(context) {
-    private var ready=false
-    private var previous:Journey?=null
-    private var oldTilt:Boolean?=null
-    private var oldDest:Geo?=null
-    private var oldFix:Fix?=null
-    private var lastAction:Camera?=null
-    private var wasFollowing=false
-    private val staticFiles=mapOf("index.html" to "text/html","carte.js" to "text/javascript",
-        "maplibre-gl.js" to "text/javascript","maplibre-gl.css" to "text/css",
-        "0-255.pbf" to "application/x-protobuf","256-511.pbf" to "application/x-protobuf","8192-8447.pbf" to "application/x-protobuf")
-    init {
-        settings.javaScriptEnabled=true
-        settings.allowContentAccess=false
-        settings.allowFileAccess=false
-        settings.domStorageEnabled=false
-        settings.mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
-        contentDescription="Carte interactive. Touchez un point pour le choisir ou utilisez la recherche."
-        webViewClient=object:WebViewClient(){
-            override fun shouldOverrideUrlLoading(v:WebView,r:WebResourceRequest)=true
-            override fun shouldInterceptRequest(v:WebView,r:WebResourceRequest):WebResourceResponse {
-                val u=r.url
-                fun reject()=WebResourceResponse("text/plain","utf-8",404,"Absent",emptyMap(),ByteArrayInputStream(byteArrayOf()))
-                if(u.host!="atlas.local"||u.scheme!="https")return reject()
-                val p=u.pathSegments
-                return try {
-                    if(p.size==4&&p[0]=="tiles"){
-                        response("application/x-protobuf",data.getTile(p[1].toInt(),p[2].toInt(),p[3].toInt()))
-                    }else if(p.firstOrNull()=="carte"){
-                        val name=p.last()
-                        val mime=staticFiles[name]?:return reject()
-                        WebResourceResponse(mime,if(mime.startsWith("text/")) "UTF-8" else null,
-                            context.assets.open("carte/"+name))
-                    }else reject()
-                } catch(_:Exception){reject()}
+    private fun missing()=WebResourceResponse("text/plain","utf-8",404,"Not found",mapOf(),ByteArrayInputStream(byteArrayOf()))
+    override fun shouldInterceptRequest(v:WebView,req:WebResourceRequest):WebResourceResponse {
+        val uri=req.url
+        if(uri.scheme!="https"||uri.authority!=HOST||req.method!="GET")return missing()
+        val f=uri.path?.removePrefix("/")?.ifEmpty{"index.html"}?:return missing()
+        if(f.contains("..")||f.startsWith("/")||'\\' in f)return missing()
+        return try{
+            val type=mime(f)
+            val headers=mapOf("Cache-Control" to "no-store","X-Content-Type-Options" to "nosniff",
+                "Content-Security-Policy" to "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'")
+            WebResourceResponse(type,if(type.startsWith("text/")||type.endsWith("json"))"utf-8" else null,
+                200,"OK",headers,vm.app.assets.open("atlas/$f"))
+        }catch(_:Exception){missing()}
+    }
+    override fun shouldOverrideUrlLoading(v:WebView,req:WebResourceRequest):Boolean{
+        val uri=req.url
+        if(req.isForMainFrame&&uri.scheme=="https"&&uri.authority==HOST){
+            if(uri.path in documents){
+                if(parent!=null)return false
+                document(v,uri.toString())
+                return true
+            }
+            if(uri.path=="/rapport-v8.pdf"&&req.hasGesture()){pdf(v);return true}
+            if(parent!=null&&uri.path in listOf("/","/index.html")){
+                if(uri.getQueryParameter("rue")!=null){
+                    vm.mapReady=false
+                    parent.loadUrl(uri.toString())
+                }
+                close?.invoke()
+                return true
             }
         }
-        addJavascriptInterface(object {
-            @JavascriptInterface fun touch(lat:Double,lon:Double){post{onPoint(Geo(lat,lon))}}
-            @JavascriptInterface fun center(lat:Double,lon:Double){post{onCenter(Geo(lat,lon))}}
-            @JavascriptInterface fun detached(){post{onDetach()}}
-            @JavascriptInterface fun ready(){post{this@CarteView.ready=true;onReady(true)}}
-            @JavascriptInterface fun failed(){post{onReady(false)}}
-        },"Mobile")
-        loadUrl("https://atlas.local/carte/index.html")
+        if(uri.scheme=="https"&&uri.authority==HOST&&uri.path in listOf("/","/index.html","/catalogue.html")){
+            if(uri.path=="/catalogue.html"){vm.page=Page.EXPLORE;return true}
+            vm.mapReady=false;return false
+        }
+        if(req.isForMainFrame&&req.hasGesture()&&uri.scheme=="https"&&uri.authority!=HOST)openLink(v.context,uri.toString())
+        return true
     }
-    fun sync(dest:Geo?, fix:Fix?, route:Journey?, tilt:Boolean, follow:Boolean, action:Camera?) {
-        if(!ready)return
-        val changed=previous!==route
-        if(!changed && oldTilt==tilt && oldDest==dest && oldFix==fix && wasFollowing==follow && lastAction===action)return
-        val cmd=JSONObject()
-        if(changed){
-            cmd.put("line",JSONArray(route?.points?.map{ it.pair() }?:emptyList<List<Double>>()))
-            cmd.put("overview",route!=null && !follow)
-        }
-        if(oldTilt!=tilt)cmd.put("tilt",tilt)
-        if(dest!=null)cmd.put("destination",JSONArray(dest.pair()))
-        if(fix!=null && fix.point.inRegion()){
-            cmd.put("gps",JSONArray(fix.point.pair()))
-            if(tilt&&route!=null&&fix.bearing!=null)cmd.put("bearing",fix.bearing)
-            cmd.put("follow",follow&&(oldFix!=fix||!wasFollowing))
-        }
-        if(action!=null && lastAction!==action){
-            if(action.point!=null)cmd.put("focus",JSONArray(action.point.pair())).put("zoom",action.zoom)
-            if(action.delta!=0)cmd.put("delta",action.delta)
-            if(action.north)cmd.put("north",true)
-        }
-        previous=route;oldDest=dest;oldFix=fix;oldTilt=tilt;lastAction=action;wasFollowing=follow
-        evaluateJavascript("window.showMap($cmd)",null)
+    override fun onRenderProcessGone(v:WebView,detail:RenderProcessGoneDetail):Boolean{
+        vm.basicMode(automatic=true)
+        return true
     }
 }
-class Camera(val point:Geo?=null,val zoom:Double=17.0,val delta:Int=0,val north:Boolean=false)
+private class MapEvents(val v:WebView,val m:CarteModel){
+    @JavascriptInterface fun message(json:String){
+        if(json.length>1200)return
+        v.post{
+            if(!v.isAttachedToWindow||m.basic)return@post
+            runCatching{
+                val e=JSONArray(json)
+                fun a()=e.getJSONArray(1)
+                fun pt()=Geo(a().getDouble(1),a().getDouble(0))
+                when(e.getString(0)){
+                    "ready"->m.ready()
+                    "walk"->m.walk=e.getBoolean(1)
+                    "center"->{
+                        m.center=pt();m.tilt=a().getBoolean(2);m.city=a().getString(3)
+                        m.scale=a().getDouble(4);m.angle=a().getDouble(5)
+                    }
+                    "pin","tap"->m.tapped(pt(),if(e.getString(0)=="pin")a().getString(2) else null)
+                    "drag"->m.follow=false
+                }
+            }
+        }
+    }
+}
+@SuppressLint("SetJavaScriptEnabled")
+private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
+    settings.apply{
+        javaScriptEnabled=true;domStorageEnabled=true
+        allowFileAccess=false;allowContentAccess=false;setGeolocationEnabled(false)
+        mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        javaScriptCanOpenWindowsAutomatically=false;setSupportMultipleWindows(false)
+    }
+    settings.setSupportZoom(false)
+    settings.builtInZoomControls=false
+    isVerticalScrollBarEnabled=false
+    overScrollMode=View.OVER_SCROLL_NEVER
+    setOnTouchListener { view,event->
+        if(event.actionMasked==android.view.MotionEvent.ACTION_DOWN)
+            view.parent?.requestDisallowInterceptTouchEvent(true)
+        false
+    }
+    webViewClient=LocalAtlas(m)
+    addJavascriptInterface(MapEvents(this,m),"Angers")
+    m.sink={op,payload->
+        val args=JSONArray(listOf(op,payload)).toString()
+        evaluateJavascript("window.carte&&window.carte(...$args)",null)
+    }
+    m.mapReady=false
+    loadUrl(ORIGIN+"index.html")
+}
+@Composable fun AtlasView(m:CarteModel,modifier:Modifier){
+    val ctx=LocalContext.current
+    val owner=LocalLifecycleOwner.current
+    if(m.basic){
+        BasicMap(m,modifier)
+        return
+    }
+    if(m.mapFailed)return
+    val w=remember(m.mapVersion){
+        runCatching{
+            val version=WebView.getCurrentWebViewPackage()?.versionName?.substringBefore('.')?.toIntOrNull()?:0
+            require(version>=105)
+            web(ctx,m)
+        }.getOrNull()
+    }
+    if(w==null){LaunchedEffect(m.mapVersion){m.basicMode(automatic=true)};return}
+    LaunchedEffect(w,m.mapReady){
+        if(!m.mapReady){delay(30000);if(!m.mapReady)m.basicMode(automatic=true)}
+    }
+    DisposableEffect(w,owner){
+        val obs=LifecycleEventObserver{_,e->when(e){
+            Lifecycle.Event.ON_RESUME->w.onResume()
+            Lifecycle.Event.ON_PAUSE->w.onPause()
+            else->Unit
+        }}
+        owner.lifecycle.addObserver(obs)
+        onDispose{owner.lifecycle.removeObserver(obs);w.removeJavascriptInterface("Angers");w.destroy()}
+    }
+    key(w){
+        AndroidView(factory={w},modifier=modifier,update={
+            it.importantForAccessibility=if(m.page==Page.MAP)View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        })
+    }
+}
+
+@Composable private fun BasicMap(m:CarteModel,modifier:Modifier){
+    val app=LocalContext.current.applicationContext
+    var data by remember { mutableStateOf<Atlas?>(null) }
+    LaunchedEffect(Unit){
+        data=withContext(Dispatchers.IO){runCatching{ LocalData.open(app) }.getOrNull()}
+        if(data==null)m.mapFailed=true else m.ready()
+    }
+    val atlas=data?:return
+    var plan by remember{mutableStateOf<Plan?>(null)}
+    DisposableEffect(Unit){onDispose{plan?.close()}}
+    AndroidView(modifier=modifier,factory={ctx->
+        Plan(ctx,atlas,{m.tapped(it,null)},{point,scale,heading->
+            if(m.basic){
+                if(m.center!=point){
+                    m.center=point
+                    m.city=atlas.cities.minByOrNull{distance(point,it.point)}?.name?:"Angers"
+                }
+                m.scale=scale;m.angle=heading
+            }
+        },{m.follow=false}).also{plan=it}
+    }, update={v->
+        v.importantForAccessibility=if(m.page==Page.MAP)View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        v.sync(m.pin?.point?:m.destination?.point?.takeIf{m.journey!=null},m.fix,m.journey,m.tilt,m.follow,m.camera)
+    })
+}

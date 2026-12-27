@@ -43,3 +43,7 @@ app/src/main/assets/carte/*.pbf
 app/src/main/assets/carte/*.txt
 app/src/main/assets/carte/objets.json
 app/src/main/assets/carte/maplibre-gl.*
+app/src/main/assets/atlas/images/
+app/src/main/assets/atlas/apercus/
+app/src/main/assets/atlas/*.pdf
+verification/

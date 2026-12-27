@@ -11,7 +11,7 @@ import kotlin.math.*
 /** Plan autonome, sans dépendance au processus de rendu de WebView. */
 @SuppressLint("ViewConstructor")
 class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Unit,
-    private val move:(Geo)->Unit, private val detach:()->Unit):View(context) {
+    private val move:(Geo,Double,Double)->Unit, private val detach:()->Unit):View(context) {
     private val density=resources.displayMetrics.density
     private var center=Geo(47.47135,-.55115)
     private var zoom=16.35
@@ -24,9 +24,9 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
     private var command:Camera?=null
     private val io=Executors.newSingleThreadExecutor()
     private data class Key(val level:Int,val x:Int,val y:Int,val tilt:Boolean)
-    private val cache=object:LruCache<Key,Bitmap>(32*1024){override fun sizeOf(key:Key,value:Bitmap)=value.byteCount/1024}
+    private val cache=object:LruCache<Key,Bitmap>(40*1024){override fun sizeOf(key:Key,value:Bitmap)=value.byteCount/1024}
     private val pending=mutableSetOf<Key>()
-    private var wanted=emptySet<Key>()
+    @Volatile private var wanted=emptySet<Key>()
     private val bitmapPaint=Paint(Paint.FILTER_BITMAP_FLAG)
     private val brush=Paint(Paint.ANTI_ALIAS_FLAG).apply {strokeJoin=Paint.Join.ROUND;strokeCap=Paint.Cap.ROUND}
     private val tiltFactor get()=if(tilted).79f else 1f
@@ -40,18 +40,19 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         val dy=yp-height*.5
         return geo(x(center)+(dx*cos(a)+dy*sin(a))/unit,y(center)+(-dx*sin(a)+dy*cos(a))/unit/tiltFactor)
     }
-    private fun setCenter(p:Geo){center=p;move(p);invalidate()}
+    private fun report(){
+        move(center,unit/27088000.0,Math.toRadians(north.toDouble()))
+    }
+    private fun setCenter(p:Geo){center=p;report();invalidate()}
     private fun changeZoom(amount:Double,xp:Float,yp:Float){
         val before=at(xp,yp)
         zoom=(zoom+amount).coerceIn(10.3,18.55)
         val after=at(xp,yp)
         setCenter(geo(x(center)+x(before)-x(after),y(center)+y(before)-y(after)))
     }
-    private val pinch=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
-        override fun onScale(d:ScaleGestureDetector):Boolean{
-            detach();changeZoom(log2(d.scaleFactor.toDouble()),d.focusX,d.focusY);return true
-        }
-    })
+    private var fingers:PairGesture?=null
+    private var multiTouch=false
+    private fun pair(e:MotionEvent)=PairGesture(e.getX(0),e.getY(0),e.getX(1),e.getY(1))
     private val gestures=GestureDetector(context,object:GestureDetector.SimpleOnGestureListener(){
         override fun onDown(e:MotionEvent)=true
         override fun onDoubleTap(e:MotionEvent):Boolean{
@@ -61,22 +62,50 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
             performClick();pick(at(e.x,e.y));return true
         }
         override fun onScroll(e1:MotionEvent?,e2:MotionEvent,dx:Float,dy:Float):Boolean{
-            if(!pinch.isInProgress&&e2.pointerCount==1){
+            if(!multiTouch&&e2.pointerCount==1){
                 detach();setCenter(at(width/2f+dx,height/2f+dy))
             }
             return true
         }
     })
-    init {isClickable=true;contentDescription="Carte hors ligne. Touchez pour choisir un point, pincez pour zoomer."}
+    init {isClickable=true;contentDescription="Carte hors ligne. Touchez un point, pincez pour zoomer ou tournez avec deux doigts."}
     override fun performClick():Boolean{super.performClick();return true}
     override fun onTouchEvent(event:MotionEvent):Boolean{
-        pinch.onTouchEvent(event);gestures.onTouchEvent(event);return true
+        when(event.actionMasked){
+            MotionEvent.ACTION_DOWN->{multiTouch=false;fingers=null}
+            MotionEvent.ACTION_POINTER_DOWN->{
+                if(!multiTouch){
+                    val cancel=MotionEvent.obtain(event)
+                    cancel.action=MotionEvent.ACTION_CANCEL
+                    gestures.onTouchEvent(cancel)
+                    cancel.recycle()
+                }
+                multiTouch=true;detach()
+                fingers=if(event.pointerCount==2)pair(event) else null
+            }
+            MotionEvent.ACTION_POINTER_UP,MotionEvent.ACTION_CANCEL->fingers=null
+            MotionEvent.ACTION_MOVE->if(event.pointerCount==2){
+                val next=pair(event)
+                fingers?.let{ prev->
+                    if(min(prev.span,next.span)>12f*density){
+                        val fixed=at(prev.x,prev.y)
+                        north=wrapDegrees(north+prev.turnTo(next))
+                        zoom=(zoom+log2(next.span.toDouble()/prev.span)).coerceIn(10.3,18.55)
+                        val shifted=at(next.x,next.y)
+                        setCenter(geo(x(center)+x(fixed)-x(shifted),y(center)+y(fixed)-y(shifted)))
+                    }
+                }
+                fingers=next
+            }
+        }
+        if(!multiTouch)gestures.onTouchEvent(event)
+        return true
     }
     fun close(){io.shutdownNow();cache.evictAll()}
     fun sync(dest:Geo?,f:Fix?,line:Journey?,tilt:Boolean,follow:Boolean,cmd:Camera?){
         val fit=route!==line && line!=null
         tilted=tilt;selected=dest;route=line
-        if(fit&&line!=null&&line.points.isNotEmpty()){
+        if(fit&&line.points.isNotEmpty()){
             val minX=line.points.minOf{ x(it) };val maxX=line.points.maxOf{ x(it) }
             val minY=line.points.minOf{ y(it) };val maxY=line.points.maxOf{ y(it) }
             val w=max(260f,width/density-88f)
@@ -87,16 +116,15 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         }
         if(cmd!==command&&cmd!=null){
             if(cmd.point!=null){center=cmd.point;zoom=cmd.zoom}
-            if(cmd.delta!=0)zoom=(zoom+cmd.delta).coerceIn(10.3,18.55)
-            if(cmd.north)north=0f
+            if(cmd.delta!=0.0)zoom=(zoom+cmd.delta).coerceIn(10.3,18.55)
+            cmd.heading?.let{north=wrapDegrees(Math.toDegrees(it).toFloat())}
         }
         if(follow&&f!=null&&f.point.inRegion()&&(fix!=f||!following)){
             center=f.point;zoom=max(16.6,zoom)
             if(tilt&&line!=null&&f.bearing!=null)north=-f.bearing.toFloat()
         }
-        if(!tilt)north=0f
         command=cmd;following=follow;fix=f
-        post{move(center)}
+        post{report()}
         invalidate()
     }
     override fun onDraw(canvas:Canvas){

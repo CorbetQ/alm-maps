@@ -1,0 +1,340 @@
+package fr.angersloire.carte
+
+import android.app.Application
+import android.content.Context
+import android.os.SystemClock
+import androidx.compose.runtime.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.*
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.io.File
+import kotlin.math.*
+
+enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA }
+enum class Target { DETAIL, ORIGIN, DESTINATION }
+data class Stopover(val name:String,val point:Geo)
+val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
+val layerNames=linkedMapOf("pins" to "Lieux remarquables","labels" to "Noms des rues","buildings" to "Bâtiments","roofs" to "Toitures détaillées","trees" to "Arbres","relief" to "Relief LiDAR","trams" to "Tramways simulés","bikes" to "Voies cyclables","photo" to "Vue aérienne IGN","cutaway" to "Coupe des tunnels")
+fun paris():ZonedDateTime=ZonedDateTime.now(ZoneId.of("Europe/Paris"))
+fun instantMs()=SystemClock.elapsedRealtime()
+
+class CarteModel(val app:Application): AndroidViewModel(app) {
+    val prefs=app.getSharedPreferences("preferences",Context.MODE_PRIVATE)
+    var page by mutableStateOf(Page.MAP)
+    var target by mutableStateOf(Target.DETAIL)
+    var from by mutableStateOf(Page.MAP)
+    var fromPlace by mutableStateOf(Page.MAP)
+    var query by mutableStateOf("")
+    var category by mutableStateOf<String?>(null)
+    var selected by mutableStateOf<Place?>(null)
+    var pin by mutableStateOf<Place?>(null)
+    var center by mutableStateOf(centre)
+    var scale by mutableDoubleStateOf(1.0)
+    var angle by mutableDoubleStateOf(.16)
+    var city by mutableStateOf("Angers")
+    var tilt by mutableStateOf(true)
+    var walk by mutableStateOf(false)
+    var classic by mutableStateOf(false)
+    var mapReady by mutableStateOf(false)
+    var mapFailed by mutableStateOf(false)
+    var basic by mutableStateOf(prefs.getBoolean("planSimple",false))
+    var camera by mutableStateOf<Camera?>(null)
+    var mapVersion by mutableIntStateOf(0)
+    var locationOn by mutableStateOf(false)
+    var follow by mutableStateOf(false)
+    var fix by mutableStateOf<Fix?>(null)
+    var locating by mutableStateOf(false)
+    var directory by mutableStateOf<Places?>(null)
+    var directoryError by mutableStateOf(false)
+    var saved by mutableStateOf(prefs.getStringSet("saved",prefs.getStringSet("favoris",emptySet())).orEmpty().toSet())
+    var high by mutableStateOf(prefs.getBoolean("high",prefs.getBoolean("contraste",false)))
+    var big by mutableStateOf(prefs.getBoolean("big",prefs.getBoolean("grand",false)))
+    var quiet by mutableStateOf(prefs.getBoolean("quiet",false))
+    var speech by mutableStateOf(prefs.getBoolean("speech",prefs.getBoolean("voix",false)))
+    var layers by mutableStateOf(layerNames.keys.associateWith{prefs.getBoolean(it,it !in setOf("bikes","photo","cutaway"))})
+    var notice by mutableStateOf<String?>(null)
+    var origin by mutableStateOf<Stopover?>(null)
+    var destination by mutableStateOf<Stopover?>(null)
+    var picking by mutableStateOf<Target?>(null)
+    var mode by mutableStateOf(Mode.WALK)
+    var depart by mutableStateOf<ZonedDateTime?>(null)
+    var journey by mutableStateOf<Journey?>(null)
+    var pending by mutableStateOf(false)
+    var error by mutableStateOf<String?>(null)
+    var guiding by mutableStateOf(false)
+    var progress by mutableStateOf<Progress?>(null)
+    var release by mutableStateOf<ReleaseInfo?>(null)
+    var downloaded by mutableStateOf<File?>(null)
+    var updateInfo by mutableStateOf("")
+    var updating by mutableStateOf(false)
+    var updatePercent by mutableIntStateOf(0)
+    val around get()=fix?.point?:center
+    var sink:((String,Any?)->Unit)?=null
+    var askLocation:()->Unit={}
+    var say:(String)->Unit={}
+    private var requestingStart=false
+    private var guide:Guidance?=null
+    private var calculator:Job?=null
+    private var lastRecalc=0L
+    private var announced=""
+    private val roads by lazy {app.assets.open("routes.bin").use{Routes(it)}}
+    private val transit by lazy {app.assets.open("irigo.bin").use{Irigo(it)}}
+    private var anciens:AnciensFavoris?=null
+    init {
+        viewModelScope.launch {
+            val previous=saved
+            val (places,backup)=withContext(Dispatchers.IO){
+                val places=runCatching{app.assets.open("lieux.bin").use{Places(it)}}.getOrNull()
+                val backup=if(places!=null&&previous.any{!it.startsWith("@")&&places.byId(it)==null})
+                    runCatching{app.assets.open("favoris-100.json").bufferedReader().use{AnciensFavoris(it.readText(),places)}}.getOrNull()
+                    else null
+                places to backup
+            }
+            anciens=backup
+            if(backup!=null){
+                saved=backup.migrate(saved)
+                prefs.edit().putStringSet("saved",saved).apply()
+            }
+            directory=places
+            directoryError=directory==null
+            withContext(Dispatchers.IO){
+                directory?.all?.asSequence()?.filter{it.photo.startsWith("images/")}?.sortedBy{if(it.name=="Château d’Angers")0 else 1}
+                    ?.take(3)?.forEach{loadPhoto(app,it.photo)}
+            }
+        }
+    }
+    fun savedPlaces()=saved.mapNotNull {key->
+        if(key.startsWith("@"))runCatching {val v=key.substring(1).split(",");val p=Geo(v[0].toDouble(),v[1].toDouble()); dropped(p)}.getOrNull()
+        else directory?.byId(key)?:anciens?.get(key)
+    }
+    fun save(p:Place) {
+        saved=if(p.id in saved) saved-p.id else saved+p.id
+        prefs.edit().putStringSet("saved",saved).apply()
+    }
+    fun settings(){
+        val e=prefs.edit().putBoolean("high",high).putBoolean("big",big).putBoolean("quiet",quiet).putBoolean("speech",speech)
+        layers.forEach{(k,v)->e.putBoolean(k,v)}
+        e.apply()
+        send("settings",listOf(quiet,high,layers))
+    }
+    fun send(op:String,arg:Any?=null){
+        if(op=="north"||op=="turn")follow=false
+        if(!basic){
+            if(mapReady)sink?.invoke(op,arg)
+            return
+        }
+        when(op){
+            "north" -> { angle=0.0; camera=Camera(heading=angle) }
+            "turn" -> {
+                val turn=(arg as Number).toDouble()
+                angle=atan2(sin(angle+turn),cos(angle+turn))
+                camera=Camera(heading=angle)
+            }
+            "tilt" -> tilt=arg as Boolean
+            "zoom" -> camera=Camera(delta=log2((arg as Number).toDouble()))
+            "view" -> {
+                val args=arg as List<*>
+                val coords=args[0] as List<*>
+                val point=Geo((coords[1] as Number).toDouble(),(coords[0] as Number).toDouble())
+                scale=(args[1] as Number).toDouble()
+                angle=(args[2] as Number).toDouble()
+                tilt=(args[3] as Number).toDouble()>.02
+                camera=Camera(point,log2(scale*27088000.0/512).coerceIn(10.3,18.55),heading=angle)
+            }
+        }
+    }
+    fun turn(degrees:Double){send("turn",Math.toRadians(degrees))}
+    fun basicMode(automatic:Boolean=false){
+        if(!automatic)prefs.edit().putBoolean("planSimple",true).apply()
+        if(basic)return
+        basic=true;mapReady=false;mapFailed=false;walk=false;classic=false;sink=null
+        camera=null
+        if(automatic)notice="Affichage allégé actif. Réessayez l’atlas détaillé dans les réglages."
+    }
+    fun ready(){
+        mapReady=true;mapFailed=false
+        settings()
+        send("view",listOf(center.pair(),scale,angle,if(tilt).85 else 0,true))
+        pin?.let{send("goal",it.point.pair())}
+        journey?.let{showRoute()}
+        gps()
+    }
+    fun reload(){prefs.edit().putBoolean("planSimple",false).apply();basic=false;mapReady=false;mapFailed=false;walk=false;classic=false;mapVersion++}
+    fun back(){
+        when {
+            page!=Page.MAP -> page=when(page){
+                Page.PLACE->fromPlace
+                Page.FIND->from
+                Page.DATA->Page.SETTINGS
+                Page.STEPS->Page.MAP
+                else->Page.MAP
+            }
+            walk ->send("back")
+            classic ->{send("classic",false);classic=false;settings()}
+            picking!=null ->{picking=null;page=Page.ROUTE}
+            guiding ->stopGuidance()
+            journey!=null ->{clearJourney();page=Page.ROUTE}
+            pin!=null ->clearPin()
+        }
+    }
+    fun search(kind:Target=Target.DETAIL,cat:String?=null){
+        query="";category=cat;from=page;target=kind;page=Page.FIND
+    }
+    fun details(p:Place){
+        selected=p;fromPlace=page;page=Page.PLACE
+    }
+    fun selectedResult(p:Place){
+        if(target==Target.DETAIL) details(p)
+        else station(Stopover(p.name,p.point),target)
+    }
+    fun station(p:Stopover,t:Target){
+        clearJourney();clearPin()
+        if(t==Target.ORIGIN) origin=p else destination=p
+        picking=null;page=Page.ROUTE
+    }
+    fun clearPin(){pin=null;send("goal",null)}
+    fun mark(p:Place){
+        clearJourney();pin=p;page=Page.MAP;follow=false
+        center=p.point;scale=2.2
+        send("goal",p.point.pair())
+        send("view",listOf(p.point.pair(),scale,angle,if(tilt).75 else 0,false))
+    }
+    fun openWalk(p:Place?){
+        if(basic){notice="Relancez l’atlas détaillé pour la promenade.";return}
+        if(!mapReady){notice="Carte en préparation";return}
+        if(p!=null)mark(p)
+        if(p!=null)send("view",listOf(p.point.pair(),3,0,.7,true))
+        follow=false;page=Page.MAP;send("walk",p?.visit.orEmpty())
+    }
+    fun dropped(pt:Geo)=Place("@${pt.lat},${pt.lon}","Point sur la carte",pt,"Repère",coordinates(pt))
+    fun tapped(pt:Geo,title:String?){
+        if(guiding||journey!=null||classic||!pt.inRegion())return
+        if(picking!=null){station(Stopover(title?:coordinates(pt),pt),picking!!);return}
+        val match=directory?.all?.asSequence()?.filter{if(title!=null)it.name==title else it.category!="Adresses"}?.minByOrNull{distance(pt,it.point)}
+        pin=match?.takeIf{distance(it.point,pt)<if(title!=null)460.0 else (22/scale).coerceIn(8.0,45.0)}?:dropped(pt)
+        send("goal",pin?.point?.pair())
+    }
+    fun plan(p:Place){
+        val start=fix?.let{Stopover("Ma position",it.point)}?:origin
+        station(Stopover(p.name,p.point),Target.DESTINATION)
+        origin=start
+    }
+    fun setLocation(enabled:Boolean){
+        locationOn=enabled;locating=enabled;follow=enabled
+        if(!enabled){
+            requestingStart=false;stopGuidance();fix=null;send("gps",null)
+            if(origin?.name=="Ma position")origin=null
+        }
+    }
+    fun locate(){
+        follow=true
+        if(!locationOn)askLocation() else {gps();if(fix==null)notice="Recherche du signal GPS en cours"}
+    }
+    fun gps(){
+        fix?.let{f->
+            val snap=progress?.takeIf{guiding&&mode!=Mode.TRANSIT&&it.gap<=min(17.0,max(6.0,f.accuracy))&&f.accuracy<30}
+            send("gps",listOf((snap?.snapped?:f.point).pair(),f.accuracy,f.bearing,progress?.index?:0,follow, guiding))
+        }
+    }
+    fun location(f:Fix){
+        if(instantMs()-f.timeMs>20000||f.accuracy<=0||f.accuracy>2000)return
+        val old=fix
+        if(old!=null && (f.timeMs<=old.timeMs|| f.timeMs-old.timeMs<7000 && f.accuracy>max(25.0,old.accuracy*2)))return
+        locating=false
+        if(!f.point.inRegion()){if(follow)notice="Position hors de la zone d’Angers";follow=false;return}
+        fix=f
+        if(requestingStart&&f.accuracy<=40){requestingStart=false;startGuidance();return}
+        if(guiding)advance(f)
+        gps()
+    }
+    fun startGuidance(){
+        val f=fix
+        if(f==null||instantMs()-f.timeMs>15000||f.accuracy>40){
+            requestingStart=true;locate();notice="Guidage en attente d’une position à moins de 40 m de précision";return
+        }
+        origin=Stopover("Ma position",f.point);depart=null
+        calculate(true)
+    }
+    fun stopGuidance(){
+        if(pending){calculator?.cancel();pending=false}
+        requestingStart=false;guiding=false;progress=null;guide=null;follow=false;announced=""
+    }
+    private fun advance(f:Fix){
+        val nav=guide?:return
+        val prog=nav.locate(f)
+        progress=prog
+        val reroute=nav.needsReroute(f,prog,mode)
+        if(f.accuracy>40)return
+        if(prog.remaining<15 && prog.gap<17 && f.accuracy<25){
+            notice="Fin de l’itinéraire sur le réseau";if(speech)say(notice!!);stopGuidance();return
+        }
+        if(!pending && reroute && instantMs()-lastRecalc>18000){
+            lastRecalc=instantMs();notice="Hors du tracé, nouveau calcul";origin=Stopover("Ma position",f.point)
+            calculate(true);return
+        }
+        val step=journey?.steps?.getOrNull(prog.step)?:return
+        val close=prog.nextMeters<(if(mode==Mode.CAR) 100 else 32)
+        val token="${prog.step}-$close"
+        if(speech&&token!=announced&&prog.gap<35){announced=token;say(if(prog.nextMeters<2)step.instruction else "Dans ${metres(prog.nextMeters)}, ${step.instruction}")}
+    }
+    fun clearJourney(){
+        calculator?.cancel();pending=false;error=null;stopGuidance()
+        if(journey!=null){journey=null;send("route", emptyList<Int>());send("goal",null)}
+    }
+    fun showRoute(){
+        val j=journey?:return
+        send("route",j.points.map{it.pair()});send("goal",destination?.point?.pair())
+    }
+    fun calculate(start:Boolean=false){
+        val a=origin?:return;val b=destination?:return
+        val kind=mode;val date=depart?:paris()
+        error=null
+        if(distance(a.point,b.point)<5){error="Choisissez deux points distincts.";if(start)notice="Vous êtes déjà près de la destination.";return}
+        calculator?.cancel()
+        calculator=viewModelScope.launch {
+            pending=true
+            val result=withContext(Dispatchers.Default){
+                runCatching{if(kind==Mode.TRANSIT) transit.route(a.point,b.point,date,roads) else roads.route(a.point,b.point,kind)}
+            }
+            pending=false
+            val j=result.getOrNull()?.takeIf{it.points.isNotEmpty()}
+            if(j==null){
+                error=when{
+                    result.isFailure -> "Lecture du réseau impossible. Vérifiez l’installation."
+                    kind==Mode.TRANSIT -> "Aucune liaison trouvée à cette heure. Essayez un autre départ."
+                    else -> "Aucun chemin accessible trouvé. Rapprochez les points du réseau."
+                }
+                if(guiding){stopGuidance();clearPin()}
+                if(start){notice=error;page=Page.ROUTE}
+                return@launch
+            }
+            clearPin();journey=j;page=Page.MAP;follow=start;guiding=start
+            guide=Guidance(j);progress=null;announced=""
+            showRoute()
+            if(start){
+                fix?.let{send("view",listOf(it.point.pair(),2.1,0,.83,true))}
+                tilt=true;fix?.let(::advance);gps()
+            }
+        }
+    }
+    suspend fun upcoming(p:Geo,at:ZonedDateTime=paris())=withContext(Dispatchers.Default){runCatching{transit.nextDepartures(p,at)}.getOrDefault(emptyList())}
+    fun update(download:Boolean){
+        if(updating)return
+        updating=true;updatePercent=0;updateInfo=if(download)"Téléchargement de la mise à jour…" else "Vérification sur GitHub…"
+        viewModelScope.launch {
+            try{
+                if(download){
+                    val r=requireNotNull(release)
+                    downloaded=withContext(Dispatchers.IO){Updater.download(app,r){v->viewModelScope.launch{updatePercent=v}}}
+                    updateInfo="Signature et paquet vérifiés. Confirmez l’installation dans Android."
+                }else{
+                    release=withContext(Dispatchers.IO){Updater.check()}
+                    updateInfo=release?.let{"Version ${it.version} disponible · ${it.bytes/1048576} Mio"}?:"Aucune version plus récente disponible."
+                }
+            }catch(e:Exception){updateInfo=e.message?:"Connexion à GitHub impossible."}
+            finally{updating=false}
+        }
+    }
+}
