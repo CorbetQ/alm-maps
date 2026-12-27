@@ -1,0 +1,32 @@
+# Outils et compilations locales
+.gradle/
+.kotlin/
+.idea/
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+local.properties
+*.iml
+*.apk
+*.aab
+*.idsig
+*.apk.sha256
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Signature et configuration privée
+signature-ALC/
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+key.properties
+keystore.properties
+signing.properties
+mot-de-passe.txt
