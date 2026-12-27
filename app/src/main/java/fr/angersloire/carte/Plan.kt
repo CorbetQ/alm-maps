@@ -1,0 +1,274 @@
+package fr.angersloire.carte
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.*
+import android.view.*
+import android.util.LruCache
+import java.util.concurrent.Executors
+import kotlin.math.*
+
+/** Plan autonome, sans dépendance au processus de rendu de WebView. */
+@SuppressLint("ViewConstructor")
+class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Unit,
+    private val move:(Geo)->Unit, private val detach:()->Unit):View(context) {
+    private val density=resources.displayMetrics.density
+    private var center=Geo(47.47135,-.55115)
+    private var zoom=16.35
+    private var tilted=true
+    private var north=0f
+    private var selected:Geo?=null
+    private var fix:Fix?=null
+    private var route:Journey?=null
+    private var following=false
+    private var command:Camera?=null
+    private val io=Executors.newSingleThreadExecutor()
+    private data class Key(val level:Int,val x:Int,val y:Int,val tilt:Boolean)
+    private val cache=object:LruCache<Key,Bitmap>(32*1024){override fun sizeOf(key:Key,value:Bitmap)=value.byteCount/1024}
+    private val pending=mutableSetOf<Key>()
+    private var wanted=emptySet<Key>()
+    private val bitmapPaint=Paint(Paint.FILTER_BITMAP_FLAG)
+    private val brush=Paint(Paint.ANTI_ALIAS_FLAG).apply {strokeJoin=Paint.Join.ROUND;strokeCap=Paint.Cap.ROUND}
+    private val tiltFactor get()=if(tilted).79f else 1f
+    private val unit get()=512.0*density*2.0.pow(zoom)
+    private fun x(p:Geo)=(p.lon+180)/360
+    private fun y(p:Geo)=(1-asinh(tan(Math.toRadians(p.lat)))/PI)/2
+    private fun geo(x:Double,y:Double)=Geo(Math.toDegrees(atan(sinh(PI*(1-2*y)))).coerceIn(47.306,47.664),(x*360-180).coerceIn(-.84,-.205))
+    private fun at(xp:Float,yp:Float):Geo{
+        val a=Math.toRadians(north.toDouble())
+        val dx=xp-width*.5
+        val dy=yp-height*.5
+        return geo(x(center)+(dx*cos(a)+dy*sin(a))/unit,y(center)+(-dx*sin(a)+dy*cos(a))/unit/tiltFactor)
+    }
+    private fun setCenter(p:Geo){center=p;move(p);invalidate()}
+    private fun changeZoom(amount:Double,xp:Float,yp:Float){
+        val before=at(xp,yp)
+        zoom=(zoom+amount).coerceIn(10.3,18.55)
+        val after=at(xp,yp)
+        setCenter(geo(x(center)+x(before)-x(after),y(center)+y(before)-y(after)))
+    }
+    private val pinch=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
+        override fun onScale(d:ScaleGestureDetector):Boolean{
+            detach();changeZoom(log2(d.scaleFactor.toDouble()),d.focusX,d.focusY);return true
+        }
+    })
+    private val gestures=GestureDetector(context,object:GestureDetector.SimpleOnGestureListener(){
+        override fun onDown(e:MotionEvent)=true
+        override fun onDoubleTap(e:MotionEvent):Boolean{
+            detach();changeZoom(1.0,e.x,e.y);return true
+        }
+        override fun onSingleTapConfirmed(e:MotionEvent):Boolean{
+            performClick();pick(at(e.x,e.y));return true
+        }
+        override fun onScroll(e1:MotionEvent?,e2:MotionEvent,dx:Float,dy:Float):Boolean{
+            if(!pinch.isInProgress&&e2.pointerCount==1){
+                detach();setCenter(at(width/2f+dx,height/2f+dy))
+            }
+            return true
+        }
+    })
+    init {isClickable=true;contentDescription="Carte hors ligne. Touchez pour choisir un point, pincez pour zoomer."}
+    override fun performClick():Boolean{super.performClick();return true}
+    override fun onTouchEvent(event:MotionEvent):Boolean{
+        pinch.onTouchEvent(event);gestures.onTouchEvent(event);return true
+    }
+    fun close(){io.shutdownNow();cache.evictAll()}
+    fun sync(dest:Geo?,f:Fix?,line:Journey?,tilt:Boolean,follow:Boolean,cmd:Camera?){
+        val fit=route!==line && line!=null
+        tilted=tilt;selected=dest;route=line
+        if(fit&&line!=null&&line.points.isNotEmpty()){
+            val minX=line.points.minOf{ x(it) };val maxX=line.points.maxOf{ x(it) }
+            val minY=line.points.minOf{ y(it) };val maxY=line.points.maxOf{ y(it) }
+            val w=max(260f,width/density-88f)
+            val h=max(180f,height/density-320f)
+            zoom=min(log2(w/(512*max(1e-8,maxX-minX))),log2(h/(512*max(1e-8,maxY-minY)))).coerceIn(10.3,17.0)
+            center=geo((minX+maxX)/2,(minY+maxY)/2+40*density/unit)
+            north=0f
+        }
+        if(cmd!==command&&cmd!=null){
+            if(cmd.point!=null){center=cmd.point;zoom=cmd.zoom}
+            if(cmd.delta!=0)zoom=(zoom+cmd.delta).coerceIn(10.3,18.55)
+            if(cmd.north)north=0f
+        }
+        if(follow&&f!=null&&f.point.inRegion()&&(fix!=f||!following)){
+            center=f.point;zoom=max(16.6,zoom)
+            if(tilt&&line!=null&&f.bearing!=null)north=-f.bearing.toFloat()
+        }
+        if(!tilt)north=0f
+        command=cmd;following=follow;fix=f
+        post{move(center)}
+        invalidate()
+    }
+    override fun onDraw(canvas:Canvas){
+        canvas.drawColor(0xFFE6EEDB.toInt())
+        val level=zoom.toInt().coerceIn(10,16)
+        val n=1 shl level
+        val size=(unit/n).toFloat()
+        val cx=x(center)*n;val cy=y(center)*n
+        val rotated=north!=0f
+        val radius=hypot(width.toDouble(),height.toDouble())/2
+        val rx=(if(rotated)radius else width*.5)/size
+        val ry=(if(rotated)radius else height*.5)/(size*tiltFactor)
+        val keys=mutableSetOf<Key>()
+        canvas.save()
+        canvas.translate(width*.5f,height*.5f)
+        canvas.rotate(north)
+        canvas.scale(1f,tiltFactor)
+        for(i in floor(cx-rx).toInt()..floor(cx+rx).toInt())for(j in floor(cy-ry).toInt()..floor(cy+ry).toInt()){
+            val k=Key(level,i,j,tilted)
+            keys.add(k)
+            val left=((i-cx)*size).toFloat()
+            val top=((j-cy)*size).toFloat()
+            val tile=cache.get(k)
+            if(tile!=null)canvas.drawBitmap(tile,null,RectF(left-.4f,top-.4f,left+size+.4f,top+size+.4f),bitmapPaint)
+            else if(pending.add(k)&&!io.isShutdown)io.execute{
+                try{
+                    val objects=decodeTile(atlas.getTile(k.level,k.x,k.y))
+                    val img=cartography(k,objects)
+                    post{if(!io.isShutdown){cache.put(k,img);pending.remove(k);if(k in wanted)invalidate()}}
+                }catch(e:Exception){android.util.Log.e("Angers","Lecture de la tuile $k",e);post{pending.remove(k)}}
+            }
+        }
+        wanted=keys
+        fun xp(p:Geo)=((x(p)-x(center))*unit).toFloat()
+        fun yp(p:Geo)=((y(p)-y(center))*unit).toFloat()
+        route?.let { journey->
+            val path=Path()
+            journey.points.forEachIndexed{i,p->if(i==0)path.moveTo(xp(p),yp(p))else path.lineTo(xp(p),yp(p))}
+            brush.style=Paint.Style.STROKE
+            brush.color=Color.WHITE;brush.strokeWidth=9*density;canvas.drawPath(path,brush)
+            brush.color=0xFF096DCD.toInt();brush.strokeWidth=5*density;canvas.drawPath(path,brush)
+        }
+        fun marker(p:Geo,color:Int){
+            brush.style=Paint.Style.FILL
+            brush.color=Color.WHITE;canvas.drawCircle(xp(p),yp(p),12*density,brush)
+            brush.color=color;canvas.drawCircle(xp(p),yp(p),9*density,brush)
+        }
+        selected?.let{marker(it,0xFFCD4A20.toInt())}
+        fix?.point?.takeIf{it.inRegion()}?.let{marker(it,0xFF1369D8.toInt())}
+        canvas.restore()
+    }
+    private fun cartography(k:Key,objects:List<Objet>):Bitmap{
+        val size=768
+        val b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888)
+        val c=Canvas(b)
+        c.drawColor(0xFFE6EEDB.toInt())
+        c.scale(size/512f,size/512f)
+        val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
+        val path=Path()
+        val z=k.level
+        val factor=2f.pow(z-15)
+        fun tracer(o:Objet) {
+            path.rewind();path.fillType=Path.FillType.EVEN_ODD
+            for(a in o.parts) {
+                if(a.size<2)continue
+                path.moveTo(a[0]*512,a[1]*512)
+                var i=2
+                while(i+1<a.size){path.lineTo(a[i]*512,a[i+1]*512);i+=2}
+            }
+        }
+        fun paint(color:Int,w:Float=0f) {
+            p.color=color or -0x1000000
+            p.style=if(w>0)Paint.Style.STROKE else Paint.Style.FILL
+            p.strokeWidth=w
+            c.drawPath(path,p)
+        }
+        for(layer in listOf("terre","eau"))for(o in objects)if(o.layer==layer){
+            tracer(o)
+            paint(when(o.kind){"bois"->0x9CC988;"parc"->0xBCE5A1;"eau"->0x82CBDF;"place"->0xF5E7D1;"champ"->0xF0EBC8;else->0xEFEDE5})
+        }
+        val roads=objects.filter{it.layer=="voies"}
+        val major=setOf("primary","secondary","tertiary","motorway","trunk")
+        val small=setOf("track","cycleway","footway","bridleway","steps","path")
+        val track=setOf("rail","tram","light_rail")
+        for(level in -1..1)for(edge in listOf(true,false))for(o in roads) {
+            if(o.bridge-o.tunnel!=level)continue
+            val main=o.kind in major
+            val minor=o.kind in small
+            val rail=o.kind in track
+            if(z<13&&!main&&!rail&&o.kind!="riviere")continue
+            if(z<15&&minor)continue
+            val w=when{
+                rail->1.9f
+                main->6f
+                minor->1.5f
+                o.kind=="service"->2.3f
+                o.kind=="riviere"->4f
+                else->4f
+            }
+            val color=when{
+                level<0->0xD6DBD9
+                o.kind=="riviere"->0x82CBDF
+                edge->if(level>0)0x858E8B else 0xC6C9C0
+                rail->if(o.kind=="tram")0x9D64A8 else 0x677985
+                minor->if(o.kind=="cycleway")0x47AB94 else 0xE2B78F
+                main->0xFFDA91
+                else->0xFFFFFF
+            }
+            if(edge&&(minor||rail)&&level==0)continue
+            tracer(o)
+            paint(color,max(if(main)1.2f else .65f,w*factor)+(if(edge)if(level>0)2.2f else 1.15f else 0f))
+        }
+        for(o in objects)if(o.layer=="batiments"){
+            tracer(o)
+            val h=if(k.tilt)(o.height*factor*.32f).coerceIn(.5f,28f)else 0f
+            if(h>0f){
+                c.save()
+                c.translate(h*.42f,h*.39f)
+                paint(0xBEBFB6)
+                c.restore()
+                paint(0xAD9783)
+                for(i in 1 until ceil(h).toInt() step 2){
+                    c.save();c.translate(0f,-i.toFloat());paint(0xCEB095);c.restore()
+                }
+            }
+            c.save()
+            c.translate(0f,-h)
+            paint(when(o.kind){"cathedral","church","castle","museum"->0xE9BC7D;"industrial","office","retail"->0xB4C9CA;else->0xEDDAC5})
+            paint(0xBDA790,.68f)
+            c.restore()
+        }
+        p.style=Paint.Style.FILL
+        for(o in objects)if(o.layer=="arbres")for(a in o.parts){
+            if(a.size<2)continue
+            p.color=0xFF62A466.toInt();c.drawCircle(a[0]*512,a[1]*512,4.2f,p)
+            p.color=0xFF96D286.toInt();c.drawCircle(a[0]*512-.7f,a[1]*512-1,3.55f,p)
+        }
+        val occupied=mutableListOf<RectF>()
+        val used=hashSetOf<String>()
+        p.textAlign=Paint.Align.CENTER
+        fun label(name:String,x:Float,y:Float,angle:Float,weight:Float,color:Int){
+            if(name.isBlank()||name in used)return
+            p.textSize=weight
+            val half=p.measureText(name)*.5f
+            if(half>148)return
+            val radians=Math.toRadians(angle.toDouble())
+            val dx=abs(cos(radians)).toFloat()*half+7
+            val dy=abs(sin(radians)).toFloat()*half+10
+            val r=RectF(x-dx,y-dy,x+dx,y+dy)
+            if(r.left<0||r.right>512||r.top<0||r.bottom>512||occupied.any{RectF.intersects(r,it)})return
+            used.add(name);occupied.add(r)
+            c.save();c.translate(x,y);c.rotate(angle)
+            p.strokeWidth=3.4f;p.style=Paint.Style.STROKE;p.color=Color.WHITE
+            c.drawText(name,0f,4f,p)
+            p.style=Paint.Style.FILL;p.color=color or -0x1000000
+            c.drawText(name,0f,4f,p)
+            c.restore()
+        }
+        for(o in objects)if(o.layer=="points"&&(z>=15||o.kind=="ville")){
+            val a=o.parts.firstOrNull()?:continue
+            if(a.size>=2)label(o.name,a[0]*512,a[1]*512,0f,if(o.kind=="ville")17f else 13f,0x19583F)
+        }
+        if(z>=14)for(o in roads.sortedByDescending{it.kind in major})if(o.name.isNotBlank()){
+            for(a in o.parts){
+                if(a.size<4)continue
+                val dx=a[a.size-2]-a[0];val dy=a.last()-a[1]
+                if(hypot(dx,dy)*512<min(o.name.length*3f,56f))continue
+                val angle=Math.toDegrees(atan2(dy,dx).toDouble()).toFloat()
+                label(o.name,(a[0]+a[a.size-2])*256,(a[1]+a.last())*256,
+                    if(angle>90)angle-180 else if(angle< -90)angle+180 else angle,12f,0x33474D)
+            }
+        }
+        return b
+    }
+}

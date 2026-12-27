@@ -158,3 +158,27 @@ nodes=ET.parse(sys.argv[1]).iter('node')
 print('Contenu natif',[(n.get('text') or n.get('content-desc'))[:65] for n in nodes if n.get('text') or n.get('content-desc')][:22])
 PY
 fi
+
+# Contrôler le contenu de la zone cartographique et le processus après les premiers rendus.
+for i in 1 2 3; do
+    sleep 7
+    [[ "$(process_id)" == "$pid" ]] || fail "Le processus a changé après le premier rendu."
+    focus | grep 'mCurrentFocus=' | grep -F "$pkg/" >/dev/null || fail "L’application a quitté le premier plan."
+    capture
+    if python3 - "$out/accueil.png" <<'PY'
+from PIL import Image
+import sys
+a=Image.open(sys.argv[1]).convert('RGB')
+w,h=a.size
+img=a.crop((int(w*.05),int(h*.27),int(w*.78),int(h*.7)))
+colors=sorted(img.getcolors(img.width*img.height),reverse=True)
+print("Zone cartographique",len(colors),"couleurs",colors[:8])
+if len(colors)<200 or colors[0][0]/(img.width*img.height)>.78:sys.exit(1)
+PY
+    then
+        visible=1
+    else
+        visible=0
+    fi
+done
+[[ "$visible" == 1 ]] || fail "La zone cartographique est restée vide."

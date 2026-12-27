@@ -63,6 +63,7 @@ private val strong=palette.copy(primary=Color(0xFF003126),onSurface=Color.Black,
     var large by remember{mutableStateOf(prefs.getBoolean("grand",false))}
     var voice by remember{mutableStateOf(prefs.getBoolean("voix",false))}
     var fav by remember{mutableStateOf(prefs.getStringSet("favoris",emptySet())!!.toSet())}
+    var webgl by remember{mutableStateOf(false)}
     var settings by remember{mutableStateOf(false)}
     var atlas by remember{mutableStateOf<Atlas?>(null)}
     var failed by remember{mutableStateOf(false)}
@@ -80,7 +81,7 @@ private val strong=palette.copy(primary=Color(0xFF003126),onSurface=Color.Black,
                 if(a!=null) Home(a,fav,{id->
                     fav=if(id in fav)fav-id else fav+id
                     prefs.edit().putStringSet("favoris",fav).apply()
-                },voice,{settings=true})
+                },voice,webgl,{settings=true})
                 else Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                     Icon(Icons.Outlined.Map,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(58.dp))
                     Text("Angers Loire Carte",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
@@ -93,7 +94,7 @@ private val strong=palette.copy(primary=Color(0xFF003126),onSurface=Color.Black,
                         Text("Ouverture de la carte…",Modifier.padding(12.dp))
                     }
                 }
-                if(settings)Settings(contrast,large,voice,
+                if(settings)Settings(contrast,large,voice,webgl,{webgl=it},
                     {contrast=it;prefs.edit().putBoolean("contraste",it).apply()},
                     {large=it;prefs.edit().putBoolean("grand",it).apply()},
                     {voice=it;prefs.edit().putBoolean("voix",it).apply()},{settings=false})
@@ -112,7 +113,7 @@ private fun RoundAction(label:String,icon:ImageVector,selected:Boolean=false,onT
 }
 
 @Composable
-private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,settings:()->Unit){
+private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,webgl:Boolean,settings:()->Unit){
     val ctx=LocalContext.current
     val c=MaterialTheme.colorScheme
     var screen by remember{mutableStateOf("")}
@@ -191,6 +192,18 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenHeight=maxHeight
         val compact=screenHeight<500.dp
+        if(!webgl){
+            var nativeView by remember{mutableStateOf<Plan?>(null)}
+            DisposableEffect(Unit){onDispose{nativeView?.close()}}
+            AndroidView(modifier=Modifier.fillMaxSize(),factory={context->
+                Plan(context,a,{p->
+                    if(trip==null){
+                        follow=false
+                        selection=Place("pin","Point sur la carte",p,"Repère",address=coordinates(p))
+                    }
+                },{focus=it},{follow=false}).also{nativeView=it}
+            },update={it.sync(selection?.point,fix,trip,tilt,follow,camera)})
+        } else {
         var browser by remember{mutableStateOf<CarteView?>(null)}
         DisposableEffect(Unit){onDispose{browser?.destroy()}}
         AndroidView(modifier=Modifier.fillMaxSize(),factory={context->
@@ -204,6 +217,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
         if(ready==0)LaunchedEffect(Unit){delay(24000);if(ready==0)ready=-1}
         if(ready!=1)Surface(Modifier.align(Alignment.Center).padding(48.dp),shape=RoundedCornerShape(18.dp),shadowElevation=5.dp){
             Text(if(ready==0)"Affichage de la carte…" else "Carte 3D indisponible. Mettez Android System WebView à jour. La recherche et les trajets restent disponibles.",Modifier.padding(18.dp))
+        }
         }
         Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=12.dp,vertical=8.dp)){
             Column(Modifier.align(Alignment.TopCenter).widthIn(max=620.dp)) {

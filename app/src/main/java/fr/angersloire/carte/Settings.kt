@@ -43,7 +43,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun Settings(
-    contrast: Boolean, large: Boolean, voice: Boolean,
+    contrast: Boolean, large: Boolean, voice: Boolean, webgl: Boolean, onWebgl: (Boolean) -> Unit,
     onContrast: (Boolean) -> Unit, onLarge: (Boolean) -> Unit,
     onVoice: (Boolean) -> Unit, onClose: () -> Unit
 ) {
@@ -108,6 +108,7 @@ fun Settings(
                             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                             PreferenceSwitch(Icons.Outlined.VolumeUp, "Guidage vocal",
                                 "Faire lire les indications par la voix française d’Android.", voice, onVoice)
+                            PreferenceSwitch(Icons.Outlined.Map,"Perspective WebGL","Mode expérimental pour cette session. Désactivez-le en cas de carte vide.",webgl,onWebgl)
                         }
                     }
                     PreferencesTitle("Mises à jour")
