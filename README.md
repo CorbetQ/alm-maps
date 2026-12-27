@@ -6,7 +6,7 @@
 
 ## Utiliser l’application
 
-Android 8.0 minimum, avec Android System WebView à jour et WebGL 2 pour la carte. Ouvrir la publication et télécharger le fichier APK. Le ZIP de données sert à la compilation et les données sont déjà intégrées à l’APK.
+Android 8.0 minimum. L’affichage natif fonctionne sans WebGL. Android System WebView à jour est nécessaire pour tester le mode WebGL optionnel. Ouvrir la publication et télécharger le fichier APK. Le ZIP de données sert à la compilation et les données sont déjà intégrées à l’APK.
 
 Si la publication porte la mention **Pre-release**, l’APK d’essai utilise le paquet `fr.angersloire.carte.essai`. Il peut cohabiter avec le futur paquet de distribution `fr.angersloire.carte`. Les favoris de ces deux installations sont indépendants. Seule l’édition de distribution propose les mises à jour intégrées.
 
@@ -19,7 +19,7 @@ Le GPS ne démarre que sur demande et le suivi se suspend en arrière-plan. Le c
 
 ## Contenu de la carte
 
-Le rendu MapLibre GL JS utilise des tuiles vectorielles locales. Les volumes des bâtiments suivent les emprises OpenStreetMap. Les hauteurs manquantes sont estimées à partir des étages ou du type de bâtiment. Les données couvrent aussi une petite marge autour de la métropole.
+Le moteur Android dessine les tuiles vectorielles locales en plan ou en relief stylisé. Le mode expérimental MapLibre GL JS peut être activé depuis les réglages pour une session. Les volumes des bâtiments suivent les emprises OpenStreetMap. Les hauteurs manquantes sont estimées à partir des étages ou du type de bâtiment. Les données couvrent aussi une petite marge autour de la métropole.
 
 | Couche | Contenu de Ralliement |
 | --- | ---: |
@@ -63,11 +63,9 @@ bash outils/generer_carte.sh
 
 Les horaires et certaines assertions d’intégration sont propres aux données figées de Ralliement. Le contrôle `tests/carte.cjs` charge les tuiles hors connexion dans Chromium. Le script `tests/mobile.sh` vérifie le lancement de l’APK d’essai sur émulateur.
 
-## Publier l’édition stable
+## Distribution
 
-Le propriétaire du dépôt peut lancer [Publier Ralliement](https://github.com/CorbetQ/alm-maps/actions/workflows/ralliement.yml) manuellement depuis `main`. Pour signer, GitHub Actions doit recevoir le secret de dépôt `ALC_SIGNING_PASSWORD`, un mot de passe aléatoire d’au moins 32 caractères conservé dans un gestionnaire de mots de passe. Ne jamais le placer dans les sources, les journaux ou les paramètres d’exécution.
-
-Le workflow reconstruit le code figé de Ralliement et vérifie le lot de données publié. Lors de la première signature, il conserve une sauvegarde chiffrée GnuPG AES-256 du magasin PKCS12 et le certificat public sur la branche `signature-android`. Conserver cette sauvegarde et le secret pour les mises à jour suivantes. Le workflow vérifie le certificat et le téléchargement avant de passer la publication sur le canal stable.
+La signature de distribution repose sur le certificat public dont l’empreinte SHA-256 est `71e8552cd12a6eb7092f2b6fc9a17ae4c1efc1f0c3541704af2b70a3ae530ff7`. Les mises à jour devront conserver cette signature et augmenter le code de version Android. La compilation de distribution se fait sur une machine isolée et la signature s’effectue séparément. La branche de sauvegarde `signature-android` conserve le certificat public et le magasin PKCS12 chiffré. Conserver séparément le secret du dépôt dans un gestionnaire de mots de passe et faire une copie de la sauvegarde chiffrée.
 
 ## Attributions
 

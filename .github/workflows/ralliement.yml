@@ -8,104 +8,39 @@ permissions:
   contents: read
   actions: read
 concurrency: publication-ralliement
+env:
+  TAG: v1.0.0
+  ORIGINAL: '43e0f75c6b40f86495af020214aab6774ed36cf6'
+  CODE: '8b264ce21967588f4f4bab85b1b36caa54cdc9ef'
+  RUN: '52174465117'
+  BASE: Angers-Loire-Carte-1.0.0
+  GH_REPO: CorbetQ/alm-maps
 jobs:
-  verifier:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: '43e0f75c6b40f86495af020214aab6774ed36cf6'
-          persist-credentials: false
-      - name: Vérifier les sources et les téléchargements publics
-        run: |
-          set -euo pipefail
-          url='https://github.com/CorbetQ/alm-maps'
-          curl -fsSL --retry 4 "$url/archive/refs/tags/v1.0.0.zip" -o source.zip
-          unzip -q source.zip -d source
-          diff -qr app source/alm-maps-1.0.0/app
-          curl -fsSL --retry 4 "$url/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0-donnees.zip" -o donnees.zip
-          echo "f886b78986563959071d1d3303a62ec8fd0f781aadded3b098fdee1614b4b543  donnees.zip" | sha256sum -c
-          unzip -qn donnees.zip -d app/src/main/assets
-      - name: Vérifier l’image de démarrage de l’émulateur
-        if: github.event_name == 'push'
-        uses: actions/download-artifact@v6
-        with:
-          github-token: ${{ github.token }}
-          run-id: 52172563113
-          name: verification-telephone
-          path: capture
-      - name: Mesurer le rendu et repérer les erreurs WebView
-        if: github.event_name == 'push'
-        run: |
-          python3 -m pip install -q Pillow
-          python3 - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-          image=Image.open('capture/accueil.png').convert('RGB')
-          w,h=image.size
-          region=image.crop((int(w*.05),int(h*.27),int(w*.78),int(h*.7)))
-          colors=sorted(region.getcolors(region.width*region.height),reverse=True)
-          print('Couleurs dans la zone cartographique',len(colors),colors[:8])
-          print('WebView', [line[:220] for line in Path('capture/application.log').read_text(errors='replace').splitlines() if 'chromium' in line.lower()][:7])
-          if len(colors)<150 or colors[0][0]/(region.width*region.height)>.84:
-              print('::warning::Le fond de carte est encore peu visible sur la capture initiale.')
-          PY
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '8.10.2'
-      - name: Recompiler la distribution depuis le tag et les données publiées
-        run: |
-          gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
-          grep '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml
-          python3 - <<'PY'
-          import zipfile,pathlib
-          with zipfile.ZipFile('app/build/outputs/apk/release/app-release-unsigned.apk') as z:
-              assert z.testzip() is None
-              root=pathlib.Path('app/src/main/assets')
-              for f in root.rglob('*'):
-                  if f.is_file():assert z.read('assets/'+str(f.relative_to(root)))==f.read_bytes(),f
-              assert not any(n.lower().endswith(('.jks','.p12','.keystore','.pem','.key')) for n in z.namelist())
-          PY
-      - uses: actions/upload-artifact@v6
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          name: distribution
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
-          retention-days: 1
-  sauvegarde:
-    needs: verifier
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-    uses: ./.github/workflows/signature.yml
-    secrets:
-      ALC_SIGNING_PASSWORD: ${{ secrets.ALC_SIGNING_PASSWORD }}
-  publier:
-    needs: sauvegarde
-    if: github.repository == 'CorbetQ/alm-maps' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      actions: read
+  signer:
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      REPO: 'CorbetQ/alm-maps'
-      TAG: v1.0.0
-      BASE: Angers-Loire-Carte-1.0.0
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Contrôler la compilation à signer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .head_sha)" = "$CODE"
+          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" --jq '[.jobs[]|select(.name=="compiler" and .conclusion=="success")]|length')" = 1
+          git diff --exit-code "$CODE" HEAD -- app tests outils build.gradle settings.gradle gradle.properties
+          git merge-base --is-ancestor "$ORIGINAL" HEAD
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
       - uses: actions/download-artifact@v6
         with:
-          name: distribution
-          path: bin/release
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RUN }}
+          name: android
+          path: bin
       - name: Choisir le canal et vérifier le certificat de signature
         id: signature
         env:
@@ -130,6 +65,7 @@ jobs:
             id=fr.angersloire.carte
             "$tools/apksigner" sign --ks "$tmp/cle.p12" --ks-key-alias carte --ks-pass env:STOREPASS --v4-signing-enabled false --out "fichiers/$apk" bin/release/app-release-unsigned.apk
             expected=$(git show origin/signature-android:certificat.der | sha256sum | cut -d' ' -f1)
+            test "$expected" = 71e8552cd12a6eb7092f2b6fc9a17ae4c1efc1f0c3541704af2b70a3ae530ff7
             "$tools/apksigner" verify --print-certs "fichiers/$apk" | grep -F "certificate SHA-256 digest: $expected"
             unset STOREPASS
           fi
@@ -142,27 +78,130 @@ jobs:
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           cd fichiers
           for f in *.apk; do sha256sum "$f" | tee "$f.sha256"; done
-      - name: Publier et vérifier les téléchargements GitHub
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APK: ${{ steps.signature.outputs.apk }}
+      - name: Certification des ressources hors ligne
         run: |
           set -euo pipefail
-          test "$(git rev-parse "$TAG^{commit}")" = "43e0f75c6b40f86495af020214aab6774ed36cf6"
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/$TAG/$BASE-donnees.zip" -o donnees.zip
+          echo "f886b78986563959071d1d3303a62ec8fd0f781aadded3b098fdee1614b4b543  donnees.zip" | sha256sum -c
+          python3 - <<'PY'
+          import zipfile,pathlib
+          with zipfile.ZipFile('donnees.zip') as data,zipfile.ZipFile('fichiers/Angers-Loire-Carte-1.0.0.apk') as apk:
+              assert apk.testzip() is None
+              for f in data.namelist():
+                  if not f.endswith('/'): assert data.read(f)==apk.read('assets/'+f),f
+              for f in pathlib.Path('app/src/main/assets').rglob('*'):
+                  if f.is_file():assert apk.read('assets/'+str(f.relative_to('app/src/main/assets')))==f.read_bytes(),f
+              assert not any(n.lower().endswith(('.jks','.p12','.keystore','.pem','.key')) for n in apk.namelist())
+              print('APK vérifiée avec toutes les ressources de Ralliement.')
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: signee
+          path: fichiers/
+          if-no-files-found: error
+          retention-days: 7
+  telephone:
+    needs: signer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: signee
+          path: fichiers
+      - name: Préparer le contrôle de l’APK de distribution
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          python3 -m pip install -q Pillow
+          sed -i 's/^pkg=fr.angersloire.carte.essai$/pkg=fr.angersloire.carte/' tests/mobile.sh
+          grep -Fx 'pkg=fr.angersloire.carte' tests/mobile.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tests/mobile.sh fichiers/Angers-Loire-Carte-1.0.0.apk
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: controle-android
+          path: verification/
+  publier:
+    needs: telephone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: signee
+          path: fichiers
+      - name: Publier la distribution et les sources vérifiées
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
-          git show "$TAG:versions/1.0.0.md" > notes.md
-          gh release upload "$TAG" "fichiers/$APK" "fichiers/$APK.sha256" --clobber
-          mkdir -p verification
-          cd verification
-          for name in "$APK" "$APK.sha256"; do
-            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$REPO/releases/download/$TAG/$name" -o "$name"
+          git merge-base --is-ancestor "$ORIGINAL" HEAD
+          ref=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)
+          test "$ref" = "$ORIGINAL" || test "$ref" = "$GITHUB_SHA"
+          git diff --exit-code "$CODE" HEAD -- app tests outils build.gradle settings.gradle gradle.properties
+          git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
+          (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check "$BASE.apk.sha256")
+          gh release upload "$TAG" fichiers/* --clobber
+          mkdir verifier
+          cd verifier
+          for file in ../fichiers/*; do
+            name=$(basename "$file")
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$name" -o "$name"
+            cmp "$name" "$file"
           done
-          sha256sum --check "$APK.sha256"
-          cmp "$APK" "../fichiers/$APK"
+          sha256sum --check "$BASE.apk.sha256"
+          sha256sum --check "$BASE-sources.zip.sha256"
+          cd ..
+          if [[ "$ref" == "$ORIGINAL" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          echo "[**Télécharger Angers Loire Carte pour Android**](https://github.com/$GH_REPO/releases/download/$TAG/$BASE.apk) · [Code source](https://github.com/$GH_REPO/tree/$GITHUB_SHA)" > notes.md
+          echo >> notes.md
+          cat versions/1.0.0.md >> notes.md
           for name in "$BASE-essai.apk" "$BASE-essai.apk.sha256"; do
             if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx "$name"; then
               gh release delete-asset "$TAG" "$name" -y
             fi
           done
-          gh release edit "$TAG" --title "Angers Loire Carte 1.0.0 — Ralliement" --notes-file ../notes.md --prerelease=false --latest
-          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          gh release edit "$TAG" --title "Angers Loire Carte 1.0.0 — Ralliement" --notes-file notes.md --prerelease=false --latest
+          gh release view "$TAG" --json name,url,tagName,isPrerelease,assets --jq '{name,url,tagName,isPrerelease,assets:[.assets[]|{name,size,url}]}'
+          python3 - <<'PY'
+          import json,urllib.request,hashlib,time,pathlib
+          for i in range(10):
+              try:
+                  req=urllib.request.Request('https://api.github.com/repos/CorbetQ/alm-maps/releases/latest',headers={'User-Agent':'Angers-Loire-Carte/1.0.0','Cache-Control':'no-cache'})
+                  r=json.load(urllib.request.urlopen(req,timeout=12))
+                  assert not r['draft'] and not r['prerelease'] and r['tag_name']=='v1.0.0'
+                  a,=[v for v in r['assets'] if v['name'].endswith('.apk')]
+                  assert a['browser_download_url']=='https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0.apk'
+                  local=pathlib.Path('verifier',a['name'])
+                  assert a['size']==local.stat().st_size
+                  if a.get('digest'):assert a['digest']=='sha256:'+hashlib.sha256(local.read_bytes()).hexdigest()
+                  print('Publication stable confirmée',r['tag_name'],a['size'],a.get('digest'))
+                  break
+              except Exception:
+                  if i==9:raise
+                  time.sleep(8)
+          PY

@@ -1,9 +1,6 @@
 name: Contrôler la carte de l’APK publiée
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/visuel.yml']
 permissions:
   contents: read
 jobs:
@@ -11,23 +8,26 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
-      - name: Récupérer la préversion vérifiée
+      - name: Récupérer la distribution vérifiée
         run: |
-          curl -fsSL --retry 4 https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0-essai.apk -o carte.apk
-          echo '498ccc99a8e72b8956ede0f79df4578fe534a386c867defeaa77628681715daa  carte.apk' | sha256sum -c
+          curl -fsSL --retry 4 https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0.apk -o carte.apk
+          curl -fsSL --retry 4 https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0.apk.sha256 -o empreinte
+          echo "$(cut -d' ' -f1 empreinte)  carte.apk" | sha256sum -c
           python3 -m pip install -q Pillow
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           cat > verifier.sh <<'SH'
           set -euo pipefail
-          pkg=fr.angersloire.carte.essai
+          pkg=fr.angersloire.carte
           adb install -t carte.apk
           adb shell dumpsys webviewupdate | head -15
           adb shell am start -W -n "$pkg/fr.angersloire.carte.MainActivity"
           mkdir -p rapport
           for i in 1 2 3 4; do
             sleep 18
+            adb shell dumpsys window > rapport/fenetre.txt
+            grep mCurrentFocus rapport/fenetre.txt | grep -F "$pkg/" || exit 1
             adb exec-out screencap -p > "rapport/carte-$i.png"
             adb shell uiautomator dump /data/local/tmp/ecran.xml || true
             adb exec-out cat /data/local/tmp/ecran.xml > "rapport/ecran-$i.xml" || true
