@@ -1,0 +1,50 @@
+name: Initialiser la signature Android
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/signature.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: signature-android
+jobs:
+  initialiser:
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Créer une seule fois la clé et conserver la sauvegarde chiffrée
+        env:
+          ALC_SIGNING_PASSWORD: ${{ secrets.ALC_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -n "$(git ls-remote --heads origin refs/heads/signature-android)" ]]; then
+            echo "Une sauvegarde existe déjà. Aucun remplacement."
+            exit 0
+          fi
+          if (( ${#ALC_SIGNING_PASSWORD} < 32 )); then
+            echo "::error::Le secret ALC_SIGNING_PASSWORD est absent ou trop court (minimum 32 caractères)."
+            exit 1
+          fi
+          dir="$(mktemp -d "$RUNNER_TEMP/alc.XXXXXXXX")"
+          trap 'rm -rf "$dir"' EXIT
+          export GNUPGHOME="$dir/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          export STOREPASS="$(printf '%s' "$ALC_SIGNING_PASSWORD" | sha256sum | cut -d' ' -f1)"
+          keytool -genkeypair -alias carte -keystore "$dir/carte.p12" -storetype PKCS12 \
+            -storepass:env STOREPASS -keyalg RSA -keysize 4096 -sigalg SHA256withRSA \
+            -validity 14610 -dname 'CN=Angers Loire Carte, O=Angers Loire Carte, C=FR' -noprompt
+          git switch --orphan signature-android
+          printf '%s' "$ALC_SIGNING_PASSWORD" | gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-count 65011712 --s2k-digest-algo SHA512 --output carte.p12.gpg "$dir/carte.p12"
+          printf '%s' "$ALC_SIGNING_PASSWORD" | gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 \
+            --decrypt --output "$dir/check.p12" carte.p12.gpg
+          cmp "$dir/check.p12" "$dir/carte.p12"
+          keytool -exportcert -alias carte -keystore "$dir/check.p12" -storepass:env STOREPASS -file certificat.der
+          sha256sum certificat.der | tee empreinte.sha256
+          unset ALC_SIGNING_PASSWORD STOREPASS
+          git add -- carte.p12.gpg certificat.der empreinte.sha256
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sauvegarder la clé Android chiffrée et le certificat public'
+          git push origin HEAD:refs/heads/signature-android
