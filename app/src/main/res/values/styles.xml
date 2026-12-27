@@ -1,0 +1,10 @@
+<resources>
+    <style name="Carte" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#006858</item>
+        <item name="android:windowBackground">#E6F3E9</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#E6F3E9</item>
+        <item name="android:navigationBarColor">#102E30</item>
+    </style>
+</resources>
