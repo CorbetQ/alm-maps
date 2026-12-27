@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+KOTLIN_LIB="${GRADLE_HOME:-../android-tools/gradle-8.10.2}/lib"
+KT=app/src/main/java/fr/angersloire/carte
+OUT="$(mktemp -d .places.XXXXXX)"
+trap 'rm -rf "$OUT"' EXIT
+LIB=$(ls "$KOTLIN_LIB"/kotlin-stdlib-[0-9]*.jar|head -n1)
+java -cp "$KOTLIN_LIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+  -no-stdlib -no-reflect -jvm-target 17 -classpath "$LIB" -d "$OUT" \
+  "$KT"/Geo.kt "$KT"/Places.kt tests/PlacesTest.kt
+java -Xmx54m -cp "$OUT:$LIB" fr.angersloire.carte.PlacesTestKt "$@"

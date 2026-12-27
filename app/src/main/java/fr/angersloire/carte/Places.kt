@@ -1,0 +1,264 @@
+package fr.angersloire.carte
+
+import java.io.DataInputStream
+import java.io.InputStream
+import java.text.Normalizer
+import java.util.Locale
+import java.util.PriorityQueue
+
+data class Place(
+    val id: String, val name: String, val point: Geo, val category: String,
+    val address: String = "", val hours: String = "", val price: String = "",
+    val info: String = "", val website: String = "", val phone: String = "",
+    val photo: String = "", val visit: String = "", val source: String = ""
+)
+
+/**
+ * Catalogue immuable partagé entre la carte, le formulaire de trajet et les favoris.
+ * Lecture sur un dispatcher de travail, flux refermé. Aucun appel réseau.
+ * Les adresses numérotées sont instanciées à la demande via search et byId.
+ */
+class Places(input: InputStream) {
+    val all: List<Place>
+    private val nameKeys: Array<String>
+    private val areas: Array<String>
+    private val aliases: Array<String>
+    private val byKey: Map<String, Int>
+    private val cityCenters: Map<String, Place>
+    private val firstRoad: Int
+    private val starts: IntArray
+    private val houses: IntArray
+    private val strings: Array<String>
+    val addressCount: Int get() = houses.size / 5
+
+    init {
+        DataInputStream(input.buffered(64 * 1024)).use { data ->
+            require(data.readInt() == 0x414c4333) { "Version de l’annuaire incompatible" }
+            val dictionarySize = data.readInt()
+            val n = data.readInt()
+            firstRoad = data.readInt()
+            val roads = data.readInt()
+            val numbers = data.readInt()
+            require(dictionarySize in 1..500_000 && n in 1..150_000 && firstRoad in 0..n)
+            require(roads in 0..(n - firstRoad) && numbers in 0..600_000)
+            val bytes = ByteArray(65_535)
+            strings = Array(dictionarySize) {
+                val len = data.readUnsignedShort()
+                data.readFully(bytes, 0, len)
+                String(bytes, 0, len, Charsets.UTF_8)
+            }
+            val dictionary = strings
+            fun text() = dictionary[data.readInt()]
+            nameKeys = Array(n) { "" }
+            areas = Array(n) { "" }
+            aliases = Array(n) { "" }
+            val keys = HashMap<String, Int>(n * 4 / 3)
+            val records = ArrayList<Place>(n)
+            repeat(n) { row ->
+                val key = text()
+                require(keys.put(key, row) == null)
+                val point = Geo(data.readInt() / 1e7, data.readInt() / 1e7)
+                records.add(Place(key, text(), point, text(), text(), text(), text(), text(),
+                    text(), text(), text(), text(), text()))
+                nameKeys[row] = text()
+                areas[row] = text()
+                aliases[row] = text()
+            }
+            all = records
+            byKey = keys
+            cityCenters = records.filter { it.id.startsWith("c:") }.associateBy { nameKeys[keys.getValue(it.id)] }
+            starts = IntArray(roads + 1)
+            houses = IntArray(numbers * 5)
+            var cursor = 0
+            repeat(roads) { i ->
+                starts[i] = cursor
+                val count = data.readInt()
+                require(count in 0..(houses.size - cursor) / 5)
+                repeat(count * 5) { houses[cursor++] = data.readInt() }
+            }
+            starts[roads] = cursor
+            require(cursor == houses.size && data.read() == -1) { "Index d’adresses incomplet" }
+        }
+    }
+
+    /** Identifiants BAN conservés pour retrouver une destination après un redémarrage. */
+    fun byId(id: String): Place? {
+        byKey[id]?.let { return all[it] }
+        if (!id.startsWith("a:")) return null
+        val parts = id.substring(2).split('_')
+        if (parts.size !in 3..4) return null
+        val row = byKey["s:" + parts[0] + "_" + parts[1]] ?: return null
+        val key = parts[2].toIntOrNull() ?: return null
+        return house(row, key, parts.getOrNull(3).orEmpty(), strict = true)?.takeIf { it.id == id }
+    }
+
+    private fun house(row: Int, number: Int, suffix: String, strict: Boolean): Place? {
+        val road = row - firstRoad
+        if (road < 0 || road + 1 >= starts.size) return null
+        var position = -1
+        for (i in starts[road] until starts[road + 1] step 5) {
+            if (houses[i] < number) continue
+            if (houses[i] > number) break
+            val sub = strings[houses[i + 1]]
+            if (suffix == sub) { position = i; break }
+            if (!strict && position < 0 && suffix == "b" && sub == "bis") position = i
+        }
+        if (position < 0) return null
+        val street = all[row]
+        val tag = strings[houses[position + 1]]
+        val full = street.id.substring(2) + "_" + number.toString().padStart(5, '0') +
+            if (tag.isEmpty()) "" else "_$tag"
+        val unit = if (tag.isEmpty()) "$number" else "$number $tag"
+        return Place("a:$full", unit + " " + street.name,
+            Geo(houses[position + 2] / 1e7, houses[position + 3] / 1e7), "Adresses",
+            address = strings[houses[position + 4]],
+            info = "Repère sur la voie. L’entrée du bâtiment peut être décalée.",
+            source = "Base Adresse Nationale · Licence Ouverte 2.0 · 25/12/2026")
+    }
+
+    private data class Hit(val place: Place, val penalty: Int, val meters: Double)
+    private val ordering = compareBy<Hit>({it.penalty}, {it.meters}, {it.place.id})
+
+    /** Recherche française. Priorité au libellé et au numéro, puis au voisinage à vol d’oiseau. */
+    fun search(query: String, near: Geo, category: String? = null, limit: Int = 30): List<Place> {
+        if (limit <= 0) return emptyList()
+        val raw = normalize(query.take(180))
+        val words = if (raw in setOf("pres de moi", "autour de moi", "a proximite")) "" else raw
+        val selected = category?.takeIf { it.isNotBlank() } ?: intent[words]
+        val candidates = PriorityQueue<Hit>(minOf(limit, 40), ordering.reversed())
+        val address = numberPattern.matchEntire(words)
+        val number = address?.groupValues?.get(1)?.toIntOrNull()
+        val suffix = address?.groupValues?.get(2).orEmpty()
+        val phrase = address?.groupValues?.get(3) ?: words
+        val significant = phrase.split(' ').filter { it.isNotEmpty() && it !in ignoredWords }
+        val tokens = if (significant.isEmpty() && phrase.isNotBlank()) listOf(phrase) else significant
+        val required = tokens.filter { it in accessibility }
+        val typed = tokens.firstOrNull { it in amenities }
+        val categoryOnly = intent[words] == selected && selected != null
+        val accessOnly = words == "accessibilite" || words == "acceslibre"
+        val cityMatch = cityCenters[words]
+        val numberPrefix = if (number == null) "" else "$number "
+        val phrasePrefix = "$phrase "
+        fun add(place: Place, score: Int) {
+            val meters = distance(near, place.point)
+            if (candidates.size < limit) candidates.add(Hit(place, score, meters))
+            else {
+                val last = candidates.peek() ?: return
+                if (score > last.penalty || (score == last.penalty && meters > last.meters)) return
+                val hit = Hit(place, score, meters)
+                if (ordering.compare(hit, last) < 0) { candidates.poll(); candidates.add(hit) }
+            }
+        }
+        fun scan(fuzzy: Boolean) {
+            for (row in all.indices) {
+                val place = all[row]
+                if (selected != null && place.category != selected) continue
+                if (accessOnly) {
+                    if ("Acceslibre" in place.source) add(place, 0)
+                    continue
+                }
+                if (words.isEmpty() || categoryOnly) {
+                    if (selected != null || place.category != "Adresses") add(place, 0)
+                    continue
+                }
+                if (required.any { !hasPrefix(aliases[row], it) }) continue
+                if (cityMatch != null && place.category == "Adresses" && place.id.startsWith("o:") &&
+                    nameKeys[row] == words && distance(cityMatch.point, place.point) < 1500) continue
+                val name = nameKeys[row]
+                val numbered = number != null && row in firstRoad until (firstRoad + starts.size - 1)
+                if (number != null && !numbered && name != words && !name.startsWith(numberPrefix)) continue
+                var score = 0
+                var typo = false
+                var rejected = false
+                for (word in tokens) {
+                    score += when {
+                        name == word -> 0
+                        hasPrefix(name, word) -> 1
+                        hasPrefix(aliases[row], word) -> 4
+                        hasPrefix(areas[row], word) -> 6
+                        word.length > 3 && word in name -> 8
+                        fuzzy && word.length >= 4 &&
+                            (similar(name, word) || similar(aliases[row], word) || similar(areas[row], word)) -> {
+                            typo = true
+                            16
+                        }
+                        else -> { rejected = true; break }
+                    }
+                }
+                if (rejected || fuzzy != typo) continue
+                if (name == phrase) score = -2
+                else if (name.startsWith(phrasePrefix)) score--
+                if (place.visit.isNotBlank() && score > 0 && name.contains(phrase) && phrase.length > 3) score--
+                if (typed != null && !typo) {
+                    if (hasPrefix(aliases[row], typed) && place.category != "Adresses") {
+                        score = if (tokens.size == 1) -4 else score - 5
+                    } else score += 4
+                }
+                if (numbered) {
+                    val match = house(row, number!!, suffix, strict = false) ?: continue
+                    add(match, score - 5)
+                } else add(place, score)
+            }
+        }
+        scan(false)
+        if (!categoryOnly && !accessOnly && words.isNotBlank() && candidates.size < minOf(limit, 4) && tokens.any { it.length >= 4 }) scan(true)
+        return candidates.sortedWith(ordering).map { it.place }
+    }
+
+    private companion object {
+        val intent = mapOf("restaurants" to "Restaurants", "resto" to "Restaurants", "restaurant" to "Restaurants",
+            "loisirs" to "Loisirs", "cafes" to "Cafés", "parcs" to "Parcs", "parc" to "Parcs",
+            "services" to "Services", "sante" to "Santé", "culture" to "Culture", "patrimoine" to "Patrimoine",
+            "hebergement" to "Hébergement", "commerces" to "Commerces", "transports" to "Transports")
+        val amenities = setOf("boulangerie","hotel","musee","pharmacie","parking","cinema","poste",
+            "toilettes","supermarche","epicerie","wc","veterinaire","opticien","coiffeur","restaurant",
+            "cafe","banque","bar","ecole","librairie","fleuriste","marche","pizza","gare","tram","bus")
+        val accessibility = setOf("pmr","fauteuil","rampe","adaptes","sanitaires","plain","malentendant","balise","sonore")
+        val ignoredWords = setOf("de","du","des","la","le","les","l","d","a","un","une","au","aux",
+            "et","en","pres","proximite","autour","moi")
+        val shorthand = mapOf("st" to "saint", "ste" to "sainte", "bd" to "boulevard",
+            "bld" to "boulevard", "av" to "avenue", "pl" to "place", "rte" to "route",
+            "musees" to "musee", "boulangeries" to "boulangerie", "pharmacies" to "pharmacie",
+            "hotels" to "hotel", "restaurants" to "restaurant", "pizzerias" to "pizza",
+            "supermarches" to "supermarche", "parkings" to "parking", "gares" to "gare")
+        val numberPattern = Regex("""^([0-9]{1,4})(?: ?(bis|ter|qua|qui|[a-z]))? (.+)$""")
+        val accents = Regex("\\p{M}+")
+        val separators = Regex("[^a-z0-9]+")
+        fun normalize(query: String): String {
+            val text = query.lowercase(Locale.ROOT).replace("œ","oe").replace("æ","ae")
+            val ascii = Normalizer.normalize(text, Normalizer.Form.NFKD).replace(accents, "")
+            return ascii.replace(separators, " ").trim().split(' ').joinToString(" ") { shorthand[it] ?: it }
+        }
+        fun hasPrefix(text: String, term: String): Boolean {
+            var start = text.indexOf(term)
+            while (start >= 0) {
+                if (start == 0 || text[start - 1] == ' ') return true
+                start = text.indexOf(term, start + 1)
+            }
+            return false
+        }
+
+        /** Une omission, addition, substitution ou paire voisine inversée. Sans matrice par mot. */
+        fun similar(text: String, term: String): Boolean {
+            var start = 0
+            while (start < text.length) {
+                val end = text.indexOf(' ', start).let { if (it < 0) text.length else it }
+                val size = end - start
+                val n = term.length
+                if (size in (n - 1)..(n + 1)) {
+                    var i = 0
+                    while (i < size && i < n && text[start + i] == term[i]) i++
+                    if (i == n || i == size) return true
+                    if (size == n && i + 1 < n && term[i] == text[start + i + 1] &&
+                        term[i + 1] == text[start + i] &&
+                        term.regionMatches(i + 2, text, start + i + 2, n - i - 2)) return true
+                    val m = if (n >= size) i + 1 else i
+                    val s = if (size >= n) i + 1 else i
+                    if (term.regionMatches(m, text, start + s, n - m)) return true
+                }
+                start = end + 1
+            }
+            return false
+        }
+    }
+}

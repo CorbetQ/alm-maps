@@ -1,0 +1,50 @@
+name: Compilation Android
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'outils/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compiler les modules Kotlin disponibles
+        run: |
+          set -euo pipefail
+          root=app/src/main/java/fr/angersloire/carte
+          files=("$root/Geo.kt")
+          for file in Places Routes Irigo; do
+            if [[ -f "$root/$file.kt" ]]; then files+=("$root/$file.kt"); fi
+          done
+          kotlinc "${files[@]}" -jvm-target 17 -d "$RUNNER_TEMP/metropole.jar"
+          if [[ -d outils ]]; then python3 -m compileall -q outils; fi
+      - name: Compiler le module Android
+        if: hashFiles('app/build.gradle') != ''
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Conserver l’APK de test
+        if: hashFiles('app/build/outputs/apk/debug/*.apk') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Angers-Loire-Carte-test
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
