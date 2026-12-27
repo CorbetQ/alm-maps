@@ -1,3 +1,5 @@
+import {catenaire} from './catenaire.js'
+import {supportTram} from './tram-supports.js'
 import {lacPas} from './tram-profil.js'
 import {color,clamp} from './formes.js'
 const metal=0x465b64,post=0x344653,al=0xa9b8ba,cream=0xffefcf,red=0xc5393b
@@ -20,6 +22,7 @@ function leaf(z,x,y,b,r,h,seed){
  }
 }
 export function tree(z,x,y,h,r,id){
+ if(x>-264&&x< -106&&Math.abs(y+484.8-.436*(x+242.5))<4.2)return
  if(!z.close(x,y,122))return
  const b=z.z(x,y)
  z.bar([x,y,b-.2],[x,y,b+h*.79],Math.min(.34,h*.031),0x795442,7,h*.009)
@@ -132,17 +135,34 @@ export function streetObjects(z){
   }
   switch(k){
    case 'lamp':case 'support':case 'pole':{
+    if(k==='support'){
+     const model=r.rail==='tram'?supportTram:catenaire
+     model(r,b,(x,y)=>z.level(x,y),(a,d,w,col)=>z.bar(a,d,w,col,w>.09?7:4),z.close(x,y,48))
+     break
+    }
     pole(h,.094,k==='pole'?al:metal);pole(.64,.142,post)
     if(k==='lamp'){
-     const d=r.arm||.34
-     line([0,0,h-.51],[d*.55,0,h-.05],.064,metal)
-     line([d*.55,0,h-.05],[d,0,h],.064,metal)
-     box(d,0,h-.17,.65,.36,.15,post);box(d,0,h-.25,.53,.31,.095,0xffedb7)
-    }
-    for(const [a,d,w]of r.attach||[]){
-     const t=[a,d,z.level(a,d)+w]
-     z.bar(p(0,0,w+.12),t,.049,al)
-     z.bar(p(0,0,h-.17),t,.034,metal)
+     const d=r.arm??.34,led=r.lampType==='led'
+     pole(h*.4,.11,metal)
+     box(.095,0,.94,.045,.086,.32,post)
+     line([0,0,.61],[0,0,.705],.147,al)
+     if(d>.2){
+      let prev=[0,0,h-.87]
+      for(let j=1;j<=6;j++){
+       const t=j/6,q=[d*t*t,0,h-.87*(1-t)**2]
+       line(prev,q,.057,metal);prev=q
+      }
+      if(h>7)line([0,0,h-1.11],[d*.72,0,h-.08],.037,metal)
+      box(d,0,h-.04,led?.85:.69,.36,.127,post)
+      box(d,0,h-.125,led?.74:.52,.31,.09,0xffedb7)
+     }else{
+      line([0,0,h-.51],[0,0,h-.38],.228,post)
+      line([0,0,h-.38],[0,0,h-.06],.185,0xffedb7)
+      for(let i=0;i<4;i++){const a=i*Math.PI/2;line([.15*Math.sin(a),.15*Math.cos(a),h-.39],[.212*Math.sin(a),.212*Math.cos(a),h-.06],.022,metal)}
+      line([0,0,h-.07],[0,0,h+.015],.251,post)
+      line([0,0,h],[0,0,h+.123],.117,post)
+     }
+     if(!z.aerial)(z.lamps??=[]).push(p(d,0,h-.14))
     }
     break
    }

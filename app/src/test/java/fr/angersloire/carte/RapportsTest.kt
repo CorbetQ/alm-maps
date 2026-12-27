@@ -37,17 +37,17 @@ class RapportsTest {
             reports.map { it.filename })
     }
 
-    @Test fun cataloguePublieAvecTroisEditionsAndroidEtTreizeArchives() {
+    @Test fun cataloguePublieAvecQuatreEditionsAndroidEtTreizeArchives() {
         // Le contrat du catalogue se vérifie indépendamment de la génération des PDF.
         val catalog = File("../docs/rapports.json").readText()
         val reports = reportIndex(catalog) { 1L }
-        assertEquals(16, reports.size)
-        assertEquals(setOf("1.0.0", "1.1.0", "1.2.0"),
+        assertEquals(17, reports.size)
+        assertEquals(setOf("1.0.0", "1.1.0", "1.2.0", "2.0.0"),
             reports.filterNot { it.archive }.map { it.version }.toSet())
         assertEquals((1..13).map { "V$it" }.toSet(),
             reports.filter { it.archive }.map { it.version }.toSet())
-        assertEquals(16, reports.map { it.path }.toSet().size)
-        assertEquals(16, reports.map { it.filename }.toSet().size)
+        assertEquals(17, reports.map { it.path }.toSet().size)
+        assertEquals(17, reports.map { it.filename }.toSet().size)
         assertTrue(reports.all { it.summary.isNotBlank() })
     }
 

@@ -825,7 +825,7 @@ function drawPins(pending){
    boxes.push([x-22,y-45,x+22,y+3])
   }
  }
- for(const p of places)if(!shown.has(p.id))pinEls[p.id].hidden=true
+ for(const p of places)if(!shown.has(p.id)&&!pinEls[p.id].hidden)pinEls[p.id].hidden=true
  let captions=0
  for(const {x,y,p,e,active} of placed){
   const width=p.name.length*3.48+10

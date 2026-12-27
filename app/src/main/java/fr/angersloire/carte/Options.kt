@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.*
             Action("Afficher la carte",R.drawable.i_map,Modifier.fillMaxWidth(),false){m.back()}
             return@Section
         }
+        TramItem(m)
+        Atmosphere(m)
         Item(R.drawable.i_box,"Atlas complet","Ouvrages, sols, tramway, façades et inspection du bâti"){openAtlas(m)}
         Item(R.drawable.i_footprints,"Promenade","Explorer la rue depuis le centre de la carte"){m.openWalk(null)}
         Heading("Couches")
@@ -65,11 +67,14 @@ import androidx.compose.ui.unit.*
             Toggle(name,when(key){
                 "photo"->"Couverture locale partielle"
                 "bikes"->"Aménagements cyclables connus d’ALM"
-                "trams"->"Horaires théoriques, sans suivi en direct"
+                "trams"->"Lignes et rames Irigo"
+                "contact"->"Poteaux, consoles et fils de contact"
+                "furniture"->"Lampadaires, feux et mobilier"
                 "pins"->"Repères de l’atlas sur la carte"
                 else->""
             },m.layers[key]==true){on->
                 m.layers=m.layers+(key to on)
+                if(!on&&key=="trams")m.world.track(null)
                 if(on&&key=="roofs")m.layers=m.layers+("buildings" to true)
                 if(!on&&key=="buildings")m.layers=m.layers+("roofs" to false)
                 m.settings()
@@ -140,11 +145,12 @@ import androidx.compose.ui.unit.*
         Label("Atlas illustré V13 d’Angers Loire Métropole. © contributeurs OpenStreetMap · ODbL 1.0. IGN · BD TOPO®, BD ORTHO®, RGE ALTI® et LiDAR HD. Données ouvertes de la métropole et de ses communes. Les volumes, pentes, façades et équipements peuvent être reconstitués.")
         Heading("Déplacements")
         Label("Réseau routier OpenStreetMap du 25 décembre 2026. Hors trafic, fermetures temporaires et aléas. Le tracé se termine sur une voie accessible du modèle, qui peut être éloignée de l’entrée réelle. Le guidage est une aide expérimentale. Le GPS et les itinéraires ne garantissent pas la sécurité ou l’accessibilité d’un passage.")
-        Label("Irigo et Angers Loire Métropole · GTFS statique du 10 décembre 2026 · ODbL 1.0. Les rames en 3D suivent une simulation régulée. Correspondances et temps de marche estimés. Les horaires hors période sont des exemples.")
+        Label("Irigo et Angers Loire Métropole · GTFS statique du 10 décembre 2026 · ODbL 1.0. Le suivi utilise les positions publiées par Irigo sur Ara ou la simulation régulée. Météo par Open-Meteo sous CC BY 4.0. Correspondances et temps de marche estimés. Les horaires hors période sont des exemples.")
         Heading("Lieux")
         Label("Base Adresse Nationale, Acceslibre · Licence Ouverte 2.0. Les adresses peuvent être interpolées. Les équipements d’accessibilité ne sont renseignés que lorsqu’ils sont documentés. Les photos et conditions d’accès sont créditées sur les fiches.")
         Label("Pictogrammes Lucide · licences ISC et MIT. Crédits détaillés de la carte dans l’atlas complet.")
         Item(R.drawable.i_external_link,"Licences du fond cartographique","OpenStreetMap"){openLink(ctx,"https://www.openstreetmap.org/copyright")}
+        Item(R.drawable.i_external_link,"Météo locale","Données Open-Meteo"){openLink(ctx,"https://open-meteo.com/")}
         Item(R.drawable.i_external_link,"Horaires et perturbations","Irigo"){openLink(ctx,"https://www.irigo.fr/")}
         Item(R.drawable.i_external_link,"Code et versions","GitHub"){openLink(ctx,"https://github.com/"+BuildConfig.GITHUB_REPO)}
     }

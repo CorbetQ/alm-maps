@@ -1,3 +1,5 @@
+import {catenaire} from './catenaire.js'
+import {supportTram} from './tram-supports.js'
 import {lacPas} from './tram-profil.js'
 // Orthographic model in atlas metres. Project round tubes and boxes into the
 // same depth buffer as the roofs, bridges and transit. No CSS object sprites.
@@ -14,7 +16,7 @@ function blend(a,b,t){
 function tint(col,q){
  return 0xff000000|Math.min(255,(col>>16)*q)|(Math.min(255,(col>>8&255)*q)<<8)|(Math.min(255,(col&255)*q)<<16)
 }
-export function furnish({list,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy}){
+export function furnish({list,lights,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy}){
  if(!list?.length||m.sp<.015||m.layers.heights)return
  const {cp,sp}=m, scale=m.s
  const point=(x,y,z)=>{
@@ -90,7 +92,7 @@ export function furnish({list,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,ex
  for(const r of list){
   if(r.kind==='wire'){wire(r);continue}
   const [x,y]=r.xy[0],floor=terrain(x,y)+.095+(r.lift||0),h=r.h||1
-  const o=point(x,y,floor),pad=s*Math.max(4,r.arm||0)
+  const o=point(x,y,floor),pad=s*(r.kind==='support'?12:Math.max(4,r.arm||0))
   if(o[0]<-pad||o[0]>W+pad||o[1]<-pad||o[1]>H+proj*(h+1)+pad)continue
   const ux=Math.cos(r.angle||0),uy=Math.sin(r.angle||0)
   const p=(a,b,z)=>point(x+a*ux-b*uy,y+a*uy+b*ux,floor+z)
@@ -114,7 +116,15 @@ export function furnish({list,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,ex
   switch(r.kind){
    case 'lamp':{
     const arm=Math.max(0,r.arm??(h>=6?1.18:.12))
-    pole(0,h-.3,.079,steel,.76)
+    const led=r.lampType==='led'
+    const mast=led?0x304550:h>7?0x566976:0x36545b
+    if(lights&&m.night)lights.push([p(arm,0,h-.14),p(arm,0,.03),h,led])
+    pole(0,h-.31,h>7?.091:.075,mast,.76)
+    pole(.6,h*.41,h>7?.116:.095,mast,.9)
+    if(scale>4){
+     pole(.66,.72,.125,silver)
+     box(.073,0,.99,.048,.081,.29,dark)
+    }
     pole(.03,.46,.137,dark)
     pole(.39,.54,.129,silver)
     if(arm>.21){
@@ -123,13 +133,19 @@ export function furnish({list,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,ex
       const t=j/6,q=p(arm*t*t,0,h-.87*(1-t)*(1-t))
       tube(prev,q,.064,steel,.68);prev=q
      }
-     bar(arm-.22,0,h-.08,arm+.27,0,h-.08,.161,0xffdb77,.89)
-     bar(arm-.25,0,h+.016,arm+.28,0,h+.016,.15,steel,.87)
+     if(h>7)bar(0,0,h-1.11,arm*.72,0,h-.08,.037,mast,.46)
+     if(led){
+      box(arm,0,h-.09,.81,.34,.09,0xfff8d3)
+      box(arm,0,h,.86,.37,.09,mast)
+     }else bar(arm-.22,0,h-.08,arm+.27,0,h-.08,.161,0xffe6a2,.89)
+     if(!led)bar(arm-.25,0,h+.016,arm+.28,0,h+.016,.15,steel,.87)
      bar(arm-.19,-.08,h+.093,arm+.23,-.08,h+.093,.068,0xaabdc0,.41)
     }else{
-     pole(h-.51,h-.38,.225,dark)
+     pole(h-.79,h-.69,.128,silver)
+     pole(h-.56,h-.38,.225,dark)
      pole(h-.37,h-.10,.209,0xffeaac,1.17)
-     pole(h-.07,h,.246,steel,.99)
+     for(const i of [-1,1])bar(0,i*.16,h-.38,0,i*.206,h-.06,.024,mast,.35)
+     pole(h-.07,h,.246,mast,.99)
      pole(h+.04,h+.12,.105,steel)
     }
     break
@@ -164,21 +180,8 @@ export function furnish({list,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,ex
     pole(h-.41,h-.29,.155,dark)
     break
    case 'support':{
-    pole(0,h,r.rail==='rail'?.126:.114,steel,.74)
-    pole(0,.42,.18,dark)
-    pole(h-.12,h,.14,silver)
-    for(const [a,b,z]of r.attach||[]){
-     const t=terrain(a,b)+(z||5.6)
-     const end=point(a,b,t+.08)
-     const span=Math.hypot(a-x,b-y)
-     tube(p(0,0,h-.44),end,.041,steel,.51)
-     if(span<6){
-      const X=x+(a-x)*.8,Y=y+(b-y)*.8
-      tube(p(0,0,h-1.42),point(X,Y,t+.22),.043,steel,.49)
-      tube(point(X,Y,t+.22),end,.053,silver,.53)
-     }
-     tube(end,point(a,b,t-.075),.056,dark,.55)
-    }
+    const model=r.rail==='tram'?supportTram:catenaire
+    model(r,floor,terrain,(a,d,w,col)=>tube(point(...a),point(...d),w,col,w>.09?.74:w>.03?.47:.325),scale>=5)
     break
    }
    case 'bench':{

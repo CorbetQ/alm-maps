@@ -1,7 +1,28 @@
 import {files,profil} from './tram-profil.js'
 import {sections} from './tram-sections.js'
-import {plateformes} from './abords-tram.js'
-import {network} from './quais-irigo.js'
+import {solsTram} from './tram-sols.js'
+// Arc de Bézier tangent à chaque côté. Le déplacement à mi-corde
+// est borné à 7 cm. Les extrémités, branchements et tabliers restent fixes.
+// La simulation, les mesures d'écartement et les fils utilisent leurs axes.
+export function courbeRail(line,fixes){
+ if(line.length<3)return line
+ const points=[line[0]]
+ for(let j=1;j<line.length-1;j++){
+  const [x,y]=line[j],a=line[j-1],b=line[j+1]
+  const u=x-a[0],v=y-a[1],U=b[0]-x,V=b[1]-y
+  const p=Math.hypot(u,v),q=Math.hypot(U,V)
+  if(p<.08||q<.08||fixes.has(x+','+y)){points.push(line[j]);continue}
+  const i=u/p,k=v/p,I=U/q,K=V/q,angle=Math.hypot(I-i,K-k)
+  if(angle<.022||angle>.72){points.push(line[j]);continue}
+  const d=Math.min(.48*p,.48*q,1.9,.28/angle)
+  for(let n=0;n<=4;n++){
+   const h=d*(1-n/4)**2,H=d*(n/4)**2
+   points.push([x-h*i+H*I,y-h*k+H*K])
+  }
+ }
+ points.push(line[line.length-1])
+ return points
+}
 const cache=new WeakMap()
 function prepare(axes,bridges){
  const fixed=cache.get(axes)
@@ -12,12 +33,14 @@ function prepare(axes,bridges){
   const [a,b]=r.xy[i],u=x-a,v=y-b,L=Math.hypot(u,v)||1
   return {a,b,u:u/L,v:v/L,L}
  }))
- const paths=[]
+ const paths=[],fixes=new Set()
+ for(const a of axes)if(a.length){fixes.add(a[0].join(','));fixes.add(a[a.length-1].join(','))}
  for(let id=0;id<axes.length;id++){
   const line=axes[id],central=sections[id]?.[1]==='APS'
   let group=[]
   function finish(){
    if(group.length>1){
+    group=courbeRail(group,fixes)
     const p=new Path2D(),rails=new Path2D(),gorges=new Path2D()
     const X=group.map(q=>q[0]),Y=group.map(q=>q[1])
     p.moveTo(...group[0]);for(let i=1;i<group.length;i++)p.lineTo(...group[i])
@@ -56,17 +79,17 @@ function prepare(axes,bridges){
 export function voies(m,sim,radius,volume){
  const {c,s,X,Y,layers:L}=m
  if(!sim?.rails?.length)return false
- if(!L.photo&&!L.groundPhoto&&!L.recorded)for(const st of network)
-  if(st.d.some(d=>Math.abs(X-d.x)<radius&&Math.abs(Y-d.y)<radius))plateformes(c,st.c,s)
  const paths=prepare(sim.rails,volume?m.roads?.tram:null)
  const visible=paths.filter(o=>o.l<X+radius&&o.r>X-radius&&o.t<Y+radius&&o.b>Y-radius)
+ if(!L.photo&&!L.groundPhoto&&!L.recorded)solsTram(m,radius,visible)
  c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([])
  const ink=(path,width,color)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(path)}
  for(const {p,central} of visible)if(central){
   ink(p,Math.max(profil.central,.85/s),'#404549')
   if(s>3){c.setLineDash([8,3]);ink(p,.13,'#c7c4ae');c.setLineDash([])}
  }
- for(const {rails} of visible)ink(rails,Math.max(.163,.88/s),'#51585b')
+ if(s>=4)for(const {rails} of visible)ink(rails,.246,'#605e5466')
+ for(const {rails} of visible)ink(rails,Math.max(.161,.89/s),'#404951')
  if(s>=4)for(const {rails,gorges} of visible){
   ink(rails,profil.tete,'#d7dcde')
   if(s>=7)ink(gorges,profil.gorge,'#303a3d')

@@ -76,6 +76,7 @@ import java.util.Locale
                 Item(R.drawable.i_map_pin,"Arrivée",m.destination?.name?:"Choisir une destination"){m.search(Target.DESTINATION)}
             }
             if(m.mode==Mode.TRANSIT){
+                TramItem(m)
                 Item(R.drawable.i_calendar_days,"Partir "+(m.depart?.format(DateTimeFormatter.ofPattern("'le' dd MMMM 'à' HH'h'mm",Locale.FRANCE))?:"maintenant"),"Choisir le jour et l’heure de Paris"){
                     DatePickerDialog(ctx,{_,year,month,day->
                         TimePickerDialog(ctx,{_,hh,mm->

@@ -289,9 +289,9 @@ export async function buildScene(atlas,x,y,keep=()=>true){
   let prev
   z.rames=trains=>{
    if(prev===trains||!trains)return
-   cars.n=0;cars.sample=atlas.transit?.sim?.sample
+   cars.beam=null;cars.n=0;cars.sample=atlas.transit?.sim?.sample
    dessinerRames(cars,trains)
-   prev=trains;z.dynamic=cars.va.subarray(0,cars.n)
+   z.beam=cars.beam;prev=trains;z.dynamic=cars.va.subarray(0,cars.n)
   }
   z.rames(atlas.transit?.trains)
  }

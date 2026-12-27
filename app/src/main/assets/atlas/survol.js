@@ -35,7 +35,8 @@ class Decals {
   const e=c.canvas
   if(e.width<W||e.height<H){e.width=Math.max(e.width,W);e.height=Math.max(e.height,H)}
   c.clearRect(0,0,W,H);c.save();c.scale(W/w,H/h);draw(c,w,h);c.restore()
-  const data=new Uint8Array(c.getImageData(0,0,W,H).data)
+  const pixels=c.getImageData(0,0,W,H).data
+  const data=new Uint8Array(typeof window==='undefined'?pixels:pixels.buffer)
   const i=this.list.push({W,H,data})
   const uv=[i+.5/W,.5/H,i+1-.5/W,1-.5/H]
   this.memo.set(key,uv);this.pixels+=W*H
@@ -169,7 +170,7 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
 
 // Draw in the same scanline depth metric as Paysage. At a given screen
 // pixel the nearest surface has the largest unprojected north-south index.
-export function projeterSurvol(batch,W,H,pix,pick,front){
+export function projeterSurvol(batch,W,H,pix,pick,front,night=0){
  const {v:a,list}=batch
  for(let j=0;j<a.length;j+=stride){
   // Native terrain floors Y and retains the furthest scanline per pixel.
@@ -202,6 +203,12 @@ export function projeterSurvol(batch,W,H,pix,pick,front){
      const off=(i+h*tex.W)*4,c=tex.data
      if(c[off+3]<120)continue
      pix[k]=0xff000000|((c[off+2]*blue/255)<<16)|((c[off+1]*green/255)<<8)|(c[off]*red/255|0)
+    }
+    if(night&&tex&&code){
+     const i=(s0+u*su+v*sv)*tex.W,h=(t0+u*tu+v*tv)*tex.H
+     const n=pix[k],r=n&255,g=n>>8&255,b=n>>16&255
+     if(b-r>22&&g-r>10&&r<125&&b>68&&b<182&&((i*4/tex.W|0)+5*(h*4/tex.H|0)+a[j+11]*3)%7<4)
+      pix[k]=0xfe000000|Math.floor(r+(253-r)*night)|Math.floor(g+(209-g)*night)<<8|Math.floor(b+(117-b)*night)<<16
     }
     front[k]=depth
     if(code||!pick[k])pick[k]=code

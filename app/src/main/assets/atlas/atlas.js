@@ -1,3 +1,4 @@
+import {planNight} from './eclairage.js'
 import {decoupe,masquerGare,appareils} from './fer.js'
 import {survolPlan} from './survol-plan.js'
 import {stationProxy} from './stations.js'
@@ -34,6 +35,14 @@ function linesToPath(lines,closed) {
 function projectBorder(rings){
  return rings.map(r=>r.map(p=>{const [x,y]=plane(p);return {x,y}}))
 }
+// Le raster 3D consomme les sommets directement. Les Path2D des 165 000
+// bâtiments ne sont nécessaires qu'au plan ou près d'un point de visite.
+class Trace{
+ constructor(p,lines,b,X,Y,id,type){
+  this.p=p;this.lines=lines;this.b=b;this.X=X;this.Y=Y;this.id=id;this.type=type
+ }
+ get path(){return this.type===1?null:(this._path??=linesToPath(this.lines,this.type===3))}
+}
 function tileFeatures(layer,z,x,y) {
  const size=U/2**z,left=x*size-U/2-cx,top=y*size-U/2-cy
  const list=[]
@@ -51,7 +60,7 @@ function tileFeatures(layer,z,x,y) {
    }
   }
   const b=boxOf(lines),X=(b[0]+b[2])/2,Y=(b[1]+b[3])/2
-  const obj={p,lines,b,X,Y,id:item.id||i,path:item.type===1?null:linesToPath(lines,item.type===3)}
+  const obj=new Trace(p,lines,b,X,Y,item.id||i,item.type)
   list.push(obj)
  }
  return list
@@ -71,7 +80,7 @@ export class Atlas {
   this.X=0;this.Y=0;this.s=1;this.pitch=39*rad;this.angle=0;this.tiles=new Map();this.missing=new Set()
   this.defaults={light,streets:true,furniture:true,contact:true,bikes:false,groundPhoto:false,recorded:false,cutaway:false,buildings:true,trees:true,labels:true,pins:true,borders:false,heights:false,relief:true,roofs:true,photo:false,shadows:true,textures:true,trams:true,smooth:true};if(light)Object.assign(this.defaults,{relief:false,roofs:false,textures:false,shadows:false,trams:false});this.layers={...this.defaults};this.exaggeration=1;this.tileVersion=0
   this.cities=data.territoire.cities;this.bounds=data.territoire.bounds
-  for(let city of this.cities){city.geo=projectBorder(city.border);city.path=linesToPath(city.geo,true)}
+  for(let city of this.cities){city.geo=projectBorder(city.border);city.box=boxOf(city.geo);city.path=linesToPath(city.geo,true)}
   this.edge=linesToPath(projectBorder(data.territoire.border),true)
   this.plan=new Set(data.plan);this.bati=new Set(data.bati);this.objs=[]
   this.model=new Paysage(this);this.streets=new Streets(this);this.roads=new Roads(this);this.resize();this.reset(true)
@@ -80,7 +89,9 @@ export class Atlas {
  }
  resize(){
   this.w=this.el.clientWidth;this.h=this.el.clientHeight;this.d=Math.min(2,devicePixelRatio||1)
-  this.el.width=Math.round(this.w*this.d);this.el.height=Math.round(this.h*this.d)
+  const w=Math.round(this.w*this.d),h=Math.round(this.h*this.d)
+  if(this.el.width!==w)this.el.width=w
+  if(this.el.height!==h)this.el.height=h
   this.minScale=Math.min(.014,Math.max(.006,Math.min(this.w/44700,this.h/39300)))
   this.redraw()
  }
@@ -111,7 +122,9 @@ export class Atlas {
   let dx=(x-this.w/2)/this.s,dy=(y-this.h/2)/this.cp/this.s
   return [this.X+dx*this.ca+dy*this.sa,this.Y-dx*this.sa+dy*this.ca]
  }
- at(x,y){return this.cities.find(c=>inside(x,y,c.geo))}
+ at(x,y){
+  return this.cities.find(c=>x>=c.box[0]&&x<=c.box[2]&&y>=c.box[1]&&y<=c.box[3]&&inside(x,y,c.geo))
+ }
  redraw(){
   if(!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=null;this.draw()})
  }
@@ -285,6 +298,22 @@ export class Atlas {
    return
   }
   this.fitFrame=null
+  // Réutiliser la dernière projection pendant le geste. Préparer le détail
+  // au relâchement. Le plan de fond simplifié remplit les bords découverts.
+  const prev=this.model.view
+  if(this.moving&&prev&&this.pitch>.005&&this.model.out&&!this.layers.photo&&
+    Math.abs(prev.x-this.X)*s<w*.55&&Math.abs(prev.y-this.Y)*s<h*.55/cp&&s/prev.s>.56&&s/prev.s<2.1){
+   c.setTransform(d,0,0,d,0,0)
+   c.fillStyle=this.sky?.night>.5?'#273856':'#e6e8df';c.fillRect(0,0,w,h)
+   const pad=Math.hypot(w,h/cp)*.56/s+8,F={}
+   this.gather(s<.065?10:12,false,[this.X-pad,this.Y-pad,this.X+pad,this.Y+pad],F)
+   c.save();c.translate(w/2,h/2);c.scale(s,s*cp);c.rotate(this.angle);c.translate(-this.X,-this.Y)
+   for(const k of ['urban','park','wood','water','square']){c.fillStyle=terrain[k];each(F[k],f=>c.fill(f.path,'evenodd'))}
+   c.strokeStyle='#afb5b8';c.lineWidth=6;c.lineCap='round';each(F.road,f=>c.stroke(f.path))
+   c.restore()
+   planNight(this,null);this.model.movingView(this)
+   this.rendered3D=false;this.showPins(0);this.transit?.paint();return
+  }
   const pad=168+20/s
   const ex=(w*Math.abs(ca)+h*Math.abs(sa)/cp)/s/2+pad,ey=(w*Math.abs(sa)+h*Math.abs(ca)/cp)/s/2+pad
   const rect=[this.X-ex,this.Y-ey,this.X+ex,this.Y+ey],F={}
@@ -322,6 +351,7 @@ export class Atlas {
      c.lineCap=c.lineJoin='round'
      this.ground(F)
      c.restore()
+     planNight(this,F)
      this.model.movingView(this)
     }
     const boxes=this.showPins(pending+(this.model.job?1:0)+this.model.loading+(this.layers.photo?this.model.photoPending||0:0))
@@ -350,6 +380,7 @@ export class Atlas {
    c.setLineDash([]);c.lineWidth=2/s;c.strokeStyle='#12786e';c.stroke(this.edge)
   }
   c.restore()
+  planNight(this,F)
   let boxes=this.showPins(pending)
   this.transit?.reserve?.(boxes)
   if(!this.streetCompare&&this.layers.labels)this.labels(F,boxes)

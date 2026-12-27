@@ -1,5 +1,6 @@
 // Irigo, Angers. Positions locales en mètres, x est et y sud comme atlas.plane.
 // Les horaires GTFS sont statiques. Les numéros de rame et les manœuvres sont simulés.
+import {horaires} from './physique.js'
 import {dispatch} from './regulation.js'
 const defaultDate = '2027-01-12'
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -38,26 +39,20 @@ function frame(path, at, sign) {
   return {x,y,angle:Math.atan2(y1-y0,x1-x0)}
 }
 function sample(rame, offset = 0) {
+  if(rame.status==='live')return rame.sample(offset)
   const {path,at,sign} = rame[pose]
   return frame(path,at+offset*sign,sign)
-}
-
-// Profil trapézoïdal continu, vitesse nulle aux arrêts. Le GTFS impose la durée.
-function motion(t, duration, metres) {
-  const ramp = Math.max(.02,Math.min(duration*.21,14,metres/duration*1.25,duration-metres/(50/3.6)))
-  const v = metres/(duration-ramp), a = v/ramp
-  if (t <= ramp) return [a*t*t/2, a*t*3.6]
-  if (t >= duration-ramp) {
-    const left=duration-t
-    return [metres-a*left*left/2, a*left*3.6]
-  }
-  return [v*(t-ramp/2), v*3.6]
 }
 
 function createSimulator(data) {
   const {days, stops, trips, runs, depot}=data
   const plans=dispatch(data,data.plans)
+  const tripLines=new Map()
+  for(const plan of plans)for(const duty of plan)for(const event of duty){
+    if(event[2]==='s')tripLines.set(event[7],event[6])
+  }
   const paths=data.paths.map(buildRoute)
+  const prepare=horaires(data,paths,point,lower)
   const lines=data.lines.map(l=>({...l,paths:l.paths.map(i=>paths[i].points),stops:l.stops.map(k=>stops[k])}))
   const rails=data.rails.map(i=>paths[i].points)
   const dates=Object.keys(days).filter(k=>k!=='previous').sort()
@@ -71,14 +66,14 @@ function createSimulator(data) {
     let adjustment=event.shifts?.[0]||event.slower||0,platform=null
     const path=paths[route]
     const sign=s1<s0?-1:1
-    let at=s0,speed=0,stop=null,nextStop=null,destination=ref,tripId=null
+    let at=s0,speed=0,limit=null,acceleration=0,stop=null,nextStop=null,destination=ref,tripId=null
     let status=kind==='p'?'depot':kind==='d'?'deadhead':kind==='l'?'layover':'service'
     let nextTime=null
     const elapsed=clamp(sec-start,0,end-start)
     if(kind==='s'){
       tripId=ref
-      const [head,scheduled,dwell]=trips[ref]
-      const times=event.arrival??data.regulation?.[ref]??scheduled
+      const [head]=trips[ref]
+      const times=event.arrival
       const [,platforms,dist]=runs[extra]
       const idx=Math.min(times.length-2,lower(times,elapsed))
       destination=head
@@ -86,22 +81,21 @@ function createSimulator(data) {
       platform=platforms[idx]
       nextStop=stops[platforms[idx+1]].name
       nextTime=(start+times[idx+1])%86400
-      const span=times[idx+1]-times[idx], metres=dist[idx+1]-dist[idx]
-      // L'heure publiée est celle d'arrivée. Si le temps d'arrêt est absent,
-      // réserver en général 12 s dans l'intervalle suivant, sans décaler l'horaire.
-      const wait=event.depart?event.depart[idx]-times[idx]:dwell[idx] ?? data.holds?.[ref]?.[idx] ?? (idx===0?0:clamp(span-metres/(47/3.6)-7,0,12))
+      const span=times[idx+1]-times[idx],wait=event.depart[idx]-times[idx]
       const t=elapsed-times[idx]
       at=dist[idx]
       if(t<wait){
         stop=stops[platforms[idx]].name
         status='stop'
       } else {
-        const [progress,v]=motion(t-wait,span-wait,metres)
+        const [progress,v,l,acc]=event.profiles[idx].position(t-wait,span-wait)
+        limit=l;acceleration=acc
         at+=progress
         speed=v
       }
     } else if (kind==='d'){
-      const [progress,v]=motion(elapsed,end-start,Math.abs(s1-s0))
+      const [progress,v,l,acc]=event.profile.position(elapsed,end-start)
+      limit=l;acceleration=acc
       at+=sign*progress
       speed=v
       nextStop=destination
@@ -110,7 +104,7 @@ function createSimulator(data) {
       stop=extra
     }
     const p=frame(path,at,sign)
-    return {id,model:model(id),line,...p,speed,adjustment,platform,status,destination,stop,nextStop,tripId,
+    return {id,model:model(id),line,...p,speed,limit,acceleration,adjustment,platform,status,destination,stop,nextStop,tripId,
       nextTime,until:end%86400,[pose]:{path,at,sign}}
   }
   // Journée d'exploitation de 03 h à 03 h. Les trajets traversant minuit
@@ -123,7 +117,7 @@ function createSimulator(data) {
     if(day<0 || day>dates.length || offset>=dates.length)return []
     const [plan,ids]=days[offset<0?'previous':dates[offset]]
     const t=sec<10800?sec+86400:sec
-    return plans[plan].map((v,i)=>vehicle(ids[i],v,t)).sort((a,b)=>a.id<b.id?-1:1)
+    return plans[plan].map((v,i)=>vehicle(ids[i],prepare(v),t)).sort((a,b)=>a.id<b.id?-1:1)
   }
   const fleet=days.previous[1].slice().sort().map(id=>({id,model:model(id)}))
   // Read the complete operating plan. Some holiday shifts start near noon.
@@ -139,7 +133,8 @@ function createSimulator(data) {
     }
     return first===86400 ? null : first
   }
-  return {lines,rails,depot,dates,defaultDate,stops:Object.values(stops),state,sample,fleet,firstDeparture}
+  return {lines,rails,depot,dates,defaultDate,stops:Object.values(stops),state,sample,fleet,firstDeparture,
+    tripName:(id,line)=>tripLines.get(id)===line?trips[id]?.[0]??null:null}
 }
 export async function loadTram(data) {
   if(data)return createSimulator(data)

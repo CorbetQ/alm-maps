@@ -28,7 +28,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
         LocalDensity provides Density(density.density,density.fontScale*(if(m.big)1.22f else 1f))){
         MaterialTheme(colorScheme=lightColorScheme(primary=emerald,onPrimary=white,background=paper,surface=white,
             onBackground=ink,onSurface=ink,onSurfaceVariant=dim,surfaceVariant=soft,primaryContainer=mist,onPrimaryContainer=ink,error=rust)){
-            BackHandler(m.page!=Page.MAP||m.pin!=null||m.journey!=null||m.walk||m.classic||m.picking!=null){m.back()}
+            BackHandler(m.world.selected!=null||m.page!=Page.MAP||m.pin!=null||m.journey!=null||m.walk||m.classic||m.picking!=null){m.back()}
             var focus by remember(m.page,m.pin,m.journey,m.picking,m.mapVersion){mutableStateOf(false)}
             BackHandler(focus){focus=false}
             Box(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()){
@@ -55,6 +55,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                                 Page.LAYERS -> Layers(m)
                                 Page.SETTINGS -> Settings(m)
                                 Page.DATA -> Data(m)
+                                Page.TRAMWAY -> TramBoard(m)
                                 Page.REPORTS -> Reports(m,downloadReport)
                                 else -> Unit
                             }
@@ -147,7 +148,9 @@ fun openAtlas(m:CarteModel){
         Column(Modifier.widthIn(max=780.dp).fillMaxSize()
             .padding(top=if(compact)4.dp else 10.dp,bottom=if(compact)6.dp else 26.dp),
             horizontalAlignment=Alignment.CenterHorizontally){
-            if(regular){
+            if(regular && m.world.selected!=null){
+                Tracking(m,m.world.selected!!)
+            }else if(regular){
                 if(landscape){
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         Box(Modifier.weight(1f)){SearchPill(m,true)}
@@ -208,6 +211,12 @@ fun openAtlas(m:CarteModel){
                 m.page=Page.ROUTE
             }
             Spacer(Modifier.weight(1f))
+            val weather=m.world.weather?.takeIf{it.city==m.world.city&&m.world.weatherOn}
+            if(!m.basic&&weather!=null&&ratio>=370f&&!narrow&&caption.length<=9){
+                MapChip("${weather.temperature.roundToInt()}°","Météo à ${weather.city} · ${weather.label}, ${weather.temperature.roundToInt()} degrés",0){
+                    m.page=Page.LAYERS
+                }
+            }
             Tool(R.drawable.i_layers,"Couches et commandes",shadow=true){m.page=Page.LAYERS}
         }
     }

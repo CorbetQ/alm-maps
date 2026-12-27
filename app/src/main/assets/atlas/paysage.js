@@ -1,6 +1,7 @@
 import {construireSurvol,projeterSurvol,ombresSurvol} from './survol.js'
 import {profilLocal,toonRoofs} from './quartiers.js'
 import {toitPole} from './poles.js'
+import {illuminate,points as lampPoints} from './eclairage.js'
 import {furnish} from './mobilier.js'
 import {roadworks} from './ouvrages.js'
 import {profil,soften} from './profil.js'
@@ -307,7 +308,7 @@ export class Paysage{
    if(!this.throttle)this.throttle=setTimeout(()=>{this.throttle=0;m.redraw()},8600)
    return false
   }
-  const key=[m.w,m.h,m.X,m.Y,m.s,m.pitch,m.angle,m.moving,m.exaggeration,m.selected,m.wall,m.tileVersion,this.revision,...Object.values(m.layers)].join('/')
+  const key=[m.w,m.h,m.X,m.Y,m.s,m.pitch,m.angle,m.moving,m.exaggeration,m.selected,m.wall,m.tileVersion,m.sky?.night||0,this.revision,...Object.values(m.layers)].join('/')
   if(this.key!==key){
    if(this.job)return false
    this.render(F,photos,rect,key)
@@ -329,8 +330,9 @@ export class Paysage{
   if(!j)return
   const {W,H,features}=j
   if(!this.out||this.out.canvas.width!==W||this.out.canvas.height!==H)this.out=canvas(W,H)
-  const frame=this.out.createImageData(W,H)
-  frame.data.set(new Uint8ClampedArray(result.pix.buffer))
+  const bytes=new Uint8ClampedArray(result.pix.buffer)
+  const frame=typeof ImageData==='function'?new ImageData(bytes,W,H):this.out.createImageData(W,H)
+  if(frame.data!==bytes)frame.data.set(bytes)
   this.out.putImageData(frame,0,0)
   this.W=W;this.H=H;this.pick=result.pick;this.depth=result.depth
   this.view=j.view;this.key=j.key;this.features=this.map.objs=features
@@ -347,8 +349,8 @@ export class Paysage{
   // The main display and the depth grid have independent resolutions.
   // Reserve the finest sampling for a close-up and for orthophotography.
   const fine=layers.photo||!!m.wall||m.s>2.8
-  const target=fine?Math.max(1.93,m.d):m.d>1?1.82:1.37
-  const scale=Math.min(m.moving?.68:target,Math.sqrt((m.moving?365000:(m.s>3.2?3660000:2850000))*cp/(m.w*m.h)),Math.cbrt(7000000/(m.w*m.h)))
+  const target=fine?Math.min(2,Math.max(1.6,m.d)):Math.min(1.58,Math.max(m.d,1.3))
+  const scale=Math.min(m.moving?.68:target,Math.sqrt((m.moving?365000:(m.s>3.2?2650000:1850000))*cp/(m.w*m.h)),Math.cbrt(7000000/(m.w*m.h)))
   const W=Math.ceil(m.w*scale),H=Math.ceil(m.h*scale),s=W*m.s/m.w
   const T=Math.ceil((H+Math.min(s*194*sp,H*.94))/cp+6)
   const sx=W*.5-(m.X*ca-m.Y*sa)*s,sy=T*.5-(m.X*sa+m.Y*ca)*s
@@ -388,11 +390,13 @@ export class Paysage{
   try{detail=construireSurvol(m,F,features,bg,W,H,T,s,sx,sy,grade)}
   finally{bg.restore()}
   this.detailStats={triangles:detail?detail.v.length/18:0,buildings:detail?.replace.length||0,images:detail?.list.length||0}
-  const src=new Uint8Array(bg.getImageData(0,0,W,T).data)
+  const pixels=bg.getImageData(0,0,W,T).data
+  const src=new Uint8Array(typeof window==='undefined'?pixels:pixels.buffer)
   const view={x:m.X,y:m.Y,a:m.angle,s:m.s,cp:m.cp,w:m.w,h:m.h}
   this.job={key,view,W,H,features}
-  const camera={ca,sa,sp,cp,X:m.X,Y:m.Y,s:m.s,selected:m.selected,layers:{...layers},exaggeration:m.exaggeration}
+  const camera={night:layers.heights||layers.photo?0:m.sky?.night||0,ca,sa,sp,cp,X:m.X,Y:m.Y,s:m.s,selected:m.selected,layers:{...layers},exaggeration:m.exaggeration}
   if(wall&&wall.id===44277779)camera.cut=wall.x*ssa+wall.y*sca+sy+s*3
+  if(camera.night>.56)camera.layers.shadows=false
   const visible=new Set(features.map(f=>f.id))
   const materials=layers.textures&&!layers.heights&&facadeMaterials(this.skin,s,sp,!layers.photo,visible)
   const furniture=(detail?.equipment||F.street?.equipment||[]).map(r=>{
@@ -584,6 +588,8 @@ export class Paysage{
   const trees=[]
   if(layers.trees&&m.s>.18){
    const add=(x,y,h,r,seed)=>{
+    // Deux houppiers LiDAR du quai recouvrent le tablier du tram.
+    if(x>-264&&x< -106&&Math.abs(y+484.8-.436*(x+242.5))<4.2)return
     const u=Math.round(x*sca-y*ssa+sx),v=Math.round(x*ssa+y*sca+sy)
     if(u<0||u>=W||v<0||v>=T||id[v*W+u]||civil&&civil.clear?.[v*W+u])return
     const z=Z[v*W+u],R=r*s
@@ -768,6 +774,16 @@ export class Paysage{
         if(tex.fixed&&cartoon)strength=1.03
         fill=wallPixel(tex,z,fill,strength,cartoon,seed)
        }
+       if(m.night&&!layers.heights&&m.s>.61){
+        // Phase spatiale liée à la travée de façade, fixe sous la rotation.
+        const bay=tex?.bay??Math.floor(along)
+        const chance=Math.abs((seed*43+bay*31+Math.floor(level)*59)%11)
+        const r=fill&255,g=fill>>8&255,b=fill>>16&255
+        if(chance<6&&b-r>=17&&g-r>=10&&b>61&&r<132){
+         const q=m.night
+         fill=0xfe000000|Math.floor(r+(247-r)*q)|Math.floor(g+(197+chance*6-g)*q)<<8|Math.floor(b+(110+chance*9-b)*q)<<16
+        }
+       }
        pix[p]=fill;pick[p]=prevCode;front[p]=y-1
       }
      }else{
@@ -782,7 +798,7 @@ export class Paysage{
    }
   }
   if(civil)civil.paint(pix,pick,front)
-  if(detail)projeterSurvol(detail,W,H,pix,pick,front)
+  if(detail)projeterSurvol(detail,W,H,pix,pick,front,m.night)
   if(cartoon&&m.s>.21&&layers.buildings&&!themed){
    // Fine ink silhouette around distinct volumes. Suppress subpixel edges
    // at district zoom scales to keep densely built blocks legible.
@@ -847,8 +863,18 @@ export class Paysage{
    }
   }
 
-  if(!photo)furnish({list:furniture,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy})
+  const lights=[]
+  if(!photo)furnish({list:furniture,lights,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy})
   // Depth buffer for the independently animated tramway layer.
+  if(m.night&&layers.furniture&&m.s>.16&&m.s<1.7){
+   lampPoints(rect,(x,y,h,led)=>{
+    const u=sca*x-ssa*y+sx,v=ssa*x+sca*y+sy
+    if(u<0||u>=W||v<0||v>=T)return
+    const Y=baseY+v*cp-proj*((get(x,y)-ref)*exag+.095)
+    if(Y>=-10&&Y-proj*h<H+10)lights.push([[u,Y-proj*h,v],[u,Y,v],h,led])
+   })
+  }
+  if(m.night)illuminate({pix,pick,front,W,H,lights,s,night:m.night})
   const depth=new Int16Array(front.length)
   for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
   return {pix,pick,depth,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}

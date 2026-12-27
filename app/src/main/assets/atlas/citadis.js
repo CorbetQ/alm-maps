@@ -96,6 +96,16 @@ export function drawTram(ctx,m,train,sample,colour,focus=false){
  const [x,y]=m.trackScreen(train.x,train.y)
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round'
  const ground=pts.map(p=>m.trackScreen(p.x,p.y))
+ if(!parked&&m.sky?.night>.08&&m.s>.74){
+  const [x,y]=ground.at(-1),[u,v]=ground.at(-2),L=Math.hypot(x-u,y-v)||1
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-v,x-u))
+  ctx.globalAlpha=m.sky.night
+  const w=Math.min(75,m.s*10),g=ctx.createLinearGradient(0,0,w,0)
+  g.addColorStop(0,'#ffffcdcc');g.addColorStop(1,'#ffec9b00')
+  polygon(ctx,g,[[0,-.8*m.s],[w,-3*m.s],[w,3*m.s],[0,.8*m.s]])
+  for(const v of [-.67,.67])disk(ctx,0,v*m.s,Math.max(1,m.s*.17),'#fffdd1')
+  ctx.restore()
+ }
  if(focus)stroke(ctx,'#fcfffcb0',2.8*m.s+4,ground)
  if(focus)stroke(ctx,colour,2.65*m.s+1,ground)
  if(m.layers.shadows&&m.sp>.1)stroke(ctx,'rgba(15,24,36,.40)',m.s*2.35,ground.map(([x,y])=>[x+m.s*1.5,y+m.s*.76]))

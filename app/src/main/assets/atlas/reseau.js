@@ -2,12 +2,13 @@ import {voies} from './tram-rails.js'
 import {reserveTermini,paintTermini} from './tram/labels.js'
 import {paintTrains,findTrain} from './citadis.js'
 import {network} from './quais-irigo.js'
-import {wgs} from './atlas.js'
+import {vehicules,positionner,fraiche} from './tram/positions.js'
+import {plane,wgs} from './atlas.js'
 import {loadTram} from './tram/simulation.js'
 const $=q=>document.querySelector(q)
 const pad=n=>String(Math.floor(n)).padStart(2,'0')
 const time=s=>pad(s/3600)+':'+pad(s/60%60)+':'+pad(s%60)
-const service={service:'En ligne',stop:'À quai',layover:'Au terminus',deadhead:'Hors service voyageurs',depot:'Au dépôt'}
+const service={live:'Relevé Irigo',service:'En ligne',stop:'À quai',layover:'Au terminus',deadhead:'Hors service voyageurs',depot:'Au dépôt'}
 const colours={A:'#a8123b',B:'#00569d',C:'#007b57'}
 const phone=()=>matchMedia('(max-width:760px)').matches
 const nowParis=()=>{
@@ -72,7 +73,11 @@ export async function transit(map,callbacks){
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  let running=!motion.matches,rate=1,active=false
  let focus=null,follow=false,filter='*',oldTime=performance.now(),lastDraw=-5000,previousList='',prevSecond=-1,view=null,prePins=true
- let trains=sim.state(date,sec),hits=[]
+ let trains=sim.state(date,sec),hits=[],live=false,lastFollow=-Infinity
+ const nativeMode=()=>document.body.classList.contains('natif')
+ const speedLabel=t=>t.speed==null?'Vitesse non fournie':Math.round(t.speed)+' km/h'
+ const measure=t=>new Date(t.timestamp*1000).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'})
+ const details=t=>live?'Relevé de '+measure(t):'Simulation GTFS'+(t.limit?' · limite '+t.limit+' km/h':'')
  const use=()=>active&&filter!=='*'?trains.filter(t=>filter==='D'?(t.status==='depot'||t.status==='deadhead'):t.line===filter):trains
  const updateDate=()=>{$('#service-date').value=date}
  const updatePlay=()=>{
@@ -120,15 +125,16 @@ export async function transit(map,callbacks){
   fly(t.x,t.y,Math.min(zoom,map.w/49),angle,.525)
  }
  function updateClock(){
-  $('#tram-time').textContent=time(sec)
+  $('#tram-time').textContent=time(live?nowParis()[1]:sec)
   $('#seek').value=Math.floor(sec)
   $('#seek').setAttribute('aria-valuetext',time(sec))
   $('#seek').style.setProperty('--pos',(sec/864)+'%')
  }
  function listing(force=false){
   if(!active)return
-  if(!force&&prevSecond===Math.floor(sec))return
-  prevSecond=Math.floor(sec);updateClock()
+  const second=live?Math.floor(Date.now()/1000):Math.floor(sec)
+  if(!force&&prevSecond===second)return
+  prevSecond=second;updateClock()
   const fleet=use(),chosen=fleet.find(t=>t.id===focus)
   if(focus&&!chosen){focus=null;follow=false;announce('La rame suivie a quitté la sélection.')}
   let d,v
@@ -137,18 +143,19 @@ export async function transit(map,callbacks){
   const rows=filter==='*'?trains:fleet
   d=rows.filter(t=>t.status==='depot').length;v=rows.filter(t=>t.status==='deadhead').length
   $('#fleet-stats').innerHTML='<strong>'+label+'</strong> <span>'+`${rows.length-d-v} en service · ${v} à vide · ${d} au dépôt</span>`
+  if(live)$('#fleet-stats').textContent=label+' · positions de moins de 90 s'
   const regulation=t=>t.adjustment>0?' · régulation simulée +'+Math.round(t.adjustment)+' s':''
   const info=t=>{
    const park=t.status==='depot',color=colours[t.line]||'#5e6f77'
-   return `<span class="route-symbol" style="--c:${color}">${t.line||'D'}</span><span class="tram-copy"><strong>${esc(park?'Dépôt Raymond Perron':t.destination||service[t.status])}</strong><small>${esc(service[t.status])}${t.stop?' · '+esc(t.stop):t.nextStop?' · '+esc(t.nextStop):''}${regulation(t)}</small></span><span class="fleet-id">${esc(t.model)}<small>n° ${esc(t.id)}</small></span>`
+   return `<span class="route-symbol" style="--c:${color}">${t.line||'D'}</span><span class="tram-copy"><strong>${esc(park?'Dépôt Raymond Perron':t.destination||service[t.status])}</strong><small>${esc(service[t.status])}${t.stop?' · '+esc(t.stop):t.nextStop?' · '+esc(t.nextStop):''}${live?' · '+measure(t):regulation(t)}</small></span><span class="fleet-id">${esc(t.model)}<small>n° ${esc(t.id)}</small></span>`
   }
   const b=$('#train-focus')
   b.hidden=!chosen
   if(chosen){
-   b.innerHTML=`<span class="train-text">${follow?'Suivi de la rame':'Reprendre le suivi'} ${esc(chosen.id)} · ${Math.round(chosen.speed||0)} km/h</span>${icon('locate-fixed',17)}<small>${esc(service[chosen.status])} · ${esc(chosen.destination||sim.depot.name)}</small><small>GTFS statique${regulation(chosen)}</small>`
-   $('#unfold').firstChild.textContent=`Rame ${chosen.id} · ${Math.round(chosen.speed||0)} km/h `
+   b.innerHTML=`<span class="train-text">${follow?'Suivi de la rame':'Reprendre le suivi'} ${esc(chosen.id)} · ${speedLabel(chosen)}</span>${icon('locate-fixed',17)}<small>${esc(service[chosen.status])} · ${esc(chosen.destination||(live?'Destination non fournie':sim.depot.name))}</small><small>${details(chosen)}${regulation(chosen)}</small>`
+   $('#unfold').firstChild.textContent=`Rame ${chosen.id} · ${speedLabel(chosen)} `
   }else $('#unfold').firstChild.textContent='Toutes les rames '
-  const key=fleet.map(t=>[t.id,t.line,t.status,t.destination,t.stop,t.nextStop,t.adjustment,t.id===focus].join('|')).join('/')
+  const key=fleet.map(t=>[t.id,t.line,t.status,t.destination,t.stop,t.nextStop,t.adjustment,t.timestamp,t.id===focus].join('|')).join('/')
   if(key!==previousList){
    const list=$('#fleet-list'),focused=document.activeElement?.dataset?.vehicle
    // Keep each button alive across clock ticks, including a focused row.
@@ -217,7 +224,65 @@ export async function transit(map,callbacks){
   ctx.drawImage(parking,0,0,w,h)
   hits=parkedHits.concat(paintTrains(ctx,map,sim,all.filter(t=>t.status!=='depot'),colours,focus,active,obstacles))
  }
+ // On garde séparés simulation et relevés. Un numéro identique ne garantit
+ // pas la même course dans le tableau de marche et sur le terrain.
+ function setLive(releves){
+  const next=!!releves.length
+  if(live!==next){
+   focus=null;follow=false;live=next;previousList='';prevSecond=-1
+   const tag=$('#transport .t-badge')
+   tag.textContent=live?'Relevés Irigo':'Simulation GTFS'
+   tag.classList.toggle('releves',live)
+   for(const id of ['play-tram','rate','service-date','seek','opening','now'])$('#'+id).disabled=live
+   $('#now').disabled=live||!valid(nowParis()[0])
+   $('#tram-options .tram-hint').textContent=live?
+    'Positions Irigo de moins de 90 s, proches des rails. Certaines rames peuvent manquer.':
+    'Les horaires GTFS sont statiques. Les affectations, les trajets à vide et la régulation des rames sont simulés.'
+   announce(live?'Positions récentes Irigo':'Retour aux horaires simulés')
+  }
+  if(live){
+   trains=releves
+   if(focus&&!trains.some(t=>t.id===focus)){focus=null;follow=false}
+  }else clock(performance.now())
+  listing(true);paint()
+ }
+ function expire(){
+  if(!live)return
+  const now=Date.now()/1000
+  const fresh=trains.filter(t=>fraiche(t.timestamp,now))
+  if(fresh.length!==trains.length)setLive(fresh)
+ }
+ function positions(base64){
+  const latest=vehicules(base64).map(r=>positionner(r,sim,plane))
+  setLive(latest)
+  return latest.length
+ }
+ function snapshot(which){
+  expire()
+  const [day,seconds]=live?nowParis():[date,sec]
+  const tracked=follow?focus:null
+  const rows=which===false?trains.filter(t=>t.id===tracked):
+   typeof which==='string'?trains.filter(t=>t.id===which):trains
+  return {date:day,seconds:Math.floor(seconds),simulated:!live,running:live||running,
+    rate:live?1:rate,follow:tracked,trains:rows.map(t=>{
+     const [lon,lat]=live?[t.lon,t.lat]:wgs([t.x,t.y])
+     return {id:t.id,line:t.line,model:t.model,status:t.status,destination:t.destination,
+      nextStop:t.nextStop,stop:t.stop,nextTime:t.nextTime==null?null:Math.round(t.nextTime)%86400,
+      speed:t.speed==null?null:Math.round(t.speed*10)/10,limit:t.limit,
+      lon,lat,tripId:t.tripId,timestamp:t.timestamp??null}
+    })}
+ }
+ function followId(id){
+  expire()
+  if(id==null){focus=null;follow=false;listing(true);paint();return true}
+  const t=trains.find(r=>r.id===String(id))
+  if(!t)return false
+  if(active&&filter!=='*'&&!use().includes(t))select('*')
+  look(t);listing(true);paint()
+  return true
+ }
  const clock=t=>{
+  if(live)return
   const delta=Math.max(0,t-oldTime);oldTime=t
   if(running){
    sec+=delta*.001*rate
@@ -231,17 +296,20 @@ export async function transit(map,callbacks){
  }
  const resetTime=()=>{oldTime=performance.now();clock(oldTime);updatePlay();listing(true);paint()}
  function animate(){
-  if(document.hidden||!running||(!map.layers.trams&&!active))return
+  if(document.hidden||(!live&&!running)||(!map.layers.trams&&!active))return
   const t=performance.now()
-  if(t-lastDraw<(hits.length&&map.s>1?34:active?85:360))return
-  lastDraw=t;clock(t);listing()
-  const track=active&&focus&&follow&&trains.find(t=>t.id===focus)
-  if(track&&!map.moving){
+  if(t-lastDraw<(live?500:hits.length&&map.s>1?34:active?85:360))return
+  lastDraw=t;expire();clock(t);listing()
+  const track=focus&&follow&&trains.find(t=>t.id===focus)
+  if(track&&!map.moving&&t-lastFollow>=800){
    const [x,y]=map.screen(track.x,track.y)
-   if(Math.abs(x-map.w/2)>map.w*.24||Math.abs(y-map.h/2)>map.h*.23)
-    map.fly(wgs([track.x,track.y]),map.s,map.angle,map.pitch,rate>10)
+   if(Math.abs(x-map.w/2)>map.w*.20||Math.abs(y-map.h/2)>map.h*.18){
+    // Seule la couche transparente s'anime à la cadence des trains.
+    lastFollow=t
+    map.fly(wgs([track.x,track.y]),map.s,map.angle,map.pitch,true)
+   }
   }
-  paint()
+  if(!live)paint()
  }
  const timer=setInterval(animate,38)
  function toggle(on,which){
@@ -286,7 +354,7 @@ export async function transit(map,callbacks){
   if(e.matches&&running){running=false;updatePlay();listing(true)}
  }
  motion.addEventListener?.('change',pauseIfReduced)
- $('#tram-info').onclick=()=>about(`<h2>Le tramway d’Angers</h2><p>Le calcul suit les horaires théoriques Irigo dans le fuseau de Paris. Les rames avancent entre les arrêts selon les heures prévues. Le bouton de lecture et le curseur permettent de changer l’heure simulée.</p><p>Les numéros, modèles et enchaînements de courses sont attribués par la simulation. Les trajets à vide, les temps de manœuvre et le stationnement au centre de maintenance Raymond Perron sont estimés. La carte ne suit pas les véhicules par GPS. Pour connaître les perturbations actuelles, consultez <a href="https://www.irigo.fr/" target="_blank" rel="noopener">le réseau Irigo</a>.</p><p>À grande échelle, cliquez sur une rame pour la suivre. Le déplacement manuel de la carte suspend le suivi. Utilisez le bandeau vert pour le reprendre.</p><p><a href="tram/sources.md" target="_blank" rel="noopener">Sources et limites de la simulation</a></p>`)
+ $('#tram-info').onclick=()=>about(`<h2>Le tramway d’Angers</h2><p>Lorsque les relevés Irigo sont actifs, seules les positions publiées depuis moins de 90 secondes apparaissent. La carte ne prédit pas le mouvement entre deux mesures.</p><p>Le calcul suit les horaires théoriques Irigo dans le fuseau de Paris. Les rames avancent entre les arrêts selon les heures prévues. Le bouton de lecture et le curseur permettent de changer l’heure simulée.</p><p>Les numéros, modèles et enchaînements de courses sont attribués par la simulation. Les trajets à vide, les temps de manœuvre et le stationnement au centre de maintenance Raymond Perron sont estimés. Les vitesses de la simulation sont plafonnées à 50 km/h et réduites à 30, 25 ou 15 km/h selon la voie et la courbure. Pour connaître les perturbations actuelles, consultez <a href="https://www.irigo.fr/" target="_blank" rel="noopener">le réseau Irigo</a>.</p><p>À grande échelle, cliquez sur une rame pour la suivre. Le déplacement manuel de la carte suspend le suivi. Utilisez le bandeau vert pour le reprendre.</p><p><a href="https://github.com/CorbetQ/alm-maps/blob/v2.0.0/app/src/main/assets/atlas/tram/confluences.md" target="_blank" rel="noopener">Sources et limites de la simulation</a></p>`)
  $('#play-tram').onclick=()=>{clock(performance.now());running=!running;updatePlay();listing(true);paint()}
  $('#rate').onclick=()=>{clock(performance.now());rate=({1:5,5:15,15:60,60:1})[rate];updatePlay()}
  $('#seek').oninput=e=>{sec=+e.target.value;resetTime()}
@@ -321,20 +389,21 @@ export async function transit(map,callbacks){
   const btn=e.target.closest('[data-vehicle]')
   if(btn){look(trains.find(t=>t.id===btn.dataset.vehicle));listing(true);collapseOptions();announce('Suivi de la rame '+btn.dataset.vehicle)}
  }
- map.el.addEventListener('pointermove',e=>{if(e.buttons&&follow){follow=false;listing(true)}})
- const stopFollowing=()=>{if(follow){follow=false;listing(true)}}
+ map.el.addEventListener('pointermove',e=>{if(e.buttons&&follow){follow=false;if(nativeMode())focus=null;listing(true)}})
+ const stopFollowing=()=>{if(follow){follow=false;if(nativeMode())focus=null;listing(true)}}
  map.el.addEventListener('wheel',stopFollowing,{passive:true})
  mapBox.addEventListener('click',e=>{if(e.target.closest('[data-pan]'))stopFollowing()})
  map.el.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))stopFollowing()})
  const api={
-  sim,paint,reserve,labelBox(l,t,r,b){obstacles.push([l-2,t-2,r+2,b+2])},
+  sim,paint,reserve,snapshot,positions,follow:followId,labelBox(l,t,r,b){obstacles.push([l-2,t-2,r+2,b+2])},
   get termini(){return termini},get active(){return active},get trains(){return trains},get time(){return sec},get date(){return date},
-  close(){if(active)toggle(false,true)},
+  close(){if(active)toggle(false,true);else if(focus)followId(null)},
   end(){clearInterval(timer);obs?.disconnect();motion.removeEventListener?.('change',pauseIfReduced)},
   ground(view=map,volume=false){if(view.layers.trams)tracks(view,sim,active,filter,volume)},
   hit(x,y){
    const id=findTrain(hits,x,y)
    if(!id)return false
+   if(nativeMode())return followId(id)
    if(!active)toggle(true,id)
    const t=trains.find(t=>t.id===id)
    look(t);listing(true);return true

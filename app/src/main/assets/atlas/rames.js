@@ -131,6 +131,10 @@ export function rames(z,trains){
    const a=sample?sample(t,u):{x:t.x+u*Math.cos(t.angle),y:t.y+u*Math.sin(t.angle),angle:t.angle}
    return {x:a.x,y:a.y,z:z.level(a.x,a.y)+.045,sn:Math.sin(a.angle),cs:Math.cos(a.angle)}
   })
+  if(t.status!=='depot'){
+   const f=pts[4]
+   if(!z.beam||Math.hypot(f.x-z.x,f.y-z.y)<Math.hypot(z.beam[0],z.beam[1]))z.beam=[f.x-z.x,f.y-z.y,f.cs,f.sn]
+  }
   const cote=cotePortes(t)
   for(let i=0;i<5;i++)section(z,t,pts[i],pts[i+1],i,dist<42,dist<76,cote)
  }

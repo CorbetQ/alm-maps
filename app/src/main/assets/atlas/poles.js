@@ -91,17 +91,23 @@ export function murPole(z,id,A,B,floor){
  if(L<.01)return true
  const u=dx/L,v=dy/L
  const a=[x,y,Math.min(floor,z.level(x,y))-.25],b=[B[0],B[1],Math.min(floor,z.level(B[0],B[1]))-.25]
- const H=keep(.5*(A[2]+B[2]-a[2]-b[2]),1.2,45)
+ const top=Math.min(A[2],B[2]),base=Math.min(floor,top-.1)
+ const H=keep(top-base,1.2,45)
  const shadow=.89-.072*v+.073*u
  const off=keep((z.x-x)*u+(z.y-y)*v,0,L),dist=Math.hypot(z.x-x-off*u,z.y-y-off*v)
  if(L<.55||dist>121&&!z.aerial){z.quad(a,b,B,A,color(s.body,shadow));return true}
+ // Éviter les bandes vitrées en biais sur les grandes façades.
+ const F=[x,y,base],G=[B[0],B[1],base],C=[x,y,top],D=[B[0],B[1],top]
+ z.quad(a,b,G,F,color(s.body,shadow*.74))
+ if(top<A[2])z.tri(C,D,A,color(s.body,shadow))
+ if(top<B[2])z.tri(C,D,B,color(s.body,shadow))
  const count=Math.ceil(L/29)
  const T=Math.round(L/count*2)*.5,V=Math.round(H*2)*.5
  const uv=z.page.piece('eco/w/'+s.i+'/'+T+'/'+V,keep(Math.round(T*14),29,445),keep(Math.round(V*14),36,330),(c,w,h)=>material(c,w,h,s,T,V))
  function lerp(o,p,t){return o.map((q,j)=>q+t*(p[j]-q))}
  for(let j=0;j<count;j++){
   const t=j/count,k=(j+1)/count
-  z.quad(lerp(a,b,t),lerp(a,b,k),lerp(A,B,k),lerp(A,B,t),color(uv?0xffffff:s.body,shadow),uv)
+  z.quad(lerp(F,G,t),lerp(F,G,k),lerp(C,D,k),lerp(C,D,t),color(uv?0xffffff:s.body,shadow),uv)
  }
  if((dist<60||z.aerial&&z.m.s>2.5)&&H>2){
   // The atlas encodes outer boundaries clockwise. Physical details are

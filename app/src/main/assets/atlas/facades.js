@@ -1,3 +1,4 @@
+import {courtine,remparts} from './patrimoine.js'
 import {frontTheatre} from './theatre.js'
 import {profilLocal,localDetail} from './quartiers.js'
 import {murPole,toitPole} from './poles.js'
@@ -199,7 +200,8 @@ export function walls(z,earcut){
  for(const f of list){
   const {p,id}=f,d=z.aerial?Math.min(dst(f),z.m.s>=2?28:100):dst(f),site=lib?.data.sites[id],mesh=id===44278282||z.aerial&&!m.layers.roofs?null:m.model.mesh.get(id),items=extra.get(id)||[]
   if(z.aerial)z.code=z.codes.get(id)
-  const castle=[44273380,44273379,44273385,44273381,44278306,44273378,44273359].includes(id)||(p.n==='Château'||p.n==='Fort, blockhaus, casemate')&&Math.abs(f.X+361)<159&&Math.abs(f.Y)<159
+  if(id===44278569&&z.close(-176.55,-893.53,107)&&(!z.aerial||z.m.selected!==44279843))continue
+  const castle=remparts.has(id)
   const church=p.n==='Eglise'||p.n==='Chapelle'
   const high=p.u==='Industriel'||p.u==='Agricole'||p.n==='Serre'||p.u==='Sportif'
   const style=profilLocal(f),modern=high||style.modern
@@ -295,6 +297,10 @@ export function walls(z,earcut){
    if(murLieu(z,f,A,B,floor,site))continue
    const a=[A[0],A[1],Math.min(floor,z.level(A[0],A[1]))-.46],b=[B[0],B[1],Math.min(floor,z.level(B[0],B[1]))-.46]
    const L=clamp(.895-.115*v+.09*u,.69,1.04)
+   if(castle){
+    courtine(z,id,A,B,a,b,len,L,d)
+    continue
+   }
    let uv,landmark=false
    const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2]
    if(site&&(near(site,mid)||parc&&len>21)){
@@ -319,18 +325,6 @@ export function walls(z,earcut){
     })
     if(t&&Math.abs(U(A)-U(B))>.01){
      const [x,y,r,s]=t;uv=[x+U(A)*(r-x),y,x+U(B)*(r-x),s];landmark=true
-     if(parc&&len>21){
-      const P=(d,b,h)=>[A[0]+u*d-v*b,A[1]+v*d+u*b,ground+h]
-      const theta=Math.atan2(v,u)
-      for(let j=0;j<12;j++)z.box(...P(len*.5,3.8-j*.26,-.45),10.02,6.1-j*.25,.62+j*.153,0xd3c09d,theta)
-      for(const d of [8.55,11.38,14.23,17.04]){
-       z.bar(P(d,1.25,1.73),P(d,1.25,11.18),.38,0xe9d2a9,10,.298)
-       for(const y of [1.73,2,10.64,10.86])z.box(...P(d,1.25,y),.91,.92,.19,0xf6e2b9,theta)
-      }
-      z.box(...P(len*.5,1.11,11.13),9.98,2.52,1.35,0xe3cca5,theta)
-      z.box(...P(len*.5,1.14,12.41),10.16,2.77,.23,0xffebc6,theta)
-      z.box(...P(len*.5,-7.95,12.65),len-1,15,1.15,0x596c86,theta)
-     }
      if(theatre&&texture){
       // Follow the silhouette of the photographed pediment, without
       // stretching the sides up to the central crown.
@@ -353,18 +347,6 @@ export function walls(z,earcut){
     }
    }
    let shared=false
-   if(!uv&&castle){
-    const W=Math.max(1,Math.round(len/3.3))
-    uv=z.page.piece('angevin'+W,Math.min(390,W*62),218,(c,w,t)=>surface(c,w,t,0xbca987,W*3.3,W,7,'castle',id,null,null,false,false))
-    if(!uv&&!z.aerial){uv=templates[32+Math.min(W,8)-1];shared=true}
-    if(len>1.1&&d<90){
-     const n=Math.max(1,Math.round(len/2.1))
-     for(let i=0;i<n;i++){
-      const t=(i+.5)/n
-      z.box(a[0]+u*len*t,a[1]+v*len*t,A[2]*(1-t)+B[2]*t-.12,len/n*.58,.64,.85,0x897f71,Math.atan2(v,u))
-     }
-    }
-   }
    const regular=!site&&!castle&&!church&&!theatre&&!parc&&p.n!=='Château'&&len>1.38&&h>=2.8
    let lineBase=floor,wallHeight=h,section
    if(regular){
@@ -414,16 +396,6 @@ export function walls(z,earcut){
     if(uv)uv=[uv[2],uv[1],uv[0],uv[3]]
    }
    z.quad(a,b,B,A,shared?color(body,L):uv?color(0xffffff,landmark?1:L):color(body,L),uv)
-   if(castle&&d<105){
-     const n=Math.max(1,Math.round(len/2.3)),an=Math.atan2(v,u)
-     for(let j=0;j<n;j++){
-      const g=(j+.5)/n,x=A[0]+u*len*g,y=A[1]+v*len*g,t=A[2]+(B[2]-A[2])*g
-      z.box(x,y,t-1.6,len/n+.02,1.02,.32,0xcab08a,an)
-      z.box(x,y,t-.32,Math.min(1.33,len/n*.58),.97,.94,0x887662,an)
-      z.box(x,y,t+.59,Math.min(1.41,len/n*.63),1.08,.12,0xd5bc98,an)
-      if(len/n>1)z.box(x,y,t-2.12,.34,1.15,.59,0x907963,an)
-     }
-    }
    if(!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
    if(!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
     const P=(u0,v0,t)=>[A[0]+u*u0+v*v0,A[1]+v*u0-u*v0,t]

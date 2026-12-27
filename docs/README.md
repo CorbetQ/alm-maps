@@ -2,7 +2,7 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**16 PDF · 356 pages** répartis entre les trois versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**17 PDF · 362 pages** répartis entre les quatre versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
 ## Sur le téléphone
 
@@ -17,9 +17,12 @@ Tous les rapports sont intégrés à l’application. Vous pouvez les lire et le
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [2.0.0 · Confluences](versions/2.0.0-Confluences.pdf) | 6 | Tramways, éclairage, météo et patrimoine. Comparaisons avant et après. | [Notes 2.0.0](../versions/2.0.0.md) |
 | [1.2.0 · Saint-Serge](versions/1.2.0-Saint-Serge.pdf) | 2 | Consulter et enregistrer les rapports hors ligne. | [Notes 1.2.0](../versions/1.2.0.md) |
 | [1.1.0 · La Doutre](Audit-La-Doutre.pdf) | 11 | Retour du relief, façades, sols et rotation de la carte. Audit des 29 communes. | [Notes 1.1.0](../versions/1.1.0.md) |
 | [1.0.0 · Ralliement](versions/1.0.0-Ralliement.pdf) | 2 | Première édition Android, recherche et calcul des trajets hors ligne. | [Notes 1.0.0](../versions/1.0.0.md) |
+
+Le [registre du mobilier de Confluences](mobilier.md) relie les nouveaux supports et lampadaires aux images utilisées. Les [temps de rendu bruts](audit/confluences.csv) proviennent du [test Chromium](../tests/mesure_confluences.py) lancé avec le même lot de données pour chaque version. Les sept temps de stabilisation sont mesurés après le démarrage. Chaque vue comprend vingt appels de dessin pendant un geste.
 
 Le rapport **Ralliement 1.0.0** a été rédigé rétrospectivement pour présenter les fonctions de la première édition Android. Pour **La Doutre 1.1.0**, l’audit illustré est complété par les [résultats par commune](audit/communes.csv) et les [76 contrôles d’accessibilité et de lisibilité](audit/accessibilite.csv).
 

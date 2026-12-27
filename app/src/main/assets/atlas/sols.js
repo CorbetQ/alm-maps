@@ -1,3 +1,6 @@
+import {nouveauxSupports} from './tram-releves.js'
+import {nouvellesLampes} from './lampes-releves.js'
+import {riveMaine} from './quai.js'
 import {bikeSlots} from './profil-voirie.js'
 import {drapeAsphalt} from './chaussees.js'
 import {drawBlocks,floorKind,layCourse} from './parvis.js'
@@ -7,6 +10,7 @@ import {symbols,keepObject} from './mobilier.js'
 import {linework,stroke,dash,offset,trace,texture} from './voirie.js'
 import {drawSquares} from './parvis.js'
 import {drawSigns} from './signalisation.js'
+const ajouts=[...nouveauxSupports,...nouvellesLampes]
 const base='./data/sols/',white='#fffcf0'
 const fits=(b,r)=>b[0]<r[2]&&b[1]<r[3]&&b[2]>r[0]&&b[3]>r[1]
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
@@ -14,6 +18,23 @@ const toRad=Math.PI/180,K=Math.cos(47.47*toRad),X0=6378137*(-.555)*toRad,Y0=6378
 function wms([x,y,u,v]){
  const box=[X0+x/K,Y0-v/K,X0+u/K,Y0-y/K].map(q=>q.toFixed(5)).join('%2C')
  return 'https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX='+box+'&WIDTH=1200&HEIGHT=1200&STYLES='
+}
+// Filtrer les cellules denses par blocs sans réordonner les couches.
+const chunks=new WeakMap()
+function localObjects(list,r,rows){
+ let blocks=chunks.get(list)
+ if(!blocks){
+  blocks=[]
+  for(let i=0;i<list.length;i+=160){
+   const rec=list.slice(i,i+160),b=[Infinity,Infinity,-Infinity,-Infinity]
+   for(const v of rec){const q=v.bounds
+    b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])
+   }
+   blocks.push([b,rec])
+  }
+  chunks.set(list,blocks)
+ }
+ for(const [b,group] of blocks)if(fits(b,r))for(const v of group)if(fits(v.bounds,r))rows.set(v.uid,v)
 }
 function grid(r,u){
  const a=[]
@@ -349,13 +370,15 @@ export class Streets{
    const state=this.get(this.cells,key,()=>read(key+'.bin'))
    if(state.busy){this.pending=true;continue}
    if(state.failed){absent=true;this.absent.push('sols/'+key);continue}
-   for(const v of state.data)if(fits(v.bounds,r))rows.set(v.uid,v)
+   localObjects(state.data,r,rows)
   }
+  for(const item of ajouts)if(fits(item.bounds,r))rows.set(item.uid,item)
   this.trim(this.cells,26)
   if(absent||this.pending||!rows.size)return null
   const f={extra:[],surfaces:[],medians:[],equipment:[],sidewalks:[],paints:[],roads:[],parking:[],stripes:[],paths:[],plazas:[],paved:[],cross:[],signs:[],refuges:[],cycles:[],images:[],photos:[],all:[]}
   const paint=[]
   for(const v of rows.values()){
+   if(v.id==='w733654337'){f.extra.push(...riveMaine(v));continue}
    if(v.kind==='detail'){f.extra.push(v);continue}
    if(v.kind==='asphalte'){f.surfaces.push(v);continue}
    if(v.kind==='terrePlein'){f.medians.push(v);continue}

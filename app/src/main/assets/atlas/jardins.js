@@ -43,11 +43,17 @@ export function parcPlan(c,m){
      c.lineWidth=k==='pond'?.64:.23;c.strokeStyle=k==='pond'?'#9ad6ce':'#f3d9aa';c.stroke(p)
      if(m.s>1.3){
       const [x,y,u,v]=row.bounds;c.save();c.clip(p)
+      // Ancrer les motifs au parc en limitant le calcul au rectangle visible.
+      const first=(p,t,n)=>p+Math.max(0,Math.floor((t-p-d-1)/n))*n
+      const endX=Math.min(u,m.X+d+1),endY=Math.min(v,m.Y+d+1)
       if(k==='pond'){
        c.fillStyle='rgba(212,249,242,.5)'
-       for(let j=y;j<v;j+=2.9)for(let i=x+1+Math.sin(j)*4;i<u;i+=12.8)c.fillRect(i,j,1.8+.63*Math.sin(i),.082)
+       for(let j=first(y,m.Y,2.9);j<endY;j+=2.9)for(let i=first(x+1+Math.sin(j)*4,m.X,12.8);i<endX;i+=12.8)c.fillRect(i,j,1.8+.63*Math.sin(i),.082)
       }else if(k==='flower'){
-       for(let j=y;j<v;j+=.55)for(let i=x;i<u;i+=.57)circle(c,i,j,.215,['#fcdf88','#fd9e85','#f8f2d2','#e66669'][Math.abs(Math.floor(i+j*2))%4])
+       for(let j=first(y,m.Y,.55);j<endY;j+=.55)for(let i=first(x,m.X,.57);i<endX;i+=.57){
+        const t=Math.sin(i*9+j*11)
+        circle(c,i+.11*t,j+.09*Math.sin(i),.23+t*.035,['#fcdf88','#fd9e85','#fff5d5','#d75269'][Math.abs(Math.floor(i*.54+j*.85))%4])
+       }
       }
       c.restore()
      }
@@ -55,7 +61,7 @@ export function parcPlan(c,m){
    }
   }
   for(const [k,x,y,a,r]of items){
-   if(k==='ring'||k==='fountain'){
+   if(k==='fountain'){
     const R=r||16.3;circle(c,x,y,R+.36,'#d7c6a9');circle(c,x,y,R,'#70c8d3');circle(c,x,y,R*.22,'#559b9d')
    }
    if(k==='axis'){
@@ -82,11 +88,14 @@ export function parcPlan(c,m){
  c.restore()
 }
 const shade=(c,f)=>[(c>>16)/255*f,((c>>8)&255)/255*f,(c&255)/255*f]
-function crown(z,x,y,b,r,h,k,n=7,m=4){
+function crown(z,x,y,b,r,h,k,n=7,m=4,seed=0){
  let last
  for(let j=0;j<=m;j++){
   const pts=[],R=r*Math.sin(j*Math.PI/m)
-  for(let i=0;i<n;i++)pts.push([x+R*Math.cos(tau*i/n),y+R*Math.sin(tau*i/n),b+h*.5*(1-Math.cos(j*Math.PI/m))])
+  for(let i=0;i<n;i++){
+   const a=tau*i/n+(seed?.21*(j%2):0),f=seed?1+.068*Math.cos(seed+i*5+j*.75):1
+   pts.push([x+R*f*Math.cos(a),y+R*f*Math.sin(a),b+h*.5*(1-Math.cos(j*Math.PI/m))])
+  }
   if(last)for(let i=0;i<n;i++){
    const u=(i+1)%n;z.quad(last[i],last[u],pts[u],pts[i],shade(k,.61+.43*j/m+.071*Math.cos(tau*i/n)))
   }
@@ -110,6 +119,16 @@ function feature(z,row){
   for(let j=0;j<N;j++){
    const t=tau*j/N,q=t+tau/N,C=radial(r*.87,t,0)
    post(C[0],C[1],H,.105,bronze)
+   if(k==='kiosk'){
+    // Consoles en fonte, socles et larmier. La toiture suit le polygone
+    // de la couverture, sans arrondir ses pans entre les potelets.
+    for(const [b,h,w] of [[.44,.76,.19],[.77,.87,.15],[H-.34,H-.22,.16],[H-.18,H,.235]])
+     bar(radial(r*.87,t,b),radial(r*.87,t,h),w,bronze,8)
+    bar(radial(r*.87,q,H-.93),radial(r*.87,q-.2,H-.04),.054,bronze)
+    bar(radial(r,t,H-.21),radial(r,q,H-.21),.074,bronze)
+    bar(radial(r,t,H+.04),[0,0,H+.39*r],.051,0x82948b)
+    for(let i=1;i<6;i++)bar(radial(r,t+(q-t)*i/6,H-.28),radial(r,t+(q-t)*i/6,H),.036,bronze,4)
+   }
    bar(radial(r*.87,t,H-.9),radial(r*.87,t+.2,H-.04),.054,bronze)
    if(j%4!==1){
     for(let i=0;i<=6;i++){
@@ -122,19 +141,49 @@ function feature(z,row){
    z.tri(p(...radial(r,t,H)),p(...radial(r,q,H)),p(0,0,H+.39*r),shade(k==='carousel'?j%2?red:light:0x536d76,.87+.13*Math.cos(t)))
   }
   disc(r*.15,H+.29*r,H+.44*r,bronze,10,r*.1);post(0,0,H+.5*r,.07,stone,H+.36*r)
+  if(k==='kiosk'){
+   disc(r*.21,H+.42*r,H+.49*r,0x415c62,N,.05)
+   disc(.087,H+.47*r,H+.59*r,bronze,7,.035)
+   disc(.144,H+.56*r,H+.585*r,0xc39d5b,7,.08)
+  }else{
+   disc(.41,.44,H,red,9);disc(.73,.49,.8,light)
+   for(let j=0;j<N;j++){
+    const t=j*tau/N,d=radial(r*.63,t,.42)
+    post(d[0],d[1],H,.039,0xecc172,.42)
+    const rise=1.08+.14*(j%2)
+    bar(radial(r*.63,t-.26,rise),radial(r*.63,t+.24,rise),.22,j%2?light:wood,8)
+    bar(radial(r*.63,t+.16,rise),radial(r*.63,t+.27,rise+.48),.17,light,7,.13)
+    for(const sign of [-1,1])bar(radial(r*.63,t+sign*.17,rise),radial(r*.63,t+sign*.24,rise-.38),.072,wood,5,.048)
+   }
+  }
  }else if(k==='balloon'){
   // The IGN roof proxy at the circular launch pad depicts the balloon.
   z.F.bati=(z.F.bati||[]).filter(f=>Math.hypot(f.X-x,f.Y-y)>8||f.b[2]-f.b[0]>35||f.b[3]-f.b[1]>35)
-  crown(z,x,y,b+3.1,11,22.2,0xf3ecd1,32,16)
-  rim(10.98,14.2,.085,0xc0ad7b,40)
-  rim(10.97,13.8,.1,0x829e56,40)
+  // Enveloppe safran d’après la vue locale de Terra Botanica.
+  crown(z,x,y,b+3.1,11,22.2,0xffbb39,32,16)
+  const badge=z.page.piece('aerostat-terra',360,96,(c,w,h)=>{
+   c.fillStyle='#ffbe39';c.fillRect(0,0,w,h)
+   c.textAlign='center';c.fillStyle='#204f36';c.font='bold 34px serif';c.fillText('TERRA BOTANICA',w/2,57,w-18)
+   c.fillStyle='#984636';c.font='bold 16px sans-serif';c.fillText('A N G E R S',w/2,81)
+  })
+  if(badge){
+   for(const base of [-.51,Math.PI-.51])for(let i=0;i<16;i++){
+    const a=base+(i-8)*.076,u=badge[0],v=badge[1],w=badge[2]-u
+    const f=t=>p(...radial(11.04,t,14.4))
+    const A=f(a),B=f(a+.076),C=B.slice(),D=A.slice()
+    A[2]-=1.78;B[2]-=1.78;C[2]+=1.78;D[2]+=1.78
+    z.quad(A,B,C,D,undefined,[u+w*(16-i)/16,v,u+w*(15-i)/16,badge[3]])
+   }
+  }
+  rim(10.83,16.3,.085,0xc0ad7b,40)
+  rim(10.82,12.31,.1,0x829e56,40)
   for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby]))circle(c,x+6,y-4,10.5,'#182a3839')
  
   disc(2.4,.15,1.35,0x927c58);rim(2.4,1.36,.09,rail)
   for(let j=0;j<20;j++)bar(radial(2.3,tau*j/20,1.38),radial(4.5,tau*j/20,4.35),.026,rail)
   for(let j=0;j<16;j++)for(let i=1;i<12;i++){
    const pt=q=>radial(11.02*Math.sin(q*Math.PI/12),tau*j/16,14.2-11.1*Math.cos(q*Math.PI/12))
-   bar(pt(i),pt(i+1),.033,0xdfd5bd,4)
+   bar(pt(i),pt(i+1),.033,0xd99029,4)
   }
  }else if(k==='fountain'){
   let r=R,h=r>10?1:.4,N=r>10?46:20
@@ -143,8 +192,28 @@ function feature(z,row){
    for(const [v,H,d,t]of [[0,1.23,1.27,.87],[1.23,2.1,1.1,2.9],[2.1,3.8,.72,.44],[3.8,4.2,.69,1.71],[4.2,5.6,.37,.31],[5.6,6,.25,.75]])disc(d*h,v*h+.21,H*h+.21,bronze,18,t*h)
    for(let j=0;j<14;j++){
     const v=j*tau/14
-    bar(radial(2.85*h,v,2.1*h+.21),radial(3.21*h,v,.33),.036,0xbce6e6,4)
+    const jet=t=>radial((2.85+1.12*t)*h,v,.21+h*(2.1+.63*t-2.61*t*t))
+    for(let i=0;i<5;i++)bar(jet(i/5),jet((i+1)/5),.041*h,0xbce6e6,4)
    }
+  }
+  if(r>10){
+   // Grande fontaine du Mail. Les huit ornements OSM balisent l’anneau.
+   // Chaque jet suit un arc balistique, les rides restent sur le plan d’eau.
+   for(const [R,H] of [[2.87,2.31],[1.69,4.4],[.72,6.17]])rim(R,H,.071,0x598679,24)
+   for(let i=0;i<8;i++){
+    const a=.455+i*tau/8
+    for(const h of [2.4,4.49]){
+     const arc=t=>radial((h>3?1.66:2.86)+t*(h>3?2.54:4.7),a,h+3.8*t-(h+3.5)*t*t)
+     for(let j=0;j<10;j++)bar(arc(j/10),arc((j+1)/10),.063,j>=8?0xebf9ec:0xbce7eb,4)
+     const [u,v]=arc(1)
+     for(const R of [.31,.59])for(let j=0;j<10;j++){
+      const pt=i=>[u+Math.cos(i*tau/10)*R,v+Math.sin(i*tau/10)*R,.306]
+      bar(pt(j),pt(j+1),.028,0xc4e8d9,4)
+     }
+    }
+   }
+   disc(.077,6.05,7.23,0xe7fbfd,6,.037)
+   rim(16.32,.37,.09,0xcaad7f,48)
   }
  }else if(k==='picnic_table'||k==='ping'){
   const ping=k==='ping'
@@ -228,16 +297,22 @@ export function jardins(z){
    const r=(key==='jardin-plantes'&&Math.abs(x-805.1)<.25||key==='parc-prieure'&&Math.abs(x+5929.4)<.25)?width*.47:width
    if(!z.close(x,y,112)||z.aerial&&!z.m.layers.trees)continue
    if(z.aerial&&z.m.s<4.2){z.crowns.push([x,y,h,r]);continue}
-   const level=z.level(x,y),near=z.close(x,y,38)
+   const level=z.level(x,y),near=z.close(x,y,38),seed=Math.abs(Math.sin(x*11+y*7))*11+.5
    z.bar([x,y,level-.21],[x,y,level+.73*h],Math.min(.4,.043*h),0x87644b,near?7:4,.11)
-   crown(z,x,y,level+h*.36,r,h*.64,[0x548d4b,0x719f51,0x87aa52,0x618940][Math.abs(Math.trunc(x+y))%4],near?10:7,near?6:5)
-   if(near)for(let i=0;i<3;i++)crown(z,x+r*.5*Math.cos(i*2.1),y+r*.5*Math.sin(i*2.1),level+h*.32,r*.67,h*.48,0x6da051,7,3)
+   crown(z,x,y,level+h*.36,r,h*.64,[0x548d4b,0x719f51,0x87aa52,0x618940][Math.abs(Math.trunc(x+y))%4],near?10:7,near?6:5,seed)
+   if(near)for(let i=0;i<3;i++){
+    const t=seed+i*2.094,u=x+r*.49*Math.cos(t),v=y+r*.49*Math.sin(t)
+    const rise=h*(.34+.055*Math.sin(seed+i))
+    z.bar([x,y,level+h*.29],[u,v,level+rise+h*.14],Math.min(.2,.019*h),0x755a41,5,.047)
+    crown(z,u,v,level+rise,r*.63,h*.48,[0x548849,0x6ba34f,0x709a45][i],7,3,seed+i)
+   }
    for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby]))circle(c,x+r*.48,y+r*.61,.95*r,'#36493335')
   }
   for(const item of items)if(z.close(item[1],item[2],item[0]==='balloon'?147:89))feature(z,item)
   for(const row of areas){
    const [kind,w,arr]=row
    if(!['flower','deck','pond'].includes(kind))continue
+   if(row.bounds&&!intersects(row.bounds,z.x,z.y,(z.range||132)+54))continue
    for(let i=2;i<arr.length;i+=2){
     const x=arr[i-2]/10,y=arr[i-1]/10,X=arr[i]/10,Y=arr[i+1]/10
     const l=Math.hypot(X-x,Y-y),n=Math.ceil(l/(kind==='flower'?.44:kind==='deck'?2:1.6))
@@ -246,8 +321,12 @@ export function jardins(z){
      if(!z.close(u,v,kind==='deck'?53:25))continue
      const h=z.level(u,v)
      if(kind==='flower'){
-      z.bar([u,v,h],[u,v,h+.34],.24,leaf,5,.16)
-      z.bar([u,v,h+.29],[u,v,h+.48],.13,[0xf59a8f,0xffcb59,0xe87a69,0xf8efe0][(i+j)%4],6,.079)
+      const theta=u*4+v*5,top=h+.31+.09*Math.sin(theta)
+      z.bar([u,v,h-.04],[u,v,top],.28,leaf,6,.21)
+      for(let f=0;f<3;f++){
+       const t=theta+tau*f/3,X=u+.114*Math.cos(t),Y=v+.114*Math.sin(t)
+       z.bar([X,Y,top-.036],[X,Y,top+.11+.07*Math.cos(t)],.066,[0xf9a399,0xfcc85e,0xd95766,0xffeee0][(i+f)%4],5,.102)
+      }
      }else if(kind==='deck'){
       const ang=Math.atan2(Y-y,X-x)
       z.box(u+(X-x)/(n*2),v+(Y-y)/(n*2),h-.02,l/n+.04,w,.17,j%2?wood:0xb48459,ang)

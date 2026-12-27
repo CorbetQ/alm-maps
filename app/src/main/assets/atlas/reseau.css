@@ -120,3 +120,6 @@
 #station-links:not([hidden]){display:flex;gap:6px;flex-wrap:wrap}
 #station-links a{background:#e2f2ee;display:flex;flex:1 0 auto;align-items:center;justify-content:center;text-decoration:none;padding:0 7px;min-height:40px;border-radius:8px;font-size:.8rem}
 #station-links a:hover,#station-links a:focus{background:#c9e6de;text-decoration:underline}
+#transport .t-badge.releves{background:#d6f4ea;color:#004c41}
+#transport .tram-clock :disabled{opacity:.6;cursor:default}
+#train-focus .train-text,#train-focus small{overflow-wrap:anywhere;white-space:normal}

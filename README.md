@@ -1,6 +1,6 @@
 # Angers Loire Carte
 
-[Installer Saint-Serge pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.2.0/Angers-Loire-Carte-1.2.0.apk) · [Notes de version](versions/1.2.0.md) · [16 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Confluences pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.0.0/Angers-Loire-Carte-2.0.0.apk) · [Notes de version](versions/2.0.0.md) · [17 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
@@ -10,17 +10,23 @@ Faites glisser la carte avec un doigt. Pincez et tournez avec deux doigts, ou ut
 
 Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus récent et des fichiers locaux. En cas d’indisponibilité ou de démarrage incomplet, un plan vectoriel natif permet de continuer à naviguer. Utilisez **Carte détaillée** pour relancer le moteur. Le mode allégé peut aussi être choisi dans les réglages.
 
+## Lumière, météo et tramways
+
+- **Couches et commandes → Lumière et météo** permet de choisir Auto, Jour ou Nuit. Le soleil est calculé localement. Les lampadaires, les fenêtres et les phares des tramways s’allument progressivement. Le plan de secours ne reproduit pas ces effets.
+- Quand la météo locale est activée, l’application interroge [Open-Meteo](https://open-meteo.com/) pour le centre de la commune du GPS ou, à défaut, de la carte. La position GPS précise reste sur l’appareil. Les conditions sont des estimations actualisées toutes les quinze minutes au premier plan. La dernière estimation reste utilisable pendant au plus 90 minutes. Données météo sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Dans **Irigo → Suivre une rame**, sélectionnez une ligne puis une fiche. Les relevés Irigo de moins de 90 secondes proviennent du flux GTFS-RT. En l’absence de relevés ou si vous les désactivez, la carte signale le passage à la simulation GTFS. Le suivi s’interrompt lors d’un changement de source. Les plafonds simulés dépendent des courbes et des indications disponibles sur 16 tracés OSM. Les consignes internes d’Irigo restent inconnues. Voir la [méthode et ses limites](app/src/main/assets/atlas/tram/confluences.md) et les [relevés du mobilier](docs/mobilier.md).
+
 ## Couverture et limites
 
-L’atlas comprend 157 628 maillages de toiture sur 165 383 objets bâtis, 260 visites et 169 panoramas. Les formes sont mesurées ou reconstruites à partir des sources locales. Le dessin des matériaux et les détails de façade sont illustratifs. L’annuaire recense 16 071 fiches, 93 432 repères numérotés et 2 620 fiches avec horaires. Vérifiez les conditions d’accès auprès de l’établissement. Le calendrier Irigo couvre le 10 décembre 2026 au 21 février 2027. Les rames sont simulées, les horaires théoriques. Les itinéraires et le GPS nécessitent de tenir compte des conditions réelles.
+L’atlas comprend 157 628 maillages de toiture sur 165 383 objets bâtis, 260 visites et 169 panoramas. Les formes sont mesurées ou reconstruites à partir des sources locales. Le dessin des matériaux et les détails de façade sont illustratifs. L’annuaire recense 16 071 fiches, 93 432 repères numérotés et 2 620 fiches avec horaires. Vérifiez les conditions d’accès auprès de l’établissement. Le calendrier Irigo couvre le 10 décembre 2026 au 21 février 2027. Les itinéraires utilisent des horaires théoriques. Les positions récentes sont réservées au suivi des rames. Les itinéraires et le GPS nécessitent de tenir compte des conditions réelles.
 
 La localisation est facultative et s’arrête en arrière-plan. Les favoris et préférences restent sur l’appareil. Les liens externes et la recherche explicite d’une mise à jour utilisent le réseau. Les services Android de localisation et de synthèse vocale dépendent du fournisseur configuré.
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [trois rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [quatre rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Saint-Serge
+## Compiler Confluences
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -33,15 +39,19 @@ python3 tests/rapports.py
 
 Le script installe et vérifie le [lot de données versionné](https://github.com/CorbetQ/alm-maps/tree/atlas-1.1.0) à partir de son commit et du [manifeste](versions/atlas-1.1.0.sha256). Avec les sources extraites du ZIP, téléchargez aussi [les données](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0-donnees.zip), vérifiez leur SHA-256 puis passez le chemin du ZIP en argument au script. Les commandes de génération des données de Ralliement sont historiques et ne sont pas nécessaires à cette compilation.
 
-Les vérifications visuelles utilisent Playwright avec Chromium dans `/usr/bin/chromium`, puis les captures Compose sous Robolectric. Le paramètre de capture limite les données du paquet de test. Utilisez une compilation standard pour l’installation.
+Les vérifications visuelles utilisent Node.js 24, Pillow et Playwright avec Chromium dans `/usr/bin/chromium`, puis les captures Compose sous Robolectric. Le paramètre de capture limite les données du paquet de test. Utilisez une compilation standard pour l’installation.
 
 ```sh
 python3 tests/carte.py
+python3 tests/confluences.py --promenade
+node tests/rails_confluences.mjs
+node tests/mobilier.mjs
+node tests/tram_confluences.mjs
 ./gradlew -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 3. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.1.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 4. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.2.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

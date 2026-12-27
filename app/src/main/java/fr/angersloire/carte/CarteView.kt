@@ -112,7 +112,7 @@ private class MapEvents(val v:WebView,val m:CarteModel){
             v.evaluateJavascript("window.atlasViewport && window.atlasViewport()",null)
     }
     @JavascriptInterface fun message(json:String){
-        if(json.length>1200)return
+        if(json.length>65536)return
         v.post{
             if(!v.isAttachedToWindow||m.basic)return@post
             runCatching{
@@ -133,6 +133,8 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                         val dimensions=a()
                         Log.i("AtlasRender","Surface ${dimensions.getInt(0)} x ${dimensions.getInt(1)}, couleurs ${dimensions.getInt(2)}")
                     }
+                    "fleet"->m.world.snapshot(e.getJSONObject(1))
+                    "sector"->m.world.gpsCity=e.getString(1).take(100)
                     "walk"->m.walk=e.getBoolean(1)
                     "center"->if(m.mapReady){
                         m.center=pt();m.tilt=a().getBoolean(2);m.city=a().getString(3)
@@ -228,6 +230,7 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
         }.getOrNull()
     }
     if(w==null){LaunchedEffect(m.mapVersion){m.basicMode(automatic=true)};return}
+    Feed(m)
     LaunchedEffect(w,m.mapReady){
         if(!m.mapReady){delay(30000);if(!m.mapReady)m.basicMode(automatic=true)}
         else {delay(3500);verifySurface(w,m)}

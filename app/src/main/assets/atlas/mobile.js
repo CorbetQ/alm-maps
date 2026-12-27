@@ -1,3 +1,4 @@
+import {atmosphere} from './ambiance.js'
 // Android mesure la surface après les barres système, les onglets et le clavier.
 // Convertir les pixels physiques en pixels CSS avant de construire la projection.
 if(window.Angers){
@@ -16,6 +17,11 @@ export function mobile(map,places,plane,wgs,inspect) {
  document.getElementById('map').append(canvas)
  const c=canvas.getContext('2d'), walk=document.getElementById('walk')
  let line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
+ const ambiance=atmosphere(map,wgs)
+ let lastRequest=0
+ function fleet(all){
+   if(map.transit?.snapshot)send('fleet',map.transit.snapshot(all))
+ }
  let center='',timer,clickTimer
  function send(action,value){bridge.message(JSON.stringify([action,value]))}
  const xy=p=>map.trackScreen(...p)
@@ -56,7 +62,7 @@ export function mobile(map,places,plane,wgs,inspect) {
    }
  }
  function update(){
-   paint()
+   if(goal||position||line.length)paint()
    if(map.moving)return
    const pt=wgs([map.X,map.Y]),key=[...pt,map.s,map.pitch,map.angle].join()
    if(center!==key){center=key;clearTimeout(timer);timer=setTimeout(()=>send('center',[...pt,map.pitch>.02,map.at(map.X,map.Y)?.name||'',map.s,map.angle]),100)}
@@ -65,7 +71,9 @@ export function mobile(map,places,plane,wgs,inspect) {
  map.showPins=p=>{const ret=pins(p);update();return ret}
  map.hit=(x,y)=>{
    if(classic)return hit(x,y)
-   const coord=wgs(map.point(x,y));clearTimeout(clickTimer)
+   clearTimeout(clickTimer)
+   if(!line.length&&!goal&&map.layers.trams&&map.transit?.hit(x,y)){fleet(false);return}
+   const coord=wgs(map.point(x,y))
    clickTimer=setTimeout(()=>send('tap',coord),300)
  }
  map.el.addEventListener('dblclick',()=>clearTimeout(clickTimer))
@@ -86,11 +94,26 @@ export function mobile(map,places,plane,wgs,inspect) {
  new ResizeObserver(()=>{if(fit)requestAnimationFrame(frame)}).observe(map.el)
  window.carte=(op,v)=>{
    switch(op) {
+     case 'ambiance':ambiance(v);break
+     case 'positions':
+       clearInterval(lastRequest)
+       if(map.transit?.positions){if(v||map.transit.snapshot(false).simulated===false)map.transit.positions(v)}
+       else if(v){
+         let retries=0
+         lastRequest=setInterval(()=>{
+          if(++retries===40||map.transit?.positions){clearInterval(lastRequest);map.transit?.positions?.(v)}
+         },250)
+       }
+       break
+     case 'followTram':fit=false;map.transit?.follow?.(v);fleet(false);break
+     case 'trams':fleet(v);break
      case 'view': fit=false;map.fly(v[0],v[1],v[2],v[3],!!v[4]);break
      case 'goal': goal=v?plane(v):null;paint();break
      case 'route': line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
      case 'gps':
        position=v?plane(v[0]):null
+       const city=position?map.at(...position)?.name||'':''
+       if(map.gpsTown!==city){map.gpsTown=city;send('sector',city)}
        if(v){accuracy=v[1];bearing=v[2];progress=v[3]
          if(v[4]){fit=false;const angle=v[5]&&bearing!==null?-bearing*Math.PI/180:map.angle
            map.fly(v[0],v[5]?2.1:Math.max(.95,map.s),angle,map.pitch,true)}}
@@ -110,7 +133,7 @@ export function mobile(map,places,plane,wgs,inspect) {
        map.redraw();break
      case 'settings':
        map.reduceMotion=v[0];body.classList.toggle('lisible',v[1])
-       Object.assign(map.layers,v[2]);map.redraw();break
+       Object.assign(map.layers,v[2]);map.redraw();document.dispatchEvent(new Event('atlas-effects'));break
    }
  }
  // Une WebView attachée tardivement peut démarrer avec une surface vide.

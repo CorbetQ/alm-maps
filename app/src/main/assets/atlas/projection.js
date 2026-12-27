@@ -7,6 +7,7 @@ attribute vec3 uv;
 uniform vec3 eye;
 uniform vec4 axis;
 uniform vec2 focal;
+varying vec3 world;
 varying vec3 col;
 varying vec3 tex;
 varying float depth;
@@ -16,7 +17,7 @@ void main(){
  float z=dot(vec2(r.y,a.z),axis.zw);
  float h=dot(vec2(a.z,-r.y),axis.zw);
  gl_Position=vec4(r.x*focal.x,h*focal.y,1.0008*z-0.18,z);
- col=c;tex=uv;depth=z;
+ world=p;col=c;tex=uv;depth=z;
 }`
 const fs=`
 precision highp float;
@@ -30,6 +31,10 @@ uniform sampler2D detail;
 uniform sampler2D portrait;
 uniform sampler2D closeup;
 uniform vec2 centre;
+varying vec3 world;
+uniform float night;
+uniform vec3 lamps[8];
+uniform vec4 beam;
 void main(){
  vec3 c=col;
  if(tex.z>4.5)c*=texture2D(portrait,tex.xy).rgb;
@@ -45,7 +50,31 @@ void main(){
  else if(tex.z>1.5)c*=texture2D(walls,tex.xy).rgb;
  else if(tex.z>.5)c*=texture2D(ground,tex.xy).rgb;
  float k=clamp((depth-25.)/117.,0.,1.);
- gl_FragColor=vec4(mix(c,vec3(.817,.879,.897),k*k*(2.0-k)),tex.z < 0.0 ? -tex.z : 1.0);
+ vec3 fog=vec3(.817,.879,.897);
+ if(night>0.){
+  vec3 dark=c*vec3(.23,.32,.49)+vec3(.019,.053,.13);
+  fog=mix(fog,vec3(.195,.26,.4),night);
+  bool facade=(tex.z>1.5&&tex.z<2.5)||(tex.z>3.5&&tex.z<4.5);
+  if(facade&&c.b-c.r>.092&&c.g-c.r>.047&&c.b>.24&&c.r<.51){
+   float room=fract(dot(floor(tex.xy*vec2(23.,26.)),vec2(.4721,.682)));
+   if(room<.54)dark=vec3(1.,.735+.28*room,.43+.19*room);
+  }
+  if(tex.z==0.&&col.r>.98&&col.g>.90&&col.b>.65&&col.b<.85)dark=vec3(1.,.95,.68);
+  for(int i=0;i<8;i++){
+   vec3 d=lamps[i]-world;
+   float halo=max(0.,1.-dot(d,d)*.13);
+   float pool=max(0.,1.-dot(d.xy,d.xy)*.018)*smoothstep(1.,4.,d.z);
+   dark+=vec3(.98,.68,.29)*(halo*halo*.51+pool*pool*.36)*(.52+.48*c);
+  }
+  vec2 q=world.xy-beam.xy;
+  float t=dot(q,beam.zw);
+  if(t>0.&&t<12.&&(tex.z==1.||tex.z==3.)){
+   float across=abs(dot(q,vec2(-beam.w,beam.z)));
+   dark+=vec3(.57,.48,.295)*(1.-t/12.)*(1.-smoothstep(.72,1.5+t*.27,across));
+  }
+  c=mix(c,dark,night);
+ }
+ gl_FragColor=vec4(mix(c,fog,k*k*(2.0-k)),tex.z < 0.0 ? -tex.z : 1.0);
 }`
 function shader(g,mode,src){
  const a=g.createShader(mode);g.shaderSource(a,src);g.compileShader(a)
@@ -108,6 +137,15 @@ function gpu(g){
    prev=scene;revision=scene.revision;wallsAt=scene.wallVersion;pavingAt=scene.pavingVersion
   }
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+  const night=scene.m.sky?.night||0
+  g.uniform1f(loc('night'),night)
+  if(night){
+   const near=(scene.lamps||[]).map(([x,y,z])=>[x-scene.x,y-scene.y,z,(x-cam.x)**2+(y-cam.y)**2]).sort((a,b)=>a[3]-b[3])
+   const list=new Float32Array(24).fill(1000)
+   for(let i=0;i<Math.min(8,near.length);i++)list.set(near[i].slice(0,3),3*i)
+   g.uniform3fv(loc('lamps[0]'),list)
+   g.uniform4fv(loc('beam'),scene.beam||[0,0,0,0])
+  }
   g.uniform2f(loc('centre'),scene.innerUV[0],scene.innerUV[1])
   g.uniform3f(loc('eye'),cam.x-scene.x,cam.y-scene.y,cam.z)
   g.uniform4f(loc('axis'),Math.cos(cam.a),Math.sin(cam.a),Math.cos(cam.pitch),Math.sin(cam.pitch))
@@ -215,6 +253,14 @@ function soft(ctx){
     }
     for(let j=2;j<poly.length;j++)tri(poly[0],poly[j-1],poly[j],a[i+8])
    }
+  }
+  const night=scene.m.sky?.night||0
+  if(night)for(let k=0;k<pix.length;k+=4){
+   const r=pix[k],g=pix[k+1],b=pix[k+2]
+   const lamp=r>245&&g>229&&b>=164&&b<215
+   pix[k]=r*(1-night)+night*(lamp?255:r*.23+5)
+   pix[k+1]=g*(1-night)+night*(lamp?239:g*.32+14)
+   pix[k+2]=b*(1-night)+night*(lamp?163:b*.49+32)
   }
   ctx.putImageData(out,0,0)
  }}

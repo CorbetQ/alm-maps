@@ -12,11 +12,11 @@ import java.time.ZonedDateTime
 import java.io.File
 import kotlin.math.*
 
-enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS }
+enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY }
 enum class Target { DETAIL, ORIGIN, DESTINATION }
 data class Stopover(val name:String,val point:Geo)
 val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
-val layerNames=linkedMapOf("pins" to "Lieux remarquables","labels" to "Noms des rues","buildings" to "Bâtiments","roofs" to "Toitures détaillées","trees" to "Arbres","relief" to "Relief LiDAR","trams" to "Tramways simulés","bikes" to "Voies cyclables","photo" to "Vue aérienne IGN","cutaway" to "Coupe des tunnels")
+val layerNames=linkedMapOf("pins" to "Lieux remarquables","labels" to "Noms des rues","buildings" to "Bâtiments","roofs" to "Toitures détaillées","trees" to "Arbres","relief" to "Relief LiDAR","trams" to "Tramways","contact" to "Lignes aériennes","furniture" to "Mobilier urbain","bikes" to "Voies cyclables","photo" to "Vue aérienne IGN","cutaway" to "Coupe des tunnels")
 fun paris():ZonedDateTime=ZonedDateTime.now(ZoneId.of("Europe/Paris"))
 fun instantMs()=SystemClock.elapsedRealtime()
 
@@ -65,6 +65,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null)
     var guiding by mutableStateOf(false)
     var progress by mutableStateOf<Progress?>(null)
+    internal val world=Confluences(this)
     val reports=ReportLibrary(app,viewModelScope){notice=it}
     var release by mutableStateOf<ReleaseInfo?>(null)
     var downloaded by mutableStateOf<File?>(null)
@@ -121,6 +122,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         send("settings",listOf(quiet,high,layers))
     }
     fun send(op:String,arg:Any?=null){
+        if(world.selected!=null && (op in listOf("view","walk","classic","route") || op=="gps"&&follow)) world.track(null)
         if(op=="north"||op=="turn")follow=false
         if(!basic){
             if(mapReady)sink?.invoke(op,arg)
@@ -150,7 +152,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun basicMode(automatic:Boolean=false){
         if(!automatic)prefs.edit().putBoolean("planSimple",true).apply()
         if(basic)return
-        basic=true;mapReady=false;mapFailed=false;walk=false;classic=false;sink=null
+        world.selected=null;basic=true;mapReady=false;mapFailed=false;walk=false;classic=false;sink=null
         camera=null
         if(automatic)notice="Affichage allégé actif. Réessayez l’atlas détaillé dans les réglages."
     }
@@ -169,9 +171,11 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
                 Page.PLACE->fromPlace
                 Page.FIND->from
                 Page.DATA, Page.REPORTS->Page.SETTINGS
+                Page.TRAMWAY->world.tramFrom
                 Page.STEPS->Page.MAP
                 else->Page.MAP
             }
+            world.selected!=null->world.track(null)
             walk ->send("back")
             classic ->{send("classic",false);classic=false;settings()}
             picking!=null ->{picking=null;page=Page.ROUTE}

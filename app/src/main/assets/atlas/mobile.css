@@ -1,5 +1,5 @@
 .natif main,.natif #map {position:absolute!important;inset:0!important;width:100%!important;height:var(--atlas-height,100vh)!important;}
-.natif #skips,.natif #panel,.natif #map > :not(#canvas,#trams,#markers,#mobile-track,#credits,#scale,#position-info,#canvas-help) {display:none!important}
+.natif #skips,.natif #panel,.natif #map > :not(#canvas,#meteo,#trams,#markers,#mobile-track,#credits,#scale,#position-info,#canvas-help) {display:none!important}
 .natif #credits {display:block!important;bottom:2px!important;right:4px;left:auto;max-width:96%;font-size:10px;line-height:14px;color:#213e40;background:#fffffff2;border-radius:4px}
 .natif #credits a {color:inherit;text-decoration:none}
 .natif #scale {bottom:23px!important;left:12px!important;font-weight:700;color:#1b363a;font-size:12px;background:#ffffffbc}

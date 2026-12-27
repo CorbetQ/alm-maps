@@ -1,3 +1,4 @@
+import {riveMaine} from './quai.js'
 import {drawRoads} from './voirie.js'
 // The additional OSM linework is in the same local metre grid as the terrain.
 // A failed or unsupported decompression leaves the vector tile roads available.
@@ -19,6 +20,8 @@ export class Roads {
   const req=await fetch('./data/ouvrages.bin')
   if(!req.ok)throw Error('ouvrages.bin')
   const rows=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  const bank=rows.findIndex(r=>r.kind==='wall'&&r.id===733654337)
+  if(bank>=0)rows.splice(bank,1,...riveMaine(rows[bank]))
   const spans=new Map()
   for(const r of rows)if(r.kind==='bridge'){
    let len=0
