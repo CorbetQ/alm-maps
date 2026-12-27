@@ -30,3 +30,16 @@ key.properties
 keystore.properties
 signing.properties
 mot-de-passe.txt
+
+# Données générées
+.data/
+.donnees/
+node_modules/
+Angers-Loire-Carte-*-donnees.zip*
+app/src/main/assets/*.bin
+app/src/main/assets/atlas/data/
+app/src/main/assets/carte/*.mbtiles
+app/src/main/assets/carte/*.pbf
+app/src/main/assets/carte/*.txt
+app/src/main/assets/carte/objets.json
+app/src/main/assets/carte/maplibre-gl.*
