@@ -1,3 +1,14 @@
+// Android mesure la surface après les barres système, les onglets et le clavier.
+// Convertir les pixels physiques en pixels CSS avant de construire la projection.
+if(window.Angers){
+ window.atlasViewport=()=>{
+   const px=window.Angers.viewportHeight?.()||0
+   const h=px>0?Math.round(px/(window.devicePixelRatio||1)):window.innerHeight
+   if(h>0)document.documentElement.style.setProperty('--atlas-height',h+'px')
+ }
+ window.atlasViewport()
+ window.addEventListener('resize',window.atlasViewport)
+}
 // La carte est l'unique propriétaire de la projection et des altitudes.
 export function mobile(map,places,plane,wgs,inspect) {
  const bridge=window.Angers, canvas=document.createElement('canvas'), body=document.body
@@ -121,7 +132,7 @@ export function mobile(map,places,plane,wgs,inspect) {
      return
    }
    if(checks>=100)return
-   if(checks%12===0)map.resize()
+   if(checks%12===0){window.atlasViewport();map.resize()}
    setTimeout(firstImage,220)
  }
  map.redraw()

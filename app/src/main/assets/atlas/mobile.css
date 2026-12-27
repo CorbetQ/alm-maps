@@ -1,4 +1,4 @@
-.natif main,.natif #map {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.natif main,.natif #map {position:absolute!important;inset:0!important;width:100%!important;height:var(--atlas-height,100vh)!important;}
 .natif #skips,.natif #panel,.natif #map > :not(#canvas,#trams,#markers,#mobile-track,#credits,#scale,#position-info,#canvas-help) {display:none!important}
 .natif #credits {display:block!important;bottom:2px!important;right:4px;left:auto;max-width:96%;font-size:10px;line-height:14px;color:#213e40;background:#fffffff2;border-radius:4px}
 .natif #credits a {color:inherit;text-decoration:none}
@@ -15,3 +15,9 @@ body:not(.natif) #mobile-track {display:none}
 .natif #trams {pointer-events:none!important}
 .natif #canvas,.natif #map { touch-action:none; overscroll-behavior:contain }
 .natif #scale,.natif #credits {pointer-events:none}
+
+/* Éviter la dépendance circulaire entre hauteur CSS et taille du contenu. */
+html,body,main,dialog#walk[open] {height:var(--atlas-height,100vh)!important}
+body.natif #canvas,body.natif #markers,body.natif #mobile-track {
+ height:var(--atlas-height,100vh)!important
+}

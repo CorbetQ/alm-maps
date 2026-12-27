@@ -5,7 +5,7 @@ import android.app.AlertDialog
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Rect
-import android.os.Build
+import android.view.ViewGroup
 import android.util.Log
 import android.view.PixelCopy
 import androidx.core.view.doOnLayout
@@ -118,6 +118,15 @@ private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=
     }
 }
 private class MapEvents(val v:WebView,val m:CarteModel){
+    // Lu depuis le fil dédié au pont JS, jamais depuis la vue elle-même.
+    @Volatile private var heightPixels=0
+    @JavascriptInterface fun viewportHeight():Int=heightPixels
+    fun measured(pixels:Int){
+        if(pixels<=0||heightPixels==pixels)return
+        heightPixels=pixels
+        if(v.isAttachedToWindow&&v.url!=null)
+            v.evaluateJavascript("window.atlasViewport && window.atlasViewport()",null)
+    }
     @JavascriptInterface fun message(json:String){
         if(json.length>1200)return
         v.post{
@@ -169,10 +178,9 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
             view.parent?.requestDisallowInterceptTouchEvent(true)
         false
     }
-    // Les anciens compositeurs Chromium de l’émulateur peuvent garder une
-    // surface entièrement blanche même après une première image du moteur.
-    if(Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.startsWith("goldfish")||
-        Build.PRODUCT.startsWith("sdk_gphone"))setLayerType(View.LAYER_TYPE_SOFTWARE,null)
+    // Une mesure en WRAP_CONTENT peut laisser le viewport CSS à zéro
+    // lorsque la page ne contient que des éléments positionnés.
+    layoutParams=ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT)
     webChromeClient=object:WebChromeClient(){
         override fun onConsoleMessage(msg:ConsoleMessage):Boolean{
             if(msg.messageLevel()==ConsoleMessage.MessageLevel.ERROR)
@@ -181,13 +189,18 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
         }
     }
     webViewClient=LocalAtlas(m)
-    addJavascriptInterface(MapEvents(this,m),"Angers")
+    val events=MapEvents(this,m)
+    addJavascriptInterface(events,"Angers")
+    addOnLayoutChangeListener { _,_,top,_,bottom,_,_,_,_->events.measured(bottom-top) }
     m.sink={op,payload->
         val args=JSONArray(listOf(op,payload)).toString()
         evaluateJavascript("window.carte&&window.carte(...$args)",null)
     }
     m.mapReady=false
-    doOnLayout{post{if(isAttachedToWindow)loadUrl(ORIGIN+"index.html")}}
+    doOnLayout{view->
+        events.measured(view.height)
+        post{if(isAttachedToWindow)loadUrl(ORIGIN+"index.html")}
+    }
 }
 /** Sonde locale au démarrage. Aucun pixel n’est écrit ni transmis. */
 private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
