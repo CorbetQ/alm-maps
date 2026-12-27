@@ -130,6 +130,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
     var progress by remember{mutableStateOf<Progress?>(null)}
     var guiding by remember{mutableStateOf(false)}
     var routeBusy by remember{mutableStateOf(false)}
+    val scope=rememberCoroutineScope()
     val nav=remember(trip){trip?.let(::Guidance)}
     val origin=fix?.point?.takeIf{it.inRegion()}?:focus
     fun toast(s:String){Toast.makeText(ctx,s,Toast.LENGTH_LONG).show()}
@@ -166,10 +167,10 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
         if(!routeBusy&&g.needsReroute(f,p,mode)){
             val goal=selection?:return@LaunchedEffect
             routeBusy=true
-            try {
+            scope.launch { try {
                 val result=withContext(Dispatchers.Default){a.routes.route(f.point,goal.point,mode)}
-                if(result!=null){progress=null;trip=result}
-            }finally{routeBusy=false}
+                if(result!=null && nav === g && guiding && selection==goal && trip!=null){progress=null;trip=result}
+            }finally{routeBusy=false} }
         }
     }
     val current=progress
@@ -187,7 +188,8 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
     val journey=trip
     val short=LocalDensity.current.fontScale>1.3f
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact=maxHeight<500.dp
+        val screenHeight=maxHeight
+        val compact=screenHeight<500.dp
         var browser by remember{mutableStateOf<CarteView?>(null)}
         DisposableEffect(Unit){onDispose{browser?.destroy()}}
         AndroidView(modifier=Modifier.fillMaxSize(),factory={context->
@@ -236,7 +238,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
                     modifier=Modifier.size(49.dp).semantics{contentDescription=if(tilt)"Revenir au plan 2D" else "Activer la 3D"}){
                     Box(contentAlignment=Alignment.Center){Text(if(tilt)"3D" else "2D",fontWeight=FontWeight.Bold,maxLines=1,fontSize=15.sp)}
                 }
-                if(!compact&&maxHeight>610.dp&&picked==null){
+                if(!compact&&screenHeight>610.dp&&picked==null){
                     RoundAction("Orienter vers le nord",Icons.Outlined.Explore){camera=Camera(north=true)}
                     RoundAction("Zoom avant",Icons.Outlined.Add){camera=Camera(delta=1)}
                     RoundAction("Zoom arrière",Icons.Outlined.Remove){camera=Camera(delta=-1)}
@@ -257,7 +259,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
                     }
                 }
                 Surface(shape=RoundedCornerShape(24.dp),shadowElevation=6.dp) {
-                    Column(Modifier.heightIn(max=maxHeight*(if(compact).49f else .43f)).verticalScroll(rememberScrollState()).padding(12.dp)){
+                    Column(Modifier.heightIn(max=screenHeight*(if(compact).49f else .43f)).verticalScroll(rememberScrollState()).padding(12.dp)){
                         if(journey!=null){
                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                                 Column(Modifier.weight(1f).semantics{liveRegion=LiveRegionMode.Polite}){

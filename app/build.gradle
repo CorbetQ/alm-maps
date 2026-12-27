@@ -9,9 +9,17 @@ android {
         applicationId 'fr.angersloire.carte'
         minSdk 26
         targetSdk 35
+        resValue "string", "app_name", "Angers Loire Carte"
         versionCode 1
         versionName '1.0.0'
         buildConfigField 'String', 'GITHUB_REPO', '"CorbetQ/alm-maps"'
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.essai'
+            debuggable false
+            resValue "string", "app_name", "Angers Loire Carte · Essai"
+        }
     }
     buildFeatures {
         compose true

@@ -8,7 +8,7 @@ if [[ $# != 1 || ! -s "$1" ]]; then
     exit 2
 fi
 apk="$1"
-pkg=fr.angersloire.carte
+pkg=fr.angersloire.carte.essai
 out=verification
 mkdir -p "$out"
 remote="/data/local/tmp/alc-ui-$$.xml"
@@ -86,7 +86,7 @@ timeout 240 adb install -r -t "$apk" 2>&1 | tee "$out/installation.log"
 grep -q 'Success' "$out/installation.log" || fail "Échec de l’installation."
 since=$(timeout 8 adb shell 'date "+%m-%d %H:%M:%S.000"' | tr -d '\r')
 [[ -n "$since" ]] || fail "Horloge de l’émulateur inaccessible."
-timeout 75 adb shell am start -W -n "$pkg/.MainActivity" 2>&1 | tee "$out/demarrage.log"
+timeout 75 adb shell am start -W -n "$pkg/fr.angersloire.carte.MainActivity" 2>&1 | tee "$out/demarrage.log"
 if grep -Eq 'Error:|Error type|Exception:|Status: timeout' "$out/demarrage.log"; then
     fail "Android n’a pas lancé MainActivity correctement."
 fi

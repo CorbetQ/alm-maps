@@ -47,6 +47,7 @@ fun Settings(
     onContrast: (Boolean) -> Unit, onLarge: (Boolean) -> Unit,
     onVoice: (Boolean) -> Unit, onClose: () -> Unit
 ) {
+    val host = LocalContext.current
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(
@@ -91,7 +92,7 @@ fun Settings(
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("Angers Loire Carte", style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold)
-                                Text("Version ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
+                                Text("Version ${BuildConfig.VERSION_NAME} · Ralliement",
                                     style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -110,7 +111,12 @@ fun Settings(
                         }
                     }
                     PreferencesTitle("Mises à jour")
-                    ReleasePanel()
+                    if(BuildConfig.APPLICATION_ID.endsWith(".essai")) {
+                        Text("Édition d’essai indépendante. Installez l’édition stable depuis GitHub pour recevoir les mises à jour.")
+                        TextButton(onClick={ host.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/CorbetQ/alm-maps/releases"))) }){
+                            Text("Voir les publications")
+                        }
+                    } else ReleasePanel()
                     PreferencesTitle("Sources de la carte")
                     Surface(color = colors.surfaceContainerLow, shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp),
