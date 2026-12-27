@@ -1,0 +1,719 @@
+{
+  "chateau-angers": {
+    "access": "Sur la promenade piétonne du Bout-du-Monde, le pont franchit les douves jusqu’à la porte de la Ville. Le château autorise une dépose-minute PMR devant l’entrée.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/relation/6370229",
+    "lon": -0.559142,
+    "lat": 47.470431,
+    "entryUrl": "https://www.openstreetmap.org/node/2482438741",
+    "url": "https://www.chateau-angers.fr/visiter/informations-pratiques",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "galerie-david": 368.7,
+        "cathedrale": 365,
+        "beaux-arts": 502.5
+      }
+    }
+  },
+  "jardin-plantes": {
+    "access": "Une grille à l’ouest du jardin donne sur une allée piétonne. Les horaires des grilles changent selon la saison.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/31049063",
+    "lon": -0.546133,
+    "lat": 47.474995,
+    "entryUrl": "https://www.openstreetmap.org/node/5890209629",
+    "url": "https://www.openstreetmap.org/node/5890209629",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "congres": 192.7,
+        "museum": 271.1
+      }
+    }
+  },
+  "beaux-arts": {
+    "access": "Au 14 rue du Musée, une allée piétonne mène à l’entrée principale. Le musée est signalé accessible en fauteuil roulant.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1559361335",
+    "lon": -0.554588,
+    "lat": 47.469027,
+    "entryUrl": "https://www.openstreetmap.org/node/1405616503",
+    "url": "https://www.openstreetmap.org/way/1559361335",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "galerie-david": 208,
+        "cathedrale": 328.8
+      }
+    }
+  },
+  "cathedrale": {
+    "access": "Le portail principal s’ouvre sur le parvis, place Monseigneur-Chappoulie. L’accès en fauteuil est signalé comme limité.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126915366",
+    "lon": -0.555342,
+    "lat": 47.470858,
+    "entryUrl": "https://www.openstreetmap.org/node/8334430646",
+    "url": "https://www.openstreetmap.org/way/126915366",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "galerie-david": 297,
+        "beaux-arts": 328.8
+      }
+    }
+  },
+  "hotel-ville": {
+    "access": "Sur le boulevard de la Résistance-et-de-la-Déportation, choisir l’entrée des services administratifs. La mairie est signalée accessible en fauteuil.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126965416",
+    "lon": -0.547664,
+    "lat": 47.471272,
+    "entryUrl": "https://www.openstreetmap.org/node/5911214858",
+    "url": "https://www.openstreetmap.org/way/126965416"
+  },
+  "terra-botanica": {
+    "access": "Le portail principal dessert le parc depuis la route d’Épinard. L’accès en fauteuil est signalé pour le parc, à vérifier pour chaque attraction.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/49602487",
+    "lon": -0.567221,
+    "lat": 47.497602,
+    "entryUrl": "https://www.openstreetmap.org/node/1394261099",
+    "url": "https://www.openstreetmap.org/way/49602487"
+  },
+  "pignerolle": {
+    "access": "Des allées piétonnes passent au pied du château dans le parc de Pignerolle. L’accès à l’intérieur du bâtiment reste à confirmer.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/134825267",
+    "url": "https://www.openstreetmap.org/way/259405192"
+  },
+  "galerie-david": {
+    "access": "La porte du 33 bis rue Toussaint est reliée au cloître par une allée. L’accès en fauteuil est signalé comme limité.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126960360",
+    "lon": -0.556087,
+    "lat": 47.469257,
+    "entryUrl": "https://www.openstreetmap.org/node/6681513738",
+    "url": "https://www.openstreetmap.org/way/126960360",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "beaux-arts": 208,
+        "cathedrale": 297
+      }
+    }
+  },
+  "plessis-mace": {
+    "access": "La porte de la Ville donne accès à la cour. Acceslibre signale une entrée de plain-pied et du stationnement PMR. Vérifier les conditions pour les étages.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/991474117",
+    "lon": -0.675768,
+    "lat": 47.544195,
+    "entryUrl": "https://www.openstreetmap.org/node/4454012530",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-longuenee-en-anjou/a/theatre/erp/chateau-du-plessis-mace/"
+  },
+  "maison-adam": {
+    "access": "Au 1 place Sainte-Croix, Acceslibre indique une entrée de plain-pied et une largeur minimale de 90 cm pour la Maison des Artisans.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126974267",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/magasin-de-souvenirs/erp/la-maison-des-artisans/"
+  },
+  "grand-theatre": {
+    "access": "Depuis la place du Ralliement, l’entrée et le cheminement jusqu’à l’accueil sont signalés de plain-pied. Vérifier l’accès aux places réservées.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126922649",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/salle-de-spectacle/erp/grand-theatre-dangers/"
+  },
+  "saint-jean": {
+    "access": "L’adresse du musée est le 4 boulevard Arago. OpenStreetMap indique un accès en fauteuil au musée. La porte exacte reste à confirmer.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/relation/20961678",
+    "url": "https://www.openstreetmap.org/relation/20961678"
+  },
+  "saint-martin": {
+    "access": "La rue Saint-Martin longe la collégiale. L’accueil se situe au 23, à proximité d’un cheminement piéton.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/145220928",
+    "url": "https://www.openstreetmap.org/way/1281104898"
+  },
+  "jardin-mail": {
+    "access": "L’avenue Jeanne-d’Arc aboutit au jardin, dans l’axe des allées. L’autre extrémité fait face à l’hôtel de ville.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/30627341",
+    "url": "https://www.openstreetmap.org/way/993102661"
+  },
+  "lac-maine": {
+    "access": "Au nord du parc, le repère terrestre indique la jonction du parking et du chemin du Lac de Maine. Le tronçon piéton qui part vers l’est est décrit comme compacté, large de 2 m et partagé avec les vélos. Vers l’ouest, le sol devient sableux. La continuité jusqu’à la rive reste à vérifier.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/relation/3277565",
+    "url": "https://www.angers.fr/vivre-a-angers/sport/les-equipements-sportifs/le-parc-de-loisirs-du-lac-de-maine/index.html",
+    "approach": [
+      -0.5918181,
+      47.4662861
+    ],
+    "approachUrl": "https://www.openstreetmap.org/way/119395746",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "monplaisir": 2122.3
+      }
+    }
+  },
+  "balzac": {
+    "access": "La promenade Yolande-d’Aragon longe le parc et rejoint les cheminements piétons. Vérifier l’état des chemins en période de crue.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/49600604",
+    "url": "https://www.openstreetmap.org/way/1536282922"
+  },
+  "arboretum": {
+    "access": "Une entrée piétonne se trouve sur le bord ouest de l’arboretum. Le portail du 9 rue du Château-d’Orgemont est un autre accès au domaine.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/31053155",
+    "lon": -0.544714,
+    "lat": 47.451108,
+    "entryUrl": "https://www.openstreetmap.org/node/11829014605",
+    "url": "https://www.openstreetmap.org/node/11829014605",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "gare": 2033.9
+      }
+    }
+  },
+  "quai": {
+    "access": "Au 17 rue de la Tannerie, Acceslibre signale une entrée de plain-pied, avec une différence de niveau sur le trajet extérieur. Stationnement PMR indiqué.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1112304117",
+    "lon": -0.565038,
+    "lat": 47.472876,
+    "entryUrl": "https://www.openstreetmap.org/node/12110597681",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/theatre/erp/theatre-le-quai/",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "chateau-angers": 1051.4
+      }
+    }
+  },
+  "verdun": {
+    "access": "Sur la rive gauche, le cheminement piéton du pont rejoint l’esplanade Cœur de Maine. Sur l’autre rive, il débouche dans la Doutre.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/629103056",
+    "url": "https://www.openstreetmap.org/way/1112313544"
+  },
+  "jean-bouin": {
+    "access": "Côté boulevard Pierre-de-Coubertin, une entrée de plain-pied, des places PMR et des sanitaires adaptés sont signalés. Vérifier la porte portée sur le billet.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/302691255",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/stade/erp/stade-raymond-kopa/"
+  },
+  "iceparc": {
+    "access": "L’entrée principale est au 5 avenue de la Constitution. Acceslibre indique un seuil de plain-pied et une largeur minimale de 80 cm.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/977197813",
+    "lon": -0.549252,
+    "lat": 47.479639,
+    "entryUrl": "https://www.openstreetmap.org/node/12595625346",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/stade/erp/angers-iceparc/",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "congres": 1043,
+        "jardin-plantes": 865.3
+      }
+    }
+  },
+  "prefecture": {
+    "access": "Place Michel-Debré, Acceslibre indique une rampe fixe, un ascenseur adapté et une aide humaine. Contacter l’accueil pour l’entrée PMR.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126960358",
+    "lon": -0.553242,
+    "lat": 47.468682,
+    "entryUrl": "https://www.openstreetmap.org/node/9381730842",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/administration-publique/erp/prefecture-maine-et-loire/"
+  },
+  "palais-justice": {
+    "access": "Une voie piétonne dessert les abords du palais de justice. Confirmer l’entrée du service concerné avant de se déplacer.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/relation/1720372",
+    "url": "https://www.openstreetmap.org/way/1502000384"
+  },
+  "museum": {
+    "access": "Des marches desservent l’entrée principale du 43 rue Jules-Guitton. OpenStreetMap signale que le muséum n’est pas accessible en fauteuil.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/966998878",
+    "lon": -0.546413,
+    "lat": 47.473495,
+    "entryUrl": "https://www.openstreetmap.org/node/2855294358",
+    "url": "https://www.openstreetmap.org/way/966998878",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "congres": 202.2,
+        "jardin-plantes": 271.1
+      }
+    }
+  },
+  "pince": {
+    "access": "Un cheminement piéton rejoint la porte principale depuis les abords du 32 bis rue Lenepveu.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/13013715507",
+    "lon": -0.551932,
+    "lat": 47.47194,
+    "entryUrl": "https://www.openstreetmap.org/node/13285956169",
+    "url": "https://www.openstreetmap.org/node/13285956169",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "cathedrale": 445.3
+      }
+    }
+  },
+  "plessis-bourre": {
+    "access": "Le passage sur les douves rejoint la porte du château côté nord. Vérifier les jours d’ouverture du domaine avant le déplacement.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1456901655",
+    "lon": -0.544264,
+    "lat": 47.601206,
+    "entryUrl": "https://www.openstreetmap.org/node/3329894271",
+    "url": "https://www.openstreetmap.org/node/3329894271"
+  },
+  "chateau-pleines": {
+    "access": "Un sentier longe le pied du château. La porte du musée et les conditions d’accès au donjon restent à confirmer.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/80723901",
+    "url": "https://www.openstreetmap.org/way/80723918"
+  },
+  "ardoise": {
+    "access": "Le musée est au 32 chemin de la Maraîchère. Un sentier longe les abords de l’établissement.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/125991770",
+    "url": "https://www.openstreetmap.org/way/364748285"
+  },
+  "arena": {
+    "access": "Au 131 rue Ferdinand-Vest, l’entrée et le cheminement extérieur sont signalés de plain-pied. Stationnement PMR et sanitaires adaptés indiqués.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/457854949",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-trelaze/a/salle-de-spectacle/erp/arena-loire-trelaze/"
+  },
+  "pirouettes": {
+    "access": "L’entrée du Lapin donne sur une piste du parc des Ardoisières. L’entrée du Petit Rocher constitue un second accès.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/851485582",
+    "lon": -0.496881,
+    "lat": 47.455453,
+    "entryUrl": "https://www.openstreetmap.org/node/4814122462",
+    "url": "https://www.openstreetmap.org/node/4814122462"
+  },
+  "behuard": {
+    "access": "Depuis la place de l’Église, un escalier mène à la porte principale du sanctuaire sur le rocher. Aucune alternative de plain-pied n’a été confirmée.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/235337082",
+    "lon": -0.643488,
+    "lat": 47.379764,
+    "entryUrl": "https://www.openstreetmap.org/node/6060657622",
+    "url": "https://www.openstreetmap.org/node/6060657622"
+  },
+  "savennieres": {
+    "access": "Un cheminement piéton longe l’église entre la rue René-Benoist et la rue de la Cure. L’accès intérieur reste à vérifier.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/147748502",
+    "url": "https://www.openstreetmap.org/way/147208584"
+  },
+  "villeveque": {
+    "access": "Au 44 rue du Général-de-Gaulle, la porte secondaire est signalée accessible en fauteuil. Le repère d’accès désigne cette porte. L’entrée principale comporte une restriction.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/239690081",
+    "lon": -0.426331,
+    "lat": 47.561055,
+    "entryUrl": "https://www.openstreetmap.org/node/6676798985",
+    "url": "https://www.openstreetmap.org/node/6676798985",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "chateau-motte": 6253.6
+      }
+    }
+  },
+  "chateau-molle": {
+    "access": "Domaine privé. Aucune entrée ouverte au public n’a été confirmée. Demander l’accord du propriétaire avant toute visite.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/169930733",
+    "url": "https://fr.wikipedia.org/wiki/Ch%C3%A2teau_de_la_Thibaudi%C3%A8re"
+  },
+  "musee-genie": {
+    "access": "Au 106 rue Éblé, le musée signale une entrée de plain-pied et des sanitaires adaptés dans Acceslibre.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/978224948",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-angers/a/musee/erp/musee-du-genie/"
+  },
+  "ronceray": {
+    "access": "Un passage piéton dessert les abords de l’abbaye, près du passage de la Censerie. Vérifier les dates d’ouverture de l’abbatiale.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/2905077117",
+    "url": "https://www.openstreetmap.org/way/1104186489"
+  },
+  "trinite": {
+    "access": "Accès depuis la place de la Laiterie. OpenStreetMap signale un accès limité en fauteuil roulant.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126911103",
+    "url": "https://www.openstreetmap.org/way/126911103"
+  },
+  "chateau-monceaux": {
+    "access": "Le repère situe le château dans le domaine. Aucune porte ouverte au public n’a été identifiée. Vérifier les conditions de visite des jardins.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/816596124",
+    "url": "https://www.openstreetmap.org/node/816596124"
+  },
+  "congres": {
+    "access": "L’entrée principale donne sur la place Pierre-Mendès-France. Une autre porte dessert l’auditorium. Le centre est signalé accessible en fauteuil.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126914066",
+    "lon": -0.545378,
+    "lat": 47.474212,
+    "entryUrl": "https://www.openstreetmap.org/node/4169430247",
+    "url": "https://www.openstreetmap.org/way/126914066",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "museum": 202.2,
+        "jardin-plantes": 192.7
+      }
+    }
+  },
+  "expositions": {
+    "access": "Une voie piétonne dessert le parc. Les halls et portes d’entrée varient selon le salon. Consulter le plan de l’événement.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1095019266",
+    "url": "https://www.openstreetmap.org/way/1271794221"
+  },
+  "chateau-ecouflant": {
+    "access": "Un cheminement piéton passe à proximité, vers la rue de la Chapelle. L’accès aux vestiges eux-mêmes n’a pas été confirmé.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/137655273",
+    "url": "https://www.openstreetmap.org/way/1364444191"
+  },
+  "moulin-garde": {
+    "access": "Le chemin des Vignes passe près du moulin. Aucune entrée publique du bâtiment n’a été identifiée.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/2278165760",
+    "url": "https://www.openstreetmap.org/way/1341271969"
+  },
+  "briollay": {
+    "access": "La salle se situe au 4 place de l’Église, près de la rue du Pêcheur. Vérifier les conditions de visite intérieure.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/235705460",
+    "url": "https://www.openstreetmap.org/way/379471612"
+  },
+  "mairie-49271": {
+    "access": "Au 9 place de l’Église, l’entrée présente une différence de niveau. Acceslibre signale une rampe fixe.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/238670566",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-saint-clement-de-la-place/a/mairie/erp/mairie-saint-clement-de-la-place/"
+  },
+  "mairie-49055": {
+    "access": "Au 24 rue d’Angers, le cheminement extérieur, l’entrée et l’accès à l’accueil sont indiqués de plain-pied.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/108968582",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-cantenay-epinard/a/administration-publique/erp/mairie-de-cantenay-epinard/"
+  },
+  "mairie-49326": {
+    "access": "Au 25 rue Saint-Jean, Acceslibre indique une entrée de plain-pied.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1188466816",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-sarrigne/a/mairie/erp/mairie-sarrigne/"
+  },
+  "mairie-49306": {
+    "access": "Au 5 rue du Petit-Anjou, Acceslibre indique une entrée de plain-pied.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://lannuaire.service-public.gouv.fr/pays-de-la-loire/maine-et-loire/281fc2f0-c096-4a32-8cbb-6fe346fb30a3",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-saint-martin-du-fouilloux/a/mairie/erp/mairie-saint-martin-du-fouilloux/"
+  },
+  "mairie-49294": {
+    "access": "Au 4 rue Félix-Pauger, l’entrée et le cheminement extérieur sont de plain-pied selon Acceslibre. Des places PMR sont signalées.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/161609863",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-saint-lambert-la-potherie/a/mairie/erp/mairie-de-saint-lambert-la-potherie/"
+  },
+  "mairie-49338": {
+    "access": "Au 1 rue de la Grange-aux-Dîmes, l’entrée est indiquée de plain-pied dans Acceslibre.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://lannuaire.service-public.gouv.fr/pays-de-la-loire/maine-et-loire/2f4d3108-c489-4258-86ca-b9b91d701cda",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-soulaines-sur-aubance/a/mairie/erp/mairie-soulaines-sur-aubance/"
+  },
+  "mairie-49307": {
+    "access": "L’hôtel de ville se trouve sur la levée Jeanne-de-Laval. OpenStreetMap signale un accès en fauteuil au bâtiment.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/99997203",
+    "url": "https://www.openstreetmap.org/way/99997203"
+  },
+  "chateau-motte": {
+    "access": "Un portillon au nord du site rejoint un sentier réservé aux piétons. Vérifier les horaires avant d’entrer dans la reconstitution.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/85469519",
+    "lon": -0.461142,
+    "lat": 47.519353,
+    "entryUrl": "https://www.openstreetmap.org/node/2902384760",
+    "url": "https://www.openstreetmap.org/node/2902384760"
+  },
+  "chateau-bois": {
+    "access": "Un chemin passe à proximité du château. Aucun droit de passage dans le domaine n’a été établi.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/239105213",
+    "url": "https://www.openstreetmap.org/way/1334762908"
+  },
+  "berthiere": {
+    "access": "Propriété privée. L’inscription au titre des monuments historiques ne garantit aucune ouverture au public.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/193867551",
+    "url": "https://pop.culture.gouv.fr/notice/merimee/PA00109228"
+  },
+  "petit-anjou": {
+    "access": "Un chemin piéton dessert cette entrée près de la rue de la Gare. Une autre porte comporte des marches. L’accès en fauteuil est signalé comme limité.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/10176034653",
+    "lon": -0.65731,
+    "lat": 47.455871,
+    "entryUrl": "https://www.openstreetmap.org/node/9691570924",
+    "url": "https://www.openstreetmap.org/node/10176034653"
+  },
+  "petit-serrant": {
+    "access": "Un sentier longe le quai de Port-Boulet. La voie de service voisine est privée. Rester sur les cheminements autorisés.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/281308489",
+    "url": "https://www.openstreetmap.org/way/281308404"
+  },
+  "jardin-presbytere": {
+    "access": "Le portail principal donne sur un chemin piéton au nord du jardin, à proximité de la place du Jeu-de-Boules.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/454325063",
+    "lon": -0.558849,
+    "lat": 47.420824,
+    "entryUrl": "https://www.openstreetmap.org/node/6282340574",
+    "url": "https://www.openstreetmap.org/node/6282340574"
+  },
+  "parc-prieure": {
+    "access": "La promenade René-Ménard et la rue du Prieuré desservent le parc. Les allées permettent une traversée à pied.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1020056151",
+    "url": "https://www.openstreetmap.org/way/1020056138"
+  },
+  "roche-murs": {
+    "access": "Un sentier passe au voisinage immédiat du point de vue. Respecter les limites aménagées au bord de l’escarpement.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/1777423251",
+    "url": "https://www.openstreetmap.org/way/938302621"
+  },
+  "sablieres": {
+    "access": "Un sentier longe l’étang. Le repère du plan d’eau ne correspond pas à la plage. Vérifier les conditions de baignade sur place.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/relation/2216925",
+    "url": "https://www.openstreetmap.org/way/438507231"
+  },
+  "monplaisir": {
+    "access": "Une grille du parc donne sur une allée piétonne à l’est de l’étang Saint-Nicolas. L’ouverture des grilles varie selon la saison.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/125065610",
+    "lon": -0.576828,
+    "lat": 47.477791,
+    "entryUrl": "https://www.openstreetmap.org/node/6013318945",
+    "url": "https://www.openstreetmap.org/node/6013318945",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "quai": 1153.6
+      }
+    }
+  },
+  "moulin-villeveque": {
+    "access": "Depuis la rue du Port, un sentier longe le moulin au bord du Loir. Vérifier l’ouverture des espaces intérieurs.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/239691165",
+    "url": "https://www.openstreetmap.org/way/1423317895"
+  },
+  "aquavita": {
+    "access": "L’accueil du centre aquatique se situe place AquaVita. Consulter l’établissement pour les dispositifs d’accès aux bassins.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/432809692",
+    "url": "https://www.angers.fr/vivre-a-angers/sport/les-equipements-sportifs/les-piscines/aquavita/index.html"
+  },
+  "gare": {
+    "access": "Sur le parvis, cette entrée principale à porte coulissante est signalée accessible en fauteuil. Vérifier séparément l’accès au quai du train.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126922630",
+    "lon": -0.556965,
+    "lat": 47.464633,
+    "entryUrl": "https://www.openstreetmap.org/node/10820003896",
+    "url": "https://www.openstreetmap.org/node/10820003896",
+    "walking": {
+      "checked": "2026-12-26",
+      "source": "https://routing.openstreetmap.de/",
+      "profile": "OSRM FOSSGIS foot",
+      "maxSnapMetres": 2,
+      "metres": {
+        "galerie-david": 762.9,
+        "beaux-arts": 712.3
+      }
+    }
+  },
+  "saint-nicolas": {
+    "access": "Le sentier du Tour de l’étang Saint-Nicolas longe les rives. Le parc de la Garenne constitue un point de départ possible.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/5414849",
+    "url": "https://www.openstreetmap.org/way/799062032"
+  },
+  "confluences": {
+    "access": "Un cheminement piéton dessert le pont côté quai Félix-Faure. Utiliser l’espace séparé des voies du tramway.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/620138602",
+    "url": "https://www.openstreetmap.org/way/1278619590"
+  },
+  "ralliement": {
+    "access": "La rue d’Alsace et la rue des Deux-Haies débouchent sur la place piétonne. Traverser les rails aux passages aménagés.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/1278858341",
+    "url": "https://www.openstreetmap.org/way/1241675027"
+  },
+  "dolmen": {
+    "access": "Le point situe la sépulture mégalithique. Aucun chemin d’accès public continu n’a été confirmé. Ne pas franchir les clôtures.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/7596218670",
+    "url": "https://www.openstreetmap.org/node/7596218670"
+  },
+  "saint-mathurin": {
+    "access": "La place de l’Église offre un cheminement piéton aux abords de l’édifice, près de l’impasse de l’Aumônerie.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/99997712",
+    "url": "https://www.openstreetmap.org/way/294638958"
+  },
+  "ponts-ce": {
+    "access": "Le passage Saint-Aubin longe l’église. OpenStreetMap la signale comme non accessible en fauteuil.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/134602977",
+    "url": "https://www.openstreetmap.org/way/134602977"
+  },
+  "ponts-dumnacus": {
+    "access": "Le pont relie les quais de Jemmapes et Dupetit-Thouars. Des escaliers desservent les bords de Loire à proximité.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/729585239",
+    "url": "https://www.openstreetmap.org/way/729585239"
+  },
+  "chateau-bouvet": {
+    "access": "Un cheminement piéton passe à distance du château. L’accès à l’intérieur du domaine n’a pas été établi.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/node/5056454285",
+    "url": "https://www.openstreetmap.org/node/5056454285"
+  },
+  "la-baumette": {
+    "access": "Des marches desservent le portail, près du chemin aux Moines. Le couvent est signalé non accessible en fauteuil. Vérifier les dates de visite.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/967008840",
+    "url": "https://www.openstreetmap.org/way/967008840"
+  },
+  "grenier": {
+    "access": "Une entrée rejoint l’allée piétonne près de la rue des Greniers-Saint-Jean. Vérifier les conditions d’accès de la manifestation.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/126921533",
+    "lon": -0.55898,
+    "lat": 47.478088,
+    "entryUrl": "https://www.openstreetmap.org/node/13926387017",
+    "url": "https://www.openstreetmap.org/node/13926387017"
+  },
+  "hutreau": {
+    "access": "Les chemins du Hutreau et du Perron longent le parc. Des allées piétonnes traversent le domaine.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/138604678",
+    "url": "https://www.openstreetmap.org/way/1549171969"
+  },
+  "mediterraneen": {
+    "access": "Un chemin longe le jardin côté Loire, près de la route de Port-Thibault. Vérifier l’état des berges en période de crue.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/454313792",
+    "url": "https://www.openstreetmap.org/way/139002767"
+  },
+  "loire-odyssee": {
+    "access": "Un cheminement piéton dessert le bâtiment près du passage des Grandes-Bottes, à Saint-Mathurin-sur-Loire.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/99997581",
+    "url": "https://www.openstreetmap.org/way/158533540"
+  },
+  "parc-brassens": {
+    "access": "L’avenue Guynemer longe le parc. Des allées piétonnes rejoignent les espaces de jeux.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/230568296",
+    "url": "https://www.openstreetmap.org/way/1113494422"
+  },
+  "chateau-perriere": {
+    "access": "Un cheminement piéton rejoint les abords du château depuis la route de Cantenay-Épinard. Vérifier les conditions d’entrée du domaine.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/73528062",
+    "url": "https://www.openstreetmap.org/way/1110221714"
+  },
+  "ecluse-belfroy": {
+    "access": "Le chemin du Bas-des-Vaux passe près du sas. Observer l’écluse depuis la berge sans pénétrer dans la zone de manœuvre.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/171578355",
+    "url": "https://www.openstreetmap.org/way/156306268"
+  },
+  "theatre-dames": {
+    "access": "Au 4 rue des Dames, Acceslibre signale trois marches, une rampe fixe, une aide humaine et des sanitaires adaptés.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/134599988",
+    "url": "https://acceslibre.beta.gouv.fr/app/49-les-ponts-de-ce/a/salle-de-spectacle/erp/theatre-des-dames/"
+  },
+  "ecuries": {
+    "access": "L’adresse des anciennes écuries est le 70 rue Ferdinand-Vest. Un passage piéton longe la façade. Vérifier les horaires de l’exposition.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/457857885",
+    "url": "https://www.openstreetmap.org/way/457867307"
+  },
+  "saint-blaise": {
+    "access": "La rue Royale longe l’église de Corné. Aucune entrée de plain-pied n’a été confirmée.",
+    "checked": "2026-12-26",
+    "objectUrl": "https://www.openstreetmap.org/way/236183757",
+    "url": "https://www.openstreetmap.org/way/236183757"
+  }
+}
