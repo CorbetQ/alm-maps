@@ -1,0 +1,47 @@
+name: Vérification du rendu hors ligne
+on:
+  push:
+    branches: [main]
+    paths: ['app/src/main/assets/carte/**','tests/carte.cjs','.github/workflows/carte.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  carte:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Récupérer les quatre lots de Ralliement
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52171191800
+          pattern: donnees-*
+          merge-multiple: true
+          path: app/src/main/assets
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --ignore-scripts --no-save playwright-core@1.56.1
+      - run: node tests/carte.cjs
+      - name: Contrôler les pixels des deux vues
+        run: |
+          python3 -m pip install -q Pillow
+          python3 - <<'PY'
+          from PIL import Image,ImageChops
+          a,b=[Image.open(t+'.png').convert('RGB') for t in ('plan','volume')]
+          for img in (a,b):
+              colors=img.getcolors(1000000)
+              print(len(colors),'couleurs, part dominante',max(colors)[0]/(img.width*img.height))
+              assert len(colors)>100 and max(colors)[0]<img.width*img.height*.8
+          assert ImageChops.difference(a,b).getbbox()
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: vues
+          path: '*.png'

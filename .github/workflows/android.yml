@@ -12,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   compiler:
     runs-on: ubuntu-24.04
@@ -37,6 +38,17 @@ jobs:
           done
           kotlinc "${files[@]}" -jvm-target 17 -d "$RUNNER_TEMP/metropole.jar"
           if [[ -d outils ]]; then python3 -m compileall -q outils; fi
+      - name: Récupérer les quatre lots de Ralliement
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52171191800
+          pattern: donnees-*
+          merge-multiple: true
+          path: app/src/main/assets
       - name: Compiler le module Android
         if: hashFiles('app/build.gradle') != ''
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+      - name: Rapport des tests
+        if: always()
+        run: grep '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml || true
