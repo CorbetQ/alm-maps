@@ -1,0 +1,9 @@
+rotation 390 True 63.0 pivot 0.0 m
+rotation 390 False 63.0 pivot 0.0 m
+OK 390
+rotation 320 True 63.0 pivot 0.0 m
+rotation 320 False 63.0 pivot 0.0 m
+OK 320
+rotation 760 True 63.0 pivot 0.0 m
+rotation 760 False 63.0 pivot 0.0 m
+OK 760

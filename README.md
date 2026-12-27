@@ -1,6 +1,6 @@
 # Angers Loire Carte
 
-[Installer La Doutre pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0.apk) · [Notes de version](versions/1.1.0.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer La Doutre pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0.apk) · [Notes de version](versions/1.1.0.md) · [Rapport d’audit illustré](docs/Audit-La-Doutre.pdf) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 

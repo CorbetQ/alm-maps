@@ -1,0 +1,14 @@
+{
+  "tuiles": 290,
+  "meshes": 157628,
+  "batiments": 165383,
+  "eligibles": 120138,
+  "façades": 831767,
+  "nonHorizontales": 0,
+  "impropres": 9420,
+  "pente05": 0,
+  "trianglesToit": 6089394,
+  "multiAnneaux": 253,
+  "anormales": 0,
+  "temoins": []
+}
