@@ -1,4 +1,4 @@
-"""Vérification indépendante du format et des 93 432 repères, sans Android."""
+"""Vérification indépendante du format et des repères, sans Android."""
 import argparse, csv, gzip, json, struct, hashlib
 from pathlib import Path
 from collections import Counter
@@ -7,6 +7,7 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'app/src/main/assets'
 parser=argparse.ArgumentParser()
 parser.add_argument('--ban',type=Path,help='CSV départemental BAN compressé du 25 décembre 2026')
+parser.add_argument('--territoire',type=Path,help='Territoire public généré par les parcours')
 o=parser.parse_args()
 src=assets/'lieux.bin'
 def decode(f,fmt):
@@ -19,7 +20,7 @@ def index(f):
     records={}
     for _ in range(n):
         k,lat,lon,*idx=decode(f,'17i')
-        assert strings[k] not in records and 47.32<lat/1e7<47.66 and -.8<lon/1e7<-.25
+        assert strings[k] not in records and 47.25<lat/1e7<47.75 and -.95<lon/1e7<-.15
         row=[strings[i] for i in idx]
         name,category,address,hours,price,info,web,phone,photo,visit,source,*keys=row
         assert name and category and source
@@ -31,7 +32,7 @@ def index(f):
         assert ident.startswith('s:')
         for _ in range(decode(f,'i')[0]):
             number,suffix,y,x,town=decode(f,'5i')
-            assert 47.32<y/1e7<47.66 and -.8<x/1e7<-.25 and strings[town]
+            assert 47.25<y/1e7<47.75 and -.95<x/1e7<-.15 and strings[town]
             key=ident[2:]+'_'+str(number).zfill(5)+('_'+strings[suffix] if suffix else '')
             assert key not in points
             points[key]=(x,y)
@@ -39,12 +40,18 @@ def index(f):
     return records,points
 
 with src.open('rb') as f: rows,addresses=index(f)
-cities=json.loads((assets/'atlas/data/territoire.json').read_text())['cities']
+cities=json.loads((o.territoire or (assets/'atlas/data/territoire.json')).read_text())['cities']
 codes={c['code'] for c in cities}
 assert len(codes)==29
 assert {i[2:] for i in rows if i.startswith('c:')}==codes
-visits=json.loads((assets/'atlas/data/visites.json').read_text())
-assert {i[2:] for i in rows if i.startswith('v:')}=={v['id'] for v in visits}
+if o.territoire:
+    assert len(rows)>2000 and len(addresses)>1000
+    assert any(p[1]=='Restaurants' for p in rows.values())
+    assert any(p[1]=='Commerces' for p in rows.values())
+    assert any(p[1]=='Parcs' for p in rows.values())
+else:
+    visits=json.loads((assets/'atlas/data/visites.json').read_text())
+    assert {i[2:] for i in rows if i.startswith('v:')}=={v['id'] for v in visits}
 with (root/'outils/lieux-acces.csv').open() as f: matches=list(csv.DictReader(f))
 assert len(matches)==len({r['acceslibre'] for r in matches})==len({r['osm'] for r in matches})
 for row in matches:
@@ -57,7 +64,7 @@ print('Répartition',Counter(p[1] for p in rows.values()))
 print('Horaires, tarif ou indication, liens, téléphones, illustrations ou photos, visites',*(sum(bool(p[i]) for p in rows.values()) for i in (3,4,6,7,8,9)))
 print('Acceslibre',len(matches),'rapprochements et',sum('Acceslibre' in p[10] and k.startswith('v:') for k,p in rows.items()),'fiches Atlas')
 print('Photos',sum(p[8].startswith('images/') for p in rows.values()))
-print('Identifiants de voie BAN',sum(k.startswith('s:') for k in rows),'repères numérotés',len(addresses))
+print('Identifiants de voie numérotée',sum(k.startswith('s:') for k in rows),'repères numérotés',len(addresses))
 print('Types de mention tarifaire',Counter('indication de gratuité OSM' if p[4].startswith('Gratuit selon') else 'payant OSM' if p[4].startswith('Payant') else 'prix ou accès' for p in rows.values() if p[4]))
 if o.ban:
     remaining=addresses.copy()

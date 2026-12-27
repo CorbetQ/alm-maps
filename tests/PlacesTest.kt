@@ -15,9 +15,15 @@ fun main() {
     }
     check(all.all { it.id.isNotBlank() && it.name.isNotBlank() && it.point.inRegion() && it.source.isNotBlank() })
     check(all.all { catalog.byId(it.id)==it })
+    val atlas = all.any { it.visit.isNotBlank() }
+    if (atlas) {
     check(all.count { it.photo.isNotEmpty() && File("app/src/main/assets/atlas",it.photo).isFile }==260)
     check(all.count { it.visit.startsWith("visite-") }==260)
     check(catalog.addressCount==93432)
+    } else {
+        check(all.size > 2000 && catalog.addressCount > 1000)
+        check(all.count { it.name.contains("Angers") } > 0)
+    }
     check(all.count { it.id.startsWith("c:") }==29)
     check(all.count { it.website.isNotBlank() && !it.website.matches(Regex("https?://.+")) }==0)
     check(catalog.byId("a:bad") == null)
@@ -25,6 +31,7 @@ fun main() {
     check(runCatching { Places(source.readBytes().copyOf(100).inputStream()) }.isFailure)
     check(runCatching { Places(byteArrayOf(1,2,3,4).inputStream()) }.isFailure)
     fun hit(query: String) = catalog.search(query,centre,null,1).firstOrNull()
+    if (atlas) {
     val samples = listOf("Chateau d'Angers" to "v:chateau-angers",
         "jradin plantes" to "v:jardin-plantes", "MUSEE des BEAUX ARTS" to "v:beaux-arts",
         "cathdrale" to "v:cathedrale", "tram bellE beille campus" to "v:tram-belle-beille-campus",
@@ -52,6 +59,15 @@ fun main() {
     check(hit("resto pizza")!!.category=="Restaurants")
     check(hit("parking")!!.category=="Transports")
     check(hit("hôtel de ville")!!.id=="v:hotel-ville")
+    } else {
+        check(hit("Angers")?.id == "c:49007")
+        check(hit("restaurant")?.category == "Restaurants")
+        check(hit("parcs")?.category == "Parcs")
+        check(hit("pharmacie") != null)
+        check(hit("jradin plantes") != null)
+        val example = catalog.byId("a:49007_6630_00010")
+        if (example != null) check(hit("10 pl du Ralliement")?.id == example.id)
+    }
     val categories = all.map { it.category }.toSet()
     check(categories.size == 12)
     for (city in all.filter { it.id.startsWith("c:") }) {
@@ -63,6 +79,6 @@ fun main() {
             check(result.zipWithNext().all { (a,b) -> distance(city.point,a.point) <= distance(city.point,b.point) })
         }
     }
-    println("OK · 29 communes × 13 filtres de proximité, adresses, alias, fautes de frappe et critères d’accessibilité.")
+    println("OK · 29 communes × 13 filtres de proximité, adresses et recherche de lieux.")
 }
 

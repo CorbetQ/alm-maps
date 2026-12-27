@@ -8,6 +8,10 @@ permissions:
   contents: read
 jobs:
   preparer:
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [routes, lieux, irigo, carte]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -22,26 +26,30 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install -q 'osmium>=4,<5' 'shapely>=2.1,<3' requests
       - uses: actions/cache/restore@v5
+        if: matrix.lot != 'irigo'
         id: cache
         with:
           path: .data/pays-de-la-loire-latest.osm.pbf
           key: geofabrik-pdl-100
       - run: bash outils/generer_routes.sh --sources-only
+        if: matrix.lot != 'irigo'
       - uses: actions/cache/save@v5
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: matrix.lot != 'irigo' && steps.cache.outputs.cache-hit != 'true'
         with:
           path: .data/pays-de-la-loire-latest.osm.pbf
           key: geofabrik-pdl-100
-      - run: bash outils/generer_routes.sh
-      - name: Annuaire
-        if: hashFiles('outils/generer_lieux.sh') != ''
-        run: bash outils/generer_lieux.sh
-      - name: Réseau Irigo
-        if: hashFiles('outils/generer_irigo.sh') != ''
-        run: bash outils/generer_irigo.sh
+      - name: Installer les outils cartographiques
+        if: matrix.lot == 'carte'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool gdal-bin
+      - run: bash outils/generer_${{ matrix.lot }}.sh
+      - name: Conserver des lots distincts
+        run: |
+          if [[ "${{ matrix.lot }}" != routes ]]; then rm -f app/src/main/assets/atlas/data/territoire.json; fi
+          rm -f app/src/main/assets/carte/{index.html,style.js,carte.js}
+          du -ah app/src/main/assets | tail -25
       - uses: actions/upload-artifact@v6
         with:
-          name: donnees
+          name: donnees-${{ matrix.lot }}
           path: app/src/main/assets/
           if-no-files-found: error
           retention-days: 10

@@ -113,7 +113,7 @@ class Places(input: InputStream) {
             Geo(houses[position + 2] / 1e7, houses[position + 3] / 1e7), "Adresses",
             address = strings[houses[position + 4]],
             info = "Repère sur la voie. L’entrée du bâtiment peut être décalée.",
-            source = "Base Adresse Nationale · Licence Ouverte 2.0 · 25/12/2026")
+            source = street.source)
     }
 
     private data class Hit(val place: Place, val penalty: Int, val meters: Double)
