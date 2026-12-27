@@ -24,8 +24,12 @@ jobs:
             echo "Une sauvegarde existe déjà. Aucun remplacement."
             exit 0
           fi
+          if [[ -z "$ALC_SIGNING_PASSWORD" ]]; then
+            echo "::error::Secret ALC_SIGNING_PASSWORD absent des secrets Actions du dépôt."
+            exit 1
+          fi
           if (( ${#ALC_SIGNING_PASSWORD} < 32 )); then
-            echo "::error::Le secret ALC_SIGNING_PASSWORD est absent ou trop court (minimum 32 caractères)."
+            echo "::error::Le secret ALC_SIGNING_PASSWORD est trop court (minimum 32 caractères)."
             exit 1
           fi
           dir="$(mktemp -d "$RUNNER_TEMP/alc.XXXXXXXX")"
