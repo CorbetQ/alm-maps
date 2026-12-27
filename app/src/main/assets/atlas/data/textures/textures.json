@@ -1,0 +1,1904 @@
+{
+  "centre1": {
+    "w": 248,
+    "h": 160,
+    "wm": 5.6,
+    "hm": 3.55,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Balcon filant, place du Ralliement",
+    "author": "Fab5669",
+    "title": "Angers - 14 place du Ralliement.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_14_place_du_Ralliement.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.3635417,
+        0.425
+      ],
+      [
+        0.5364583,
+        0.409375
+      ],
+      [
+        0.5385417,
+        0.58125
+      ],
+      [
+        0.3604167,
+        0.5921875
+      ]
+    ],
+    "x": 676,
+    "y": 1646
+  },
+  "commerce2": {
+    "w": 212,
+    "h": 132,
+    "wm": 5.4,
+    "hm": 3.1,
+    "type": "facade",
+    "repeat": "x",
+    "label": "Vitrine sans enseigne, place du Ralliement",
+    "author": "Fab5669",
+    "title": "Angers - 14 place du Ralliement.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_14_place_du_Ralliement.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.5458333,
+        0.8015625
+      ],
+      [
+        0.753125,
+        0.7953125
+      ],
+      [
+        0.7572917,
+        0.95625
+      ],
+      [
+        0.54375,
+        0.9515625
+      ]
+    ],
+    "x": 1484,
+    "y": 1806
+  },
+  "centre2": {
+    "w": 160,
+    "h": 184,
+    "wm": 3.2,
+    "hm": 3.85,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Garde-corps, rue Saint-Aubin",
+    "author": "Fab5669",
+    "title": "Angers - 37 rue Saint-Aubin.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_37_rue_Saint-Aubin.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.0922401,
+        0.4794922
+      ],
+      [
+        0.3103953,
+        0.4863281
+      ],
+      [
+        0.3016105,
+        0.6630859
+      ],
+      [
+        0.0717423,
+        0.6582031
+      ]
+    ],
+    "x": 168,
+    "y": 1508
+  },
+  "centre3": {
+    "w": 184,
+    "h": 216,
+    "wm": 3,
+    "hm": 3.65,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Fronton sculpté, rue Hoche",
+    "author": "Fab5669",
+    "title": "Angers - 11-13 rue Hoche.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_11-13_rue_Hoche.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.3552083,
+        0.403125
+      ],
+      [
+        0.5333333,
+        0.4484375
+      ],
+      [
+        0.5572917,
+        0.7140625
+      ],
+      [
+        0.36875,
+        0.703125
+      ]
+    ],
+    "x": 1076,
+    "y": 1414
+  },
+  "maison1": {
+    "w": 152,
+    "h": 200,
+    "wm": 2.6,
+    "hm": 3.35,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Volets, rue Saint-Évroult",
+    "author": "Fab5669",
+    "title": "Angers - 19 rue Saint-Évroult.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_19_rue_Saint-%C3%89vroult.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.443631,
+        0.2792969
+      ],
+      [
+        0.6603221,
+        0.1972656
+      ],
+      [
+        0.6734993,
+        0.4482422
+      ],
+      [
+        0.4392387,
+        0.4941406
+      ]
+    ],
+    "x": 1652,
+    "y": 1414
+  },
+  "porte2": {
+    "w": 136,
+    "h": 236,
+    "wm": 2.25,
+    "hm": 4,
+    "type": "facade",
+    "repeat": "x",
+    "label": "Porte de maison, rue Saint-Évroult",
+    "author": "Fab5669",
+    "title": "Angers - 19 rue Saint-Évroult.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_19_rue_Saint-%C3%89vroult.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.2752562,
+        0.53125
+      ],
+      [
+        0.4275256,
+        0.5039063
+      ],
+      [
+        0.4260615,
+        0.8486328
+      ],
+      [
+        0.2562225,
+        0.8261719
+      ]
+    ],
+    "x": 372,
+    "y": 1256
+  },
+  "bordure": {
+    "w": 240,
+    "h": 24,
+    "wm": 1.65,
+    "hm": 0.14,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Bordure en pierre, rue Saint-Évroult",
+    "author": "Fab5669",
+    "title": "Angers - 19 rue Saint-Évroult.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_19_rue_Saint-%C3%89vroult.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.4304539,
+        0.8974609
+      ],
+      [
+        0.6617862,
+        0.9384766
+      ],
+      [
+        0.6603221,
+        0.9501953
+      ],
+      [
+        0.4289898,
+        0.9101563
+      ]
+    ],
+    "x": 1300,
+    "y": 1946
+  },
+  "pave-angers": {
+    "w": 240,
+    "h": 140,
+    "wm": 3.6,
+    "hm": 2.3,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Pavés, rue Saint-Évroult",
+    "mirror": "xy",
+    "author": "Fab5669",
+    "title": "Angers - 19 rue Saint-Évroult.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_19_rue_Saint-%C3%89vroult.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.2986823,
+        0.9150391
+      ],
+      [
+        0.5051245,
+        0.9501953
+      ],
+      [
+        0.3469985,
+        0.9912109
+      ],
+      [
+        0.1171303,
+        0.9423828
+      ]
+    ],
+    "x": 168,
+    "y": 1700
+  },
+  "maison2": {
+    "w": 148,
+    "h": 180,
+    "wm": 2.85,
+    "hm": 3.5,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Enduit et baie cintrée, rue du Parvis-Saint-Maurice",
+    "author": "Fab5669",
+    "title": "Angers - 7 rue du Parvis-Saint-Maurice.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_7_rue_du_Parvis-Saint-Maurice.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.259375,
+        0.3640625
+      ],
+      [
+        0.4010417,
+        0.365625
+      ],
+      [
+        0.4010417,
+        0.6359375
+      ],
+      [
+        0.2541667,
+        0.634375
+      ]
+    ],
+    "x": 336,
+    "y": 1508
+  },
+  "ardoise": {
+    "w": 148,
+    "h": 100,
+    "wm": 1.5,
+    "hm": 1.15,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Ardoise, rue du Parvis-Saint-Maurice",
+    "author": "Fab5669",
+    "title": "Angers - 7 rue du Parvis-Saint-Maurice.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_7_rue_du_Parvis-Saint-Maurice.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.2395833,
+        0.153125
+      ],
+      [
+        0.2822917,
+        0.153125
+      ],
+      [
+        0.2791667,
+        0.2625
+      ],
+      [
+        0.2364583,
+        0.2625
+      ]
+    ],
+    "x": 1144,
+    "y": 1922
+  },
+  "maison3": {
+    "w": 156,
+    "h": 188,
+    "wm": 2.7,
+    "hm": 3.25,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Balcon en fer forgé, rue Saint-Aignan",
+    "author": "Fab5669",
+    "title": "Angers - 12 rue Saint-Aignan.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_12_rue_Saint-Aignan.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.2928258,
+        0.3779297
+      ],
+      [
+        0.5636896,
+        0.2890625
+      ],
+      [
+        0.556369,
+        0.5351563
+      ],
+      [
+        0.2576867,
+        0.5888672
+      ]
+    ],
+    "x": 4,
+    "y": 1508
+  },
+  "moderne": {
+    "w": 240,
+    "h": 104,
+    "wm": 10.8,
+    "hm": 3.2,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Logements, centre de secours",
+    "author": "Fab5669",
+    "title": "Angers - centre de secours.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_centre_de_secours.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.190625,
+        0.596875
+      ],
+      [
+        0.46875,
+        0.6078125
+      ],
+      [
+        0.4708333,
+        0.7171875
+      ],
+      [
+        0.1885417,
+        0.7125
+      ]
+    ],
+    "x": 1144,
+    "y": 1810
+  },
+  "public": {
+    "w": 212,
+    "h": 132,
+    "wm": 5.4,
+    "hm": 3.3,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Bureaux vitrés, Angers Loire Métropole",
+    "author": "Fab5669",
+    "title": "Angers - Angers Loire métropole.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_Angers_Loire_m%C3%A9tropole.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.3770833,
+        0.1515625
+      ],
+      [
+        0.5166667,
+        0.296875
+      ],
+      [
+        0.5239583,
+        0.4421875
+      ],
+      [
+        0.3697917,
+        0.3234375
+      ]
+    ],
+    "x": 1704,
+    "y": 1806
+  },
+  "public2": {
+    "w": 204,
+    "h": 108,
+    "wm": 6.6,
+    "hm": 3.25,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Façade administrative, finances publiques",
+    "author": "Fab5669",
+    "title": "Angers - DDFiP.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_DDFiP.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.4697917,
+        0.3453125
+      ],
+      [
+        0.58125,
+        0.3359375
+      ],
+      [
+        0.584375,
+        0.4203125
+      ],
+      [
+        0.4666667,
+        0.428125
+      ]
+    ],
+    "x": 932,
+    "y": 1810
+  },
+  "colombage": {
+    "w": 208,
+    "h": 172,
+    "wm": 3.8,
+    "hm": 3.05,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Pans de bois, rue Saint-Aignan",
+    "author": "Fab5669",
+    "title": "Angers - 10 rue Saint-Aignan.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_10_rue_Saint-Aignan.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.3229167,
+        0.459375
+      ],
+      [
+        0.4822917,
+        0.3421875
+      ],
+      [
+        0.4864583,
+        0.6734375
+      ],
+      [
+        0.303125,
+        0.7453125
+      ]
+    ],
+    "x": 1268,
+    "y": 1630
+  },
+  "chateau": {
+    "w": 160,
+    "h": 300,
+    "wm": 2.8,
+    "hm": 5.4,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Baie à fronton, Pignerolle",
+    "author": "Eusebius",
+    "title": "Château de Pignerolle (Eusebius).jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Pignerolle_(Eusebius).jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2011-08-01",
+    "uv": [
+      [
+        0.28125,
+        0.4666667
+      ],
+      [
+        0.3479167,
+        0.4666667
+      ],
+      [
+        0.3479167,
+        0.7648148
+      ],
+      [
+        0.28125,
+        0.7648148
+      ]
+    ],
+    "x": 1884,
+    "y": 428
+  },
+  "site-pignerolle": {
+    "w": 576,
+    "h": 272,
+    "wm": 25.58,
+    "hm": 14.3,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Château de Pignerolle, façade ouest",
+    "place": "pignerolle",
+    "building": 44651248,
+    "cleabs": "BATIMENT0000000313659140",
+    "ends": [
+      [
+        -0.47384783,
+        47.46992699
+      ],
+      [
+        -0.47371711,
+        47.46971464
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.47384783,
+          47.46992699
+        ],
+        [
+          -0.47380649,
+          47.46986335
+        ]
+      ],
+      [
+        [
+          -0.47388346,
+          47.46984123
+        ],
+        [
+          -0.4738342,
+          47.469758
+        ]
+      ],
+      [
+        [
+          -0.47375591,
+          47.46978016
+        ],
+        [
+          -0.47371711,
+          47.46971464
+        ]
+      ]
+    ],
+    "azimuth": 247.4,
+    "alpha": true,
+    "author": "Eusebius",
+    "title": "Château de Pignerolle (Eusebius).jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Pignerolle_(Eusebius).jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2011-08-01",
+    "uv": [
+      [
+        0.1302083,
+        0.2314815
+      ],
+      [
+        0.8708333,
+        0.2314815
+      ],
+      [
+        0.8729167,
+        0.8296296
+      ],
+      [
+        0.128125,
+        0.8296296
+      ]
+    ],
+    "x": 1120,
+    "y": 862
+  },
+  "commerce": {
+    "w": 192,
+    "h": 180,
+    "wm": 3.4,
+    "hm": 3.1,
+    "type": "facade",
+    "repeat": "x",
+    "label": "Vitrine bleue, rue Voltaire",
+    "author": "Fab5669",
+    "title": "Angers - 25 rue Voltaire.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_25_rue_Voltaire.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.4363104,
+        0.6621094
+      ],
+      [
+        0.6808199,
+        0.6582031
+      ],
+      [
+        0.6852123,
+        0.8027344
+      ],
+      [
+        0.4348463,
+        0.8046875
+      ]
+    ],
+    "x": 1812,
+    "y": 1618
+  },
+  "rue-voltaire": {
+    "w": 224,
+    "h": 224,
+    "wm": 2.4,
+    "hm": 2.4,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Motif de la rue Voltaire",
+    "mirror": "xy",
+    "author": "Fab5669",
+    "title": "Angers - 25 rue Voltaire.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_25_rue_Voltaire.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.6207906,
+        0.8984375
+      ],
+      [
+        0.8111274,
+        0.8710938
+      ],
+      [
+        0.9224012,
+        0.9091797
+      ],
+      [
+        0.7379209,
+        0.9580078
+      ]
+    ],
+    "x": 516,
+    "y": 1414
+  },
+  "porte": {
+    "w": 268,
+    "h": 248,
+    "wm": 3.7,
+    "hm": 3.4,
+    "type": "facade",
+    "repeat": "x",
+    "label": "Porte cochère, rue du Musée",
+    "author": "Fab5669",
+    "title": "Angers - 3 rue du Musée 01.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_3_rue_du_Mus%C3%A9e_01.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.1493411,
+        0.34375
+      ],
+      [
+        0.9136164,
+        0.34375
+      ],
+      [
+        0.9619327,
+        0.8242188
+      ],
+      [
+        0.1039531,
+        0.8242188
+      ]
+    ],
+    "x": 780,
+    "y": 1150
+  },
+  "schiste": {
+    "w": 180,
+    "h": 208,
+    "wm": 6.4,
+    "hm": 7.6,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Courtine de schiste, château d’Angers",
+    "author": "DXR",
+    "title": "Château d'Angers, South view 20170611 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_d%27Angers,_South_view_20170611_1.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2017-06-11",
+    "uv": [
+      [
+        0.3302083,
+        0.5059172
+      ],
+      [
+        0.4010417,
+        0.4778107
+      ],
+      [
+        0.4,
+        0.658284
+      ],
+      [
+        0.3302083,
+        0.6612426
+      ]
+    ],
+    "x": 1464,
+    "y": 1414
+  },
+  "calcaire": {
+    "w": 180,
+    "h": 196,
+    "wm": 4.6,
+    "hm": 5.1,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Appareil clair des tours, château d’Angers",
+    "author": "DXR",
+    "title": "Château d'Angers, South view 20170611 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_d%27Angers,_South_view_20170611_1.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2017-06-11",
+    "uv": [
+      [
+        0.5635417,
+        0.4319527
+      ],
+      [
+        0.6291667,
+        0.4201183
+      ],
+      [
+        0.628125,
+        0.5340237
+      ],
+      [
+        0.5625,
+        0.545858
+      ]
+    ],
+    "x": 1812,
+    "y": 1414
+  },
+  "forteresse": {
+    "w": 188,
+    "h": 208,
+    "wm": 6.2,
+    "hm": 8.4,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Schiste et tuffeau alternés, château d’Angers",
+    "mirror": "xy",
+    "author": "DXR",
+    "title": "Château d'Angers, South view 20170611 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_d%27Angers,_South_view_20170611_1.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2017-06-11",
+    "uv": [
+      [
+        0.6020833,
+        0.2647929
+      ],
+      [
+        0.64375,
+        0.260355
+      ],
+      [
+        0.64375,
+        0.3402367
+      ],
+      [
+        0.6010417,
+        0.3461538
+      ]
+    ],
+    "x": 1268,
+    "y": 1414
+  },
+  "moellons": {
+    "w": 176,
+    "h": 164,
+    "wm": 1.9,
+    "hm": 1.7,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Moellons, rue Saint-Aignan",
+    "author": "Fab5669",
+    "title": "Angers - angle rues Saint-Aignan & Saint-Paul.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_angle_rues_Saint-Aignan_%26_Saint-Paul.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.6833333,
+        0.3421875
+      ],
+      [
+        0.7947917,
+        0.3703125
+      ],
+      [
+        0.8125,
+        0.578125
+      ],
+      [
+        0.6885417,
+        0.5734375
+      ]
+    ],
+    "x": 492,
+    "y": 1646
+  },
+  "tuffeau": {
+    "w": 144,
+    "h": 176,
+    "wm": 2.4,
+    "hm": 2.9,
+    "type": "wall",
+    "repeat": "xy",
+    "label": "Tuffeau, rue Saint-Laud",
+    "author": "Fab5669",
+    "title": "Angers - 6-8 rue Saint-Laud.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_6-8_rue_Saint-Laud.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.5885417,
+        0.159375
+      ],
+      [
+        0.6802083,
+        0.1484375
+      ],
+      [
+        0.6989583,
+        0.321875
+      ],
+      [
+        0.5958333,
+        0.3265625
+      ]
+    ],
+    "x": 1652,
+    "y": 1622
+  },
+  "site-maison-adam": {
+    "w": 348,
+    "h": 680,
+    "wm": 8.38,
+    "hm": 21.6,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Maison d’Adam, place Sainte-Croix",
+    "place": "maison-adam",
+    "building": 44276554,
+    "cleabs": "BATIMENT0000000313196332",
+    "ends": [
+      [
+        -0.55415985,
+        47.47033673
+      ],
+      [
+        -0.55406674,
+        47.47029542
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55415985,
+          47.47033673
+        ],
+        [
+          -0.55406674,
+          47.47029542
+        ]
+      ]
+    ],
+    "azimuth": 213.2,
+    "alpha": true,
+    "eavesHm": 14.6,
+    "author": "Coyau",
+    "title": "Maison Adam Angers.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Maison_Adam_Angers.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2008-10-04",
+    "uv": [
+      [
+        0.398243,
+        0.0585938
+      ],
+      [
+        0.9150805,
+        0.1015625
+      ],
+      [
+        0.8506589,
+        0.8710938
+      ],
+      [
+        0.4421669,
+        0.875
+      ]
+    ],
+    "x": 4,
+    "y": 4
+  },
+  "site-hotel-ville": {
+    "w": 852,
+    "h": 264,
+    "wm": 40.29,
+    "hm": 13.9,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Hôtel de ville, cour d’honneur",
+    "place": "hotel-ville",
+    "building": 44278312,
+    "cleabs": "BATIMENT0000000313198140",
+    "ends": [
+      [
+        -0.54833951,
+        47.47094325
+      ],
+      [
+        -0.54801853,
+        47.47123327
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.54833951,
+          47.47094325
+        ],
+        [
+          -0.54821283,
+          47.47105704
+        ]
+      ],
+      [
+        [
+          -0.54820331,
+          47.47105373
+        ],
+        [
+          -0.54813448,
+          47.471118
+        ]
+      ],
+      [
+        [
+          -0.54814268,
+          47.47112136
+        ],
+        [
+          -0.54801853,
+          47.47123327
+        ]
+      ]
+    ],
+    "azimuth": 126.8,
+    "alpha": true,
+    "author": "Fab5669",
+    "title": "Angers - hôtel de ville 02.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_h%C3%B4tel_de_ville_02.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.109375,
+        0.340625
+      ],
+      [
+        0.9510417,
+        0.325
+      ],
+      [
+        0.98125,
+        0.759375
+      ],
+      [
+        0.08125,
+        0.759375
+      ]
+    ],
+    "x": 1120,
+    "y": 1142,
+    "eavesHm": 17.1
+  },
+  "dalle-angers": {
+    "w": 288,
+    "h": 232,
+    "wm": 2.4,
+    "hm": 1.9,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Dallage clair, cour de l’hôtel de ville",
+    "author": "Fab5669",
+    "title": "Angers - hôtel de ville 02.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_h%C3%B4tel_de_ville_02.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2024-07-10",
+    "uv": [
+      [
+        0.4864583,
+        0.85
+      ],
+      [
+        0.6552083,
+        0.85
+      ],
+      [
+        0.7260417,
+        0.9546875
+      ],
+      [
+        0.478125,
+        0.9546875
+      ]
+    ],
+    "x": 780,
+    "y": 1406
+  },
+  "site-cathedrale": {
+    "w": 464,
+    "h": 600,
+    "wm": 25.46,
+    "hm": 50,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Cathédrale Saint-Maurice, façade occidentale",
+    "place": "cathedrale",
+    "building": 44278282,
+    "cleabs": "BATIMENT0000000313198110",
+    "ends": [
+      [
+        -0.55522493,
+        47.47094577
+      ],
+      [
+        -0.55545982,
+        47.4707809
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55522493,
+          47.47094577
+        ],
+        [
+          -0.55545982,
+          47.4707809
+        ]
+      ]
+    ],
+    "azimuth": 314,
+    "alpha": true,
+    "author": "Ввласенко",
+    "title": "Saint-Maurice cathedral, west facade. Angers, France.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Saint-Maurice_cathedral,_west_facade._Angers,_France.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2011-09-15",
+    "uv": [
+      [
+        0.3292534,
+        0.4111328
+      ],
+      [
+        0.7784578,
+        0.4111328
+      ],
+      [
+        0.7760098,
+        0.8671875
+      ],
+      [
+        0.3317013,
+        0.8671875
+      ]
+    ],
+    "x": 360,
+    "y": 4
+  },
+  "enrobe": {
+    "w": 364,
+    "h": 364,
+    "wm": 4.04,
+    "hm": 4.04,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Enrobé gris",
+    "author": "Jenelle van Heerden · Sergej Majboroda",
+    "title": "Asphalt 04",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://polyhaven.com/a/asphalt_04",
+    "origin": "Poly Haven",
+    "date": "2023-11-16",
+    "x": 832,
+    "y": 482
+  },
+  "enrobe2": {
+    "w": 272,
+    "h": 272,
+    "wm": 2.08,
+    "hm": 2.08,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Enrobé foncé",
+    "author": "Dario Barresi · Charlotte Baglioni",
+    "title": "Asphalt 01",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://polyhaven.com/a/asphalt_01",
+    "origin": "Poly Haven",
+    "date": "2022-10-04",
+    "x": 1704,
+    "y": 862
+  },
+  "pave": {
+    "w": 356,
+    "h": 356,
+    "wm": 2,
+    "hm": 2,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Pavés de pierre",
+    "author": "Charlotte Baglioni",
+    "title": "Cobblestone 03",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://polyhaven.com/a/cobblestone_03",
+    "origin": "Poly Haven",
+    "date": "2023-10-19",
+    "x": 360,
+    "y": 612
+  },
+  "dalle": {
+    "w": 272,
+    "h": 272,
+    "wm": 1.8,
+    "hm": 1.8,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Dallage rectangulaire",
+    "author": "Charlotte Baglioni",
+    "title": "Concrete Pavement",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://polyhaven.com/a/concrete_pavement",
+    "origin": "Poly Haven",
+    "date": "2024-02-20",
+    "x": 236,
+    "y": 976
+  },
+  "trottoir": {
+    "w": 256,
+    "h": 256,
+    "wm": 2,
+    "hm": 2,
+    "type": "ground",
+    "repeat": "xy",
+    "label": "Petit pavé de trottoir",
+    "author": "Dario Barresi · Charlotte Baglioni",
+    "title": "Floor Pavement",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://polyhaven.com/a/floor_pavement",
+    "origin": "Poly Haven",
+    "date": "2022-06-10",
+    "x": 516,
+    "y": 1150
+  },
+  "site-grand-theatre": {
+    "w": 516,
+    "h": 402,
+    "wm": 32.24,
+    "hm": 25.7,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Grand Théâtre, place du Ralliement",
+    "place": "grand-theatre",
+    "building": 44276833,
+    "cleabs": "BATIMENT0000000313196612",
+    "ends": [
+      [
+        -0.55203539,
+        47.47088457
+      ],
+      [
+        -0.55235012,
+        47.47108131
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55203539,
+          47.47088457
+        ],
+        [
+          -0.55211993,
+          47.47093696
+        ]
+      ],
+      [
+        [
+          -0.5521192,
+          47.47094599
+        ],
+        [
+          -0.55225225,
+          47.47102843
+        ]
+      ],
+      [
+        [
+          -0.55225858,
+          47.47102373
+        ],
+        [
+          -0.55235012,
+          47.47108131
+        ]
+      ]
+    ],
+    "azimuth": 42.7,
+    "alpha": true,
+    "eavesHm": 18.9,
+    "author": "Denis Pithon",
+    "title": "Angers grand theatre.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_grand_theatre.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2005-11-06",
+    "uv": [
+      [
+        0.24375,
+        0.02
+      ],
+      [
+        0.84625,
+        0.02
+      ],
+      [
+        0.86875,
+        0.7966667
+      ],
+      [
+        0.21625,
+        0.8
+      ]
+    ],
+    "x": 1360,
+    "y": 452
+  },
+  "site-galerie-david": {
+    "w": 268,
+    "h": 440,
+    "wm": 11.07,
+    "hm": 22.3,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Galerie David d’Angers, rose de l’abbaye Toussaint",
+    "place": "galerie-david",
+    "building": 44277764,
+    "cleabs": "BATIMENT0000000313197568",
+    "ends": [
+      [
+        -0.55554425,
+        47.46897164
+      ],
+      [
+        -0.55546614,
+        47.46905603
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55554425,
+          47.46897164
+        ],
+        [
+          -0.55546614,
+          47.46905603
+        ]
+      ]
+    ],
+    "azimuth": 122.1,
+    "alpha": true,
+    "eavesHm": 12,
+    "author": "Selbymay",
+    "title": "Angers - Abbaye Toussaint (1).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_Abbaye_Toussaint_(1).jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2011-11-18",
+    "uv": [
+      [
+        0.6145833,
+        0.0189702
+      ],
+      [
+        0.8739583,
+        0.0758808
+      ],
+      [
+        0.8708333,
+        0.7520325
+      ],
+      [
+        0.6114583,
+        0.7615176
+      ]
+    ],
+    "x": 1360,
+    "y": 4
+  },
+  "site-beaux-arts": {
+    "w": 224,
+    "h": 284,
+    "wm": 19.1,
+    "hm": 18.4,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Musée des Beaux-Arts, entrée de la cour",
+    "place": "beaux-arts",
+    "building": 44277779,
+    "cleabs": "BATIMENT0000000313197583",
+    "ends": [
+      [
+        -0.55495919,
+        47.4692265
+      ],
+      [
+        -0.55478861,
+        47.46909925
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55495919,
+          47.4692265
+        ],
+        [
+          -0.55478861,
+          47.46909925
+        ]
+      ]
+    ],
+    "azimuth": 227.8,
+    "author": "Selbymay, retouche de MenkinAlRire",
+    "title": "Angers - Logis Barrault (3)-edit.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers_-_Logis_Barrault_(3)-edit.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2011-11-18",
+    "uv": [
+      [
+        0.3770833,
+        0.4053296
+      ],
+      [
+        0.609375,
+        0.4291725
+      ],
+      [
+        0.6135417,
+        0.8443198
+      ],
+      [
+        0.38125,
+        0.8485273
+      ]
+    ],
+    "x": 4,
+    "y": 692,
+    "eavesHm": 16.6
+  },
+  "site-saint-jean": {
+    "w": 520,
+    "h": 470,
+    "wm": 26.8,
+    "hm": 26.7,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Ancien hôpital Saint-Jean, façade est",
+    "place": "saint-jean",
+    "building": 44279843,
+    "cleabs": "BATIMENT0000000313199794",
+    "ends": [
+      [
+        -0.55739299,
+        47.47790978
+      ],
+      [
+        -0.55729947,
+        47.47814241
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55739299,
+          47.47790978
+        ],
+        [
+          -0.55729947,
+          47.47814241
+        ]
+      ]
+    ],
+    "azimuth": 105.2,
+    "alpha": true,
+    "eavesHm": 15.3,
+    "symmetric": "right upper, left lower",
+    "author": "Sémhur",
+    "title": "Façade de l'ancien hôpital Saint-Jean - Angers - 20090624.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_de_l%27ancien_h%C3%B4pital_Saint-Jean_-_Angers_-_20090624.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2009-06-24",
+    "uv": [
+      [
+        0.153125,
+        0.0199468
+      ],
+      [
+        0.778125,
+        0.0864362
+      ],
+      [
+        0.8145833,
+        0.918883
+      ],
+      [
+        0.128125,
+        0.9281915
+      ]
+    ],
+    "x": 832,
+    "y": 4
+  },
+  "site-gare": {
+    "w": 916,
+    "h": 104,
+    "wm": 116.08,
+    "hm": 14.2,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Gare Saint-Laud, verrière et horloge",
+    "place": "gare",
+    "building": 44275655,
+    "cleabs": "BATIMENT0000000313195401",
+    "ends": [
+      [
+        -0.55709877,
+        47.46462955
+      ],
+      [
+        -0.55862858,
+        47.46449537
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.55709877,
+          47.46462955
+        ],
+        [
+          -0.55712782,
+          47.46462686
+        ]
+      ],
+      [
+        [
+          -0.55712782,
+          47.46462686
+        ],
+        [
+          -0.55721366,
+          47.46461883
+        ]
+      ],
+      [
+        [
+          -0.55721366,
+          47.46461883
+        ],
+        [
+          -0.55772097,
+          47.46457449
+        ]
+      ],
+      [
+        [
+          -0.55772097,
+          47.46457449
+        ],
+        [
+          -0.55797594,
+          47.46455227
+        ]
+      ],
+      [
+        [
+          -0.55797594,
+          47.46455227
+        ],
+        [
+          -0.55862858,
+          47.46449537
+        ]
+      ]
+    ],
+    "azimuth": 352.6,
+    "alpha": true,
+    "author": "Suzelfe",
+    "title": "Angers-Place de la Gare.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Angers-Place_de_la_Gare.JPG",
+    "origin": "Wikimedia Commons",
+    "date": "2009-05-13",
+    "uv": [
+      [
+        0.034375,
+        0.1625
+      ],
+      [
+        0.9739583,
+        0.2166667
+      ],
+      [
+        0.9708333,
+        0.3486111
+      ],
+      [
+        0.03125,
+        0.2833333
+      ]
+    ],
+    "x": 4,
+    "y": 1848,
+    "eavesHm": 13.6
+  },
+  "site-saint-mathurin": {
+    "w": 360,
+    "h": 416,
+    "wm": 13.08,
+    "hm": 14.6,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Église de Saint-Mathurin-sur-Loire, façade sud",
+    "place": "saint-mathurin",
+    "building": 44611992,
+    "cleabs": "BATIMENT0000000313610882",
+    "ends": [
+      [
+        -0.32026017,
+        47.4094843
+      ],
+      [
+        -0.32010187,
+        47.40943566
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.32026017,
+          47.4094843
+        ],
+        [
+          -0.32010187,
+          47.40943566
+        ]
+      ]
+    ],
+    "azimuth": 204.4,
+    "alpha": true,
+    "author": "Sébastien Ridé",
+    "title": "Église de Saint-Mathurin.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%C3%89glise_de_Saint-Mathurin.JPG",
+    "origin": "Wikimedia Commons",
+    "date": "2012-09-16",
+    "uv": [
+      [
+        0.125,
+        0.46875
+      ],
+      [
+        0.8547794,
+        0.4638672
+      ],
+      [
+        0.9650735,
+        0.9921875
+      ],
+      [
+        0.0367647,
+        0.9921875
+      ]
+    ],
+    "x": 1636,
+    "y": 4
+  },
+  "site-mairie-49271": {
+    "w": 388,
+    "h": 288,
+    "wm": 13.28,
+    "hm": 10.7,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Mairie de Saint-Clément-de-la-Place",
+    "place": "mairie-49271",
+    "building": 44140263,
+    "cleabs": "BATIMENT0000000313011530",
+    "ends": [
+      [
+        -0.74472676,
+        47.52538233
+      ],
+      [
+        -0.74489319,
+        47.52542203
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.74472676,
+          47.52538233
+        ],
+        [
+          -0.74489319,
+          47.52542203
+        ]
+      ]
+    ],
+    "azimuth": 19.4,
+    "alpha": true,
+    "author": "Labiloute",
+    "title": "Stclémentdelapl-03.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Stcl%C3%A9mentdelapl-03.JPG",
+    "origin": "Wikimedia Commons",
+    "date": "2015-09-06",
+    "uv": [
+      [
+        0.2791667,
+        0.1333333
+      ],
+      [
+        0.7677083,
+        0.2203704
+      ],
+      [
+        0.7989583,
+        0.7425926
+      ],
+      [
+        0.2739583,
+        0.8203704
+      ]
+    ],
+    "x": 724,
+    "y": 854
+  },
+  "site-petit-anjou": {
+    "w": 360,
+    "h": 244,
+    "wm": 12.89,
+    "hm": 7.2,
+    "type": "facade",
+    "repeat": "none",
+    "label": "Petit Anjou, ancien bâtiment voyageurs",
+    "place": "petit-anjou",
+    "building": 44502404,
+    "cleabs": "BATIMENT0000000313479696",
+    "ends": [
+      [
+        -0.65717384,
+        47.45583736
+      ],
+      [
+        -0.65733931,
+        47.4558673
+      ]
+    ],
+    "edges": [
+      [
+        [
+          -0.65717384,
+          47.45583736
+        ],
+        [
+          -0.6572545,
+          47.45585104
+        ]
+      ],
+      [
+        [
+          -0.6572545,
+          47.45585104
+        ],
+        [
+          -0.65733931,
+          47.4558673
+        ]
+      ]
+    ],
+    "azimuth": 15,
+    "author": "Ltrlg",
+    "title": "AAPA 2023 – Bâtiment voyageurs – 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:AAPA_2023_%E2%80%93_B%C3%A2timent_voyageurs_%E2%80%93_1.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2023-07-02",
+    "uv": [
+      [
+        0.2145833,
+        0.296875
+      ],
+      [
+        0.7447917,
+        0.26875
+      ],
+      [
+        0.775,
+        0.8703125
+      ],
+      [
+        0.19375,
+        0.8734375
+      ]
+    ],
+    "x": 4,
+    "y": 1256,
+    "eavesHm": 5
+  },
+  "maison4": {
+    "w": 180,
+    "h": 164,
+    "wm": 3.6,
+    "hm": 3.1,
+    "type": "facade",
+    "repeat": "xy",
+    "label": "Baie à volets verts, bâtiment voyageurs du Petit Anjou",
+    "author": "Ltrlg",
+    "title": "AAPA 2023 – Bâtiment voyageurs – 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:AAPA_2023_%E2%80%93_B%C3%A2timent_voyageurs_%E2%80%93_1.jpg",
+    "origin": "Wikimedia Commons",
+    "date": "2023-07-02",
+    "uv": [
+      [
+        0.2489583,
+        0.303125
+      ],
+      [
+        0.4677083,
+        0.29375
+      ],
+      [
+        0.4666667,
+        0.503125
+      ],
+      [
+        0.240625,
+        0.50625
+      ]
+    ],
+    "x": 1076,
+    "y": 1638
+  }
+}

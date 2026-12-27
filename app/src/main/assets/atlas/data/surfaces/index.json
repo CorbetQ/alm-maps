@@ -1,0 +1,429 @@
+{
+  "jardin-plantes": {
+    "x": 682,
+    "y": -675,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "terra-botanica": {
+    "x": -1270,
+    "y": -3506,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "pignerolle": {
+    "x": 5993,
+    "y": -108,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "plessis-mace": {
+    "x": -9214,
+    "y": -8449,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "jardin-mail": {
+    "x": 577,
+    "y": -160,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "lac-maine": {
+    "x": -2481,
+    "y": 1169,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "balzac": {
+    "x": -1745,
+    "y": 14,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "arboretum": {
+    "x": 822,
+    "y": 2005,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "jean-bouin": {
+    "x": 1700,
+    "y": 935,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "palais-justice": {
+    "x": 766,
+    "y": -197,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "plessis-bourre": {
+    "x": 676,
+    "y": -14716,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-pleines": {
+    "x": 2080,
+    "y": 4864,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "ardoise": {
+    "x": 4828,
+    "y": 2447,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "arena": {
+    "x": 5738,
+    "y": 2944,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "pirouettes": {
+    "x": 4656,
+    "y": 1636,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "behuard": {
+    "x": -6781,
+    "y": 9913,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "savennieres": {
+    "x": -7783,
+    "y": 9560,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "villeveque": {
+    "x": 9552,
+    "y": -10276,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-molle": {
+    "x": -6332,
+    "y": -8221,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "musee-genie": {
+    "x": -885,
+    "y": 1300,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-monceaux": {
+    "x": -3101,
+    "y": -15975,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "congres": {
+    "x": 571,
+    "y": -629,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "expositions": {
+    "x": 4241,
+    "y": -3235,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-ecouflant": {
+    "x": 3210,
+    "y": -4141,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "moulin-garde": {
+    "x": -2285,
+    "y": -4516,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "briollay": {
+    "x": 3290,
+    "y": -10623,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49271": {
+    "x": -14410,
+    "y": -6291,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49055": {
+    "x": -1161,
+    "y": -7027,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49326": {
+    "x": 12793,
+    "y": -3688,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49306": {
+    "x": -11334,
+    "y": 4147,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49294": {
+    "x": -9413,
+    "y": -1505,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49338": {
+    "x": 2284,
+    "y": 11647,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mairie-49307": {
+    "x": 17664,
+    "y": 6682,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-motte": {
+    "x": 6951,
+    "y": -5582,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-bois": {
+    "x": 229,
+    "y": -12133,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "berthiere": {
+    "x": 9556,
+    "y": -5180,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "petit-anjou": {
+    "x": -7825,
+    "y": 1452,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "petit-serrant": {
+    "x": -4877,
+    "y": 6398,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "jardin-presbytere": {
+    "x": -405,
+    "y": 5376,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "parc-prieure": {
+    "x": -6033,
+    "y": -480,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "roche-murs": {
+    "x": 688,
+    "y": 7275,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "sablieres": {
+    "x": 2886,
+    "y": -7190,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "monplaisir": {
+    "x": -1902,
+    "y": -906,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "moulin-villeveque": {
+    "x": 9818,
+    "y": -10457,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "aquavita": {
+    "x": -1086,
+    "y": -2770,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "saint-nicolas": {
+    "x": -2524,
+    "y": -1439,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "dolmen": {
+    "x": 11977,
+    "y": -11157,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "saint-mathurin": {
+    "x": 17555,
+    "y": 6586,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "ponts-ce": {
+    "x": 1948,
+    "y": 4369,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "ponts-dumnacus": {
+    "x": 2238,
+    "y": 5310,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-bouvet": {
+    "x": 3432,
+    "y": -1645,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "la-baumette": {
+    "x": -2555,
+    "y": 2041,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "hutreau": {
+    "x": -284,
+    "y": 3867,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "mediterraneen": {
+    "x": -2111,
+    "y": 5720,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "loire-odyssee": {
+    "x": 17430,
+    "y": 6567,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "parc-brassens": {
+    "x": -2591,
+    "y": -2449,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "chateau-perriere": {
+    "x": -2004,
+    "y": -4486,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "ecluse-belfroy": {
+    "x": -3125,
+    "y": -7240,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "theatre-dames": {
+    "x": 2036,
+    "y": 5033,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "ecuries": {
+    "x": 5885,
+    "y": 2713,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  },
+  "saint-blaise": {
+    "x": 15216,
+    "y": -259,
+    "step": 1,
+    "width": 251,
+    "height": 251
+  }
+}
