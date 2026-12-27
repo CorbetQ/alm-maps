@@ -1,0 +1,620 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Angers à hauteur de rue · Sources et limites</title><style>@font-face{font-family:Atlas;src:url(../../fonts/sans.woff2)}body{font:1rem/1.6 Atlas,sans-serif;max-width:51rem;margin:4vw auto;padding:0 6vw 10vh;color:#2f494b;overflow-wrap:anywhere}h1,h2,h3{line-height:1.2;color:#12383a;margin-top:1.9em}h2{border-top:1px solid #cbdfdc;padding-top:1.5em}h1{font-size:clamp(2rem,4vw,3rem);margin-top:1em;letter-spacing:-.04em}a{color:#00635a;text-underline-offset:3px}li{margin:8px 0}table{border-collapse:collapse;font-size:.92em}td,th{text-align:left;padding:.6em;border-bottom:1px solid #ccded9}th{background:#e8f4ef}header{font-weight:bold;font-size:.88rem;text-transform:uppercase;letter-spacing:.08em;color:#00665b}code{white-space:pre-wrap}</style><header>Angers Loire Métropole · V8</header><main><h1 id="angers-à-hauteur-de-rue">Angers à hauteur de rue</h1>
+<p>Le bouton <strong>Dans la rue</strong> ouvre une promenade en
+perspective depuis le centre du plan ou l’un des départs proposés. Une
+flèche sur la vignette du plan donne la direction du regard. Après un
+changement de lieu, laissez quelques secondes au modèle pour charger les
+surfaces, le relief et les façades.</p>
+<p><a href="../../">Retour à la carte</a> · <a
+href="../../comparaison.html">Atlas des écarts</a> · <a
+href="../../rapport-v8.pdf">Rapport illustré</a> · <a
+href="communes-couverture.csv">Chiffres par commune</a> · <a
+href="controle.zip">Planches de contrôle et méthodes</a></p>
+<h2 id="trois-niveaux-dobservation">Trois niveaux d’observation</h2>
+<ul>
+<li>Le rapprochement au pas d’un mètre couvre l’ensemble du territoire
+en plan. Sur la base V7, il croise la couleur de la vue aérienne et les
+principales classes du plan. Sur la version 8, il réévalue l’emprise des
+chaussées.</li>
+<li>1 010 fenêtres à 15 à 34 cm apportent des repères plus précis, sur
+9,54 % de la métropole. Le traitement spécifique de la peinture utilise
+998 vues à 15 cm.</li>
+<li>740 vues de rue de <a href="https://panoramax.ign.fr/">Panoramax</a>
+ont été étudiées. Les <a href="index.json">169 panoramas embarqués</a>
+se comparent avec le modèle dans 15 communes, à moins de 72 mètres des
+positions de prise de vue. Le cap, la hauteur et le point de prise de
+vue sont approximatifs. Dans le comparateur, le cliché est à gauche. La
+commande « Modèle 3D » reprend la marche à cet endroit.</li>
+</ul>
+<p>Les photos Panoramax proviennent de mw014, geovelo et al-ign, entre
+avril 2021 et octobre 2026. Elles sont diffusées sous <a
+href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence
+Ouverte 2.0</a>. Le <a href="panoramax.json">catalogue</a> fournit
+l’auteur, la date et l’URL d’origine de chaque vue analysée. Les
+localisations utilisent le repère du plan, en mètres vers l’est et vers
+le sud depuis le point −0,555° et 47,47°.</p>
+<h2 id="comment-lire-les-bâtiments-et-les-rues">Comment lire les
+bâtiments et les rues</h2>
+<p>Le modèle reprend les empreintes et les hauteurs de la BD TOPO, les
+maillages de toiture du jumeau numérique et les <a
+href="../textures/sources.md">crédits des façades et matériaux</a>.
+L’illustration de douze bâtiments repères utilise les clichés documentés
+dans ces crédits. Les droits et attributions restent ceux des images
+d’origine, y compris les conditions de partage à l’identique. Le fronton
+du Grand Théâtre et le perron de Pignerolle sont repris localement. Les
+matériaux et créneaux du château d’Angers sont stylisés.</p>
+<p>Les 105 412 nouveaux enregistrements issus du référentiel
+OpenStreetMap couvrent les haies, les murs, les clôtures, le mobilier,
+les adresses et d’autres éléments de rue. Parmi eux, 38 554 indications
+sont associées aux façades. Sur les panoramas, des rayons ont été
+dirigés vers la première façade rencontrée par le regard. Un
+échantillonnage de 677 810 pixels a permis de nuancer la couleur de 1
+085 bâtiments. Les vitrines, ouvertures et balcons restent des motifs
+illustratifs. Les noms de rues proviennent des voies proches.
+L’emplacement des plaques et des enseignes est estimé.</p>
+<p>La vue à 1,62 m utilise une projection en perspective, une texture
+locale plus précise au premier plan et un tampon de profondeur. Le
+terrain est échantillonné autour de la caméra. Certains passages
+superposés, quais, tunnels, murs et bordures restent simplifiés. Le
+relief de la chaussée ne permet pas une simulation de conduite ou un
+calcul d’accessibilité. Les feux restent fixes. La collision avec le
+bâti ne comprend pas tous les obstacles. Les rames à cinq caisses
+suivent les positions du <a href="../../tram/sources.md">simulateur
+GTFS</a> et les affectations théoriques. Un rendu logiciel prend le
+relais si WebGL est indisponible.</p>
+<p>Les corrections de peinture issues de la dernière revue sont limitées
+au mode Dessin. Deux bandes au passage Victor Hugo des Ponts-de-Cé sont
+confirmées par un cliché de rue. Dix-neuf autres bandes probables,
+partiellement masquées ou peu contrastées, ont été interpolées après
+inspection des vues aériennes. Leurs coordonnées sont disponibles <a
+href="reprises.json">dans la liste des reprises</a>. Elles ne modifient
+pas les mesures des bandes extraites.</p>
+<h2 id="ressources-complémentaires">Ressources complémentaires</h2>
+<p><a href="secteurs.json">Contrôle par secteur</a> · <a
+href="vues.json">Clichés aériens de détail</a> · <a
+href="analyse.json">Associations entre couleur et panorama</a> · <a
+href="recouvrements.json">Chiffres sur les recouvrements</a> · <a
+href="../../rapport-v7.html">Données de sol V7</a></p>
+<h2 id="chaussées-et-giratoires--angers-loire-métropole">Chaussées et
+giratoires · Angers Loire Métropole</h2>
+<h3 id="données">Données</h3>
+<p>Le socle de la voirie provient des <a
+href="https://www.openstreetmap.org/copyright">contributeurs
+d’OpenStreetMap</a>, sous ODbL 1.0, extrait régional Geofabrik des Pays
+de la Loire du 25 décembre 2026 à 21 h 21 UTC. Les largeurs et classes
+de chaussée prolongent les choix des versions 6 et 7, y compris les
+largeurs connues d’Angers Loire Métropole. Les 29 contours communaux
+proviennent de <a
+href="https://geo.api.gouv.fr/epcis/244900015/communes?fields=nom,code,contour,centre">l’API
+Découpage administratif</a>. Les emprises de bâtiment sont issues de la
+BD TOPO de l’IGN.</p>
+<p>Les orthophotographies IGN sont demandées au service WMS de la
+Géoplateforme, couche ORTHOIMAGERY.ORTHOPHOTOS, Licence Ouverte Etalab
+2.0. Les requêtes et pas de grille figurent dans <code>ronds.json</code>
+et dans <code>zones-urls.json</code>. Le pas demandé ne garantit ni la
+résolution native du cliché ni l’exactitude de son géoréférencement. La
+consultation du 27 décembre 2026 ne renseigne pas sur l’année de prise
+de vue.</p>
+<h3 id="reconstruction">Reconstruction</h3>
+<ul>
+<li>32 898 axes de surface ont servi à reconstituer le revêtement
+continu. Les ponts, trémies et tunnels conservent leurs traitements
+propres. Les passages sous des bâtiments sont maintenus.</li>
+<li>27 972 nœuds de trois branches ou plus ont été identifiés par
+coïncidence géométrique. Sur 27 193, au moins une des 58 528 courbes de
+raccordement a pu être calculée. Les courbes tangentes aux bords de
+voies sont adaptées aux largeurs et à l’angle entre branches. Les
+courbes peuvent se recouvrir, être tronquées ou disparaître dans la
+fusion. Les chiffres portent sur les calculs, sans équivalence directe
+avec un comptage des carrefours réels.</li>
+<li>1 090 variations de largeur ont reçu une transition progressive, sur
+4 439 m cumulés. Les zones de Monprofit et de la rue de Buffon
+reprennent des contours lus sur les vues IGN. Quatre raccords
+d’échangeurs suivent des groupes de chevrons ou de hachures.</li>
+<li>2 455 groupes de bandes piétonnes relevés sur les vues aériennes ont
+servi à élargir localement les chaussées. 807 relèvent des nouveaux
+passages V8 et 1 648 des vues antérieures. Le gain de surface de 35
+793,63 m² intervient après exclusion du bâti, des 608 refuges, des
+terre-pleins et d’autres éléments de place.</li>
+<li>Les limites de découpe des cellules de 375 m ne sont pas
+matérialisées comme des bordures. La fusion des surfaces avant texturage
+évite des traits de séparation entre voies d’un même carrefour. Le
+contrôle géométrique compte 9 465 surfaces de chaussée, 5 675 évidements
+et 355 terre-pleins. Les 9 820 polygones sont valides selon GEOS. L’aire
+vectorielle cumulée est de 17 378 221,65 m². L’audit métropolitain
+trouve 17 282 115 m² sur une grille Lambert-93 de 1 m après application
+des limites administratives et priorités d’affichage des ponts et
+bâtiments.</li>
+</ul>
+<h3 id="contrôle-des-giratoires">Contrôle des giratoires</h3>
+<p>460 anneaux fermés ont été isolés. 166 réutilisent des extraits
+antérieurs et 294 ont nécessité de nouveaux extraits IGN de 600 × 600
+pixels. Ces 294 extraits sont aussi utilisés par le traitement des
+marquages. 285 sont au pas de 15 cm, les 9 autres au pas de 16 à 34 cm.
+Le calcul examine le contraste sur 128 rayons pour les formes
+suffisamment régulières. Le centre du cercle est recherché par
+raffinements successifs. Les largeurs, contrastes et décalages de centre
+incertains entraînent le maintien de la géométrie d’origine.</p>
+<p>355 ajustements sont retenus, sur 1 085 tronçons. 105 anneaux
+conservent leur contour de base. La largeur médiane ajustée est de 7,30
+m. Le contrôle indépendant sur 173 directions par centre relève un
+contraste supérieur ou égal à 20 sur 255 sur 70,15 % de l’échantillon,
+contre 24,21 % auparavant. 350 cas gagnent en contraste moyen, cinq en
+perdent légèrement. Les cinq centres ont fait l’objet d’une vérification
+visuelle et de précisions de matière.</p>
+<p>Les découpes des 98 centres dont la matière était indécise ont été
+relues. 30 sont typés minéraux et 56 végétalisés, avec des corrections
+spécifiques, notamment sur quatre anneaux franchissables. Un rendu
+stylisé évoque la sculpture de g31, la plantation de g140, la couronne
+claire de g219 et les disques peints de g437 et g66. Ces motifs et la
+végétation restent interprétés.</p>
+<h3 id="contrôle-des-objets-et-limites">Contrôle des objets et
+limites</h3>
+<p>Sur 31 352 points contrôlés, 2 475 ancrages se retrouvaient dans la
+nouvelle chaussée. 2 393 ont pu être replacés de façon automatique à
+proximité, avec un déplacement médian de 86 cm. Les coordonnées fixes
+sont préservées. Les 82 autres, dont 38 feux piétons et 18 panneaux
+d’arrêt ou de priorité, restent à examiner. Aucune destination calculée
+n’empiète sur le bâti, l’enrobé ou la bande de 1,35 m autour de l’axe
+des lignes de contact dans le contrôle indépendant.</p>
+<p>Sur 9 602 nouvelles bandes, les centres situés à plus de 25 cm de
+l’enrobé passent de 1 320 à 129 après l’élargissement local. Pour les 19
+356 bandes héritées, ce nombre passe de 2 824 à 470. Le test porte sur
+un point par bande. Il reste des raccords anguleux sur de petits
+giratoires, des retraits dans des carrefours complexes et quelques
+zébras incomplets, notamment à m054, x083 et x159. L’ombre et la
+couverture végétale peuvent masquer les limites. Aucun de ces produits
+n’est un relevé de géomètre, une validation à pied ni une garantie de
+conformité pour la circulation.</p>
+<h3 id="repères-techniques">Repères techniques</h3>
+<p>Le moteur Canvas 2D charge les emprises et évidements avec un chemin
+à enroulement non nul. Les anneaux et joints sont en coordonnées locales
+métriques autour de −0,555° et 47,47°, x vers l’est, y vers le sud. Les
+surfaces sont calculées avec Python, Shapely, GEOS, NumPy et SciPy. Les
+355 terre-pleins ont passé un test de peinture, 14 vues comparatives et
+sept contrôles complémentaires ont été calculés sur copies de travail.
+L’atlas de comparaison a été testé avec jsdom sur 29 communes, 11 281
+cibles, sept indicateurs, l’échelle, les commandes clavier et les liens
+de visite.</p>
+<p>Le détail numérique figure dans <code>bilan.json</code>,
+<code>wide-summary.json</code>, <code>offset-summary.json</code> et
+<code>ronds.json</code>. L’atlas interactif
+<code>comparaison.html</code> exploite la grille locale
+<code>data/regards/secteurs.json</code>. Il distingue le point de visite
+d’une case et les totaux des territoires administratifs.</p>
+<h2 id="angers-loire-métropole--v8">Angers Loire Métropole · V8</h2>
+<h3 id="marquages-et-repères-en-vue-piétonne">Marquages et repères en
+vue piétonne</h3>
+<h4 id="quelles-parties-ont-été-analysées">Quelles parties ont été
+analysées</h4>
+<p>La recherche réexamine les 363 cadres BD ORTHO® de la version 7 dans
+les 29 communes et ajoute 350 cadres de 300 m de côté sélectionnés
+autour des traversées et axes à plusieurs files, ainsi que 285 vues de
+giratoires de 90 m de côté. Le pas de requête est de 15 cm sur la grille
+locale. Les 998 cadres représentent ensemble <strong>64,51 km²</strong>
+après retrait des recouvrements, contre 32,67 km² auparavant. La
+détection vise les chaussées situées à l’intérieur de ces cadres. Cette
+superficie ne mesure donc ni la surface de peinture, ni le territoire
+validé mètre par mètre.</p>
+<p>Les 972 masques disposant d’assez de pixels sont proposés en mode
+Traces. L’illustration utilise des formes vectorielles opaques, limite
+leur rendu à la chaussée et enlève la peinture sur les refuges. Les
+masques disponibles en mode Traces montrent aussi les défauts de la
+détection. Les marques calculées à partir des données routières restent
+indicatives dans les secteurs sans mesure. Les rythmes de ligne, flèches
+et cédez-le-passage sont des conventions graphiques. Cette carte ne sert
+pas au guidage routier.</p>
+<h4 id="du-cliché-au-tracé">Du cliché au tracé</h4>
+<p>Sur chaque route, le contraste local isole les composantes lumineuses
+ou jaunes. Les alignements, longueurs, formes et espacements séparent
+les tirets, traits, barres et traversées. La corrélation avec les
+flèches de référence permet de dessiner des gabarits orientés. Un second
+échantillonnage transversal compare la partie centrale de chaque trait
+aux deux côtés de la chaussée à proximité immédiate. Pour les segments
+suffisamment contrastés, le centre et l’épaisseur sont affinés par
+interpolation. Le recentrage a concerné 6 884 segments conservés. Le
+déplacement maximal de 7,5 cm est une borne d’ajustement, sans garantie
+de précision centimétrique.</p>
+<p>Sur 55 913 candidats hors bandes de traversée, 3 968 n’ont pas assez
+de contraste, 1 550 traits se recouvrent et 38 rencontrent des bandes
+piétonnes. Les <strong>50 357 tracés</strong> retenus comprennent 27 500
+tirets, 21 405 traits, 1 084 flèches, 215 barres, 72 carreaux, 38
+hachures, 21 chevrons, 19 triangles et trois rappels de vitesse. Parmi
+eux, 183 éléments dessinés à la main proviennent de la V7. Les 5 201
+traversées fournissent séparément <strong>28 958 bandes</strong>, dont 9
+602 nouvelles. Une traversée physique peut avoir plusieurs tronçons. Les
+décomptes portent sur les formes conservées avant découpe et suppression
+des doublons à l’affichage.</p>
+<p>Le contrôle indépendant sur les mêmes clichés a mesuré un contraste
+médian suffisant sur 50 097 des 50 354 objets contrôlés et 9 597 des 9
+602 nouvelles bandes, avec un seuil de 15 niveaux de gris sur 255. Les
+trois ellipses « 30 » sont exclues de ce contrôle. Un fort contraste
+n’établit pas à lui seul la nature du marquage ni sa présence
+aujourd’hui. La position des véhicules, les ombres et les travaux
+peuvent masquer le tracé.</p>
+<p>Les croisements synthétiques écartent les traits courts qui
+doubleraient leurs bandes. Quai du Roi-de-Pologne, près du château, les
+bandes obliques sont redessinées sur la vue « basse » et le
+franchissement cyclable utilise des pictogrammes. À Maine–Buffon les
+huit dalles tactiles proviennent des traversées renseignées dans OSM.
+Les élargissements des abords corrigent de nombreuses coupures, mais le
+bras est du giratoire m054 garde une rupture et le carrefour x083 un
+petit vide central. x159 présente un décalage d’entrée et x089 des
+traversées peu visibles. Les détails d’îlots et de sorties de giratoires
+restent partiellement représentés.</p>
+<h4 id="sept-comparaisons-de-rue">Sept comparaisons de rue</h4>
+<p>Les positions et caps de prise de vue sont ceux de Panoramax. Les
+pieds des objets ont été estimés à partir de la perspective, du bord des
+traversées, des îlots, des orthophotos et des positions OSM.
+L’incertitude GPS indiquée est de 4 m. Les dimensions, teintes et
+proportions sont des interprétations graphiques. Les véhicules, passants
+et panneaux de travaux temporaires sont écartés. Ces ajouts concernent
+la vue à hauteur de piéton.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Cliché de mw014, Panoramax IGN</th>
+<th style="text-align: right;">Cap</th>
+<th>Ajouts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://panoramax.ign.fr/#pic=c1553fd7-7ab9-4391-8ebc-6ac8821bf8e8">Monprofit,
+20 juin 2026</a></td>
+<td style="text-align: right;">163°</td>
+<td>Mât à crosse simple et potelets sur les îlots</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://panoramax.ign.fr/#pic=57dd0a0a-5182-488e-923c-a598013ec666">Maine–Buffon,
+13 juin 2026</a></td>
+<td style="text-align: right;">220°</td>
+<td>Sens interdit avec exception vélo stylisée et quatre potelets</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://panoramax.ign.fr/#pic=473c14b4-92dc-41a8-850c-35b5777f149b">Hauts
+de Saint-Aubin, 8 mai 2026</a></td>
+<td style="text-align: right;">151°</td>
+<td>Plaque cyclable bleue et massifs de graminées en bordure</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://panoramax.ign.fr/#pic=3e874930-9568-4105-9498-908255ad14dd">Rue
+Beaurepaire, 8 mai 2026</a></td>
+<td style="text-align: right;">112°</td>
+<td>Deux potelets à anneau clair calés sur le trottoir gauche</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://panoramax.ign.fr/#pic=a081e7d0-abe0-42d8-8e99-1c938495e73d">Tram,
+20 juin 2026</a></td>
+<td style="text-align: right;">324°</td>
+<td>Mât à tête ronde et coffret côté parking</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://panoramax.ign.fr/#pic=4fdedff4-4b43-4cf3-9bc8-3257284596ab">Mairie,
+8 mai 2026</a></td>
+<td style="text-align: right;">90°</td>
+<td>Panneaux de traversée et de sens interdit, potelets métalliques</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://panoramax.ign.fr/#pic=bbe33bd6-dcde-475e-b9c3-3b6f9bb3f42f">Château,
+19 avril 2026</a></td>
+<td style="text-align: right;">303°</td>
+<td>Les treize objets OSM groupés autour du roi René forment désormais
+un seul monument sur socle. Le parterre reprend les limites du jardin,
+avec une bordure de piquets, une borne-fontaine et des potelets brun
+rouille.</td>
+</tr>
+</tbody>
+</table>
+<p>Le contrôle programmatique de 482 ancrages, y compris les piquets et
+tiges végétales, n’a détecté aucun point intérieur aux polygones
+d’asphalte V8 ou aux bâtiments testés. Ce contrôle géométrique ne
+garantit ni l’apparence de chaque objet, ni l’emplacement exact de sa
+base. L’implantation du support de ligne aérienne côté tram diffère du
+cliché. Les décalages de point de vue restent sensibles dans la Doutre
+et à Saint-Aubin. Les jardins et la sculpture restent stylisés. Les vues
+du Ralliement, du théâtre et du Pilori étaient trop éloignées pour
+accepter des points fixes par cette méthode.</p>
+<h4 id="sources-et-reproductibilité">Sources et reproductibilité</h4>
+<ul>
+<li>© IGN, BD ORTHO® via <a
+href="https://data.geopf.fr/wms-r">Géoplateforme</a>, couche
+ORTHOIMAGERY.ORTHOPHOTOS. Les requêtes et cadres figurent dans
+provenance.json. Les dates de prise de vue varient.</li>
+<li>© mw014, Panoramax IGN, <a
+href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence
+Ouverte 2.0</a>. Les références de rue et les points testés figurent
+dans reperes.json.</li>
+<li>© <a href="https://www.openstreetmap.org/copyright">Contributeurs
+OpenStreetMap</a>, extrait régional Geofabrik, <a
+href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Les
+gabarits du réseau local complètent les mesures photographiques.</li>
+<li>L’export des données comprend marques.json, zebras.json pour les
+seules nouvelles traversées, paint.json pour les nouveaux masques et
+stats.json. Les contrôles utilisent audit.py, pack.py, emprise.py,
+comparaison.mjs, test.mjs, proof.mjs et proof.py.</li>
+</ul>
+<h4 id="tramways-en-vue-piétonne">Tramways en vue piétonne</h4>
+<p>Les rames utilisent les positions et les angles du simulateur de la
+carte. Six points d’appui sur la trajectoire délimitent cinq caisses
+articulées. Les distances longitudinales retenues vont de −16,20 à
++16,20 m. Les gabarits de dessin existants ont été repris, avec une
+largeur de 2,40 m, une hauteur de caisse de 3,22 m pour le 302 et de
+3,29 m pour le 305. Les pantographes déployés s’élèvent à 5,10 m. Le
+modèle représente les bandes colorées, vitrages, portes, faces
+inclinées, feux et pantographes avec un niveau de détail variable selon
+la distance. Les véhicules garés conservent leurs feux éteints et le
+pantographe abaissé est omis. Les seuils de détail sont de 42 et 76 m.
+Une rame dont le centre dépasse 111 m est retirée.</p>
+<p>Le banc de test tramtest.mjs a utilisé les 37 rames et 24 instants de
+la journée théorique du 12 janvier 2027, avec un point de vue centré
+tour à tour sur chaque rame. Les 888 tampons géométriques obtenus sur
+terrain plat ne contiennent aucune coordonnée non finie. Le plus grand
+contenait 16 886 triangles, toutes rames visibles confondues. Le temps
+moyen de génération du tampon sur cette machine était de 4,49 ms, hors
+téléchargement, dessin, simulation horaire et lecture de l’altimétrie.
+Les deux vues isolées tramline.png et tramcurve.png ont été produites
+par depth.mjs avec calcul de profondeur. Le test ne mesure ni les
+performances du navigateur de l’utilisateur ni la fidélité des
+circulations réelles. Les numéros, modèles et mouvements hors service
+sont estimés. Les horaires théoriques proviennent du GTFS Irigo décrit
+dans la notice du réseau.</p>
+<h2 id="angers-loire-métropole--contrôle-du-jumeau-numérique-v8">Angers
+Loire Métropole · Contrôle du jumeau numérique V8</h2>
+<p>Le contrôle porte sur l’emprise au sol et plusieurs éléments du
+modèle. Toute la surface des 29 communes a été soumise à un
+rapprochement numérique entre une grille de classes du plan et les
+couleurs de l’orthophotographie. Un contrôle de la géométrie à hauteur
+des yeux nécessite des observations complémentaires. Les vues de rue
+disponibles sont très inégalement réparties.</p>
+<h3 id="1-couverture-et-projections">1. Couverture et projections</h3>
+<ul>
+<li>« orthos.json » décrit les 221 requêtes WMS de 2 000 × 2 000 pixels,
+leurs bornes et empreintes SHA-256. Chacune a fourni un JPEG décodable.
+Le service Géoplateforme de l’IGN expose la couche
+ORTHOIMAGERY.ORTHOPHOTOS. Les pixels ont été demandés à un pas de 1
+mètre en Lambert-93. Une mise à jour du service peut changer l’image
+obtenue. La date de prise de vue peut varier selon le lieu.</li>
+<li>Le contour provient de l’API Découpage administratif de l’État.
+L’union des polygones projetés en EPSG:2154 mesure 676 542 622,58 m². Le
+comptage par centre de pixel donne 676 542 751 mailles de 1 m². La
+différence de 128 m² provient de la discrétisation des limites. Chaque
+commune dispose d’une ligne dans « communes.csv ». Les contrôles de
+sommes imposent l’égalité des totaux communal, sectoriel et global.</li>
+<li>« secteurs.json » comporte 11 281 carrés de 250 m touchant le
+territoire. Pour les indices i et j, le coin nord-ouest vaut (414000 +
+250i, 6734000 − 250j) en Lambert-93. La grille « grid » donne les
+sommets en mètres locaux, x vers l’est et y vers le sud. Projection
+locale Mercator centrée sur 0,555° O et 47,47° N, facteur cos(47,47°).
+Les champs x et y de visite ciblent l’endroit où l’on observe le plus de
+pixels verts sur route dans une fenêtre de 5 × 5 m, sinon la route la
+plus proche du centre, sinon la maille interne la plus centrale. Le code
+INSEE désigne cette cible. Les totaux des carrés à cheval sur deux
+communes englobent les deux côtés de la limite.</li>
+<li>« vues.json » recense 1 010 fenêtres de détail contrôlées, dont 366
+déjà en stock, 294 acquises pour les anneaux et 350 autres récentes. 1
+001 sont à 15 cm de pas nominal, les neuf autres à 16, 17, 19 ou 34 cm.
+L’union des emprises une fois les doublons spatiaux retirés et le
+découpage à la limite ALM appliqué couvre 64 534 425 m² (9,54 %), contre
+32 880 992 m² auparavant. Les 29 communes ont au moins une fenêtre. Le
+pas d’interrogation du service ne garantit pas la résolution native du
+cliché.</li>
+</ul>
+<p>Le tableau « communes-couverture.csv » regroupe les trois niveaux
+d’observation et les métriques routières, avec un séparateur
+point-virgule et des décimales françaises. Il indique une extension des
+zones de détail sur 27 communes. Les surfaces de détail et les
+voisinages des panoramas ont été mesurés sur des polygones puis arrondis
+par commune. Leur somme peut différer de quelques mètres carrés du total
+mesuré directement sur ALM. Les mailles métriques et les classes de
+chaussée sont, elles, comptées à l’unité.</p>
+<h3 id="2-lecture-des-écarts">2. Lecture des écarts</h3>
+<p>« bilan.json » contient une matrice de coïncidence pour la V7 et les
+seules lignes relatives aux chaussées V8 et aux changements. La matrice
+croise les classes du modèle et les signatures de couleur. L’ordre de
+priorité des couches, de la moins spécifique à la plus forte, est fond,
+urbain, cultures et prairies, bois et parcs, eau, espaces piétons,
+parkings, chaussées, ponts et bâtiments. La V7 combine les enveloppes
+d’axes et les pièces de jonction, avec les deux carrefours redessinés en
+détail. La V8 emploie les 9 465 surfaces d’asphalte complètes, trous
+inclus. Le contrôle masque les ponts et bâtiments sur les deux versions.
+Le fond sans classe spécifique représente 174 551 679 m² dans la grille
+V7.</p>
+<p>Les canaux RVB sont ramenés au milieu d’intervalles de quatre
+niveaux. On note L = (R + 2V + B) / 4 et E l’étendue des trois canaux.
+Le vert exige V − R et V − B ≥ 8. Un pixel minéral plausible vérifie 72
+≤ L ≤ 212 et E ≤ 20 sans être vert. La teinte ocre exige R − V ≥ 20 et V
+≥ B, la bleue exige B − V et B − R ≥ 16. Les deux dernières règles
+priment sur les premières. Les valeurs L &lt; 48 et L ≥ 232 sont
+finalement rangées à part. Il reste une catégorie indéterminée. 8 085
+000 mailles sombres et 1 436 463 très claires limitent
+l’interprétation.</p>
+<p>La surface de chaussée passe de 17 079 620 à 17 282 115 m². Parmi les
+226 153 mailles ajoutées, 208 304 (92,11 %) ont un ton compatible avec
+une surface minérale et 6 747 présentent une signature verte. 23 658
+mailles ont quitté la classe chaussée. Le signal vert concerne 1 509 761
+m² (8,84 %) en V7 et 1 513 802 m² (8,76 %) en V8.</p>
+<p>Les feuilles d’un arbre au-dessus d’une rue bien tracée, la
+végétation d’une allée agricole ou un décalage entre les dates
+d’aménagement et de prise de vue peuvent produire des alertes vertes.
+Les secteurs illustrés dans « preuves/s-*.jpg » rendent ce problème
+visible. Le signal minéral peut aussi correspondre à un toit, une cour
+ou un matériau clair. Ces tests aident à choisir des secteurs à revoir.
+La proportion de vert ne peut pas être assimilée à un taux d’erreur.</p>
+<p>Une amélioration visuelle a été dérivée de la signature verte en
+dehors des classes eau et surfaces construites de la grille initiale.
+235 710 327 mailles étaient candidates et 231 036 012 appartiennent à
+des groupes retenus. Les groupes de 4 × 4 m sont colorés selon deux
+intensités, de 4 à 9 pixels verts ou au moins 10. Les 219 tuiles WebP
+sans perte, avec une cellule de garde sur les bords, pèsent environ 3,8
+Mo. Cette trame sous les chaussées décrit des masses végétales, sans
+attribuer d’espèce ni d’arbre individuel.</p>
+<h3 id="3-contrôles-fins-du-réseau">3. Contrôles fins du réseau</h3>
+<ul>
+<li>Sur les 355 anneaux retenus, 173 rayons par giratoire traversent les
+deux bords. Pour la V7, on calcule les intersections avec la limite des
+chaussées des voies circulaires. Pour la V8, on évalue les rayons
+ajustés des deux bordures avant jonction des bretelles. On recherche sur
+chaque profil un contraste de part et d’autre du bord à 60 cm
+d’intervalle ou un pic au centre, à ±20 cm du rayon testé. Les 122 830
+observations par version ont un contraste moyen plafonné à 40 qui passe
+de 12,70 à 28,08 sur l’échelle 0–255. La part atteignant 20 passe de
+24,2 à 70,1 %. Une hausse est mesurée sur 350 anneaux, cinq baissent,
+dont certains présentent une couronne franchissable ou boisée. Les
+planches « preuves/g*.jpg » montrent l’image IGN et les contours
+d’enrobé V7 en jaune puis V8 en menthe.</li>
+<li>Les tracés de peinture sont testés avant découpe graphique sur 967
+fenêtres, hors trois textes de vitesse. Chaque ligne est sondée tous les
+18 cm environ, chaque surface sur une grille de 12 cm. On soustrait la
+luminance médiane de huit points voisins situés à 5,7–6 pixels. Pour 50
+097 des 50 354 objets, la différence médiane atteint +15/255. Pour les
+nouvelles traversées, on oppose sept points sur l’axe d’une bande au
+même profil décalé de chaque côté d’une largeur de bande. 9 597 sur 9
+602 atteignent le seuil. Les images ont servi à caler les formes. Ces
+deux contrôles photométriques mesurent leur cohérence avec la source et
+ne suffisent pas à certifier leur nature ni leur exhaustivité.</li>
+<li>Sur les mêmes 9 602 bandes de passages piétons, 7 844 centres sont
+sur l’asphalte V7, contre 9 407 sur le dernier enrobé V8 après
+élargissements. 1 330 centres étaient à plus de 25 cm de l’enrobé V7,
+129 le restent en V8. Sur les 50 357 autres marques V8, 48 183 points
+témoins sont sur chaussée et 1 011 sont à plus de 25 cm. Les emprises de
+stationnement et les tracés hors de cette seule classe réclament un
+examen spécifique. Une marque peut être partiellement visible ou masquée
+par la découpe graphique.</li>
+<li>Les recouvrements géométriques de chaussée avec du bâti vont de 40
+791,17 à 66,84 m² et avec les 608 refuges testés de 1 903,15 à 46,34 m².
+Il s’agit des sommes par paire de polygones. Les passages sous bâtiment
+ont été retranchés avec une marge de 25 cm. Les arrondis et les bords
+laissent quelques fragments, dont le plus grand mesure 1,01 m².</li>
+<li>Parmi les 31 352 points de mobilier et de signalisation soumis au
+test, 2 475 ancrages d’origine se trouvaient sur la chaussée V8. 2 393
+ont été déplacés d’une médiane de 0,86 m, avec un maximum de 4,23 m. Les
+82 candidats résiduels sont listés dans « points-residuels.json ». Aucun
+point déplacé ne tombe dans un bâtiment ou à moins de 1,35 m du tracé de
+la ligne aérienne.</li>
+</ul>
+<h3 id="4-contrôle-au-niveau-du-piéton">4. Contrôle au niveau du
+piéton</h3>
+<p>Dans l’échantillon Panoramax local, 740 images JPEG distinctes ont pu
+être ouvertes. Elles couvrent 15 communes, avec 463 positions dans
+Angers et aucune dans 14 communes. Les dates vont du 14 avril 2021 au 21
+octobre 2026. La réunion des disques de 20 m de rayon autour des prises
+de vue couvre 852 199 m² dans le territoire, soit 0,126 %. Cette mesure
+de proximité ne préjuge ni de l’orientation ni des occultations.</p>
+<p>Le site propose un sous-ensemble de 169 clichés, dont 103 à Angers et
+66 répartis dans 14 autres communes. Leurs empreintes SHA-256 concordent
+avec les fichiers analysés. La réunion des disques de déclenchement de
+72 m atteint 2 436 569 m² dans ALM (0,3602 %). Ce chiffre décrit le
+voisinage théorique des points de prise de vue. Le basculement peut
+aussi dépendre d’obstacles ou du chargement.</p>
+<p>Les sept comparaisons d’Angers du répertoire « rue » et les trois
+couples des Ponts-de-Cé, de Loire-Authion et de Trélazé sous « communes
+» utilisent des coordonnées de caméra identiques aux coordonnées
+fournies par Panoramax et le même azimut nominal. Les métadonnées, la
+précision GPS et le champ de vision limitent la superposition exacte.
+Les panoramas sont reprojetés en vue perspective pour une inspection
+visuelle. Le calcul utilise une focale de 0,581 fois la largeur, un
+format 1120 × 640 et une inclinaison de −0,078 radian. Les images du
+modèle proviennent des séries « livraison » et « municipal » du moteur
+logiciel à une hauteur de 1,62 m. Le point de comparaison du château,
+choisi pour coïncider avec la photographie, diffère légèrement du point
+d’arrivée de la visite guidée. Les cadrages sans cliché à leur
+emplacement ne sont pas inclus.</p>
+<p>Les alignements d’arbres, îlots et traversées aident à reconnaître
+Monprofit. Les supports de ligne aérienne et les passages piétons
+structurent Saint-Aubin. La flèche de circulation est visible à
+Maine-Buffon. Les images signalent aussi des manques, notamment les
+panneaux, le stationnement, les détails de façades, la minéralité du
+château et les rails. La comparaison a permis d’identifier des enseignes
+inversées en miroir. Leur sens de lecture a été corrigé au cours de
+cette itération. Ces vues ne peuvent valider les surfaces cachées, les
+arrière-cours ou toutes les élévations du territoire.</p>
+<p>Aux Ponts-de-Cé, un véhicule masque le centre du passage piéton
+7061648743 sur l’orthophotographie x020. La comparaison de rue a conduit
+à restituer les deux bandes intermédiaires par interpolation au rendu.
+Elles sont présentées séparément des 9 602 bandes de la base
+photographique et des indicateurs de luminance correspondants.</p>
+<p>« bandes.jpg » est une revue des 44 discontinuités internes détectées
+dans des suites alignées. Certains vides sont intentionnels, par exemple
+à hauteur d’un refuge. Le numéro 15 correspond à la traversée des
+Ponts-de-Cé montrée en détail dans « ponts.jpg ». Les vignettes et cet
+extrait viennent des images IGN identifiées dans « vues.json ». «
+reprises.json » rassemble les rectangles de la correction 7061648743 et
+19 autres propositions de reprise à valider sur le terrain. Elles
+résultent d’une inspection visuelle avec contrôle de l’emprise et du
+contraste local.</p>
+<p>Trois planches « bourgs-1.jpg » à « bourgs-3.jpg » présentent les 29
+points de départ. Le code INSEE et l’azimut sont indiqués pour chaque
+vue. Le contrôle automatisé de placement des caméras a confirmé que les
+29 départs se situent hors des emprises de bâtiment. Les formes de
+façades récurrentes et le mobilier parcellaire limitent la précision
+dans plusieurs centres.</p>
+<h3 id="5-contrôle-indicatif-des-silhouettes">5. Contrôle indicatif des
+silhouettes</h3>
+<p>« silhouettes.json » donne une ligne par cliché et «
+profil-bilan.json » récapitule la comparaison du haut des volumes de
+bâti avec le bord du ciel estimé. 720 directions espacées de 0,5° sont
+projetées à partir des coordonnées et de l’orientation du panorama,
+jusqu’à 78 m des bâtiments de la BD TOPO. Chaque emprise utilise sa
+hauteur attributaire ou une valeur de repli de 7 m, au-dessus d’un sol
+local plat. La hauteur de prise de vue est supposée égale à 2,25 m. Le
+calcul porte sur les volumes simplifiés des bâtiments, sans pente de
+toiture, arbres, relief, fils ou mobilier.</p>
+<p>Le premier changement de teinte et de contraste depuis le zénith est
+recherché sur le panorama à 720 × 360 pixels. Le ciel supposé bleu ou
+gris clair est filtré selon ses canaux de couleur, son contraste local
+et le soutien des pixels voisins. L’algorithme utilise la première
+limite persistante et un filtre médian sur sept colonnes. Quatre
+positions GPS dans un bâtiment, 44 clichés sans au moins 65 % de ciel
+estimé près du zénith et 228 secteurs avec moins de 90 directions de
+bâti projeté au-dessus de 6° ont été écartés. Les champs « stats »
+donnent pour chaque vue évaluée les médianes d’écart absolu en degrés
+dans le sens annoncé puis avec des rotations de −90°, +90° et 180°.</p>
+<p>Pour 464 panoramas retenus, 192 368 directions de bâti donnent un
+écart absolu médian de 10,09°. Les trois rotations témoins réunies
+donnent 16,38°. Dans 349 cas, l’écart médian au cap nominal est
+inférieur à la moyenne des trois médianes témoins. 55 683 directions
+sont à 5° ou moins. Les points adjacents d’une même photographie sont
+corrélés. Ce test indique si les grands volumes ont une cohérence
+directionnelle avec le cliché.</p>
+<p>Les trois planches « profil-*.jpg » montrent neuf exemples choisis
+aux déciles de l’écart médian. Le contour vert indique le profil calculé
+des bâtiments et le jaune le bord du ciel estimé. L’identifiant
+numérique renvoie à la ligne du panorama dans « silhouettes.json », avec
+une numérotation commençant à zéro. Les ombres, les nuages sur les
+images 260 et 171, et les arbres, par exemple sur l’image 280,
+expliquent une partie des écarts. La précision des positions GPS, les
+travaux intervenus entre deux acquisitions et la hauteur supposée de la
+caméra en expliquent d’autres. L’angle observé ne peut être converti en
+précision métrique de la maquette.</p>
+<h3 id="6-données-et-conditions-de-réemploi">6. Données et conditions de
+réemploi</h3>
+<ul>
+<li>IGN, BD ORTHO et BD TOPO, Géoplateforme, Licence Ouverte 2.0. <a
+href="https://data.geopf.fr/wms-r">https://data.geopf.fr/wms-r</a></li>
+<li>API Découpage administratif de l’État, EPCI 244900015. <a
+href="https://geo.api.gouv.fr/epcis/244900015/communes?fields=nom,code,contour,centre">https://geo.api.gouv.fr/epcis/244900015/communes?fields=nom,code,contour,centre</a></li>
+<li>© les contributeurs d’OpenStreetMap, données sous ODbL. <a
+href="https://www.openstreetmap.org/copyright">https://www.openstreetmap.org/copyright</a></li>
+<li>Panoramax IGN, prises de vue de mw014, geovelo et al-ign,
+accompagnées des URL, auteurs et dates dans « noms-panoramax.json ». Les
+dix vues recadrées et les planches d’horizon portent l’attribution de
+chaque prise de vue. <a
+href="https://panoramax.ign.fr/">https://panoramax.ign.fr/</a></li>
+<li>Licence Ouverte Etalab 2.0. <a
+href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">https://www.etalab.gouv.fr/licence-ouverte-open-licence/</a></li>
+</ul>
+<p>L’archive rassemble les tableaux de résultats, les manifestes des
+sources et une sélection de comparaisons. Le répertoire « calculs »
+documente les algorithmes Python et leurs paramètres. Son exécution
+suppose l’arborescence de travail de l’atlas, les sources et les couches
+intermédiaires V6, V7, V8. Les images brutes et les bases géométriques
+intégrales ne sont pas incluses. Les fichiers d’empreintes servent à
+vérifier les versions employées.</p>
+</main></html>
