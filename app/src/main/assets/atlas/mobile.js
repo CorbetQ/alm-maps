@@ -102,5 +102,28 @@ export function mobile(map,places,plane,wgs,inspect) {
        Object.assign(map.layers,v[2]);map.redraw();break
    }
  }
- send('ready',true);map.redraw()
+ // Une WebView attachée tardivement peut démarrer avec une surface vide.
+ // Mesurer une miniature locale et ne signaler que ses dimensions et sa diversité.
+ const probe=document.createElement('canvas')
+ probe.width=probe.height=12
+ const sample=probe.getContext('2d',{willReadFrequently:true})
+ let checks=0
+ function firstImage(){
+   let colors=0
+   if(map.el.width&&map.el.height){
+     sample.drawImage(map.el,0,0,12,12)
+     colors=new Set(new Uint32Array(sample.getImageData(0,0,12,12).data.buffer)).size
+   }
+   checks++
+   if(checks===1||checks%12===0||colors>=5)send('surface',[map.el.width,map.el.height,colors])
+   if(colors>=5){
+     send('ready',true);center='';map.redraw()
+     return
+   }
+   if(checks>=100)return
+   if(checks%12===0)map.resize()
+   setTimeout(firstImage,220)
+ }
+ map.redraw()
+ requestAnimationFrame(()=>requestAnimationFrame(firstImage))
 }

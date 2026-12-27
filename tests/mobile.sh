@@ -52,7 +52,7 @@ finish() {
     fi
     # Fenêtre temporelle de cette exécution. Ne pas effacer le tampon logcat.
     if [[ "$pid" =~ ^[0-9]+$ ]]; then
-        timeout 15 adb logcat -b main -b crash -t "$since" --pid="$pid" -v threadtime '*:W' \
+        timeout 15 adb logcat -b main -b crash -t "$since" --pid="$pid" -v threadtime 'AtlasRender:I' '*:W' \
             > "$out/application.log" 2>> "$out/adb.log"
     fi
     # Le processus peut avoir disparu avant la première lecture de pidof.

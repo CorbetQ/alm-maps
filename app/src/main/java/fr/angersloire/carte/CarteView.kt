@@ -2,6 +2,13 @@ package fr.angersloire.carte
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.Build
+import android.util.Log
+import android.view.PixelCopy
+import androidx.core.view.doOnLayout
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -120,9 +127,21 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                 fun a()=e.getJSONArray(1)
                 fun pt()=Geo(a().getDouble(1),a().getDouble(0))
                 when(e.getString(0)){
-                    "ready"->m.ready()
+                    "ready"->{
+                        Log.i("AtlasRender","Image de carte disponible")
+                        m.ready()
+                        v.postVisualStateCallback(1L,object:WebView.VisualStateCallback(){
+                            override fun onComplete(requestId:Long){
+                                if(v.isAttachedToWindow)v.postInvalidateOnAnimation()
+                            }
+                        })
+                    }
+                    "surface"->{
+                        val dimensions=a()
+                        Log.i("AtlasRender","Surface ${dimensions.getInt(0)} x ${dimensions.getInt(1)}, couleurs ${dimensions.getInt(2)}")
+                    }
                     "walk"->m.walk=e.getBoolean(1)
-                    "center"->{
+                    "center"->if(m.mapReady){
                         m.center=pt();m.tilt=a().getBoolean(2);m.city=a().getString(3)
                         m.scale=a().getDouble(4);m.angle=a().getDouble(5)
                     }
@@ -150,6 +169,17 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
             view.parent?.requestDisallowInterceptTouchEvent(true)
         false
     }
+    // Les anciens compositeurs Chromium de l’émulateur peuvent garder une
+    // surface entièrement blanche même après une première image du moteur.
+    if(Build.HARDWARE.startsWith("ranchu")||Build.HARDWARE.startsWith("goldfish")||
+        Build.PRODUCT.startsWith("sdk_gphone"))setLayerType(View.LAYER_TYPE_SOFTWARE,null)
+    webChromeClient=object:WebChromeClient(){
+        override fun onConsoleMessage(msg:ConsoleMessage):Boolean{
+            if(msg.messageLevel()==ConsoleMessage.MessageLevel.ERROR)
+                Log.w("AtlasRender","Erreur moteur, module "+msg.sourceId().substringBefore('?').substringAfterLast('/').take(50)+" ligne "+msg.lineNumber())
+            return true
+        }
+    }
     webViewClient=LocalAtlas(m)
     addJavascriptInterface(MapEvents(this,m),"Angers")
     m.sink={op,payload->
@@ -157,7 +187,33 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
         evaluateJavascript("window.carte&&window.carte(...$args)",null)
     }
     m.mapReady=false
-    loadUrl(ORIGIN+"index.html")
+    doOnLayout{post{if(isAttachedToWindow)loadUrl(ORIGIN+"index.html")}}
+}
+/** Sonde locale au démarrage. Aucun pixel n’est écrit ni transmis. */
+private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
+    val window=(w.context as? Activity)?.window?:return
+    if(!w.isAttachedToWindow||!w.hasWindowFocus()||m.page!=Page.MAP||m.walk||m.classic||m.basic||
+        !m.mapReady||w.width<100||w.height<100)return
+    val xy=IntArray(2)
+    w.getLocationInWindow(xy)
+    val rect=Rect(xy[0]+w.width/4,xy[1]+w.height*3/8,xy[0]+w.width*3/4,xy[1]+w.height*5/8)
+    val sample=Bitmap.createBitmap(20,16,Bitmap.Config.ARGB_8888)
+    try{
+        PixelCopy.request(window,rect,sample,{code->
+            val empty=code==PixelCopy.SUCCESS && (0 until 320).all{sample.getPixel(it%20,it/20)==android.graphics.Color.WHITE}
+            sample.recycle()
+            if(empty&&w.isAttachedToWindow&&w.hasWindowFocus()&&m.page==Page.MAP&&!m.walk&&!m.classic&&!m.basic){
+                Log.w("AtlasRender","Surface blanche, contrôle ${attempt+1}")
+                if(attempt==1){
+                    w.setLayerType(View.LAYER_TYPE_SOFTWARE,null)
+                    w.evaluateJavascript("window.dispatchEvent(new Event('resize'))",null)
+                    w.postInvalidateOnAnimation()
+                }
+                if(attempt<3)w.postDelayed({verifySurface(w,m,attempt+1)},2600)
+                else m.basicMode(automatic=true)
+            }
+        },w.handler)
+    }catch(_:IllegalArgumentException){sample.recycle()}
 }
 @Composable fun AtlasView(m:CarteModel,modifier:Modifier){
     val ctx=LocalContext.current
@@ -177,6 +233,7 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
     if(w==null){LaunchedEffect(m.mapVersion){m.basicMode(automatic=true)};return}
     LaunchedEffect(w,m.mapReady){
         if(!m.mapReady){delay(30000);if(!m.mapReady)m.basicMode(automatic=true)}
+        else {delay(3500);verifySurface(w,m)}
     }
     DisposableEffect(w,owner){
         val obs=LifecycleEventObserver{_,e->when(e){

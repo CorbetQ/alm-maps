@@ -63,12 +63,13 @@ class Captures {
         require(m.directory!=null)
         val owner=find(root)!!.semanticsOwner
         fun tree(n:SemanticsNode):List<SemanticsNode> = listOf(n)+n.children.flatMap(::tree)
-        fun press(key:String){
+        fun press(key:String,afterClick:()->Unit={}){
             val node=tree(owner.rootSemanticsNode).firstOrNull{n->
                 n.config.contains(SemanticsActions.OnClick) && (n.config.getOrNull(SemanticsProperties.Text)?.any{it.text==key}==true ||
                 n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(key)==true)
             } ?: error("Commande introuvable sur ${m.page} : $key")
             check(node.config[SemanticsActions.OnClick].action!!.invoke())
+            afterClick()
             waitUi()
         }
         fun settle(){repeat(6){waitUi(220);Thread.sleep(160)}}
@@ -149,7 +150,11 @@ class Captures {
         press("Tourner à droite de 30 degrés")
         check(kotlin.math.abs(Math.toDegrees(m.angle)-30.0)<1e-6)
         press("Orienter au nord");check(m.angle==0.0)
-        press("Relancer la carte détaillée");check(!m.basic)
+        press("Relancer la carte détaillée"){
+            check(!m.basic&&!m.mapReady)
+            // Le fond fixe ne possède aucun moteur WebView pour signaler le chargement.
+            m.ready()
+        }
         controller.pause().stop().destroy()
     }
 }
