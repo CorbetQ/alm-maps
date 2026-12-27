@@ -264,7 +264,15 @@ internal class Confluences(val m:CarteModel){
                     Token(l.ifEmpty{"Toutes"},R.drawable.i_train_front,l==line){line=l}
                 }
             }
-            if(f.available)Label(if(visible.isEmpty())"Aucune rame pour cette sélection." else "${visible.size} rame"+(if(visible.size>1)"s" else "")+" · Touchez une fiche pour la suivre.",15,S)
+            if(f.available){
+                val scope=if(line.isEmpty())"Toutes les lignes" else "Ligne $line"
+                val result=when{
+                    visible.isNotEmpty()->"${visible.size} rame"+(if(visible.size>1)"s" else "")+" · Touchez une fiche pour la suivre."
+                    f.simulated->"Aucune rame simulée en ce moment. Choisissez Toutes pour voir le dépôt."
+                    else->"Aucun relevé récent pour cette ligne. Des rames peuvent circuler."
+                }
+                Label("$scope · $result",15,S)
+            }
         }
         for(r in visible.sortedWith(compareBy<CarInfo>{it.status=="depot"}.thenBy{it.line}.thenBy{it.id})){
             key(r.id){

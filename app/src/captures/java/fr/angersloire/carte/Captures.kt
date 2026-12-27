@@ -130,6 +130,11 @@ class Captures {
         press("Suivre une rame")
         m.world.snapshot(JSONObject("""{"date":"2027-01-12","simulated":true,"trains":[{"id":"1001","line":"A","destination":"Verneau","model":"Citadis 302","nextStop":"Centre de Congrès","speed":23,"limit":25,"status":"service"}]}"""))
         screen("flotte")
+        press("B");screen("ligne-vide")
+        check(tree(owner.rootSemanticsNode).any{n->n.config.getOrNull(SemanticsProperties.Text)?.any{
+            it.text.startsWith("Ligne B · Aucune rame simulée")
+        }==true})
+        press("Toutes")
         press("Ligne A · 1001 → Verneau")
         screen("suivi")
         press("Arrêter le suivi du tramway");check(m.world.selected==null)

@@ -11,7 +11,7 @@
 - **Ouvrir** confie le document au lecteur PDF du téléphone.
 - **Télécharger** enregistre une copie dans le dossier de votre choix, par exemple *Téléchargements*. Cette option reste disponible même sans lecteur PDF.
 
-Tous les rapports sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
+Les 17 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
 
 ## Application Android
 
@@ -21,6 +21,14 @@ Tous les rapports sont intégrés à l’application. Vous pouvez les lire et le
 | [1.2.0 · Saint-Serge](versions/1.2.0-Saint-Serge.pdf) | 2 | Consulter et enregistrer les rapports hors ligne. | [Notes 1.2.0](../versions/1.2.0.md) |
 | [1.1.0 · La Doutre](Audit-La-Doutre.pdf) | 11 | Retour du relief, façades, sols et rotation de la carte. Audit des 29 communes. | [Notes 1.1.0](../versions/1.1.0.md) |
 | [1.0.0 · Ralliement](versions/1.0.0-Ralliement.pdf) | 2 | Première édition Android, recherche et calcul des trajets hors ligne. | [Notes 1.0.0](../versions/1.0.0.md) |
+
+### Annexe de contrôle en ligne
+
+[Télécharger les 334 vues de jour et de nuit](https://raw.githubusercontent.com/CorbetQ/alm-maps/v2.0.0/versions/controles/Confluences-2.0.0-vues-de-controle.pdf) · 56 pages · 13,2 Mo
+
+L’annexe compare deux éclairages au même angle pour les **42 stations** (pages 1 à 14) et les **125 repères de l’atlas** (pages 15 à 56). Chaque lieu dispose d’un lien vers OpenStreetMap. Les vues proviennent du moteur de carte de [Confluences 2.0.0](https://github.com/CorbetQ/alm-maps/tree/v2.0.0) dans Chromium. Les images vérifient le rendu de chaque secteur. Elles ne certifient pas l’exactitude des édifices ou du mobilier sur le terrain.
+
+Ce complément reste en ligne pour limiter la taille de l’APK. Le rapport de version de six pages est inclus dans l’application.
 
 Le [registre du mobilier de Confluences](mobilier.md) relie les nouveaux supports et lampadaires aux images utilisées. Les [temps de rendu bruts](audit/confluences.csv) proviennent du [test Chromium](../tests/mesure_confluences.py) lancé avec le même lot de données pour chaque version. Les sept temps de stabilisation sont mesurés après le démarrage. Chaque vue comprend vingt appels de dessin pendant un geste.
 

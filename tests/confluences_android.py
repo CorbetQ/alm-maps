@@ -2,7 +2,7 @@
 from io import BytesIO
 from time import sleep
 from PIL import Image, ImageStat
-from rapports_android import APP, OUTPUT, REMOTE, adb, app_screen, capture, find, tap, wait
+from rapports_android import APP, OUTPUT, REMOTE, adb, app_screen, capture, find, tap, wait, snapshot, plain
 
 
 def back():
@@ -31,12 +31,20 @@ def check():
     tap(app_screen("Couches et commandes"))
     tap(app_screen("Auto"))
     tap(app_screen("Suivre une rame"))
-    tree = wait("Suivi des tramways", lambda t: find(t, {APP}, "Toutes") is not None
+    # Le filtre peut être visible avant la première réponse. Le texte du
+    # service déplace alors les boutons. Attendre la liste avant de viser B.
+    def summary(tree, name):
+        return next((line for n in tree.iter("node") for attr in ("text", "content-desc")
+                     for line in n.get(attr, "").splitlines()
+                     if plain(line).startswith(plain(name)+" ") and "rame" in line.lower()
+                     or plain(line).startswith(plain(name)+" aucun releve")), None)
+
+    tree = wait("Suivi des tramways", lambda t: summary(t, "Toutes les lignes")
                 and find(t, {APP}, "B") is not None and find(t, {APP}, "C") is not None)
+    capture("suivi-toutes", tree)
     tap(find(tree, {APP}, "B"))
-    tree = wait("Filtre B", lambda t: any(n.get("selected") == "true" and n.get("text") == "B"
-                                         for n in t.iter("node")) or
-                any("Ligne B" in n.get("text", "") for n in t.iter("node")))
+    tree = wait("Filtre B", lambda t: summary(t, "Ligne B"))
+    print("Filtre contrôlé", summary(tree, "Ligne B"))
     capture("suivi-B", tree)
     back()
     app_screen("Affichage")
@@ -47,5 +55,11 @@ def check():
 if __name__ == "__main__":
     try:
         check()
+    except Exception:
+        try:
+            capture("echec-confluences", snapshot())
+        except Exception as exc:
+            print("Capture de diagnostic indisponible", type(exc).__name__)
+        raise
     finally:
         adb("shell", "rm", "-f", REMOTE)
