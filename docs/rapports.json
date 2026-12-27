@@ -1,0 +1,18 @@
+[
+  {"version":"1.2.0","nom":"Saint-Serge","fichier":"versions/1.2.0-Saint-Serge.pdf","pages":2,"resume":"Consulter et enregistrer les rapports hors ligne."},
+  {"version":"1.1.0","nom":"La Doutre","fichier":"Audit-La-Doutre.pdf","pages":11,"resume":"Retour du relief, façades, sols et rotation de la carte. Audit des 29 communes."},
+  {"version":"1.0.0","nom":"Ralliement","fichier":"versions/1.0.0-Ralliement.pdf","pages":2,"resume":"Première édition Android, recherche et calcul des trajets hors ligne."},
+  {"version":"V13","nom":"Finitions du jumeau numérique","fichier":"atlas/v13.pdf","pages":1,"resume":"Synthèse des essais sur les rames, les voies et les bâtiments."},
+  {"version":"V12","nom":"Ponts et viaducs","fichier":"atlas/v12.pdf","pages":1,"resume":"Synthèse des corrections apportées aux ouvrages."},
+  {"version":"V11","nom":"Les 42 stations du tramway d’Angers","fichier":"atlas/v11.pdf","pages":1,"resume":"Synthèse de la révision des stations."},
+  {"version":"V10","nom":"Vues du ciel","fichier":"atlas/v10.pdf","pages":1,"resume":"Synthèse des améliorations du survol."},
+  {"version":"V9","nom":"Angers dans le détail","fichier":"atlas/rapport-v9.pdf","pages":265,"resume":"260 lieux comparés aux photographies et aux références aériennes."},
+  {"version":"V8","nom":"Angers à hauteur de rue","fichier":"atlas/rapport-v8.pdf","pages":7,"resume":"Vue piétonne et comparaison avec les images réelles."},
+  {"version":"V7","nom":"Rues et places","fichier":"atlas/rapport-v7.pdf","pages":10,"resume":"Mobilier urbain, éclairage et revêtements."},
+  {"version":"V6","nom":"Sols, voies et marquages","fichier":"atlas/rapport-v6.pdf","pages":10,"resume":"Tracés documentés et formes estimées de la voirie."},
+  {"version":"V5","nom":"Ponts, berges et voies rapides","fichier":"atlas/rapport-v5.pdf","pages":12,"resume":"Modélisation des ouvrages et des voies sur berges."},
+  {"version":"V4","nom":"La carte après correction","fichier":"atlas/audit-v4.pdf","pages":18,"resume":"Audit comparatif de la V3 et de la V4 sur 50 profils simulés."},
+  {"version":"V3","nom":"Angers et sa métropole en relief","fichier":"atlas/rapport.pdf","pages":4,"resume":"Toitures, façades et tramways des 29 communes."},
+  {"version":"V2","nom":"Le relief de la métropole","fichier":"atlas/version-2.pdf","pages":4,"resume":"Terrain, hauteurs et placement du bâti."},
+  {"version":"V1","nom":"Le jumeau numérique du territoire","fichier":"atlas/version-initiale.pdf","pages":7,"resume":"Premières données et méthodes de modélisation."}
+]

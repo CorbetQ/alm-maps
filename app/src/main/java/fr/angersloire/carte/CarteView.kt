@@ -10,11 +10,6 @@ import android.util.Log
 import android.view.PixelCopy
 import androidx.core.view.doOnLayout
 import android.content.Context
-import android.content.Intent
-import androidx.core.content.FileProvider
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
-import java.io.File
 import android.view.View
 import android.webkit.*
 import androidx.compose.runtime.*
@@ -59,20 +54,6 @@ private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=
         dialog.window?.setLayout(-1,-1)
         view.loadUrl(url)
     }
-    private fun pdf(v:WebView){
-        vm.viewModelScope.launch {
-            runCatching{
-                val path=withContext(Dispatchers.IO){
-                    val f=File(vm.app.cacheDir,"rapports/rapport-v8.pdf")
-                    f.parentFile?.mkdirs()
-                    vm.app.assets.open("atlas/rapport-v8.pdf").use{input->f.outputStream().use{output->input.copyTo(output)}}
-                    f
-                }
-                val uri=FileProvider.getUriForFile(vm.app,vm.app.packageName+".updates",path)
-                if(v.isAttachedToWindow)v.context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-            }.onFailure{vm.notice="Un lecteur de PDF est nécessaire pour consulter le rapport."}
-        }
-    }
     private fun missing()=WebResourceResponse("text/plain","utf-8",404,"Not found",mapOf(),ByteArrayInputStream(byteArrayOf()))
     override fun shouldInterceptRequest(v:WebView,req:WebResourceRequest):WebResourceResponse {
         val uri=req.url
@@ -95,7 +76,10 @@ private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=
                 document(v,uri.toString())
                 return true
             }
-            if(uri.path=="/rapport-v8.pdf"&&req.hasGesture()){pdf(v);return true}
+            if(uri.path?.endsWith(".pdf")==true&&req.hasGesture()){
+                vm.reports.open("atlas"+uri.path)
+                return true
+            }
             if(parent!=null&&uri.path in listOf("/","/index.html")){
                 if(uri.getQueryParameter("rue")!=null){
                     vm.mapReady=false

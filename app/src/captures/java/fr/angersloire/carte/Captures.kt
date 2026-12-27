@@ -127,12 +127,18 @@ class Captures {
         m.search();m.query="chateau angres";settle();screen("recherche")
         m.page=Page.LAYERS;screen("calques")
         m.page=Page.SETTINGS;screen("options")
+        press("Rapports de version");settle();screen("rapports")
+        press("Atlas");settle();screen("archives")
+        press("Application");press("Retour");check(m.page==Page.SETTINGS)
         press("Fort contraste");press("Agrandir le texte");press("Réduire les animations");screen("lecture")
         m.big=false;narrow=true;zoom=1.5f
         m.page=Page.MAP;screen("compact")
         m.page=Page.ROUTE;screen("compact-trajet")
         m.page=Page.SETTINGS;screen("compact-options")
         zoom=2f;screen("double")
+        press("Rapports de version");settle();screen("rapports-double")
+        press("Atlas");settle();screen("archives-double")
+        press("Retour");check(m.page==Page.SETTINGS)
         m.page=Page.MAP;screen("double-carte")
         m.page=Page.ROUTE;screen("double-trajet")
         // Le fond est fixe. On teste les commandes Compose et l'état du modèle.

@@ -1,6 +1,6 @@
 # Angers Loire Carte
 
-[Installer La Doutre pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0.apk) · [Notes de version](versions/1.1.0.md) · [Rapport d’audit illustré](docs/Audit-La-Doutre.pdf) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Saint-Serge pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v1.2.0/Angers-Loire-Carte-1.2.0.apk) · [Notes de version](versions/1.2.0.md) · [16 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
@@ -16,13 +16,18 @@ L’atlas comprend 157 628 maillages de toiture sur 165 383 objets bâtis, 260 v
 
 La localisation est facultative et s’arrête en arrière-plan. Les favoris et préférences restent sur l’appareil. Les liens externes et la recherche explicite d’une mise à jour utilisent le réseau. Les services Android de localisation et de synthèse vocale dépendent du fournisseur configuré.
 
-## Compiler La Doutre
+## Rapports de version
+
+Ouvrez **Réglages → Rapports de version** pour retrouver les [trois rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+
+## Compiler Saint-Serge
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
 ```sh
 bash outils/installer_atlas.sh
 python3 tests/PlacesCheck.py
+python3 tests/rapports.py
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
@@ -36,7 +41,7 @@ python3 tests/carte.py
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 2. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.0.0 sur émulateur avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 3. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.1.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

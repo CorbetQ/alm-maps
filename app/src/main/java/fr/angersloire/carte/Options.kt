@@ -83,8 +83,9 @@ import androidx.compose.ui.unit.*
     Section("Réglages",m){
         Row(Modifier.padding(6.dp),Arrangement.spacedBy(14.dp),Alignment.CenterVertically){
             Image(androidx.compose.ui.res.painterResource(R.drawable.logo),null,Modifier.size(54.dp))
-            Column{Label("Angers Loire Carte",20,B);Label("La Doutre · "+BuildConfig.VERSION_NAME,14,c=dim)}
+            Column{Label("Angers Loire Carte",20,B);Label(BuildConfig.VERSION_TITLE+" · "+BuildConfig.VERSION_NAME,14,c=dim)}
         }
+        Item(R.drawable.i_book_open,"Rapports de version","Consulter ou télécharger les PDF hors ligne"){m.page=Page.REPORTS}
         Heading("Lecture et guidage")
         Toggle("Fort contraste",if(m.basic)"Renforcer les textes" else "Renforcer les textes et la carte",m.high){m.high=it;m.settings()}
         Toggle("Agrandir le texte","En complément des réglages Android",m.big){m.big=it;m.settings()}

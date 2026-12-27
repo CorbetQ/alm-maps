@@ -1,21 +1,21 @@
-name: Android · La Doutre
+name: Android · Saint-Serge
 on:
   push:
     branches: [main]
-    paths: ['app/**','tests/**','outils/**','*.gradle','gradle.properties','versions/atlas-1.1.0.sha256','.github/workflows/android.yml']
+    paths: ['app/**','tests/**','docs/rapports.json','docs/**/*.pdf','outils/**','*.gradle','gradle.properties','versions/atlas-1.1.0.sha256','.github/workflows/android.yml']
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de La Doutre
+        description: Préparer le brouillon signé de Saint-Serge
         type: boolean
         default: false
 permissions:
   contents: read
   actions: read
-concurrency: android-doutre
+concurrency: android-distribution
 env:
-  TAG: v1.1.0
-  BASE: Angers-Loire-Carte-1.1.0
+  TAG: v1.2.0
+  BASE: Angers-Loire-Carte-1.2.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -37,6 +37,7 @@ jobs:
           bash outils/installer_atlas.sh
           python3 -m compileall -q outils tests
           python3 tests/PlacesCheck.py
+          python3 tests/rapports.py
           gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - uses: actions/upload-artifact@v6
         with:
@@ -47,7 +48,7 @@ jobs:
           retention-days: 3
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 1.1.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 1.2.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -90,7 +91,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='2' versionName='1.1.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='3' versionName='1.2.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -127,8 +128,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0.apk" -o ancienne.apk
-          echo "c6d4deeb643009c99daea3b909f1991cbee9f17242d590d46e8a74d9aeae5eae  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0.apk" -o ancienne.apk
+          echo "b429f8207d0056a60027cc5287f58c44437150e35cee7f33f20c522c2ff8d0aa  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -140,9 +141,10 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=1.0.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-1.1.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=1.1.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-1.2.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=1.2.0
+            python3 tests/rapports_android.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -171,12 +173,10 @@ jobs:
           set -euo pipefail
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          bash outils/installer_atlas.sh
-          python3 outils/lot_atlas.py "fichiers/$BASE-donnees.zip"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
           gh release upload "$TAG" fichiers/* --clobber
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/1.1.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/1.2.0.md
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
           from pathlib import Path

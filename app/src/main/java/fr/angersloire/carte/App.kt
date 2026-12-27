@@ -22,6 +22,7 @@ data class Tab(val page:Page,val name:String,val icon:Int)
 val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explorer",R.drawable.i_compass),
     Tab(Page.ROUTE,"Trajet",R.drawable.i_route),Tab(Page.SAVED,"Favoris",R.drawable.i_bookmark))
 @Composable fun App(m:CarteModel,background:(@Composable ()->Unit)?=null){
+    val downloadReport=rememberReportDownload(m)
     val density=LocalDensity.current
     CompositionLocalProvider(LocalPalette provides if(m.high)strong else regular,
         LocalDensity provides Density(density.density,density.fontScale*(if(m.big)1.22f else 1f))){
@@ -54,6 +55,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                                 Page.LAYERS -> Layers(m)
                                 Page.SETTINGS -> Settings(m)
                                 Page.DATA -> Data(m)
+                                Page.REPORTS -> Reports(m,downloadReport)
                                 else -> Unit
                             }
                             }

@@ -12,7 +12,7 @@ import java.time.ZonedDateTime
 import java.io.File
 import kotlin.math.*
 
-enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA }
+enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS }
 enum class Target { DETAIL, ORIGIN, DESTINATION }
 data class Stopover(val name:String,val point:Geo)
 val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
@@ -65,6 +65,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null)
     var guiding by mutableStateOf(false)
     var progress by mutableStateOf<Progress?>(null)
+    val reports=ReportLibrary(app,viewModelScope){notice=it}
     var release by mutableStateOf<ReleaseInfo?>(null)
     var downloaded by mutableStateOf<File?>(null)
     var updateInfo by mutableStateOf("")
@@ -167,7 +168,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
             page!=Page.MAP -> page=when(page){
                 Page.PLACE->fromPlace
                 Page.FIND->from
-                Page.DATA->Page.SETTINGS
+                Page.DATA, Page.REPORTS->Page.SETTINGS
                 Page.STEPS->Page.MAP
                 else->Page.MAP
             }

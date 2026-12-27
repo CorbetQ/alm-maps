@@ -1,0 +1,51 @@
+# Angers Loire Carte · Rapports de version
+
+[Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
+
+**16 PDF · 356 pages** répartis entre les trois versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+
+## Sur le téléphone
+
+À partir de **Saint-Serge 1.2.0**, ouvrez **Réglages → Rapports de version**. Choisissez **Application** ou **Atlas**. La mention *Version installée* permet de repérer le rapport correspondant à votre application.
+
+- **Ouvrir** confie le document au lecteur PDF du téléphone.
+- **Télécharger** enregistre une copie dans le dossier de votre choix, par exemple *Téléchargements*. Cette option reste disponible même sans lecteur PDF.
+
+Tous les rapports sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
+
+## Application Android
+
+| Version et rapport PDF | Pages | Contenu | Notes de version |
+| --- | ---: | --- | --- |
+| [1.2.0 · Saint-Serge](versions/1.2.0-Saint-Serge.pdf) | 2 | Consulter et enregistrer les rapports hors ligne. | [Notes 1.2.0](../versions/1.2.0.md) |
+| [1.1.0 · La Doutre](Audit-La-Doutre.pdf) | 11 | Retour du relief, façades, sols et rotation de la carte. Audit des 29 communes. | [Notes 1.1.0](../versions/1.1.0.md) |
+| [1.0.0 · Ralliement](versions/1.0.0-Ralliement.pdf) | 2 | Première édition Android, recherche et calcul des trajets hors ligne. | [Notes 1.0.0](../versions/1.0.0.md) |
+
+Le rapport **Ralliement 1.0.0** a été rédigé rétrospectivement pour présenter les fonctions de la première édition Android. Pour **La Doutre 1.1.0**, l’audit illustré est complété par les [résultats par commune](audit/communes.csv) et les [76 contrôles d’accessibilité et de lisibilité](audit/accessibilite.csv).
+
+## Atlas
+
+Les éditions **V10 à V13** disposent de synthèses rétrospectives d’une page. Les éditions **V1 à V9** conservent leurs rapports d’origine. Dans les copies publiques des **V4 à V9**, les anciens liens vers la carte hébergée sur ChatGPT Sites ont été désactivés. Les références aux sources externes restent consultables.
+
+| Édition et rapport PDF | Pages | Contenu |
+| --- | ---: | --- |
+| [V13 · Finitions du jumeau numérique](atlas/v13.pdf) | 1 | Synthèse des essais sur les rames, les voies et les bâtiments. |
+| [V12 · Ponts et viaducs](atlas/v12.pdf) | 1 | Synthèse des corrections apportées aux ouvrages. |
+| [V11 · Les 42 stations du tramway d’Angers](atlas/v11.pdf) | 1 | Synthèse de la révision des stations. |
+| [V10 · Vues du ciel](atlas/v10.pdf) | 1 | Synthèse des améliorations du survol. |
+| [V9 · Angers dans le détail](atlas/rapport-v9.pdf) | 265 | 260 lieux comparés aux photographies et aux références aériennes. |
+| [V8 · Angers à hauteur de rue](atlas/rapport-v8.pdf) | 7 | Vue piétonne et comparaison avec les images réelles. |
+| [V7 · Rues et places](atlas/rapport-v7.pdf) | 10 | Mobilier urbain, éclairage et revêtements. |
+| [V6 · Sols, voies et marquages](atlas/rapport-v6.pdf) | 10 | Tracés documentés et formes estimées de la voirie. |
+| [V5 · Ponts, berges et voies rapides](atlas/rapport-v5.pdf) | 12 | Modélisation des ouvrages et des voies sur berges. |
+| [V4 · La carte après correction](atlas/audit-v4.pdf) | 18 | Audit comparatif de la V3 et de la V4 sur 50 profils simulés. |
+| [V3 · Angers et sa métropole en relief](atlas/rapport.pdf) | 4 | Toitures, façades et tramways des 29 communes. |
+| [V2 · Le relief de la métropole](atlas/version-2.pdf) | 4 | Terrain, hauteurs et placement du bâti. |
+| [V1 · Le jumeau numérique du territoire](atlas/version-initiale.pdf) | 7 | Premières données et méthodes de modélisation. |
+
+## Ajouter un rapport
+
+1. Placez le PDF dans `docs/versions/` pour l’application ou dans `docs/atlas/` pour la carte. Choisissez un nom de fichier unique, sans espaces ni accents, avec l’extension `.pdf`.
+2. Ajoutez une entrée au [catalogue embarqué](rapports.json), en tête de la série concernée. Renseignez `version`, `nom`, `fichier` (chemin relatif à `docs/`), `pages` (nombre entier positif) et `resume`. L’application utilise le préfixe `atlas/` pour classer le document et suit l’ordre du catalogue.
+3. Mettez à jour le tableau et les totaux de cette page. Pour une version Android, ajoutez aussi les notes dans [versions/](../versions/) à la racine du dépôt.
+4. Suivez le [guide de compilation](../README.md). La [configuration Gradle](../app/build.gradle) intègre le catalogue et les PDF à l’APK. Vérifiez le nombre de pages, les liens, l’ouverture hors ligne et l’enregistrement d’une copie depuis Android.

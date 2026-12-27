@@ -23,11 +23,12 @@ def load(n):return json.loads((screens/('ui-'+n+'.json')).read_text())
 def match(s,t):return [n for n in load(s) if t in n['name']]
 def controls(s):return [n for n in load(s) if n['press']]
 pages=['carte','explorer','lieu','trajet','irigo','options','favoris','calques','etapes','lecture','compact','compact-trajet','compact-options','double','double-carte','double-trajet']
-for s in pages:
+reports=['rapports','archives','rapports-double','archives-double']
+for s in pages+reports:
  ns=controls(s)
  fails=[n['name']+' '+str([n['w'],n['h']]) for n in ns if min(n['h'],n['w'])<48 and n['visible']]
  test('Tactile',s+' · cibles visibles de 48 dp',len(ns)>0 and not fails,', '.join(fails) or f"{sum(x['visible'] for x in ns)} contrôles visibles, dimensions de mise en page")
-for name in ['carte','explorer','lieu','trajet','options','lecture','double-trajet','compact-options']:
+for name in ['carte','explorer','lieu','trajet','options','lecture','double-trajet','compact-options']+reports:
  ns=controls(name)
  invalid=[n for n in ns if not n['name'].strip() and not n['edit']]
  test('Lecteur d’écran',name+' · commandes nommées',not invalid and ns,len(ns)-len(invalid))
@@ -40,13 +41,13 @@ for s in ['trajet','irigo','compact-trajet','double-trajet']:
 for t in ['Fort contraste','Agrandir le texte','Réduire les animations']:
  a=match('options',t)[0];b=match('lecture',t)[0]
  test('Préférences',t+' · activation via la sémantique',a['switch']=='Off' and b['switch']=='On',a['switch']+' → '+b['switch'])
-for s in ['double','compact-options','double-trajet','lecture']:
+for s in ['double','compact-options','double-trajet','lecture']+reports:
  items=[x for x in load(s) if x['visible'] and x['name'] and x['overflow']]
  test('Grossissement',s+' · textes sans ellipse et défilement',any(x['scroll'] for x in load(s)) and not items,[x['name'] for x in items] or 'Défilement vertical disponible')
 for t in ['Départ','Arrivée','Inverser le trajet','Calculer le trajet']:
  ns=match('trajet',t)
  test('Trajet','Commande accessible · '+t,any(n['press'] and not n['disabled'] for n in ns),len(ns))
-for s in ['explorer','lieu','options','calques','etapes']:
+for s in ['explorer','lieu','options','calques','etapes']+reports:
  ns=[n for n in load(s) if n['heading'] and n['name']]
  test('Structure',s+' · titres reconnus',len(ns)>0,len(ns))
 test('Erreurs','Calcul désactivé sans départ',match('incomplet','Calculer le trajet')[0]['disabled'],'Départ non défini')
@@ -58,6 +59,17 @@ for s in ('carte','compact','double-carte'):
  top=match(s,'Réglages')[0]; search=match(s,'Rechercher un lieu')[0];layers=match(s,'Couches et commandes')[0]
  bottom=max(top['y']+top['h'], search['y']+search['h'])
  test('Disposition',s+' · recherche séparée des outils',layers['y']>=bottom,'Écart de '+str(layers['y']-bottom)+' dp')
+catalog=json.loads((root/'docs/rapports.json').read_text())
+for s in reports:
+ archive=s.startswith('archives')
+ tab='Atlas' if archive else 'Application'
+ ns=controls(s)
+ active=[x['name'] for x in ns if x['selected']]
+ test('Rapports',s+' · collection active',active==[tab],active)
+ for action in ['Télécharger','Ouvrir']:
+  labels=[action+' le rapport '+r['nom'] for r in catalog if r['fichier'].startswith('atlas/')==archive]
+  chosen=[n for n in ns if any(n['name'].startswith(label) for label in labels)]
+  test('Rapports',s+' · '+action+' par titre',len(chosen)==len(labels) and all(min(n['w'],n['h'])>=48 and not n['overflow'] for n in chosen),len(chosen))
 with (screens/'accessibilite.csv').open('w',encoding='utf-8-sig') as f:
  w=csv.writer(f);w.writerow(['N°','Famille','Contrôle','Résultat','Mesure ou repère']);w.writerows(rows)
 failed=[r for r in rows if r[3]!="Réussi"]
