@@ -1,8 +1,9 @@
 name: Initialiser la signature Android
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/signature.yml']
+  workflow_call:
+    secrets:
+      ALC_SIGNING_PASSWORD:
+        required: false
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,17 +27,8 @@ jobs:
             exit 0
           fi
           if [[ -z "$ALC_SIGNING_PASSWORD" ]]; then
-            echo "Vérification de la disponibilité des clés publiques de chiffrement du propriétaire."
-            keys="$RUNNER_TEMP/cles-publiques"
-            curl --fail --silent --show-error https://github.com/CorbetQ.gpg -o "$keys.gpg" || true
-            if gpg --show-keys --with-colons "$keys.gpg" 2>/dev/null | awk -F: '($1=="pub" || $1=="sub") && $2 != "r" && $2 != "e" && $12 ~ /e/ {found=1} END{exit !found}'; then
-              echo "Une clé publique GPG de chiffrement existe sur le compte."
-            fi
-            if curl --fail --silent --show-error https://github.com/CorbetQ.keys | grep -Eq '^ssh-(ed25519|rsa) '; then
-              echo "Une clé publique compatible avec age existe sur le compte."
-            fi
-            echo "::error::Secret ALC_SIGNING_PASSWORD absent des secrets Actions du dépôt."
-            exit 1
+            echo "::warning::ALC_SIGNING_PASSWORD absent. La publication reste sur le canal d’essai."
+            exit 0
           fi
           if (( ${#ALC_SIGNING_PASSWORD} < 32 )); then
             echo "::error::Le secret ALC_SIGNING_PASSWORD est trop court (minimum 32 caractères)."

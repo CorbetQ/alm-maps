@@ -1,0 +1,162 @@
+name: Publier Ralliement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ralliement.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: publication-ralliement
+jobs:
+  sauvegarde:
+    uses: ./.github/workflows/signature.yml
+    secrets:
+      ALC_SIGNING_PASSWORD: ${{ secrets.ALC_SIGNING_PASSWORD }}
+  publier:
+    needs: sauvegarde
+    if: github.repository == 'CorbetQ/alm-maps' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      COMPILATION: '52172563113'
+      CODE: '0f5672fb6f759477e61f7bb77051358bcba72c1e'
+      REPO: 'CorbetQ/alm-maps'
+      TAG: v1.0.0
+      BASE: Angers-Loire-Carte-1.0.0
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exiger le code testé, la compilation et le démarrage Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/actions/runs/$COMPILATION" --jq .head_sha)" = "$CODE"
+          git diff --exit-code "$CODE" HEAD -- app tests outils build.gradle settings.gradle gradle.properties
+          for i in {1..80}; do
+            state=$(gh api "repos/$REPO/actions/runs/$COMPILATION" --jq '.conclusion // .status')
+            echo "Compilation Android $state"
+            [[ "$state" == success ]] && break
+            [[ "$state" == in_progress || "$state" == queued || "$state" == waiting ]] || exit 1
+            sleep 10
+          done
+          test "$state" = success
+      - uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.COMPILATION }}
+          name: android
+          path: bin
+      - name: Récupérer les quatre lots de Ralliement
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52171191800
+          pattern: donnees-*
+          merge-multiple: true
+          path: donnees
+      - name: Vérifier les fichiers de l’atlas et créer le lot reproductible
+        run: |
+          set -euo pipefail
+          find bin -name '*.apk'
+          mkdir fichiers
+          for f in irigo.bin lieux.bin routes.bin carte/angers.mbtiles atlas/data/territoire.json; do
+            test -s "donnees/$f"
+          done
+          python3 - <<'PY'
+          import zipfile,pathlib
+          for apk in pathlib.Path('bin').rglob('*.apk'):
+              with zipfile.ZipFile(apk) as z:
+                  assert z.testzip() is None
+                  for root in ('donnees','app/src/main/assets'):
+                      for f in pathlib.Path(root).rglob('*'):
+                          if f.is_file():
+                              assert z.read('assets/'+str(f.relative_to(root)))==f.read_bytes(),f
+                  assert not any(n.lower().endswith(('.jks','.p12','.keystore','.pem','.key')) for n in z.namelist())
+                  print(apk,'ressources vérifiées')
+          PY
+          (cd donnees && zip -q -r "../fichiers/$BASE-donnees.zip" .)
+      - name: Choisir le canal et vérifier le certificat de signature
+        id: signature
+        env:
+          ALC_SIGNING_PASSWORD: ${{ secrets.ALC_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ -z "$ALC_SIGNING_PASSWORD" ]] || ! git rev-parse --verify --quiet origin/signature-android; then
+            echo "Édition d’essai, aucune promotion sur le canal stable."
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            apk="$BASE-essai.apk"
+            cp bin/debug/app-debug.apk "fichiers/$apk"
+            id=fr.angersloire.carte.essai
+          else
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+            tmp=$(mktemp -d "$RUNNER_TEMP/carte.XXXXXXXX")
+            trap 'rm -rf "$tmp"' EXIT
+            export GNUPGHOME="$tmp/gnupg"
+            mkdir -m 700 "$GNUPGHOME"
+            git show origin/signature-android:carte.p12.gpg > "$tmp/cle.gpg"
+            printf '%s' "$ALC_SIGNING_PASSWORD" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --no-symkey-cache --decrypt --output "$tmp/cle.p12" "$tmp/cle.gpg"
+            export STOREPASS="$(printf '%s' "$ALC_SIGNING_PASSWORD" | sha256sum | cut -d' ' -f1)"
+            apk="$BASE.apk"
+            id=fr.angersloire.carte
+            "$tools/apksigner" sign --ks "$tmp/cle.p12" --ks-key-alias carte --ks-pass env:STOREPASS --v4-signing-enabled false --out "fichiers/$apk" bin/release/app-release-unsigned.apk
+            expected=$(git show origin/signature-android:certificat.der | sha256sum | cut -d' ' -f1)
+            "$tools/apksigner" verify --print-certs "fichiers/$apk" | grep -F "certificate SHA-256 digest: $expected"
+            unset STOREPASS
+          fi
+          unset ALC_SIGNING_PASSWORD
+          "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
+          "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='1' versionName='1.0.0'" "$RUNNER_TEMP/badging"
+          grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          cd fichiers
+          for f in *.apk *.zip; do sha256sum "$f" | tee "$f.sha256"; done
+      - name: Publier et vérifier les téléchargements GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE: ${{ steps.signature.outputs.stable }}
+          APK: ${{ steps.signature.outputs.apk }}
+        run: |
+          set -euo pipefail
+          title="Angers Loire Carte 1.0.0 — Ralliement"
+          if [[ "$STABLE" == true ]]; then
+            cp versions/1.0.0.md notes.md
+          else
+            cat > notes.md <<'TXT'
+          > **Préversion Android installable** · Télécharger **Angers-Loire-Carte-1.0.0-essai.apk**. Cette édition utilise un certificat de test et le paquet indépendant `fr.angersloire.carte.essai`. La signature de distribution reste à configurer. L’édition stable s’installera séparément et ses favoris seront indépendants.
+
+          TXT
+            cat versions/1.0.0.md >> notes.md
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true
+            test "$STABLE" = true
+            git diff --exit-code "$CODE" "$TAG" -- app tests outils build.gradle settings.gradle gradle.properties
+            gh release upload "$TAG" "fichiers/$APK" "fichiers/$APK.sha256"
+            gh release delete-asset "$TAG" "$BASE-essai.apk" -y
+            gh release delete-asset "$TAG" "$BASE-essai.apk.sha256" -y
+            gh release edit "$TAG" --title "$title" --notes-file notes.md --prerelease=false --latest
+          else
+            opts=(--prerelease)
+            if [[ "$STABLE" == true ]]; then opts=(--latest); fi
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md "${opts[@]}" fichiers/*
+          fi
+          gh release view "$TAG" --json name,url,tagName,isPrerelease,assets --jq '{name,url,tagName,isPrerelease,assets:[.assets[]|{name,size,url}]}'
+          mkdir verification
+          cd verification
+          for name in "$APK" "$APK.sha256" "$BASE-donnees.zip" "$BASE-donnees.zip.sha256"; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$REPO/releases/download/$TAG/$name" -o "$name"
+          done
+          sha256sum --check "$APK.sha256"
+          sha256sum --check "$BASE-donnees.zip.sha256"
+          cmp "$APK" "../fichiers/$APK"
+          if [[ "$STABLE" == true ]]; then
+            test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          fi
