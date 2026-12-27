@@ -1,0 +1,31 @@
+{
+  "total": 165383,
+  "lidar": 6724,
+  "mns": 150902,
+  "fine": 3363,
+  "covered": 157626,
+  "remaining": 7757,
+  "coverage": 95.3097,
+  "areaCoverage": 98.5398,
+  "areaTotal": 23451759,
+  "areaCovered": 23109312,
+  "cellsKept": 21113826,
+  "cellsLost": 49680,
+  "conditionalMAE": 0.1874695617117817,
+  "conditionalUnder70": 0.9653708723819139,
+  "rawMAE": 0.4029035735981991,
+  "rawUnder70": 0.896682531774015,
+  "cellsTested": 21064146,
+  "cellsRaw": 23021170,
+  "p50": 0.111,
+  "p95": 0.578,
+  "physical": {
+    "tiles": 355,
+    "obj": 150902,
+    "verts": 3866806,
+    "tris": 5531407,
+    "minPeak": 18.1,
+    "maxPeak": 109.1,
+    "bytes": 36387696
+  }
+}

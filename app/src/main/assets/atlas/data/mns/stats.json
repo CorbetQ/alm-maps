@@ -1,0 +1,292 @@
+{
+  "49007": {
+    "name": "Angers",
+    "total": 48741,
+    "lidar": 6724,
+    "mns": 40194,
+    "covered": 46918,
+    "remaining": 1823,
+    "percent": 96.26,
+    "percentArea": 99.14
+  },
+  "49015": {
+    "name": "Avrillé",
+    "total": 8059,
+    "lidar": 0,
+    "mns": 7607,
+    "covered": 7607,
+    "remaining": 452,
+    "percent": 94.39,
+    "percentArea": 98.93
+  },
+  "49020": {
+    "name": "Beaucouzé",
+    "total": 4346,
+    "lidar": 0,
+    "mns": 4069,
+    "covered": 4069,
+    "remaining": 277,
+    "percent": 93.63,
+    "percentArea": 99.04
+  },
+  "49028": {
+    "name": "Béhuard",
+    "total": 219,
+    "lidar": 0,
+    "mns": 212,
+    "covered": 212,
+    "remaining": 7,
+    "percent": 96.8,
+    "percentArea": 99.52
+  },
+  "49035": {
+    "name": "Bouchemaine",
+    "total": 4951,
+    "lidar": 0,
+    "mns": 4759,
+    "covered": 4759,
+    "remaining": 192,
+    "percent": 96.12,
+    "percentArea": 99.62
+  },
+  "49048": {
+    "name": "Briollay",
+    "total": 2793,
+    "lidar": 0,
+    "mns": 2700,
+    "covered": 2700,
+    "remaining": 93,
+    "percent": 96.67,
+    "percentArea": 98.48
+  },
+  "49055": {
+    "name": "Cantenay-Épinard",
+    "total": 2097,
+    "lidar": 0,
+    "mns": 1956,
+    "covered": 1956,
+    "remaining": 141,
+    "percent": 93.28,
+    "percentArea": 97.75
+  },
+  "49129": {
+    "name": "Écouflant",
+    "total": 4388,
+    "lidar": 0,
+    "mns": 4166,
+    "covered": 4166,
+    "remaining": 222,
+    "percent": 94.94,
+    "percentArea": 98.63
+  },
+  "49130": {
+    "name": "Écuillé",
+    "total": 744,
+    "lidar": 0,
+    "mns": 713,
+    "covered": 713,
+    "remaining": 31,
+    "percent": 95.83,
+    "percentArea": 99.01
+  },
+  "49135": {
+    "name": "Feneu",
+    "total": 2210,
+    "lidar": 0,
+    "mns": 2094,
+    "covered": 2094,
+    "remaining": 116,
+    "percent": 94.75,
+    "percentArea": 99.52
+  },
+  "49200": {
+    "name": "Longuenée-en-Anjou",
+    "total": 5722,
+    "lidar": 0,
+    "mns": 5388,
+    "covered": 5388,
+    "remaining": 334,
+    "percent": 94.16,
+    "percentArea": 99.25
+  },
+  "49214": {
+    "name": "Montreuil-Juigné",
+    "total": 4700,
+    "lidar": 0,
+    "mns": 4452,
+    "covered": 4452,
+    "remaining": 248,
+    "percent": 94.72,
+    "percentArea": 98.75
+  },
+  "49223": {
+    "name": "Mûrs-Erigné",
+    "total": 5245,
+    "lidar": 0,
+    "mns": 4919,
+    "covered": 4919,
+    "remaining": 326,
+    "percent": 93.78,
+    "percentArea": 99.4
+  },
+  "49241": {
+    "name": "Le Plessis-Grammoire",
+    "total": 2481,
+    "lidar": 0,
+    "mns": 2310,
+    "covered": 2310,
+    "remaining": 171,
+    "percent": 93.11,
+    "percentArea": 97.15
+  },
+  "49246": {
+    "name": "Les Ponts-de-Cé",
+    "total": 8295,
+    "lidar": 0,
+    "mns": 7944,
+    "covered": 7944,
+    "remaining": 351,
+    "percent": 95.77,
+    "percentArea": 98.3
+  },
+  "49267": {
+    "name": "Saint-Barthélemy-d'Anjou",
+    "total": 6082,
+    "lidar": 0,
+    "mns": 5868,
+    "covered": 5868,
+    "remaining": 214,
+    "percent": 96.48,
+    "percentArea": 98.27
+  },
+  "49271": {
+    "name": "Saint-Clément-de-la-Place",
+    "total": 2133,
+    "lidar": 0,
+    "mns": 2036,
+    "covered": 2036,
+    "remaining": 97,
+    "percent": 95.45,
+    "percentArea": 99.07
+  },
+  "49278": {
+    "name": "Sainte-Gemmes-sur-Loire",
+    "total": 3693,
+    "lidar": 0,
+    "mns": 3542,
+    "covered": 3542,
+    "remaining": 151,
+    "percent": 95.91,
+    "percentArea": 98.7
+  },
+  "49294": {
+    "name": "Saint-Lambert-la-Potherie",
+    "total": 2141,
+    "lidar": 0,
+    "mns": 2019,
+    "covered": 2019,
+    "remaining": 122,
+    "percent": 94.3,
+    "percentArea": 97.42
+  },
+  "49298": {
+    "name": "Saint-Léger-de-Linières",
+    "total": 3161,
+    "lidar": 0,
+    "mns": 2976,
+    "covered": 2976,
+    "remaining": 185,
+    "percent": 94.15,
+    "percentArea": 96.6
+  },
+  "49306": {
+    "name": "Saint-Martin-du-Fouilloux",
+    "total": 1683,
+    "lidar": 0,
+    "mns": 1603,
+    "covered": 1603,
+    "remaining": 80,
+    "percent": 95.25,
+    "percentArea": 98.36
+  },
+  "49307": {
+    "name": "Loire-Authion",
+    "total": 15500,
+    "lidar": 0,
+    "mns": 14803,
+    "covered": 14803,
+    "remaining": 697,
+    "percent": 95.5,
+    "percentArea": 96.95
+  },
+  "49323": {
+    "name": "Verrières-en-Anjou",
+    "total": 6708,
+    "lidar": 0,
+    "mns": 6350,
+    "covered": 6350,
+    "remaining": 358,
+    "percent": 94.66,
+    "percentArea": 98.22
+  },
+  "49326": {
+    "name": "Sarrigné",
+    "total": 768,
+    "lidar": 0,
+    "mns": 737,
+    "covered": 737,
+    "remaining": 31,
+    "percent": 95.96,
+    "percentArea": 98.55
+  },
+  "49329": {
+    "name": "Savennières",
+    "total": 1581,
+    "lidar": 0,
+    "mns": 1524,
+    "covered": 1524,
+    "remaining": 57,
+    "percent": 96.39,
+    "percentArea": 99.64
+  },
+  "49338": {
+    "name": "Soulaines-sur-Aubance",
+    "total": 1279,
+    "lidar": 0,
+    "mns": 1251,
+    "covered": 1251,
+    "remaining": 28,
+    "percent": 97.81,
+    "percentArea": 99.67
+  },
+  "49339": {
+    "name": "Soulaire-et-Bourg",
+    "total": 1649,
+    "lidar": 0,
+    "mns": 1563,
+    "covered": 1563,
+    "remaining": 86,
+    "percent": 94.78,
+    "percentArea": 98.67
+  },
+  "49353": {
+    "name": "Trélazé",
+    "total": 8542,
+    "lidar": 0,
+    "mns": 7941,
+    "covered": 7941,
+    "remaining": 601,
+    "percent": 92.96,
+    "percentArea": 97.4
+  },
+  "49377": {
+    "name": "Rives-du-Loir-en-Anjou",
+    "total": 5472,
+    "lidar": 0,
+    "mns": 5206,
+    "covered": 5206,
+    "remaining": 266,
+    "percent": 95.14,
+    "percentArea": 98.6
+  }
+}
