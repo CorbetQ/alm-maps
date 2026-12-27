@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Contrôle de démarrage sur un émulateur CI déjà prêt.
+# Usage depuis la racine du dépôt : bash tests/mobile.sh chemin/vers/application.apk
+set -euo pipefail
+
+if [[ $# != 1 || ! -s "$1" ]]; then
+    echo "Indiquez le chemin de l’APK signé." >&2
+    exit 2
+fi
+apk="$1"
+pkg=fr.angersloire.carte
+out=verification
+mkdir -p "$out"
+remote="/data/local/tmp/alc-ui-$$.xml"
+pid=""
+since=""
+valid_ui=0
+recognized=0
+
+fail() { echo "::error::$*" >&2; exit 1; }
+process_id() {
+    timeout 6 adb shell pidof -s "$pkg" 2>/dev/null | tr -d '\r\n' || true
+}
+focus() {
+    timeout 10 adb shell dumpsys window 2>/dev/null |
+        tr -d '\r' | grep -E 'mCurrentFocus=|mFocusedApp=' || true
+}
+capture() {
+    timeout 12 adb exec-out screencap -p > "$out/accueil.png" || return 1
+    python3 - "$out/accueil.png" <<'PY'
+from pathlib import Path
+import struct, sys
+data = Path(sys.argv[1]).read_bytes()
+if not data.startswith(b'\x89PNG\r\n\x1a\n') or data[-8:-4] != b'IEND':
+    raise SystemExit("PNG incomplet")
+w, h = struct.unpack(">II", data[16:24])
+if min(w,h) < 100:
+    raise SystemExit("Dimensions de capture invalides")
+print(f"Capture Android {w} × {h}")
+PY
+}
+
+finish() {
+    status=$?
+    trap - EXIT
+    set +e
+    timeout 6 adb shell rm "$remote" >/dev/null 2>&1
+    if [[ -z "$since" ]]; then exit "$status"; fi
+    focus > "$out/fenetre.txt"
+    if [[ "$status" != 0 ]] && grep -Fq "$pkg/" "$out/fenetre.txt"; then
+        capture || true
+    fi
+    # Fenêtre temporelle de cette exécution. Ne pas effacer le tampon logcat.
+    if [[ "$pid" =~ ^[0-9]+$ ]]; then
+        timeout 15 adb logcat -b main -b crash -t "$since" --pid="$pid" -v threadtime '*:W' \
+            > "$out/application.log" 2>> "$out/adb.log"
+    fi
+    # Le processus peut avoir disparu avant la première lecture de pidof.
+    if ! timeout 15 adb logcat -b events -b system -b main -b crash -t "$since" -v threadtime \
+        'am_crash:I' 'am_anr:I' 'ActivityManager:E' 'AndroidRuntime:E' 'DEBUG:F' '*:S' \
+        2>> "$out/adb.log" | python3 -c '
+import re,sys
+package=re.escape(sys.argv[1])
+event=re.compile(r"(?:\bam_(?:crash|anr)\s*:\s*\[\d+,\d+,|Process:\s*|ANR in\s+|>>>\s*)"+package+r"(?=[,\s]|$)")
+for line in sys.stdin:
+    if event.search(line):
+        print(line.rstrip())
+' "$pkg" > "$out/incidents.log"; then
+        echo "::error::Lecture de logcat impossible."
+        status=1
+    fi
+    if [[ -s "$out/incidents.log" ]]; then
+        echo "::error::Crash ou application sans réponse. Voir verification/incidents.log."
+        status=1
+    fi
+    if [[ "$status" == 0 ]]; then
+        echo "Application au premier plan, processus stable, aucun crash ou ANR détecté."
+    fi
+    exit "$status"
+}
+trap finish EXIT
+
+timeout 20 adb wait-for-device
+[[ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || fail "Émulateur en cours de démarrage."
+timeout 240 adb install -r -t "$apk" 2>&1 | tee "$out/installation.log"
+grep -q 'Success' "$out/installation.log" || fail "Échec de l’installation."
+since=$(timeout 8 adb shell 'date "+%m-%d %H:%M:%S.000"' | tr -d '\r')
+[[ -n "$since" ]] || fail "Horloge de l’émulateur inaccessible."
+timeout 75 adb shell am start -W -n "$pkg/.MainActivity" 2>&1 | tee "$out/demarrage.log"
+if grep -Eq 'Error:|Error type|Exception:|Status: timeout' "$out/demarrage.log"; then
+    fail "Android n’a pas lancé MainActivity correctement."
+fi
+
+# Les animations et certains WebView rendent le premier relevé transitoirement vide.
+# Chercher du contenu natif par texte ou description, sans exiger de canevas WebGL.
+deadline=$((SECONDS + 95))
+while (( SECONDS < deadline )); do
+    current=$(process_id)
+    if [[ "$current" =~ ^[0-9]+$ ]]; then
+        if [[ -n "$pid" && "$current" != "$pid" ]]; then
+            fail "Le processus a redémarré pendant le contrôle."
+        fi
+        pid="$current"
+    else
+        sleep 2
+        continue
+    fi
+    if timeout 18 adb shell uiautomator dump "$remote" >> "$out/uiautomator.log" 2>&1 &&
+       timeout 6 adb exec-out cat "$remote" > "$out/releve.tmp" 2>> "$out/adb.log"; then
+        if python3 - "$pkg" "$out" <<'PY'
+from pathlib import Path
+import sys, unicodedata, xml.etree.ElementTree as ET
+pkg, out = sys.argv[1], Path(sys.argv[2])
+try:
+    raw=(out/"releve.tmp").read_bytes()
+    nodes=[n for n in ET.fromstring(raw).iter("node") if n.get("package")==pkg]
+except ET.ParseError:
+    raise SystemExit(2)
+if not nodes:
+    raise SystemExit(2)
+(out/"accueil.xml").write_bytes(raw)
+texts = " ".join(n.get(k,"") for n in nodes for k in ("text","content-desc"))
+plain=unicodedata.normalize("NFKD",texts.lower()).encode("ascii","ignore").decode()
+seen=[s for s in ("recherch","chercher","itineraire","explorer") if s in plain]
+(out/"contenu.txt").write_text(f"{len(nodes)} éléments de {pkg}\nLibellés reconnus : {', '.join(seen)}\n", encoding="utf-8")
+raise SystemExit(0 if seen else 1)
+PY
+        then
+            recognized=1
+            break
+        else
+            if [[ $? == 1 ]]; then valid_ui=1; fi
+        fi
+    fi
+    sleep 2
+done
+# Seul le relevé de l’application est conservé comme pièce de contrôle.
+if [[ -f "$out/releve.tmp" ]]; then unlink "$out/releve.tmp"; fi
+[[ -n "$pid" ]] || fail "Processus de l’application introuvable."
+if (( recognized == 0 )); then
+    if (( valid_ui )); then
+        fail "L’interface est accessible mais aucun libellé de la carte n’a été trouvé."
+    fi
+    echo "::warning::UIAutomator indisponible. Le contenu visuel doit être vérifié sur la capture."
+    echo "Hiérarchie indisponible. Contrôle du processus et de la fenêtre uniquement." > "$out/contenu.txt"
+fi
+cat "$out/contenu.txt"
+sleep 6
+[[ "$(process_id)" == "$pid" ]] || fail "Le processus principal s’est arrêté ou a redémarré."
+focus > "$out/fenetre.txt"
+grep -E 'mCurrentFocus=.*fr\.angersloire\.carte/' "$out/fenetre.txt" >/dev/null ||
+    fail "L’application n’est plus au premier plan."
+capture || fail "La capture du premier écran est invalide."

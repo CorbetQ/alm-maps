@@ -48,7 +48,46 @@ jobs:
           path: app/src/main/assets
       - name: Compiler le module Android
         if: hashFiles('app/build.gradle') != ''
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+        run: gradle --no-daemon :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
       - name: Rapport des tests
         if: always()
         run: grep '<testsuite ' app/build/test-results/testDebugUnitTest/*.xml || true
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('app/build/outputs/apk/debug/*.apk') != ''
+        with:
+          name: android
+          path: app/build/outputs/apk/*/*.apk
+          if-no-files-found: error
+          retention-days: 10
+  telephone:
+    runs-on: ubuntu-24.04
+    needs: compiler
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: android
+          path: bin
+      - name: Accélération de l’émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          bash -n tests/mobile.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tests/mobile.sh bin/debug/app-debug.apk
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: verification-telephone
+          path: verification/
