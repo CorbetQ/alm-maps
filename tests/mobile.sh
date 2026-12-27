@@ -148,6 +148,13 @@ cat "$out/contenu.txt"
 sleep 6
 [[ "$(process_id)" == "$pid" ]] || fail "Le processus principal s’est arrêté ou a redémarré."
 focus > "$out/fenetre.txt"
-grep -E 'mCurrentFocus=.*fr\.angersloire\.carte/' "$out/fenetre.txt" >/dev/null ||
+grep 'mCurrentFocus=' "$out/fenetre.txt" | grep -F "$pkg/" >/dev/null ||
     fail "L’application n’est plus au premier plan."
 capture || fail "La capture du premier écran est invalide."
+if [[ -f "$out/accueil.xml" ]]; then
+    python3 - "$out/accueil.xml" <<'PY'
+import sys,xml.etree.ElementTree as ET
+nodes=ET.parse(sys.argv[1]).iter('node')
+print('Contenu natif',[(n.get('text') or n.get('content-desc'))[:65] for n in nodes if n.get('text') or n.get('content-desc')][:22])
+PY
+fi

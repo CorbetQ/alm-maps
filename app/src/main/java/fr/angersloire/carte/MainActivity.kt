@@ -161,6 +161,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
     LaunchedEffect(fix,guiding,nav){
         val f=fix?:return@LaunchedEffect
         val g=nav?:return@LaunchedEffect
+        val source=trip?:return@LaunchedEffect
         if(!guiding||!f.point.inRegion())return@LaunchedEffect
         val p=g.locate(f)
         progress=p
@@ -169,7 +170,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
             routeBusy=true
             scope.launch { try {
                 val result=withContext(Dispatchers.Default){a.routes.route(f.point,goal.point,mode)}
-                if(result!=null && nav === g && guiding && selection==goal && trip!=null){progress=null;trip=result}
+                if(result!=null && trip === source && guiding && selection==goal){progress=null;trip=result}
             }finally{routeBusy=false} }
         }
     }
@@ -200,7 +201,7 @@ private fun Home(a:Atlas,fav:Set<String>,toggle:(String)->Unit,voice:Boolean,set
                 }
             },{focus=it},{follow=false},{ready=if(it)1 else -1}).also{browser=it}
         },update={if(ready==1)it.sync(selection?.point,fix,trip,tilt,follow,camera)})
-        if(ready==0)LaunchedEffect(Unit){delay(18000);if(ready==0)ready=-1}
+        if(ready==0)LaunchedEffect(Unit){delay(24000);if(ready==0)ready=-1}
         if(ready!=1)Surface(Modifier.align(Alignment.Center).padding(48.dp),shape=RoundedCornerShape(18.dp),shadowElevation=5.dp){
             Text(if(ready==0)"Affichage de la carte…" else "Carte 3D indisponible. Mettez Android System WebView à jour. La recherche et les trajets restent disponibles.",Modifier.padding(18.dp))
         }

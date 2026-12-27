@@ -38,7 +38,15 @@ jobs:
           done
           kotlinc "${files[@]}" -jvm-target 17 -d "$RUNNER_TEMP/metropole.jar"
           if [[ -d outils ]]; then python3 -m compileall -q outils; fi
+      - name: Récupérer le lot archivé si la publication existe
+        id: donnees
+        run: |
+          if curl -fsSL "https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0-donnees.zip" -o "$RUNNER_TEMP/alm.zip"; then
+            unzip -qn "$RUNNER_TEMP/alm.zip" -d app/src/main/assets
+            echo "archive=oui" >> "$GITHUB_OUTPUT"
+          fi
       - name: Récupérer les quatre lots de Ralliement
+        if: steps.donnees.outputs.archive != 'oui'
         uses: actions/download-artifact@v6
         with:
           github-token: ${{ github.token }}
