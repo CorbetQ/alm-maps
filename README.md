@@ -63,6 +63,12 @@ bash outils/generer_carte.sh
 
 Les horaires et certaines assertions d’intégration sont propres aux données figées de Ralliement. Le contrôle `tests/carte.cjs` charge les tuiles hors connexion dans Chromium. Le script `tests/mobile.sh` vérifie le lancement de l’APK d’essai sur émulateur.
 
+## Publier l’édition stable
+
+Le propriétaire du dépôt peut lancer [Publier Ralliement](https://github.com/CorbetQ/alm-maps/actions/workflows/ralliement.yml) manuellement depuis `main`. Pour signer, GitHub Actions doit recevoir le secret de dépôt `ALC_SIGNING_PASSWORD`, un mot de passe aléatoire d’au moins 32 caractères conservé dans un gestionnaire de mots de passe. Ne jamais le placer dans les sources, les journaux ou les paramètres d’exécution.
+
+Le workflow reconstruit le code figé de Ralliement et vérifie le lot de données publié. Lors de la première signature, il conserve une sauvegarde chiffrée GnuPG AES-256 du magasin PKCS12 et le certificat public sur la branche `signature-android`. Conserver cette sauvegarde et le secret pour les mises à jour suivantes. Le workflow vérifie le certificat et le téléchargement avant de passer la publication sur le canal stable.
+
 ## Attributions
 
 - [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), données sous ODbL 1.0 via [Geofabrik](https://download.geofabrik.de/europe/france/pays-de-la-loire.html). Les bases dérivées OpenStreetMap sont disponibles dans le lot de données sous ODbL 1.0. [Détails du routage](ROUTES.md).
