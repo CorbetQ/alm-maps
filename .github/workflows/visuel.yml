@@ -1,0 +1,65 @@
+name: Contrôler la carte de l’APK publiée
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visuel.yml']
+permissions:
+  contents: read
+jobs:
+  carte:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Récupérer la préversion vérifiée
+        run: |
+          curl -fsSL --retry 4 https://github.com/CorbetQ/alm-maps/releases/download/v1.0.0/Angers-Loire-Carte-1.0.0-essai.apk -o carte.apk
+          echo '498ccc99a8e72b8956ede0f79df4578fe534a386c867defeaa77628681715daa  carte.apk' | sha256sum -c
+          python3 -m pip install -q Pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > verifier.sh <<'SH'
+          set -euo pipefail
+          pkg=fr.angersloire.carte.essai
+          adb install -t carte.apk
+          adb shell dumpsys webviewupdate | head -15
+          adb shell am start -W -n "$pkg/fr.angersloire.carte.MainActivity"
+          mkdir -p rapport
+          for i in 1 2 3 4; do
+            sleep 18
+            adb exec-out screencap -p > "rapport/carte-$i.png"
+            adb shell uiautomator dump /data/local/tmp/ecran.xml || true
+            adb exec-out cat /data/local/tmp/ecran.xml > "rapport/ecran-$i.xml" || true
+            python3 - "$i" <<'PY' && exit 0 || true
+          import sys,xml.etree.ElementTree as ET
+          from PIL import Image
+          image=Image.open('rapport/carte-'+sys.argv[1]+'.png').convert('RGB')
+          w,h=image.size
+          region=image.crop((int(w*.05),int(h*.27),int(w*.78),int(h*.7)))
+          colors=sorted(region.getcolors(region.width*region.height),reverse=True)
+          print('Couleurs carte',len(colors),colors[:8])
+          try:
+              ui=ET.parse('rapport/ecran-'+sys.argv[1]+'.xml')
+              print('Contenu', [(n.get('text') or n.get('content-desc'))[:155] for n in ui.iter('node') if n.get('text') or n.get('content-desc')][:22])
+          except Exception as e: print(e)
+          if len(colors)<250 or colors[0][0]/(region.width*region.height)>.80:sys.exit(1)
+          PY
+          done
+          adb logcat -d -t 8000 | grep -Ei 'WebView|Chromium|WebGL|angle|RenderThread|maplibre|AndroidRuntime|CONSOLE' | tail -65 || true
+          exit 1
+          SH
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash verifier.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: rendu
+          path: rapport/
