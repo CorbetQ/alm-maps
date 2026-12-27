@@ -9,6 +9,7 @@ permissions:
 concurrency: signature-android
 jobs:
   initialiser:
+    name: Protéger la clé de Ralliement
     if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
