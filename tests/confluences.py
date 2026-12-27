@@ -1,6 +1,6 @@
 """Contrôle hors ligne du pont Android et de l’éclairage, avec Chromium et Pillow.
 
-python3 tests/confluences.py [--promenade] [--sortie verification]
+python3 tests/confluences.py [--promenade] [--memoire-2go] [--sortie verification]
 """
 import argparse
 from io import BytesIO
@@ -195,6 +195,8 @@ def verify(page, output, promenade, deadline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--promenade", action="store_true")
+    parser.add_argument("--memoire-2go", action="store_true",
+                        help="Déclencher le fond initial allégé, comme sur une WebView à 2 Go.")
     parser.add_argument("--sortie", type=Path, default=ROOT / "verification")
     options = parser.parse_args()
     options.sortie.mkdir(exist_ok=True, parents=True)
@@ -205,6 +207,8 @@ def main():
         try:
             page = browser.new_page(viewport={"width": 390, "height": 740}, device_scale_factor=1,
                                     is_mobile=True, has_touch=True, locale="fr-FR", service_workers="block")
+            if options.memoire_2go:
+                page.add_init_script("Object.defineProperty(navigator,'deviceMemory',{value:2})")
             verify(page, options.sortie, options.promenade, deadline)
         finally:
             browser.close()

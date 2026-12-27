@@ -1369,7 +1369,10 @@ async function start(){
  button.onclick=async()=>{if(button.disabled)return;button.disabled=true;map.layers.trams=true;try{await loadTransport()}finally{button.disabled=false}
   if(map.transit&&!map.transit.active)button.click()
  }
- if(!map.light||skyFrame)loadTransport()
+ // Sur Android, le fond allégé est choisi initialement sur les appareils
+ // de 2 Go. L'interface native doit aussi pouvoir suivre les rames sur ce fond.
+ if(window.Angers)map.loadTransport=loadTransport
+ if(!map.light||skyFrame||window.Angers)loadTransport()
  document.fonts.ready.then(()=>map.redraw())
  if(window.Angers) connectApp(map,places,plane,wgs,inspect)
 }

@@ -44,6 +44,7 @@ Les vérifications visuelles utilisent Node.js 24, Pillow et Playwright avec Chr
 ```sh
 python3 tests/carte.py
 python3 tests/confluences.py --promenade
+python3 tests/confluences.py --memoire-2go
 node tests/rails_confluences.mjs
 node tests/mobilier.mjs
 node tests/tram_confluences.mjs

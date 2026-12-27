@@ -18,9 +18,13 @@ export function mobile(map,places,plane,wgs,inspect) {
  const c=canvas.getContext('2d'), walk=document.getElementById('walk')
  let line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
  const ambiance=atmosphere(map,wgs)
- let lastRequest=0
+ let lastRequest=0,nextRetry=0
  function fleet(all){
    if(map.transit?.snapshot)send('fleet',map.transit.snapshot(all))
+   else if(map.loadTransport&&performance.now()>=nextRetry){
+    nextRetry=performance.now()+15000
+    map.loadTransport().then(()=>{if(map.transit?.snapshot)send('fleet',map.transit.snapshot(all))})
+   }
  }
  let center='',timer,clickTimer
  function send(action,value){bridge.message(JSON.stringify([action,value]))}
