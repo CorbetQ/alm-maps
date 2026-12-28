@@ -4,6 +4,12 @@
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
+## Monplaisir · branche expérimentale Vulkan
+
+[Comparer les six vues et les 29 centres communaux](versions/controles/Monplaisir/Comparateur.html) · [Mesures, captures et limites](versions/controles/Monplaisir/README.md)
+
+Cette branche permet d’essayer le moteur C++ dans une application Android séparée. Le survol compare le temps et la fidélité des moteurs avant de choisir celui à conserver. Les résultats Linux ne préjugent pas de la fluidité sur téléphone.
+
 ## Saint-Serge · le correctif des visites 3D
 
 [Notes de version](versions/3.0.1.md) · [Rapport](docs/versions/3.0.1-Saint-Serge.pdf)

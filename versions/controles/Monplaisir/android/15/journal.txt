@@ -1,0 +1,6 @@
+--------- beginning of main
+12-28 17:40:02.370 I/AtlasVulkan( 2375): Canal binaire installé
+12-28 17:40:05.830 I/AtlasRender( 2375): Surface 630 x 852, couleurs 1
+12-28 17:40:08.528 I/AtlasRender( 2375): Surface 630 x 852, couleurs 40
+12-28 17:40:08.528 I/AtlasRender( 2375): Image de carte disponible
+12-28 17:40:51.349 I/AtlasVulkan( 2375): Calcul 2 · 2310912 octets · 144 ms

@@ -1,0 +1,5 @@
+--------- beginning of main
+12-28 17:32:55.702 W/AtlasVulkan( 2550): WebView incompatible · rendu classique
+12-28 17:33:00.335 I/AtlasRender( 2550): Surface 630 x 877, couleurs 1
+12-28 17:33:03.935 I/AtlasRender( 2550): Surface 630 x 877, couleurs 39
+12-28 17:33:03.935 I/AtlasRender( 2550): Image de carte disponible

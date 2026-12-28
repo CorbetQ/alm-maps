@@ -53,6 +53,21 @@ La référence de cette étape est le moteur JavaScript existant. Les chiffres c
 
 Sur 2 630 856 pixels, 61 ont une couleur différente. Pour 60 d’entre eux, l’écart maximal est de 1 sur 255. Un pixel au Ronceray atteint 19. Les sélections et masques sont identiques. La profondeur diffère de plus de 0,01 dans 67 cas. Ces quatre mesures justifient le maintien du choix automatique.
 
+### Vérification supplémentaire au centre de chaque commune
+
+Sur [29 vues de jour](survol/communes.json), Chromium et le pilote Vulkan Lavapipe ont traité les mêmes données de détail à 624 × 1 000 pixels par vue. Les 183 817 triangles cumulés donnent une différence de couleur sur 18 096 000 pixels, à Saint-Barthélemy-d’Anjou, avec un écart maximal de 60 sur 255. Un écart de profondeur supérieur à 0,01 est également relevé dans cette commune. Les identifiants de sélection et les masques restent identiques. Le comparateur donne le décompte par commune. Les cadrages, le pilote et le zoom diffèrent de ceux du banc à quatre scènes, les résultats sont donc rapportés séparément.
+
+## Plan 2D · zoom dans les 29 centres communaux
+
+Le [second essai](atlas/zoom.json) isole le premier dessin d’un zoom de 23 % avec une rotation de 0,026 radian. Lorsque la dernière image couvre encore tous les bords, le moteur évite de reconstruire un fond simplifié qui serait entièrement recouvert. Cette optimisation Canvas est indépendante de Vulkan.
+
+| 145 mesures par méthode | Avant | Avec le fond réutilisé |
+|---|---:|---:|
+| Médiane | 32,5 ms | 18,2 ms |
+| 95ᵉ centile | 112,6 ms | 59,3 ms |
+
+Les deux variantes alternent dans la même page Chromium Linux sur un hôte partagé. Une paire de préchauffage précède cinq paires chronométrées par centre, lecture du canevas incluse. La médiane a diminué dans les 29 centres pendant cet essai. La dernière paire de chaque lieu a été comparée pixel par pixel. Au total, 639 pixels diffèrent sur 15 913 170. Le comparateur permet de sélectionner chaque commune. Les temps ne décrivent ni un geste continu ni le cas où le déplacement découvre de nouvelles rues.
+
 ## Parcours vérifié
 
 Le [journal de l’atlas](atlas/atlas.json) décrit 34 commandes abouties. Chromium sous Linux ouvre le véritable atlas mobile et transmet les mêmes paquets à la bibliothèque C++ via un serveur local de test et Vulkan Lavapipe. Ce transport remplace la passerelle Android pour cet essai.
@@ -64,6 +79,18 @@ Le [journal de l’atlas](atlas/atlas.json) décrit 34 commandes abouties. Chrom
 Ce parcours vérifie l’accès au moteur et les réponses aux commandes. Il ne valide pas visuellement chaque rue ni les performances de chaque commune. Les 59 tests unitaires Android ont réussi. Les tests de paquets, de transparence, de sélection de moteur et de repli complètent les contrôles d’images.
 
 **Façades.** Le test injecte une modification synthétique des coordonnées de texture de 102 pans du Ralliement. La mise à jour passe de 41 806 920 à 16 792 368 octets, soit 59,8 % de moins pour cette révision. La page de texture modifiée de 2 048 × 2 048 pixels reste incluse. Sur [Lavapipe](autres-essais/facades-lvp_icd.json) et [SwiftShader](autres-essais/facades-vk_swiftshader_icd.json), les deux stratégies produisent la même image sur chacun des 324 000 pixels. Ce pourcentage désigne le volume envoyé lors de la modification, sans présumer du gain de temps ni de la consommation mémoire globale.
+
+## Vérifications côté Android
+
+La [vérification du pont JNI](atlas/jni.txt) charge les mêmes fonctions natives depuis une machine virtuelle Java 17 avec vérifications JNI. La reprojection d’un motif connu et sa réutilisation sont exactes. Les tampons du château et du Ralliement sont identiques octet pour octet à ceux des appels C++ directs sur le même pilote, avec Lavapipe puis avec SwiftShader. Le test vérifie aussi le rejet d’un fragment trop court, l’abandon d’un transfert interrompu et la libération de la scène. Il ne couvre pas le transport WebView.
+
+Les deux premiers essais sur les images Android 15 avec services Google ont perdu la liaison de test ADB. Le lanceur Pixel a ensuite bloqué les gestes sur Android 14. La suite emploie les images standard AOSP et vérifie que la carte est la fenêtre active avant d’enregistrer chaque capture.
+
+Sur [Android 14 avec WebView 113](https://github.com/CorbetQ/alm-maps/actions/runs/52347702576), la [carte](android/14/depart.png), le [déplacement](android/14/deplacement.png) et la [promenade](android/14/promenade.png) sont visibles. Le [journal](android/14/journal.txt) indique que le canal de données binaires est indisponible. Ce contrôle confirme le fonctionnement du secours. Le test exigeant au moins un calcul Vulkan a donc échoué.
+
+Sur [Android 15 avec WebView 124](https://github.com/CorbetQ/alm-maps/actions/runs/52348992827), la bibliothèque Vulkan enregistre un premier calcul de promenade de 144 ms, avec une réponse de 2 310 912 octets. Ce temps commence au premier fragment de caméra reçu par Android et s’arrête avant l’envoi de l’image à la WebView. Il exclut le chargement de la scène, le retour de l’image et sa présentation. Il ne faut pas le comparer aux moyennes WebGL du banc Linux. Le [journal](android/15/journal.txt) atteste cette opération. Les captures montrent la [carte](android/15/depart.png), une [tentative de déplacement](android/15/deplacement.png) et la [promenade](android/15/promenade.png). Les deux premières vues sont presque identiques et ne prouvent pas un mouvement effectif.
+
+**[APK de test Monplaisir dans une archive GitHub Actions](https://github.com/CorbetQ/alm-maps/actions/runs/52348992827/artifacts/18073450472)** · Environ 422 Mo, connexion GitHub requise. L’archive temporaire inclut le fichier APK de débogage et sa somme SHA-256. L’application s’installe à côté de la version stable. Le nom Monplaisir et le numéro 3.1.0-alpha01 désignent ce prototype. Aucune mise à jour automatique de Saint-Serge n’a été publiée.
 
 ## Reproduire les essais
 
@@ -79,9 +106,18 @@ python3 tests/vk_survol_capture.py survol --chromium /opt/google/chrome/google-c
 VK_ICD_FILENAMES=/opt/google/chrome/vk_swiftshader_icd.json python3 tests/vk_survol.py survol --runs 9
 g++ -std=c++17 -O3 -fPIC -shared tests/vk_carte.cpp app/src/main/cpp/{carte,promenade,survol}.cpp -lvulkan -o carte.so
 python3 tests/vk_atlas.py ./carte.so verification --communes
+python3 tests/vk_zoom.py zoom.json
+python3 tests/vk_survol_capture.py controles-communes --communes ./carte.so
 ```
 
 Le dernier contrôle utilise Chromium et le pilote Vulkan de la machine. Le [générateur du comparateur](../../../outils/comparateur_vulkan.py) lit les PNG et les JSON publiés dans ce dossier.
+
+Pour le contrôle JNI minimal, sur Linux, spécifier un JDK 17 dans `JAVA_HOME` puis exécuter les commandes suivantes. Le test peut également recevoir, après le chemin de la bibliothèque, un fichier de survol .model, son tampon de référence .vk, le dossier d’une scène de promenade contenant scene.bin et frame00.bin puis le fichier RGBA de référence. Les références doivent être générées avec le même pilote.
+
+```bash
+g++ -std=c++17 -O3 -fPIC -shared -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" app/src/main/cpp/{carte,carte_jni,promenade,survol}.cpp -lvulkan -o carte-jni.so
+java -Xcheck:jni tests/jni/GpuAtlas.java ./carte-jni.so
+```
 
 Pour compiler l’application de test séparée, avec le SDK Android 35, le NDK, Java 17 et Gradle 8.10.2, installer l’atlas puis exécuter les commandes suivantes.
 
@@ -90,6 +126,8 @@ bash outils/vulkan/compiler.sh
 bash outils/lac/compiler.sh
 gradle -PvulkanLab -PversionCarte=3.1.0-alpha01 -Pnumero=16 -PnomVersion=Monplaisir :app:testDebugUnitTest :app:assembleDebug
 ```
+
+L’APK de l’essai Android 15 fait 422 098 278 octets. La [somme SHA-256](android/15/ALC-Vulkan-test.apk.sha256) est conforme. Le contrôle par apksigner confirme une signature de débogage Android v2. Les quatre bibliothèques natives sont dans le paquet, pour arm64-v8a, armeabi-v7a, x86 et x86_64. Les dix modules JavaScript modifiés dans l’atlas correspondent octet pour octet aux fichiers de la branche.
 
 Le paquet de test se nomme **ALC · Vulkan** et utilise l’identifiant `fr.angersloire.carte.vulkan`. Son réglage initial active l’essai. Pour comparer une même zone sur un téléphone, basculer **Réglages → Affichage de la carte → Vulkan expérimental**. Cette bascule recharge la carte. Conserver le même zoom et les mêmes calques, refaire le parcours après le premier chargement et distinguer le temps du premier calcul des temps en régime établi.
 

@@ -1,0 +1,16 @@
+lvp
+Calcul 4 · 1389696 octets reçus
+Calcul 4 · 1389696 octets reçus
+Calcul 3 · 7391352 octets reçus
+Calcul 1 · 4 octets reçus
+Calcul 2 · 1296000 octets reçus
+Calcul 5 · 4 octets reçus
+Résultats JNI identiques aux tampons de référence
+swift
+Calcul 4 · 1389696 octets reçus
+Calcul 4 · 1389696 octets reçus
+Calcul 3 · 7391352 octets reçus
+Calcul 1 · 4 octets reçus
+Calcul 2 · 1296000 octets reçus
+Calcul 5 · 4 octets reçus
+Résultats JNI identiques aux tampons de référence
