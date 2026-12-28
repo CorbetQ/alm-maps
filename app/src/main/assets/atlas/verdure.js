@@ -34,7 +34,7 @@ function texture(row){
   const t=setTimeout(()=>ready(false),9000)
   image.onload=()=>ready(true)
   image.onerror=()=>ready(false)
-  image.src='data/herbe/'+k
+  image.src='vegetation/'+k
  })
  if(bank.size>24)for(const [id,v]of bank){
   if(bank.size<=24)break

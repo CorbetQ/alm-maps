@@ -1,3 +1,4 @@
+import {volumeEstime,bordsEstimes} from './volumes.js'
 import {frontons} from './frontons.js'
 import {reliefsBlender} from './reperes-blender.js'
 import {bardage,peindre,nbTravees,mitoyen,reliefs} from './architecture.js'
@@ -229,7 +230,7 @@ export function walls(z,earcut){
  const list=(z.F.bati||[]).filter(f=>z.aerial||dst(f)<151).sort((a,b)=>dst(a)-dst(b))
  z.walls=list
  for(const f of list){
-  const {p,id}=f,d=z.aerial?Math.min(dst(f),z.m.s>=2?28:100):dst(f),site=lib?.data.sites[id],mesh=id===44278282||z.aerial&&!m.layers.roofs?null:m.model.mesh.get(id),items=extra.get(id)||[]
+  const {p,id}=f,d=z.aerial?Math.min(dst(f),z.m.s>=2?28:100):dst(f),site=lib?.data.sites[id],mesh=id===44278282||z.aerial&&!m.layers.roofs?null:(m.model.mesh.get(id)||volumeEstime(f)),items=extra.get(id)||[]
   if(z.aerial)z.code=z.codes.get(id)
   if(id===44278569&&z.close(-176.55,-893.53,107)&&(!z.aerial||z.m.selected!==44279843))continue
   const castle=remparts.has(id)
@@ -244,12 +245,12 @@ export function walls(z,earcut){
   let tops
   const parc=id===44651248,theatre=id===44276833
   if(parc)eave=ground+12.6
-  if(mesh&&d<135&&!parc){
+  if(mesh&&(mesh.estime||d<135)&&!parc){
    const {v,q}=mesh
    const ref=z.aerial?(m.model.get(f.X,f.Y)||p.a||0)-ground:z.origin
    tops=new Array(v.length/3);const l=[]
    for(let i=0;i<v.length;i+=3){
-    const t=v[i+2]*.1-ref
+    const t=v[i+2]*.1+(mesh.estime?ground:-ref)
     tops[i/3]=[v[i]*.1,v[i+1]*.1,t]
     if(theatre&&site){
      const x=v[i]*.1-site.x,y=v[i+1]*.1-site.y,depth=Math.abs(x*site.v-y*site.u)
@@ -270,7 +271,7 @@ export function walls(z,earcut){
    }else tops=null
   }
   const terrace=mesh?.terrasse&&tops
-  const edgeList=terrace?bordsTerrasse(mesh,tops):[]
+  const edgeList=terrace?(mesh.estime?bordsEstimes(mesh,tops):bordsTerrasse(mesh,tops)):[]
   // MVT orders each outer ring before its courtyards, with opposite winding.
   // Never span two disconnected buildings or fill an interior court.
   let roofNodes=[],holes=[],outerSign=0
@@ -325,7 +326,7 @@ export function walls(z,earcut){
   }
   const monument=theatre&&frontTheatre(z,site,ground)
   let pan=-1
-  for(const {A:upperA,B:upperB,len,u,v,door,shop,seuil} of edgeList){
+  for(const {A:upperA,B:upperB,len,u,v,door,shop,seuil,seuilB} of edgeList){
    pan++
    let A=upperA,B=upperB
    if(seuil!=null){
@@ -334,7 +335,7 @@ export function walls(z,earcut){
     // précédente. Jamais de fondation jusqu'au sol dans une cour haute.
     const campus=id===44279820||id===44648699
     const uv=campus&&len>2.65&&A[2]-seuil>2.85?baiesRetrait(z,id,len,A[2]-seuil):null
-    z.quad([A[0],A[1],seuil],[B[0],B[1],seuil],B,A,color(uv?0xffffff:campus?0xb5c3c4:body,L),uv)
+    z.quad([A[0],A[1],seuil],[B[0],B[1],seuilB??seuil],B,A,color(uv?0xffffff:campus?0xb5c3c4:body,L),uv)
     continue
    }
    if(monument&&near(site,[(A[0]+B[0])/2,(A[1]+B[1])/2]))continue

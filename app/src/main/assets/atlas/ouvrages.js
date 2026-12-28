@@ -1,3 +1,4 @@
+import {appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol,rampePlane} from './raccords-ouvrages.js'
 import {passerelleDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages d'art. The terrain is a height field, but a viaduct is not.
@@ -5,7 +6,6 @@ import {profil as profilTram,apsPont} from './tram-profil.js'
 // superstructures as triangles into the terrain renderer's depth buffer.
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 const lerp=(a,b,t)=>a+(b-a)*t
-const C=[0xf2e7d6,0xd7d2c7,0xd7d2c7,0xb6bbba,0x9aa5aa,0x8897a0,0x768895,0x637589,0x637589]
 const frame=0x465b68,stone=0xdad2c0,light=0xfffae8,basalt=0x687889,accent=0xffac45
 const buried=r=>r.kind==='tunnel'
 function station(r,get,exag,ref){
@@ -25,13 +25,13 @@ function station(r,get,exag,ref){
   const base=(ground-ref)*exag
   if(r.kind==='apron'){
    const f=r.blend[i]
-   p.z=!exag?(1-f)*Math.max(1,r.d||1)*5.5:((r.graded?r.z[i]:lerp(r.z[i],ground,f))-ref)*exag
+   p.z=!exag?(1-f)*Math.max(1,r.d||1)*5.5:((r.graded?retourSol(r,i,r.z[i],ground):lerp(r.z[i],ground,f))-ref)*exag
   }else if(r.kind==='wall'){
    const A=get(x-p.dy*1.65,y+p.dx*1.65),B=get(x+p.dy*1.65,y-p.dx*1.65)
    p.z=Math.max(Math.max(A,B)-ref,ground-ref)*exag+.28
    p.low=Math.min(A,B,ground)*exag-ref*exag-.4
   }else if(!exag){
-   p.z=above?Math.max(1,r.d||1)*5.5:buried(r)?-5.8:r.ramp||r.kind==='apron'?(r.z?.[i]-ground||0):0
+   p.z=above?Math.max(1,r.d||1)*5.5:buried(r)?-5.8:r.ramp?rampePlane(r,i):0
   }else if(r.z&&Number.isFinite(r.z[i])){
    p.z=(r.z[i]-ref)*exag
   }else p.z=base+(above?4.7:buried(r)?-5.6:0)
@@ -69,6 +69,8 @@ function tri(A,B,D,W,H,write){
  }
 }
 export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
+ // Un message au worker clone les objets, mais pas les index WeakMap.
+ if(works.some(r=>(r.kind==='bridge'||r.kind==='apron'||r.kind==='deck'||r.ramp)&&!liaison(r)))preparerOuvrages(works)
  const {sa,ca,sp,cp,layers}=m
  const baseY=H*.5-T*cp*.5,cut=layers.cutaway
  const plan=([x,y,z])=>[(x*ca-y*sa)*s+sx,(x*sa+y*ca)*s+sy,z]
@@ -140,9 +142,31 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   const approach=r.kind==='apron'
   const under=buried(r),tint=hex(0x415364,1),extra=under?.42:approach?(r.rail?.28:.12):.21
   const grade=(i,z)=>{Z[i]=z;clear[i]=1;if(under)pixel[i]=tint}
+  // La discontinuité verticale au bord des bretelles se projetait en
+  // dents de peigne. Adoucir le talus sans toucher aux voies déjà calées.
+  if(exag&&sp>.005&&medium&&r.k>=7&&!under&&!r.cut&&!r.rail&&!approach){
+   const talus=(i,z)=>{if(!clear[i])Z[i]=z}
+   for(const [a,b]of pieces)for(const d of [-1,1]){
+    const bord=p=>at(p,d*(p.w+extra))
+    const pied=p=>{
+     const q=at(p,d*(p.w+extra+(r.link?3.5:2.5)))
+     q[2]=(get(q[0],q[1])-ref)*exag
+     return q
+    }
+    const A=pied(a),B=pied(b)
+    if(Math.max(Math.abs(A[2]-a.z),Math.abs(B[2]-b.z))<.32)continue
+    project(plan,bord(a),bord(b),B,A,T,talus)
+   }
+  }
   for(const [a,b] of pieces){
    project(plan,at(a,-a.w-extra),at(b,-b.w-extra),at(b,b.w+extra),at(a,a.w+extra),T,grade)
   }
+ }
+ // Une cote de terrain interpolée peut passer à travers un tablier.
+ // Retirer seulement cette saillie dans l'emprise, sans remonter le passage bas.
+ if(exag&&sp>.005)for(const {r,pieces}of items)if(r.kind==='bridge'||r.kind==='deck'){
+  const abaisser=(i,h)=>{if(Z[i]>h-.21)Z[i]=h-.21}
+  for(const [a,b]of pieces)project(plan,at(a,-a.w),at(b,-b.w),at(b,b.w),at(a,a.w),T,abaisser)
  }
  function shadow(shad){
   if(!layers.shadows||layers.heights)return
@@ -174,7 +198,8 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   function stripe(a,b,u,v,z,color){
    quad(at(a,u,z),at(a,v,z),at(b,v,z),at(b,u,z),color,1,.04)
   }
-  function rail(a,b,side,r,h=.97){
+  function rail(a,b,side,r,h=1.12){
+   if(!riveLibre(r,side,(a.l+b.l)*.5))return
    const parapet=[729585239,629103056,729551145].includes(r.id)
    const screen=r.id===745958130||r.id===629274949||r.id===629288328&&side===-1
    const tint=r.id===629275889?0x316080:r.id===745899108||r.id===745899109?0x934335:frame
@@ -183,13 +208,16 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    const width=Math.max(.104,.58/s)
    if(parapet){
     for(const dir of [-1,1])quad(at(a,ua+dir*.195,-.14),at(b,ub+dir*.195,-.14),at(b,ub+dir*.195,.98),at(a,ua+dir*.195,.98),0xcbbaa1,dir*side>0?.93:.83)
-    stripe(a,b,ua-.245,ua+.245,1.01,0xffefd7)
+    quad(at(a,ua-.245,1.01),at(b,ub-.245,1.01),at(b,ub+.245,1.01),at(a,ua+.245,1.01),0xffefd7)
     return
    }
    if(screen&&medium){
     const c=r.id===629274949?0x8faeaa:0x9caeb6
     quad(at(a,ua,.11),at(b,ub,.11),at(b,ub,.48),at(a,ua,.48),0xc9cbc5)
-    for(let k=0;k<5;k++){
+    // Une bande claire continue par écran. À moyenne échelle les fines
+    // lamelles produiraient un moiré sur les virages proches de l’horizontale.
+    if(s<7)quad(at(a,ua,.48),at(b,ub,.48),at(b,ub,h-.14),at(a,ua,h-.14),c)
+    else for(let k=0;k<5;k++){
      const y=.48+(h-.48)*k/5
      quad(at(a,ua,y),at(b,ub,y),at(b,ub,y+(h-.48)*.143),at(a,ua,y+(h-.48)*.143),c)
     }
@@ -197,19 +225,19 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    quad(at(a,ua,0),at(b,ub,0),at(b,ub,.26),at(a,ua,.26),frame,.89)
    quad(at(a,ua,h-.19),at(b,ub,h-.19),at(b,ub,h),at(a,ua,h),tint)
    quad(at(a,ua-width,h),at(b,ub-width,h),at(b,ub+width,h),at(a,ua+width,h),light)
+   if(detail&&!screen){
+    const bas=r.k>=6&&!r.rail?.46:.57,haut=r.k>=6&&!r.rail?.75:.655
+    quad(at(a,ua,bas),at(b,ub,bas),at(b,ub,haut),at(a,ua,haut),0x6a808d)
+    if(r.k>=6)quad(at(a,ua,haut-.06),at(b,ub,haut-.06),at(b,ub,haut),at(a,ua,haut),0xc5c7c0)
+   }
    const step=screen?2.07:r.k<3?1.64:2.9
-   if(detail)for(let l=Math.ceil(a.l/step)*step;l<b.l;l+=step){
+   if(detail&&(!screen||s>=6))for(let l=Math.ceil(a.l/step)*step;l<b.l;l+=step){
     const p=mix(a,b,(l-a.l)/(b.l-a.l)),u=side*(p.w-.1)
     quad(at(p,u,.15,-width),at(p,u,.15,width),at(p,u,h,width),at(p,u,h,-width),tint)
    }
   }
-  function mixColor(c,d,t){
-   let rgb=0
-   for(const k of [0,8,16])rgb|=Math.round(lerp((c>>k)&255,(d>>k)&255,t))<<k
-   return rgb
-  }
   function markings(a,b,r,under,top=.04,length){
-   const w=Math.min(a.w,b.w),n=r.n||1,access=r.kind==='apron'
+   const access=r.kind==='apron'
    if(r.rail){
     const main=r.rail==='rail',gauge=main?.754:profilTram.axe
     if(detail&&main)for(let l=Math.ceil((a.l-.02)/.61)*.61;l<b.l-.02;l+=.61){
@@ -234,24 +262,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
     return
    }
    if(m.layers.recorded&&m.layers.streets&&m.s>=.76||!medium||r.marking===false||r.k<3||access&&length<2.1)return
-   const wd=Math.max(under?.22:r.k>=7?.167:.13,(under?1.18:.78)/s)
-   const range=p=>{
-    const shoulder=r.k===8&&!r.link&&r.w>n*3.35+1.25,margin=Math.min(.32,p.w*.17)
-    return [-p.w+(shoulder?(r.reverse?1.89:.4):margin),p.w-(shoulder?(r.reverse?.4:1.89):margin)]
-   }
-   const band=(A,B,t,col)=>{
-    const l=lerp(...range(A),t),u=lerp(...range(B),t)
-    quad(at(A,l-wd*.5,top),at(B,u-wd*.5,top),at(B,u+wd*.5,top),at(A,l+wd*.5,top),col,1,.05)
-   }
-   for(const t of [0,1])band(a,b,t,under?accent:light)
-   if(n<2)return
-   const period=r.k>=7?12.9:9.5,len=r.k>=7?3.4:3
-   const phase=access?(r.back?len*.5:len*.5+(r.span||0)):len*.5
-   for(let l=Math.floor((a.l+phase)/period)*period-phase;l<b.l;l+=period){
-    const t0=Math.max(a.l,l),t1=Math.min(b.l,l+len)
-    if(t1<=t0)continue
-    for(let j=1;j<n;j++)band(mix(a,b,(t0-a.l)/(b.l-a.l)),mix(a,b,(t1-a.l)/(b.l-a.l)),j/n,light)
-   }
+   marquesPont(r,a,b,s,(A,B,C,D,k)=>quad(A,B,C,D,k,1,.05),top,under)
   }
 
   function deck({r,pieces,line,len}){
@@ -261,7 +272,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    const color=ep?0x908675:masonry?0xc6b396:blue?0x30537b:river?0x47535d:0xb6b8ad
    // Isolate supports from the road surface. Short overpasses can have
    // clear spans, so never insert a support without a station from the data.
-   const piles=(r.piers||[]).filter(l=>l>1&&l<len-1).sort((a,b)=>a-b)
+   const piles=appuisLibres(r,len)
    if(medium||r.w>4){
     for(const l of piles){
      const p=pos(line,l),w=p.w
@@ -374,12 +385,13 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    }
   }
   function portal(p,dir,r){
-   const h=r.maxheight?r.maxheight+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35)),u=p.w+.21
+   const h=Number(r.maxheight)>0?Number(r.maxheight)+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35)),u=p.w+.21
    const apron=Math.max(h+.58,p.base-p.z+.35)
    // Set the dark opening just inside a projecting lintel. Wing walls
    // follow the grade of the approach rather than a fixed sea level.
    const outer=dir*.94
    if(!cut){
+    bouche(r,p,dir,'survol',quad)
     quad(at(p,-u,0,outer),at(p,u,0,outer),at(p,u,h,outer),at(p,-u,h,outer),0x1e303e)
     for(const side of [-1,1]){
      const x=side*u,y=side*(u-.8)
@@ -418,16 +430,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    const depth=r.w<4?.45:r.w<9?.77:1.04
    for(const [p,sign]of [[line[0],-1],[line.at(-1),1]]){
     const joint=sign<0?r.jointStart:r.jointEnd
-    if(joint&&r.kind==='bridge'){
-     const n=14,R=p.w
-     const val=r.rail?0xb9b2a7:r.k>=7?0x7d8c99:r.k>=3?0x909ca4:C[r.k]||stone
-     for(let i=0;i<n;i++){
-      const v=i*2*Math.PI/n,t=(i+1)*2*Math.PI/n
-      const u1=R*Math.cos(v),u2=R*Math.cos(t),v1=R*Math.sin(v),v2=R*Math.sin(t)
-      quad(at(p,u1,-depth,v1),at(p,u2,-depth,v2),at(p,u2,-.08,v2),at(p,u1,-.08,v1),0xadb2ad)
-      quad(at(p,0,-.006),at(p,u1,-.006,v1),at(p,u2,-.006,v2),at(p,0,-.006),val)
-     }
-    }else if(!r.shared){
+    if(!joint&&!r.shared){
      const u=p.w,low=Math.min(-depth-.12,Math.max(-8,p.base-p.z-.68))
      quad(at(p,-u,low),at(p,u,low),at(p,u,-.12),at(p,-u,-.12),0xa7a59a,.87)
      if(medium&&low<-depth-.38){
@@ -469,7 +472,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    const marks=[]
    for(let x=x0;x<x1;x+=1.2){
     const [a,b]=edge(x),[c,d]=edge(Math.min(x+1.2,x1))
-    quad(a,c,d,b,0x768695,1,.1)
+    quad(a,c,d,b,0x63768a,1,.1)
     if(high===1&&detail&&x+2.3<x1&&Math.abs(a[1]-b[1])>1.3&&Math.round((x-x0)/1.2)%3===0)marks.push([a,b])
    }
    return ()=>{
@@ -487,6 +490,24 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
      quad(mid(a,.63),mid(b,.63),mid(b,.8),mid(a,.8),light)
     }
    }
+  }
+  // Fondre les derniers mètres du raccord dans la teinte réelle du sol
+  // cartographique. Écarter le blanc des tirets, le vert et les ombres.
+  function teinteAcces(base,a,b,length){
+   const f=clamp(1-(length-(a.l+b.l)*.5)/Math.min(10,length*.65),0,1)
+   if(!f||layers.photo||layers.heights)return base
+   let R=0,G=0,B=0,N=0
+   for(const d of [-.64,-.26,.26,.64]){
+    const [x,y]=plan(at(b,b.w*d))
+    if(x<0||x>=W||y<0||y>=T)continue
+    const j=4*(Math.floor(y)*W+Math.floor(x))
+    const r=src[j],g=src[j+1],h=src[j+2]
+    if(r<65||r>174||g<r||h<g-3||h-r>54)continue
+    R+=r;G+=g;B+=h;N++
+   }
+   if(!N)return base
+   const c=(k,t)=>Math.round(lerp((base>>k)&255,t/N,f*f*(3-2*f)))
+   return c(16,R)<<16|c(8,G)<<8|c(0,B)
   }
   const dividers=[divide(565956786,565956785,1),divide(565956787,565956789,0)]
   for(const {r,pieces,line} of items){
@@ -508,12 +529,21 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    for(const [a,b] of pieces){
     if(!bridge&&medium&&(under||r.ramp||r.bas||r.cut||r.kind==='cut'))sideWalls(a,b,under)
     if(!bridge&&!under&&!access)continue
-    const level=r.rail?r.rail==='tram'?0xb6b8aa:0xb9b2a7:r.k>=7?0x7d8c99:r.k>=3?0x909ca4:C[r.k]||stone
+    const level=couleurPont(r)
     const base=under?0x42566b:level
     const top=r.rail?.086:.028
     const length=line.at(-1).l
-    const t=access?Math.min(1,(a.l+b.l)*.5/length):0
-    const c=access&&!r.rail&&r.k>=3?mixColor(level,r.k>=7?0x89969d:0x949da4,t):base
+    const c=access&&r.k>=3&&!r.rail&&!r.between?teinteAcces(base,a,b,length):base
+    if(access&&medium)for(const d of [-1,1]){
+     const A=at(a,d*a.w,top),B=at(b,d*b.w,top)
+     const limite=(p,P)=>Math.min(P[2]-.08,Math.max(P[2]-5,(get(P[0],P[1])-ref)*exag-.36))
+     const y=limite(a,A),z=limite(b,B)
+     if(Math.min(y-A[2],z-B[2])<-.22){
+      const U=[A[0],A[1],y],V=[B[0],B[1],z]
+      quad(A,B,V,U,r.rail?0x8e8477:0x9da29a,.83)
+      if(detail)quad(A,B,at(b,d*b.w,-.14),at(a,d*a.w,-.14),r.rail?0xb7ac9a:0xd9d3c4)
+     }
+    }
     if(bridge&&r.shared&&r.flange){
      quad(at(a,-a.w,-.59),at(b,-b.w,-.59),at(b,b.w,-.59),at(a,a.w,-.59),0x52636c)
      // The mapped extent of a slab can stop short of the carried way.
@@ -528,6 +558,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
     markings(a,b,r,under,top+.036,length)
    }
   }
+  if(medium)finitions(items,'survol',quad)
   for(const draw of dividers)draw?.()
  }
  return {shadow,paint,clear}

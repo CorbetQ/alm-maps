@@ -13,6 +13,8 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
         target.write(f,name)
     for file in ("monuments.blend","tours.md","glace.md","controle/README.md","controle/inventaire.csv.gz","controle/bilan.json"):
         target.write(root/"docs/saint-aubin"/file,"Saint-Aubin/"+file)
+    for file in ("variantes.blend","variantes.csv","variantes-rue.csv","variantes.md","volumes.md","volumes.csv.gz","ouvrages.md","terrain.md","terrain.json","voirie.md","comparer.html"):
+        target.write(root/"docs/aquavita"/file,"AquaVita/"+file)
     target.write(src/'bilan.json','bilan.json')
     target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
     for file in ('Facades.blend','pans.json','toits.json','README.md','comparateur.html'):

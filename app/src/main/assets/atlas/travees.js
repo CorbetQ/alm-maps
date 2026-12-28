@@ -1,10 +1,10 @@
+import {appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol} from './raccords-ouvrages.js'
 import {passerelleDelibes,palierDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages en promenade. Les profils sont en mètres NGF, les sommets en
 // coordonnées locales de la scène. Deux sols indépendants au franchissement.
 import {color,clamp} from './formes.js'
 const steel=0x465864,rim=0xdce3da,concrete=0xc4bda9,stone=0xe6d7b8,shadow=0x61717a
-const road=[0xdfd5c3,0xd7cfbe,0xcac6b9,0xa0a5a6,0x939fa5,0x8d999e,0x818e98,0x738390,0x65788b]
 const lerp=(a,b,t)=>a+(b-a)*t
 const xyz=(p,d=0,h=0,l=0)=>[p.x-p.v*d+p.u*(l+d*p.k),p.y+p.u*d+p.v*(l+d*p.k),p.z+h]
 function tween(a,b,t){
@@ -26,7 +26,7 @@ function profile(r,z,ground){
   const prev=Math.hypot(x-a,y-b),next=Math.hypot(c-x,d-y)
   const u=(x-a)/(prev||1)+(c-x)/(next||1),v=(y-b)/(prev||1)+(d-y)/(next||1),n=Math.hypot(u,v)||1
   const w=(r.widths?.[i]||r.w)*.5,f=r.blend?.[i]||0
-  const height=lerp(r.z[i]-z.origin,ground(x,y),r.graded?0:f)
+  const sol=ground(x,y),height=retourSol(r,i,lerp(r.z[i]-z.origin,sol,r.graded?0:f),sol)
   const [dx,dy]=i===0&&r.axis?r.axis:i===xy.length-1&&r.lastAxis?r.lastAxis:[u/n,v/n]
   line.push({x,y,z:height,u:dx,v:dy,w,s:s+=prev,f,k:r.skew?.[i]||0})
  }
@@ -86,6 +86,16 @@ function submerged(z,x,y){
 }
 export function travees(z){
  const ground=z.level,sectors=new Map(),rows=[]
+ const ouvrages=z.F.highways.model
+ if(ouvrages.some(r=>(r.kind==='bridge'||r.kind==='apron'||r.kind==='deck')&&!liaison(r)))preparerOuvrages(ouvrages)
+ for(const r of ouvrages)if(r.kind==='tunnel'&&r.z){
+  for(const [i,d,on]of [[0,-1,r.start],[r.xy.length-1,1,r.end]]){
+   const [x,y]=r.xy[i]
+   if(!on||!z.close(x,y,z.R+14))continue
+   const p=profile(r,z,ground)[i]
+   entreeTunnel(z,p,d,r)
+  }
+ }
  for(const r of z.F.highways.model){
   if(!['bridge','deck','apron'].includes(r.kind)||!r.z||r.xy.length<2)continue
   if(!r.xy.some(([x,y])=>z.close(x,y,z.R+72)))continue
@@ -166,6 +176,7 @@ export function travees(z){
   if(!passerelleDelibes(row.r))supports(z,row)
  }
  for(const row of rows)if(row.r.kind!=='deck'&&!passerelleDelibes(row.r))pavement(z,row)
+ finitions(rows,'rue',(...args)=>z.quad(...args))
  if(z.close(1386,-2341,225)){
   divider(z,rows,565956786,565956785,true)
   divider(z,rows,565956787,565956789,false)
@@ -183,7 +194,7 @@ function supports(z,{r,line,pieces,len}){
  const viaduct=r.id===745958113,blue=r.id===745958130,grey=r.id===629288328,river=r.id===629274949
  const fill=viaduct?0x9a9587:historic?0xc2a287:concrete,cap=historic?stone:rim
  const girder=blue?0x293f65:river?0x424e54:grey?0x9aa3a7:0x687883
- const piers=(r.piers||[]).filter(s=>s>1&&s<len-1).sort((a,b)=>a-b)
+ const piers=appuisLibres(r,len)
  const block=(p,d,base,l,w,h,k)=>z.box(...xyz(p,d,base),l,w,h,k,Math.atan2(p.v,p.u))
  for(const s of piers){
   const p=pos(line,s),w=p.w
@@ -264,6 +275,7 @@ function supports(z,{r,line,pieces,len}){
  special(z,r,line,len,piers,deep,historic)
 }
 function edge(z,a,b,d,stoneWall,r){
+ if(!riveLibre(r,d,(a.s+b.s)*.5))return
  const u=d*(a.w-.115),v=d*(b.w-.115)
  const near=z.close(a.x,a.y,77),h=stoneWall?.88:.13
  const metal=r.id===629275889?0x316080:r.id===745899108||r.id===745899109?0x934335:steel
@@ -297,7 +309,10 @@ function edge(z,a,b,d,stoneWall,r){
   const p=tween(a,b,(s-a.s)/(b.s-a.s)),k=d*(p.w-.115)
   z.bar(xyz(p,k,h),xyz(p,k,stoneWall?.98:1.11),.056,metal,4)
  }
- if(!stoneWall&&near){
+ if(!stoneWall&&r.k>=6){
+  face(z,a,b,u,v,.46,.74,0x899aa1)
+  slab(z,a,b,u-.08,u+.08,.73,rim,v-.08,v+.08)
+ }else if(!stoneWall&&near){
   for(let s=Math.ceil(a.s/.26)*.26;s<b.s;s+=.26){
    const p=tween(a,b,(s-a.s)/(b.s-a.s)),k=d*(p.w-.115)
    z.bar(xyz(p,k,.24),xyz(p,k,1.12),.015,shadow,3)
@@ -411,9 +426,9 @@ function texture(z,name){
  })
 }
 function pavement(z,{r,pieces,line,len}){
- const fast=r.k>=7,walk=r.k<3&&!r.rail,rail=r.rail==='rail',tram=r.rail==='tram'
- const base=r.rail?.086:.028,ink=0xf3ecd8
- const tone=rail?0x908579:tram?0xb7b5a9:road[r.k]||0xd8d4c7
+ const walk=r.k<3&&!r.rail,rail=r.rail==='rail',tram=r.rail==='tram'
+ const base=r.rail?.086:.028
+ const tone=couleurPont(r)
  const tile=(a,b,k,d,h,c)=>slab(z,a,b,k-d,k+d,base+h,c)
  const apron=r.kind==='apron',uv=texture(z,walk?'walk':rail?'ballast':'road')
  for(const [a,b] of pieces){
@@ -453,22 +468,7 @@ function pavement(z,{r,pieces,line,len}){
    }
    continue
   }
-  if(r.marking===false||r.w<3.65)continue
-  const n=r.n||1,swap=!!r.back,margin=fast?.38:.23
-  const space=r.k===8&&!r.link&&r.w>n*3.4+1?1.35:0
-  const left=p=>-p.w+margin+(swap?space:0),right=p=>p.w-margin-(swap?0:space)
-  for(const fn of [left,right]){
-   const k=fn(a),l=fn(b)
-   slab(z,a,b,k-.064,k+.064,base+.009,ink,l-.064,l+.064)
-  }
-  const period=fast?13:7
-  for(let j=1;j<n;j++)for(let s=Math.floor(a.s/period)*period;s<b.s;s+=period){
-   const lo=Math.max(s,a.s),hi=Math.min(s+period*.35,b.s)
-   if(hi<=lo)continue
-   const p=tween(a,b,(lo-a.s)/(b.s-a.s)),q=tween(a,b,(hi-a.s)/(b.s-a.s))
-   const k=lerp(left(p),right(p),j/n),l=lerp(left(q),right(q),j/n)
-   slab(z,p,q,k-.066,k+.066,base+.012,ink,l-.066,l+.066)
-  }
+  if(!z.m.layers.recorded)marquesPont(r,a,b,16,(...args)=>z.quad(...args),base+.015)
  }
  if(apron){
   const p=line.at(-1),u=p.w
@@ -527,7 +527,7 @@ function divider(z,rows,main,ramp,marked){
  const mid=(a,b,h)=>[a[0],(a[1]+b[1])*.5,(a[2]+b[2])*.5+h]
  for(let x=x0;x<x1;x+=1.2){
   const [a,b]=edge(x),[c,d]=edge(Math.min(x+1.2,x1))
-  z.quad(a,c,d,b,0x768695)
+  z.quad(a,c,d,b,0x63768a)
   if(!marked){
    z.quad(mid(a,b,.02),mid(c,d,.02),mid(c,d,.65),mid(a,b,.65),0x52636c)
    z.bar(mid(a,b,.73),mid(c,d,.73),.1,rim,5)
@@ -538,5 +538,27 @@ function divider(z,rows,main,ramp,marked){
     z.quad(U,m,off(m),off(U),0xf3ecd8)
    }
   }
+ }
+}
+
+// Encadrement des véritables têtes uniquement. L’intérieur demeure une
+// représentation de coupe, le niveau de sol reste celui du modèle local.
+function entreeTunnel(z,p,d,r){
+ const haut=Number(r.maxheight)>0?Number(r.maxheight)+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35))
+ const angle=Math.atan2(p.v,p.u),w=p.w+.21
+ const box=(s,h,l,L,H,k,t=0)=>z.box(...xyz(p,s,h,d*t),l,L,H,k,angle)
+ for(const side of [-1,1]){
+  const u=side*w
+  box(u,-.28,1.72,.68,haut+.85,0xb7b8b2)
+  for(let n=0;n<3;n++)box(u,.36+n*.65,.1,.23,.24,n%2?0xe1e5d7:0xe9aa44,.89)
+ }
+ box(0,haut,1.85,w*2+1.12,.51,0xbec1bc)
+ box(0,haut+.51,2,w*2+1.42,.19,0xf2e5cf)
+ box(0,haut+.39,2.02,w*2+1.17,.095,0x556875)
+ bouche(r,p,d,'rue',(...args)=>z.quad(...args))
+ for(let i=0;i<r.n&&r.k>=5;i++){
+  const u=(i+.5)*2*p.w/r.n-p.w
+  box(u,haut-.32,.18,.91,.44,0x243b49,.96)
+  box(u,haut-.23,.035,.43,.19,0xf1d697,1.065)
  }
 }

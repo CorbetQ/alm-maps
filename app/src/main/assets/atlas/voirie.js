@@ -1,3 +1,6 @@
+import {corridors} from './corridors.js'
+import {couleurPont,profilPlan,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
+import {pertuis,auDroitDuDepot} from './pertuis.js'
 import {drawAsphalt} from './chaussees.js'
 import {layTrack} from './atlas.js'
 // Plan and draped ground, in the local metre grid of atlas.js.
@@ -5,7 +8,7 @@ import {layTrack} from './atlas.js'
 // Lane widths, verge treatment and paint are illustrative, not lane guidance.
 export {linework,stroke,dash,offset,trace,texture}
 const cache=new WeakMap()
-const asphalt=['#f2e7d6','#d7d2c7','#d7d2c7','#a8b1b1','#9aa5aa','#8897a0','#768895','#637589','#637589']
+const asphalt=['#f2e7d6','#d7d2c7','#d7d2c7','#9aa8b0','#9aa8b0','#8699a6','#8699a6','#72879a','#63768a']
 const mapFill=['#fffaf1','#fffdf6','#fffdf6','#ffffff','#fffdfa','#ffefc6','#ffd990','#fbb879','#f49d72']
 const mapEdge=['#d0cfc4','#cfcec4','#cfcec4','#cfcec4','#c9c4b8','#d8b67e','#cd9857','#bb7445','#b55d43']
 const minPx=[.67,.75,.9,.95,1.22,1.6,1.85,2.1,2.25]
@@ -175,7 +178,7 @@ function paintMarks(c,a,s){
  c.globalAlpha=fade*(fast?.87:.65)
  if(p.median){stroke(c,p.median,Math.max(.39,1.08/s),'#334755');stroke(c,p.median,.155,'#eadebb')}
  stroke(c,p.rim,thin,'#fffcec')
- dash(c,p.shoulder,bold,'#fffcec',20,6)
+ dash(c,p.shoulder,bold,'#fffcec',39,13)
  c.globalAlpha=fade
  dash(c,p.lanes,bold,'#fffcec',fast?3.4:3,fast?9.5:6.5)
  c.globalAlpha=1
@@ -334,49 +337,60 @@ function surface(c,items,s,deck,col,ink,moving,custom=false){
 }
 // The same endpoint normals, oblique deck edges and approach widths
 // as the meshes. Work in metres so a rotated or scaled plan stays joined.
-function bridgePlan(c,model,s,deck,bridge=false,tramDetails=false){
+const teinte=k=>'#'+k.toString(16).padStart(6,'0')
+function encrer(c){
+ return (A,B,C,D,k)=>{
+  c.fillStyle=teinte(k)
+  c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.lineTo(D[0],D[1]);c.closePath();c.fill()
+ }
+}
+function bridgePlan(c,model,s,deck,bridge=false){
  if(!model||s<.5)return
  c.save()
  for(const r of model){
   if(deck?r.kind!=='deck':bridge?r.kind!=='bridge':r.kind!=='apron')continue
-  const p=r.xy,left=[],right=[]
+  const p=profilPlan(r)
   if(p.length<2)continue
-  for(let i=0;i<p.length;i++){
-   const [x,y]=p[i],[a,b]=p[Math.max(0,i-1)],[h,j]=p[Math.min(i+1,p.length-1)]
-   const L=Math.hypot(x-a,y-b)||1,R=Math.hypot(h-x,j-y)||1
-   let dx=(x-a)/L+(h-x)/R,dy=(y-b)/L+(j-y)/R
-   const D=Math.hypot(dx,dy)||1;dx/=D;dy/=D
-   if(!i&&r.axis)[dx,dy]=r.axis
-   if(i===p.length-1&&r.lastAxis)[dx,dy]=r.lastAxis
-   const t=r.skew?.[i]||0,w=(r.widths?.[i]||r.w)*.5
-   const u=(t*dx-dy)*w,v=(dx+t*dy)*w
-   left.push([x-u,y-v]);right.push([x+u,y+v])
-  }
-  c.beginPath()
-  c.moveTo(...left[0])
-  for(const q of left)c.lineTo(...q)
-  for(const q of right.reverse())c.lineTo(...q)
+  const left=p.map(q=>rive(q,-q.w)),right=p.map(q=>rive(q,q.w))
+  c.beginPath();c.moveTo(left[0][0],left[0][1])
+  for(const [x,y]of left)c.lineTo(x,y)
+  for(let i=right.length-1;i>=0;i--)c.lineTo(right[i][0],right[i][1])
   c.closePath()
-  c.fillStyle=deck?(r.k>=7?'#89959b':'#dbd6c9'):r.rail?'#b9b2a7':r.k>=7?'#84919b':r.k>=3?'#929da3':asphalt[r.k]
+  c.fillStyle=deck?(r.k>=7?'#89959b':'#dbd6c9'):teinte(couleurPont(r))
   c.fill()
   if(deck||bridge&&!r.shared){
    c.lineWidth=Math.max(.31,1.05/s);c.strokeStyle='#516870'
-   for(const side of [left,right]){
-    if(bridge&&(side===left?r.edgeL:r.edgeR)===false)continue
-    c.beginPath();c.moveTo(...side[0]);for(const q of side)c.lineTo(...q)
+   for(const bord of [left,right]){
+    if(bridge&&(bord===left?r.edgeL:r.edgeR)===false)continue
+    c.beginPath()
+    for(let i=1;i<bord.length;i++){
+     if(!riveLibre(r,bord===left?-1:1,(p[i-1].l+p[i].l)*.5))continue
+     const [a,b]=bord[i-1],[x,y]=bord[i];c.moveTo(a,b);c.lineTo(x,y)
+    }
     c.stroke()
    }
   }
-  if(!deck&&!bridge&&r.rail){
-   if(r.rail==='rail')layTrack(c,{lines:[r.xy.map(([x,y])=>({x,y}))],path:linework(r).path},s)
-   else if(!tramDetails)paintMarks(c,linework(r),s)
-  }
-  if(!deck&&!bridge&&!r.rail&&r.k>=3&&s>1.5&&r.xy.length>3){
-   const item=linework(r)
-   paintMarks(c,item,s)
-  }
  }
  c.restore()
+}
+function jointsPlan(c,model,s,options){
+ const items=[],emit=encrer(c)
+ for(const r of model){
+  if(!['bridge','deck','apron','tunnel'].includes(r.kind)||r.xy.length<2)continue
+  const line=profilPlan(r)
+  items.push({r,line})
+  if(r.kind==='tunnel'&&!options.cut){
+   if(r.start)bouche(r,line[0],-1,'plan',emit)
+   if(r.end)bouche(r,line.at(-1),1,'plan',emit)
+  }
+ }
+ finitions(items,'plan',emit)
+ for(const {r,line}of items){
+  if(r.kind==='deck'||r.kind==='tunnel')continue
+  if(r.rail==='rail')layTrack(c,{lines:[r.xy.map(([x,y])=>({x,y}))],path:linework(r).path},s)
+  else if(r.rail==='tram'){if(!options.tramDetails)paintMarks(c,linework(r),s)}
+  else if(!options.recorded)for(let i=1;i<line.length;i++)marquesPont(r,line[i-1],line[i],s,emit)
+ }
 }
 export function drawRoads(c,lines,s,volume,options={}){
  if(!lines||!(s>0))return
@@ -424,22 +438,17 @@ export function drawRoads(c,lines,s,volume,options={}){
   const rail=surfaceRoads.filter(a=>a.r.rail)
   if(rail.length)surface(c,rail,s,false,col,ink,false,true)
  }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street)
+ if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,!!options.street?.paints?.length)
  options.after?.()
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auDroitDuDepot.has(a.r.id)))pertuis(c,s,!volume)
+
  if(!volume){
   bridgePlan(c,options.model,s,true)
-  bridgePlan(c,options.model,s,false,false,options.tramDetails)
+  bridgePlan(c,options.model,s,false,false)
   const detailed=s>1.5&&options.model&&!moving
   for(const group of bridges)if(group){
    if(detailed)bridgePlan(c,group.map(a=>a.r),s,false,true)
    else surface(c,group,s,true,col,ink,moving,options.recorded)
-  }
-  if(s>1.5)for(const group of bridges)if(group)for(const a of group){
-   const r=a.r
-   for(const [joint,i] of [[r.jointStart,0],[r.jointEnd,r.xy.length-1]]){
-    if(!joint)continue
-    c.fillStyle=r.rail?'#b9b2a7':detailed?(a.k>=7?'#84919b':a.k>=3?'#929da3':asphalt[a.k]):col.fill[a.k]
-    c.beginPath();c.arc(...r.xy[i],(r.widths?.[i]||r.w)*.5,0,Math.PI*2);c.fill()
-   }
   }
   if(detailed&&options.model.some(r=>r.id===565956787)){
    // Both slip roads diverge over a skew crossing. Their separators are
@@ -455,7 +464,7 @@ export function drawRoads(c,lines,s,volume,options={}){
     const P=collect(main),Q=collect(ramp)
     if(!P.length||!Q.length)continue
     const l=Math.max(P[0][0],Q[0][0]),h=Math.min(P.at(-1)[0],Q.at(-1)[0])
-    c.fillStyle='#84919b'
+    c.fillStyle='#63768a'
     c.beginPath()
     for(let i=0;i<=24;i++){const x=l+(h-l)*i/24;c.lineTo(x,yAt(P,x,side))}
     for(let i=24;i>=0;i--){
@@ -473,10 +482,7 @@ export function drawRoads(c,lines,s,volume,options={}){
     stroke(c,mid,side>0?.23:.33,'#f9f6ec')
    }
   }
-  if(detailed)for(const group of bridges)if(group)for(const a of group){
-   if(a.r.rail==='rail')layTrack(c,{lines:[a.p.map(([x,y])=>({x,y}))],path:a.path},s)
-   else if((!options.tramDetails||a.r.rail!=='tram')&&(!options.recorded||a.r.rail))paintMarks(c,a,s)
-  }
+  if(detailed)jointsPlan(c,options.model,s,options)
   if(tunnels.length&&cut)tunnelPlan(c,tunnels,s,true)
   if(!moving&&s>.37)for(const a of tunnels){
    if(a.w*s<3)continue

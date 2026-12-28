@@ -1,3 +1,6 @@
+import {bergesPlan,parvisAquaVita} from './berges.js'
+import {ajouterEmprises,variantesPlan} from './variantes.js'
+import {talus} from './talus.js'
 import {frontMns} from './controle-mns.js'
 import {terrains} from './sports.js'
 import {planNight} from './eclairage.js'
@@ -20,7 +23,7 @@ export const plane=([lon,lat])=>[R*lon*rad-cx,-R*Math.asinh(Math.tan(lat*rad))-c
 export const wgs=([x,y])=>[(x+cx)/R/rad,Math.atan(Math.sinh(-(y+cy)/R))/rad]
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const each=(list,fn)=>{if(list)for(let f of list)fn(f)}
-const terrain={fields:'#ebecd9',meadow:'#d3e6ba',urban:'#f4e8ce',industrial:'#e3e1dc',public:'#e6e1d8',wood:'#84c696',parking:'#e3e1dd',park:'#a7d88e',sport:'#b1d6ae',square:'#f4eee2',sand:'#f2e7cb',water:'#69bfdc',bridge:'#e8e5de'}
+const terrain={fields:'#ececd8',meadow:'#ccdfaa',urban:'#f2eadc',industrial:'#e3e1dc',public:'#e6e1d8',wood:'#81b78b',parking:'#d7dddb',park:'#abd28a',sport:'#b1d6ae',square:'#f4eee2',sand:'#f2e7cb',water:'#68bcd9',bridge:'#e8e5de'}
 const roadSize=[1.6,3.8,5.6,6.8,8.2,9.3,10.5,11,13]
 const roofs=['#faf9f5','#f5f4ee','#f7f6f2','#fffef9','#f8f6f1']
 export const heightColors=['#b6e4cc','#6bcbbb','#27a59e','#167382','#25446b']
@@ -258,6 +261,7 @@ export class Atlas {
   if(this.layers.buildings)for(let i=this.objs.length-1;i>=0;i--){
    let obj=this.objs[i],h=(obj.p.frontMns??obj.p.h)*this.sp*this.s
    const [px,py]=this.point(x,y+h),[ax,ay]=this.point(x,y)
+   if(obj.p.rayonToit&&this.s>=.48&&this.layers.roofs&&!this.layers.light&&!this.layers.heights&&Math.hypot(ax-obj.X,ay-obj.Y)<=obj.p.rayonToit)return this.inspect(obj)
    const [l,t,r,b]=obj.b
    if(Math.max(px,ax)<l||Math.min(px,ax)>r||Math.max(py,ay)<t||Math.min(py,ay)>b)continue
    if(inside(px,py,obj.lines)||inside(ax,ay,obj.lines)||inside((px+ax)/2,(py+ay)/2,obj.lines))return this.inspect(obj)
@@ -309,6 +313,7 @@ export class Atlas {
      ;(items[key]??=[]).push(f)
     }
    }
+  if(bld)ajouterEmprises(this,rect,items,Trace)
   return pending
  }
  draw(){
@@ -418,6 +423,7 @@ export class Atlas {
   if(this.layers.trams&&F.bati&&s>.17&&!this.layers.heights)F.bati=F.bati.filter(f=>!stationProxy(f.id)||f.id===this.selected)
   this.structures(F.bati||[])
   survolPlan(c,this,F)
+  variantesPlan(this,this.objs)
   if(this.layers.trees&&s>.34&&(!this.moving||s>1.2))this.vegetation(F)
   if(this.layers.borders||s<.06){
    c.fillStyle='#f8fbf988'
@@ -435,7 +441,7 @@ export class Atlas {
    }
    image.getContext('2d',{alpha:false}).drawImage(this.el,0,0)
    const {place,river,landmark,road,stop}=F
-   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop}}
+   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop,highways:F.highways?{model:F.highways.model}:null}}
   }
   this.overlays(F,pending)
  }
@@ -454,11 +460,13 @@ export class Atlas {
   }
   for(const key of Object.keys(terrain)){
    if(key!=='bridge'&&!(key==='square'&&F.street))area(key)
-   if(key==='public'&&F.highways&&this.roads.grass){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
+   if(key==='public'&&F.highways&&this.roads.grass&&s<.48){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
   }
   verdure(this,c)
+  talus(this,c,F)
+  parvisAquaVita(this,F)
   terrains(c,this)
-  c.strokeStyle=F.highways?'#69bfdc':'#7cc4db'
+  c.strokeStyle=F.highways?'#68bcd9':'#7cc4db'
   each(F.river,f=>{c.lineWidth=f.p.k?Math.max(1.6/s,3):Math.max(.7/s,1.4);c.stroke(f.path)})
   let groups=[[],[]]
   if(!F.street)each(F.road,f=>{
@@ -546,6 +554,7 @@ export class Atlas {
    c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()
    if(s>1.8){c.fillStyle='#ffffff38';c.beginPath();c.arc(x-.28*r,y-.32*r,.55*r,0,2*pi);c.fill()}
   }
+  bergesPlan(this,F)
   each(F.tree,f=>tree(f.X,f.Y,f.id))
   each(F.alley,f=>{for(let line of f.lines){
    let total=0
@@ -580,6 +589,31 @@ export class Atlas {
    const [x,y]=this.screen(f.X,f.Y)
    label(k===0?name:k<3?name:name.toLocaleUpperCase('fr'),x,y,k===0?22:k===1?15:k===2?14:12,k<3?'#3f5657':'#515f63',k<3?720:620,0,20)
   })
+  // Un nom de rue placé sur une chaussée inférieure ne doit pas recouvrir
+  // le pont. Tester le rectangle du libellé contre les segments projetés.
+  const ponts=[]
+  if(s>.66&&!this.moving)for(const r of F.highways?.model||[]){
+   if(r.kind!=='bridge')continue
+   const rayon=Math.max(3,r.w*s*.5)+9
+   for(let j=1;j<r.xy.length;j++){
+    const [x,y]=this.screen(...r.xy[j-1]),[u,v]=this.screen(...r.xy[j])
+    if(Math.max(x,u)<-rayon||Math.max(y,v)<-rayon||Math.min(x,u)>w+rayon||Math.min(y,v)>h+rayon)continue
+    ponts.push({x,y,dx:u-x,dy:v-y,rayon,nom:r.name})
+   }
+  }
+  const chevauche=(nom,px,py,a,len)=>{
+   const u=Math.cos(a),v=Math.sin(a)
+   for(const p of ponts){
+    if(nom===p.nom||Math.abs(p.dx*v-p.dy*u)<.25*Math.hypot(p.dx,p.dy))continue
+    const l=p.dx*p.dx+p.dy*p.dy||1
+    for(let i=-2;i<=2;i++){
+     const x=px+u*len*i*.25-p.x,y=py+v*len*i*.25-p.y
+     const t=Math.max(0,Math.min(1,(x*p.dx+y*p.dy)/l))
+     if((x-t*p.dx)**2+(y-t*p.dy)**2<p.rayon**2)return true
+    }
+   }
+   return false
+  }
   const along=(f,water=false)=>{
    const {name,k}=f.p
    if(this.layers.photo&&!water&&k<4&&s<2.1)return
@@ -608,6 +642,7 @@ export class Atlas {
        let angle=Math.atan2(ey-y,ex-x)
        if(angle>pi/2)angle-=pi
        if(angle< -pi/2)angle+=pi
+       if(!f.p.b&&ponts.length&&chevauche(name,px,py,angle,len))continue
        score=pointsScore;best=[px,py,angle]
       }
       if(long>len*1.1)break

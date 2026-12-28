@@ -1,3 +1,4 @@
+import {volumeEstime} from './volumes.js'
 import {projeterSurvol,ombresSurvol} from './survol-raster.js'
 import {profilLocal,toonRoofs} from './quartiers.js'
 import {illuminate,points as lampPoints} from './eclairage.js'
@@ -12,9 +13,10 @@ import {atlasTextures,wallColumn,facadeMaterials,wallPixel,roadSkin} from './mat
 const cos=Math.cos(47.47*Math.PI/180),U=40075016.68557849*cos
 const x0=U*(-.555/360),y0=-U*Math.asinh(Math.tan(47.47*Math.PI/180))/(2*Math.PI)
 const clamp=(x,lo,hi)=>x<lo?lo:x>hi?hi:x
-const json=async path=>{const r=await fetch('./data/'+path+'.json');if(!r.ok)throw Error(path);return r.json()}
+const racine=path=>path.startsWith('deniveles/')?'./':'./data/'
+const json=async path=>{const r=await fetch(racine(path)+path+'.json');if(!r.ok)throw Error(path);return r.json()}
 async function unpack(path,asJSON=false){
- const r=await fetch('./data/'+path+'.bin')
+ const r=await fetch(racine(path)+path+'.bin')
  if(!r.ok)throw Error(path)
  const data=new Response(r.body.pipeThrough(new DecompressionStream('gzip')))
  return asJSON?data.json():new Int16Array(await data.arrayBuffer())
@@ -101,7 +103,10 @@ export class Paysage{
    }),
    this.load('terrain',async()=>{
     const d=await json('terrain/terrain')
-    this.grids=[d.centre,d.angers,d.metro]
+    const hd=await json('deniveles/grilles').catch(()=>null)
+    const niveaux=['centre','angers','metro']
+    this.grids=niveaux.map(n=>({...((hd||d)[n]),source:(hd?'deniveles/':'terrain/')+n}))
+    if(hd)this.grids.push({...d.metro,source:'terrain/metro'})
     if(this.bounds)this.terrain(this.bounds)
    }),
    this.load('roof-index',async()=>{
@@ -118,7 +123,21 @@ export class Paysage{
   if(!this.timer)this.timer=setTimeout(()=>{this.timer=0;this.map.redraw()},55)
  }
  get(x,y){
-  for(const g of this.heights){const h=grid(g,x,y);if(Number.isFinite(h))return h}
+  for(const g of this.heights){
+   const h=grid(g,x,y)
+   if(!Number.isFinite(h))continue
+   // Les nœuds de 5 m ne tombent pas tous sur la maille de 2 m.
+   // La bande périphérique de 2 m rejoint la même interpolation que
+   // l'extérieur. Ne jamais lisser les limites internes des dalles.
+   if(g.seam){
+    const r=g.seam,t=Math.min(x-r[0],y-r[1],r[2]-x,r[3]-y)*.5
+    if(t<1)for(const p of this.heights)if(p.step===r[4]){
+     const coarse=grid(p,x,y)
+     if(Number.isFinite(coarse))return coarse+(h-coarse)*t*t*(3-2*t)
+    }
+   }
+   return h
+  }
   return 0
  }
  getStep(x,y){for(const g of this.heights)if(Number.isFinite(grid(g,x,y)))return g.step;return 0}
@@ -152,12 +171,14 @@ export class Paysage{
    const x1=Math.min(g.nx-1,Math.floor((extent[2]-g.x)/(g.cw*g.step)))
    const y0=Math.max(0,Math.floor((extent[1]-g.y)/(g.ch*g.step)))
    const y1=Math.min(g.ny-1,Math.floor((extent[3]-g.y)/(g.ch*g.step)))
-   const name=['centre','angers','metro'][j]
+   const name=g.source
+   const margin=j<2&&name?.startsWith('deniveles/')?2:0
+   const right=g.x+(g.width-1)*g.step,bottom=g.y+(g.height-1)*g.step
    for(let b=y0;b<=y1;b++)for(let a=x0;a<=x1;a++){
     const i=a*g.cw,k=b*g.ch
-    const key='terrain/'+name+'-'+(b*g.nx+a)
+    const key=name+'-'+(b*g.nx+a)
     // Keep fine sampling at the cursor. Skip subpixel detail at regional scales.
-    if(j<2&&m.s*g.step<.22&&(m.X<g.x+i*g.step||m.X>=g.x+(i+g.cw)*g.step||
+    if(j<this.grids.length-1&&m.s*g.step<.22&&(m.X<g.x+i*g.step||m.X>=g.x+(i+g.cw)*g.step||
        m.Y<g.y+k*g.step||m.Y>=g.y+(k+g.ch)*g.step))continue
     wanted.add(key)
     if(this.heightCache.has(key))continue
@@ -167,12 +188,14 @@ export class Paysage{
      if(data.length!==width*height)throw Error('Grille de terrain incomplète')
      for(let n=width;n<data.length;n++)data[n]+=data[n-width]
      const chunk={key,step:g.step,x:g.x+i*g.step,y:g.y+k*g.step,width,height,data}
+     if(margin&&(!a||!b||a===g.nx-1||b===g.ny-1))
+      chunk.seam=[g.x,g.y,right,bottom,this.grids[j+1].step]
      this.heightCache.set(key,chunk)
      this.heights=[...this.heightKeys].map(q=>this.heightCache.get(q)).filter(Boolean)
     })
    }
-   if((probe||j===2||m.s*g.step>=.22)&&extent[0]>=g.x&&extent[1]>=g.y&&
-      extent[2]<g.x+(g.width-1)*g.step&&extent[3]<g.y+(g.height-1)*g.step)break
+   if((probe||j===this.grids.length-1||m.s*g.step>=.22)&&extent[0]>=g.x+margin&&extent[1]>=g.y+margin&&
+      extent[2]<right-margin&&extent[3]<bottom-margin)break
   }
   this.heightKeys=wanted
   this.heights=[...wanted].map(q=>this.heightCache.get(q)).filter(Boolean)
@@ -460,7 +483,7 @@ export class Paysage{
 
   // Piecewise bilinear terrain sampling. Finer grids override coarser levels.
   if(layers.relief){
-   const stride=Math.max(5,Math.min(13,Math.ceil(s*2)))
+   const stride=Math.max(4,Math.min(10,Math.ceil(s*1.35)))
    for(let y=0;y<T;y+=stride){
     const row=y*W,dy=(y-sy),kmax=Math.min(T-y,stride)
 
@@ -519,27 +542,27 @@ export class Paysage{
    const base=get(f.X,f.Y),offset=(base-ref)*exag-base
    const ground=layers.relief?base:p.a||this.get(f.X,f.Y)
    const shift=layers.relief?offset:-ground
-   const mesh=layers.roofs&&this.mesh.get(f.id)
+   const mesh=layers.roofs&&(this.mesh.get(f.id)||volumeEstime(f))
    const candidate=layers.roofs&&!mesh&&surfaces.find(g=>Number.isFinite(grid(g,f.X,f.Y)))
-   f.method=mesh?(mesh.regional?'regional':'lidar'):candidate?'surface':layers.roofs&&!f.shape.flat?'hip':'flat'
+   f.method=mesh?(mesh.estime?'estime':mesh.regional?'regional':'lidar'):candidate?'surface':layers.roofs&&!f.shape.flat?'hip':'flat'
    f.peak=mesh?.peak||null
    f.base=ground
    f.wallBase=shift+ground
    if(special.has(code)){f.fit=null;continue}
    verifiedHall=!!mesh&&(f.id===20718164||f.id===20718450)
-   const fit=!verifiedHall&&cartoon&&layers.smooth&&mesh&&!this.skin?.sites[f.id]&&profil(f,mesh)
+   const fit=!verifiedHall&&!mesh?.estime&&cartoon&&layers.smooth&&mesh&&!this.skin?.sites[f.id]&&profil(f,mesh)
    f.fit=fit||null
    if(mesh&&!fit){
     const {q,v}=mesh
     if(!mesh.tmp)mesh.tmp=new Float32Array(v.length)
     const a=mesh.tmp
-    const adjusted=!verifiedHall&&cartoon&&layers.smooth&&!this.skin?.sites[f.id]&&!f.material.castle&&!f.material.church&&!f.material.manor?soften(mesh):null
+    const adjusted=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&!this.skin?.sites[f.id]&&!f.material.castle&&!f.material.church&&!f.material.manor?soften(mesh):null
     for(let j=0;j<v.length;j+=3){
      a[j]=(v[j]*sca-v[j+1]*ssa)*.1+sx
      a[j+1]=(v[j]*ssa+v[j+1]*sca)*.1+sy
-     a[j+2]=(adjusted?adjusted[j/3]:v[j+2])*.1+shift
+     a[j+2]=(adjusted?adjusted[j/3]:v[j+2])*.1+shift+(mesh.estime?ground:0)
     }
-    const light=!verifiedHall&&cartoon&&layers.smooth&&m.s>.8?roofLight(a,q,s):null
+    const light=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&m.s>.8?roofLight(a,q,s):null
     for(let j=0;j<q.length;j+=3){
      const j1=q[j]*3,j2=q[j+1]*3,j3=q[j+2]*3
      if(m.cut&&Math.min(a[j1+1],a[j2+1],a[j3+1])>m.cut)continue

@@ -2,13 +2,15 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**20 PDF · 394 pages** répartis entre les sept versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**21 PDF · 406 pages** répartis entre les huit versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+
+Pour AquaVita, [comparer les rendus hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.4.0/Angers-Loire-Carte-2.4.0-Comparateur.html) et [consulter les mesures](aquavita/voirie.md).
 
 Pour Saint-Aubin, le [registre interactif](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-registre.zip) réunit les vues avant et après des quatre sites et les mesures des 29 communes. [Les dix interfaces sur une seule image](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-galerie.jpg).
 
 Le [carnet de Belle-Beille](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Belle-Beille-2.2.0-carnet.pdf) rassemble les 26 vues avant et après, les orthophotographies IGN et les liens vers les photographies. Cette annexe de 30 pages se télécharge en ligne. Les [mesures sur sept sites remodelés](https://github.com/CorbetQ/alm-maps/tree/main/versions/controles/mesures-2.2.0) comparent les deux versions complètes.
 
-Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) est une annexe en ligne de 85 pages distincte des 20 rapports embarqués. Son index permet de comparer 243 captures de la carte aux orthophotos IGN et de consulter les références photographiques.
+Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) est une annexe en ligne de 85 pages distincte des 21 rapports embarqués. Son index permet de comparer 243 captures de la carte aux orthophotos IGN et de consulter les références photographiques.
 
 ## Sur le téléphone
 
@@ -17,12 +19,13 @@ Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-map
 - **Ouvrir** confie le document au lecteur PDF du téléphone.
 - **Télécharger** enregistre une copie dans le dossier de votre choix, par exemple *Téléchargements*. Cette option reste disponible même sans lecteur PDF.
 
-Les 20 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
+Les 21 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
 
 ## Application Android
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [2.4.0 · AquaVita](versions/2.4.0-AquaVita.pdf) | 12 | Les accès de l’A11, les ponts, le nouveau relief et les bâtiments des 29 communes. Rendus avant et après. |
 | [2.3.0 · Saint-Aubin](versions/2.3.0-Saint-Aubin.pdf) | 14 | Relevé des 29 communes, quatre ensembles architecturaux en 3D et dix propositions d’interface. | [Notes 2.3.0](../versions/2.3.0.md) |
 | [2.2.0 · Belle-Beille](versions/2.2.0-Belle-Beille.pdf) | 8 | Toitures, façades et installations sportives dans les 29 communes. Mesures de fluidité. | [Notes 2.2.0](../versions/2.2.0.md) |
 | [2.1.0 · Maison d’Adam](versions/2.1.0-Maison-d-Adam.pdf) | 10 | Les 50 styles de façades, les repères et les relevés des trois lignes de tramway. | [Notes 2.1.0](../versions/2.1.0.md) |

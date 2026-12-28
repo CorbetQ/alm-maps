@@ -1,3 +1,4 @@
+import {rapide,sections} from './corridors.js'
 import {bikeSlots} from './profil-voirie.js'
 const completes={"1271432160/0":[[[-3900.61,-1262.885],[-3900.435,-1263.375],[-3897.385,-1262.285],[-3897.555,-1261.8]]],"1276333627/0":[[[-1074.335,-2115.105],[-1074.135,-2114.675],[-1077.07,-2113.335],[-1077.27,-2113.765]]],"1271574183/0":[[[-3413.765,1024.83],[-3413.69,1025.34],[-3416.885,1025.785],[-3416.955,1025.27]]],"1501767614/0":[[[4277.15,2929.18],[4276.895,2929.665],[4274.19,2928.28],[4274.435,2927.795]]],"1266608021/0":[[[-969.955,-847.01],[-969.65,-846.595],[-971.835,-845.005],[-972.14,-845.425]]],"993410083/0":[[[-1113.84,-2087.98],[-1114.005,-2088.46],[-1111.03,-2089.455],[-1110.87,-2088.975]]],"990918109/0":[[[-3633.455,960.955],[-3633.275,960.52],[-3630.355,961.69],[-3630.53,962.125]]],"5489819810/0":[[[-5042.025,-7428.765],[-5042.175,-7428.27],[-5045.195,-7429.17],[-5045.045,-7429.665]]],"1300351002/0":[[[-5253.265,-1950.075],[-5253.305,-1949.59],[-5256.295,-1949.83],[-5256.255,-1950.315]]],"1316977750/0":[[[7285.08,2644.385],[7284.565,2644.5],[7283.875,2641.43],[7284.395,2641.315]]],"5364070778/0":[[[-5063.535,-7433.325],[-5063.515,-7432.81],[-5066.515,-7432.74],[-5066.53,-7433.25]]],"4807186683/0":[[[8733.605,5651.695],[8733.62,5651.2],[8736.62,5651.31],[8736.6,5651.81]]],"1467156314/0":[[[2243.2,2412.335],[2242.73,2412.19],[2243.615,2409.325],[2244.09,2409.47]]],"1276333717/0":[[[-644.51,-1858.24],[-644.38,-1858.725],[-641.48,-1857.965],[-641.6,-1857.48]]],"1419024454/0":[[[3566.725,107.68],[3567.19,107.86],[3566.165,110.515],[3565.7,110.335]]],"1317689165/0":[[[6419.41,1832.82],[6419.9,1832.68],[6420.74,1835.56],[6420.25,1835.7]]],"1308580947/0":[[[-11985.0,683.155],[-11984.645,682.91],[-11983.365,684.77],[-11983.725,685.015]]],"1275353606/0":[[[1908.925,-2057.65],[1909.155,-2057.21],[1906.74,-2055.95],[1906.51,-2056.395]]],"11030881185/0":[[[17797.215,6821.205],[17797.32,6820.69],[17800.115,6821.235],[17800.015,6821.75]]]}
 // Dessin V8. Les données observées restent prioritaires et se dessinent en
@@ -64,7 +65,7 @@ function geometry(r){
  const p=r.xy,ns=[],split=new Set(r.junctions)
  let d=0
  for(let i=0;i<p.length;i++){
-  const [x,y]=p[i],last=ns[ns.length-1],q={x,y,d,split:split.has(i)}
+  const [x,y]=p[i],last=ns[ns.length-1],q={x,y,d,split:i===0||i===p.length-1||split.has(i)}
   if(last){
    const dx=x-last.x,dy=y-last.y,l=Math.hypot(dx,dy)
    if(l<.04){if(q.split)last.split=true;continue}
@@ -112,7 +113,7 @@ function graph(roads){
   for(const i of new Set([0,p.length-1,...(r.junctions||[])])){
    const a=p[i]
    if(!a)continue
-   const h=a[0]*100000+a[1]
+   const h=a[0]+','+a[1]
    if(!graph.has(h))graph.set(h,[])
    graph.get(h).push(r)
   }
@@ -123,15 +124,32 @@ function channels(c,r,g,s,turns,close){
  if(r.w<2.6||r.round||r.k<3||r.kind==='tunnel')return
  const ns=geometry(r)
  if(ns.length<2)return
+ // Bissectrice commune en bout de tronçon. Une rue découpée dans OSM
+ // ne doit pas produire deux bords ni une interruption du marquage.
+ for(const t of [ns[0],ns.at(-1)]){
+  const adj=g.get(t.x+','+t.y)
+  if(adj?.length!==2)continue
+  const b=adj.find(q=>q!==r)
+  if(!b||b.round||r.n!==b.n||Math.abs(r.w-b.w)>=1.9)continue
+  const p=b.xy,start=p[0][0]===t.x&&p[0][1]===t.y
+  if(!start&&(p.at(-1)[0]!==t.x||p.at(-1)[1]!==t.y))continue
+  const pt=p[start?1:p.length-2],x=pt[0]-t.x,y=pt[1]-t.y
+  const len=Math.hypot(x,y)*(t===ns[0]?-1:1)
+  if(Math.abs(len)<.04)continue
+  const nx=-y/len,ny=x/len,dot=nx*t.nx+ny*t.ny
+  if(dot<.45)continue
+  const k=(r.w+b.w)/(2*r.w*(1+dot))
+  t.nx=(t.nx+nx)*k;t.ny=(t.ny+ny)*k
+ }
  const w=r.w,n=clamp(r.n||1,1,8)
  let l=-w*.5,h=w*.5
  const high=r.k===8&&r.one&&!r.link&&w>n*3.35+1.4
  if(high){if(r.reverse)l+=2.05;else h-=2.05}
  const wide=Math.max(.2,.82/s),thin=Math.max(.15,.74/s)
  const gap=t=>{
-  const others=g.get(t.x*100000+t.y)?.filter(v=>v!==r)
+  const others=g.get(t.x+','+t.y)?.filter(v=>v!==r)
   if(!others?.length)return 0
-  if(others.length===1&&!others[0].round&&others[0].n===r.n&&Math.abs(others[0].w-r.w)<1.9&&(t===ns[0]||t===ns.at(-1)))return 0
+  if(others.length===1&&[others[0].xy[0],others[0].xy.at(-1)].some(a=>a[0]===t.x&&a[1]===t.y)&&!others[0].round&&others[0].n===r.n&&Math.abs(others[0].w-r.w)<1.9&&(t===ns[0]||t===ns.at(-1)))return 0
   // Motorway links are handled at their own centreline, retaining the through lanes.
   if(r.k>=7&&!r.link&&others.every(q=>q.link||q.k<r.k))return 0
   return clamp(Math.max(...others.map(v=>v.w))*.5+.52,2,8.2)
@@ -367,7 +385,7 @@ function drawGeometry(c,f,m){
    continue
   }
   const nearby=intersections.get(r.id)||[]
-  channels(c,r,g,s,nearby,close)
+  if(f.paints.length||!rapide(r)||!sections(r)||m.layers?.cutaway)channels(c,r,g,s,nearby,close)
   if(s>3.65&&(r.cycleR||r.cycleL||r.busOnly||r.bus))cycle.push(r)
  }
  for(const r of f.roads)if((r.turn||r.turnF||r.turnB)&&r.kind!=='tunnel'){

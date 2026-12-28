@@ -1,3 +1,5 @@
+import {berges3D} from './berges.js'
+import {estDeduit} from './volumes.js'
 import {architecture} from './atelier.js'
 import {sports3D} from './sports.js'
 import {reliefs,nbEtages} from './architecture.js'
@@ -155,6 +157,7 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
   z.code=0
   if(m.s>=.72)jardins(z)
   if(m.s>=.88)sports3D(z)
+  berges3D(z)
   architecture(z)
   const keep=new Set(z.F.bati)
   const nearby=[]
@@ -163,7 +166,7 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
    if(!keep.has(f)){z.replace.push(id);continue}
    if(f.id===m.selected)continue
    if(!L.buildings||!z.intersects(f))continue
-   if(custom(f)){
+   if(custom(f)||L.roofs&&m.s>=1.2&&f.p.m2>=100&&estDeduit(f.id)){
     nearby.push(f);z.replace.push(id)
    }else if(m.s>=3&&L.textures&&f.p.m2>16)z.neighbourhood(f)
   }

@@ -14,6 +14,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'bellebeille'))
 from lecture import correction
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'saint-aubin'/'controle'))
 from lecture_mns import ajuster_mns
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'aquavita'/'volumes'))
+from lecture_volumes import estimes,lire_volume
 def tile(file):
     raw=gzip.open(file,'rb').read()
     (n,)=struct.unpack_from('<I',raw)
@@ -50,6 +52,7 @@ def save():
     batch+=1
     scene=bpy.context.scene
     scene['Source']='IGN BD TOPO et LiDAR HD · Licence Ouverte 2.0 · Angers Loire Carte'
+    scene['Provenance']='Attribut de face toit_estime pour les volumes déduits. Forme indicative, hors relevé LiDAR.'
     scene['Projection']='Mercator locale, origine 47.47 N, 0.555 O. X est, Y nord. Altitudes IGN69.'
     scene['Modele']='Enveloppes de surface sans plancher. Attribut de face bdtopo pour la sélection.'
     for scr in bpy.data.screens:
@@ -80,6 +83,10 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
             pp=[((x+X)/10,-(y+Y)/10,max(ground+.28,z/10)) for x,y,z in struct.iter_unpack('<hhh',raw[:6*nv])]
             tris=struct.iter_unpack('<HHH',raw[6*nv:])
             summary['lidar']+=1
+        elif i in estimes:
+            ground,pp,tris=lire_volume(i)
+            summary['estimes']+=1
+            summary['bdtopo']+=1
         else:
             pp=[];tris=[];group=[]
             def tessellate():
@@ -92,7 +99,16 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
                     group=[]
                 group.append([Vector((x,-y,0)) for x,y in r])
                 pp.extend((x,-y,ground+max(.55,p['h'])) for x,y in r)
-            tessellate()
+            if i==20718243:
+                # Décomposition contrainte de cette seule enveloppe de référence.
+                # La triangulation Blender propose un triangle nul (10,1,9)
+                # à Y commun. Garder les 12 sommets et les 10 faces valides.
+                assert len(pp)==12 and pp[10][1]==pp[1][1]==pp[9][1]
+                tris=[(5,11,10),(10,9,8),(8,7,6),(5,4,3),(0,2,1),
+                      (11,5,0),(5,8,6),(2,5,3),(8,5,10),(2,0,5)]
+                summary['enveloppe_retriangulee']+=1
+            else:
+                tessellate()
             summary['bdtopo']+=1
         points.extend(pp)
         rim={}
@@ -111,6 +127,19 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
         color=3 if roof in (0xa15e49,0xc37850,0x967668) else 6 if roof in (0x9ca9ad,0xb9c2c2) else 1
         materials.extend([color]*(roofend-first))
         base={}
+        # Les décrochements entre deux surfaces sont fermés entre les deux
+        # niveaux, sans doubler une paroi intérieure jusqu'au sol.
+        if i in estimes:
+            contour={}
+            for a,b in rim:
+                opposite=contour.pop((pp[b][:2],pp[a][:2]),None)
+                if opposite is None:
+                    contour[pp[a][:2],pp[b][:2]]=a,b
+                else:
+                    c,d=opposite
+                    wall=list(dict.fromkeys([start+b,start+a,start+d,start+c]))
+                    if len(wall)>=3:faces.append(tuple(wall))
+            rim=contour.values()
         for a,b in rim:
             for j in (a,b):
                 if j not in base:
@@ -135,6 +164,8 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
     mesh.polygons.foreach_set('material_index',np.array(materials,dtype='i'))
     layer=mesh.attributes.new('bdtopo','INT','FACE')
     layer.data.foreach_set('value',np.array(codes,dtype='i'))
+    flag=mesh.attributes.new('toit_estime','BOOLEAN','FACE')
+    flag.data.foreach_set('value',np.fromiter((i in estimes for i in codes),dtype=np.bool_,count=len(codes)))
     coords=np.empty(3*len(points),dtype='f')
     mesh.vertices.foreach_get('co',coords)
     zz=coords[2::3].tolist()
@@ -156,6 +187,8 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
     if lineno%20==0:print(lineno,dict(summary),flush=True)
 if used:save()
 assert len(index)==165383 and summary['lidar']==157628
+assert summary['estimes']==7714 and summary['bdtopo']==7755
+assert summary['degeneres']==0 and summary['enveloppe_retriangulee']==1
 (out/'dimensions.json').write_text(json.dumps(index,separators=(',',':')))
 (out/'bilan.json').write_text(json.dumps(dict(summary,secteurs=saved)))
 print(dict(summary),flush=True)

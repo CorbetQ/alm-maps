@@ -1,4 +1,4 @@
-name: Android · Saint-Aubin
+name: Android · AquaVita
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de Saint-Aubin
+        description: Préparer le brouillon signé de AquaVita
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v2.3.0
-  BASE: Angers-Loire-Carte-2.3.0
+  TAG: v2.4.0
+  BASE: Angers-Loire-Carte-2.4.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -49,6 +49,11 @@ jobs:
           node tests/tours.mjs
           node tests/atelier.mjs
           node tests/glace.mjs
+          node tests/corridors.mjs
+          node tests/raccords-terrain.mjs
+          node tests/ouvrages.mjs
+          node tests/volumes.mjs
+          node tests/variantes.mjs
           node tests/controle-bati.mjs
           node tests/bellebeille.mjs
           node tests/sports.mjs
@@ -63,7 +68,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   maquettes:
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.3.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.4.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -77,8 +82,9 @@ jobs:
         run: |
           set -euo pipefail
           bash outils/installer_atlas.sh
-          sudo apt-get -q update
-          sudo apt-get -q install -y --no-install-recommends blender python3-numpy
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=3 -q update
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=3 -q install -y --no-install-recommends blender python3-numpy
+          /usr/bin/python3 tests/terrain.py
           mkdir -p modeles fichiers
           node outils/architecture/emprises.mjs | gzip -1 > modeles/tuiles.gz
           blender -b -t 2 -noaudio --factory-startup --python-exit-code 1 -P outils/architecture/metropole.py -- modeles
@@ -93,7 +99,7 @@ jobs:
           retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.3.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.4.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -136,7 +142,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='7' versionName='2.3.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='8' versionName='2.4.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -173,8 +179,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0.apk" -o ancienne.apk
-          echo "ea4bd416eabe6426592f7e1a906e00f0870e80c05faabbc6bb4a52feb248ac31  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.3.0/Angers-Loire-Carte-2.3.0.apk" -o ancienne.apk
+          echo "e3cb0644ac53eea2acd69906efa717736b65e80b1cb2b96b4d8acc08066c015c  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -186,9 +192,9 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.2.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.3.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=2.3.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.4.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.4.0
             python3 tests/confluences_android.py
             python3 tests/rapports_android.py
             python3 tests/architecture_android.py
@@ -226,11 +232,10 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          cp docs/saint-aubin/interfaces.html "fichiers/$BASE-Interfaces.html"
-          cp versions/controles/Saint-Aubin-2.3.0-interfaces.pdf "fichiers/$BASE-Interfaces.pdf"
-          cp docs/versions/2.3.0-Saint-Aubin.pdf "fichiers/$BASE-Rapport.pdf"
+          cp docs/aquavita/comparer.html "fichiers/$BASE-Comparateur.html"
+          cp docs/versions/2.4.0-AquaVita.pdf "fichiers/$BASE-Rapport.pdf"
           gh release upload "$TAG" fichiers/* --clobber
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.3.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.4.0.md
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
           from pathlib import Path

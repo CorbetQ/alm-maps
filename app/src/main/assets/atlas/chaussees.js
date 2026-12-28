@@ -3,22 +3,33 @@ import {floorKind,drawBlocks,layCourse} from './parvis.js'
 // One non-zero path preserves enclosed refuges, medians and covered entrances.
 const outlines=new WeakMap()
 const asphaltTables=new WeakMap()
+// Même courbe pour le remplissage et pour les deux rives, y compris les îlots.
+// Les découpes des cellules sont immuables pour ne jamais ouvrir de fente.
+function contour(p,r,ring,bord){
+ const [x,y,u,v]=r.cell||[],n=ring.length-(ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]?1:0)
+ if(n<3)return
+ const seam=(a,b)=>a[0]===b[0]&&(b[0]===x||b[0]===u)||a[1]===b[1]&&(b[1]===y||b[1]===v)
+ let start
+ for(let i=0;i<n;i++){
+  const a=ring[(i+n-1)%n],b=ring[i],c=ring[(i+1)%n]
+  const cut=seam(a,b),dx=a[0]-b[0],dy=a[1]-b[1],ex=c[0]-b[0],ey=c[1]-b[1]
+  const l=Math.hypot(dx,dy),h=Math.hypot(ex,ey)
+  const d=cut||seam(b,c)||dx*ex+dy*ey>l*h*.65?0:Math.min(.31*l,.31*h,1.45)
+  const X=b[0]+(d?dx*d/l:0),Y=b[1]+(d?dy*d/l:0)
+  if(!i){p.moveTo(X,Y);start=[X,Y]}
+  else if(bord&&cut)p.moveTo(X,Y)
+  else p.lineTo(X,Y)
+  if(d>.018)p.quadraticCurveTo(b[0],b[1],b[0]+ex*d/h,b[1]+ey*d/h)
+  else if(d)p.lineTo(...b)
+ }
+ if(!bord)p.closePath()
+ else if(!seam(ring[n-1],ring[0]))p.lineTo(...start)
+}
 function edgeOf(r){
  let p=outlines.get(r)
  if(p)return p
  p=new Path2D()
- const [l,t,w,h]=r.cell||[]
- for(const ring of [r.xy,...r.holes||[]]){
-  if(!ring.length)continue
-  let a=ring[ring.length-1]
-  p.moveTo(a[0],a[1])
-  for(const b of ring){
-   // A storage-cell cut has no physical curb.
-   const seam=(a[0]===b[0]&&(b[0]===l||b[0]===w))||(a[1]===b[1]&&(b[1]===t||b[1]===h))
-   if(seam)p.moveTo(b[0],b[1]);else p.lineTo(b[0],b[1])
-   a=b
-  }
- }
+ for(const ring of [r.xy,...r.holes||[]])if(ring.length>2)contour(p,r,ring,true)
  outlines.set(r,p)
  return p
 }
@@ -26,12 +37,7 @@ export function asphaltPath(surfaces){
  let path=asphaltTables.get(surfaces)
  if(path)return path
  path=new Path2D()
- for(const r of surfaces||[])for(const xy of [r.xy,...r.holes||[]]){
-  if(xy.length<3)continue
-  path.moveTo(xy[0][0],xy[0][1])
-  for(let i=1;i<xy.length;i++)path.lineTo(xy[i][0],xy[i][1])
-  path.closePath()
- }
+ for(const r of surfaces||[])for(const xy of [r.xy,...r.holes||[]])if(xy.length>2)contour(path,r,xy,false)
  if(surfaces)asphaltTables.set(surfaces,path)
  return path
 }
@@ -92,7 +98,7 @@ function center(c,r,s,level){
    if(radius)disc(c,radius,level.startsWith('rgb')?'rgb(3,3,3)':level)
 
   }else{
-   disc(c,z+.02,'#929da3')
+   disc(c,z+.02,'#9aa8b0')
    if(radius)disc(c,radius,color)
    c.beginPath();c.arc(0,0,z-.08,0,Math.PI*2)
    c.strokeStyle='#faf9e9';c.lineWidth=dash ? .14 : .24
@@ -147,7 +153,7 @@ export function drawAsphalt(c,f,s,ink,items){
  c.save();c.lineCap='butt';c.lineJoin='round'
  // Lay one continuous texture in map coordinates. Avoid repeated overlays
  // at junctions and exactly coinciding cut lines between coloured cells.
- c.fillStyle='#929da3';c.fill(p,'nonzero')
+ c.fillStyle='#9aa8b0';c.fill(p,'nonzero')
  c.save();c.clip(p,'nonzero')
  const exceptions=[]
  for(const a of items){
@@ -157,13 +163,13 @@ export function drawAsphalt(c,f,s,ink,items){
    const mat=floorKind(r.surface)
    if(mat!=='mineral')exceptions.push([a,mat])
   }
-  if(a.fast)line(c,a.path,a.w+.1,'rgba(39,73,104,.14)')
+  if(a.k>=5)line(c,a.path,a.w+.1,a.k===8?'#63768a':a.k===7?'#72879a':'#8699a6')
   else if(a.k<=2)line(c,a.path,a.w+.12,'rgba(228,215,181,.21)')
  }
  if(ink&&s>1.8){
   const tile=ink('enrobe')
   if(tile){
-   c.globalAlpha=.27*Math.max(0,Math.min(1,(s-1.8)/2))
+   c.globalAlpha=.155*Math.max(0,Math.min(1,(s-1.8)/2))
    c.fillStyle=tile;c.fill(p,'nonzero')
    c.globalAlpha=1
   }
@@ -206,10 +212,10 @@ export function drawAsphalt(c,f,s,ink,items){
  const raccords=f.surfaces.filter(r=>r.appui)
  if(raccords.length){
   const u=asphaltPath(raccords)
-  c.fillStyle='#929da3';c.fill(u,'nonzero')
+  c.fillStyle='#9aa8b0';c.fill(u,'nonzero')
   const tile=s>1.8&&ink&&ink('enrobe')
   if(tile){
-   c.fillStyle=tile;c.globalAlpha=.27*Math.max(0,Math.min(1,(s-1.8)/2))
+   c.fillStyle=tile;c.globalAlpha=.155*Math.max(0,Math.min(1,(s-1.8)/2))
    c.fill(u,'nonzero')
   }
   c.globalAlpha=1

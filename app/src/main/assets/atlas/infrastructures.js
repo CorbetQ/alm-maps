@@ -1,3 +1,5 @@
+import {construireReseau} from './corridors.js'
+import {preparerOuvrages} from './raccords-ouvrages.js'
 import {riveMaine} from './quai.js'
 import {drawRoads} from './voirie.js'
 // The additional OSM linework is in the same local metre grid as the terrain.
@@ -22,19 +24,14 @@ export class Roads {
   const rows=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
   const bank=rows.findIndex(r=>r.kind==='wall'&&r.id===733654337)
   if(bank>=0)rows.splice(bank,1,...riveMaine(rows[bank]))
-  const spans=new Map()
-  for(const r of rows)if(r.kind==='bridge'){
-   let len=0
-   for(let i=1;i<r.xy.length;i++)len+=Math.hypot(r.xy[i][0]-r.xy[i-1][0],r.xy[i][1]-r.xy[i-1][1])
-   spans.set(r.id,len)
-  }
+  preparerOuvrages(rows)
+  construireReseau(rows)
   this.grass=new Path2D()
   for(const r of rows){
    if(r.kind==='grass'){
     this.grass.moveTo(...r.xy[0]);for(let j=1;j<r.xy.length;j++)this.grass.lineTo(...r.xy[j])
     this.grass.closePath();continue
    }
-   if(r.kind==='apron')r.span=spans.get(r.id)
    let a=1e6,b=1e6,c=-1e6,d=-1e6
    for(const [x,y] of r.xy){
     a=Math.min(x,a);b=Math.min(y,b);c=Math.max(x,c);d=Math.max(y,d)

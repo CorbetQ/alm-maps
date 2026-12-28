@@ -232,7 +232,7 @@ function lanes(c,r,s,color=c){
  if(k>=6||k>=5&&r.link){
   for(const edge of [l+.18,h-.18]){
    const p=section(r,edge,g)
-   if(high&&(r.reverse?edge<0:edge>0))dash(c,p,heavy,white,20,6)
+   if(high&&(r.reverse?edge<0:edge>0))dash(c,p,heavy,white,39,13)
    else stroke(c,p,thin,white)
   }
  }
@@ -358,7 +358,7 @@ export class Streets{
  select(rect,roads){
   this.pending=false;this.online=false;this.info=null;this.live=new Set();this.absent=[]
   const m=this.m,L=m.layers
-  if(!roads||m.s<(L.bikes?.76:1.55)||!L.streets||L.photo||m.moving)return null
+  if(!roads||m.s<(L.bikes?.76:1.16)||!L.streets||L.photo||m.moving)return null
   const index=this.get(this.cells,'atlas',()=>read('index.json'))
   if(!index.data){this.pending=index.busy;if(index.failed)this.absent.push('sols/index.json');return null}
   const {step,cells}=index.data
