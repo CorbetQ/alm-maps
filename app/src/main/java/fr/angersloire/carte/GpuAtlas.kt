@@ -71,6 +71,7 @@ internal class GpuAtlas private constructor(
             }
         }
         model.gpuStatus = "Vulkan en attente du premier calcul"
+        Log.i("AtlasVulkan", "Canal binaire installé")
     }
 
     private var started = 0L
@@ -103,6 +104,7 @@ internal class GpuAtlas private constructor(
                 GpuAtlas(view, model).also { it.connect() }
             }.getOrElse {
                 model.gpuStatus = "WebView incompatible · rendu classique"
+                Log.w("AtlasVulkan", model.gpuStatus)
                 null
             }
         }

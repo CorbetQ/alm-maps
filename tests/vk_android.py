@@ -12,7 +12,14 @@ def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=30)
 def shell(*args):return adb('shell',*args).decode().strip()
 def logs():
     return (out/'journal.txt').read_text(errors='replace')
+def app_focused():
+    win=next((x for x in shell('dumpsys','window').splitlines() if 'mCurrentFocus=' in x),'')
+    print(win,flush=True)
+    if 'ANR' in win or 'Application Not Responding' in win:
+        raise RuntimeError(win)
+    assert pkg in win, 'Fenêtre extérieure à la carte'
 def snap(name):
+    app_focused()
     data=adb('exec-out','screencap','-p')
     (out/(name+'.png')).write_bytes(data)
     image=Image.open(out/(name+'.png')).convert('RGB')
@@ -45,15 +52,15 @@ try:
     print([x for x in shell('pm','list','features').splitlines() if 'vulkan' in x])
     shell('am','start','-W','-n',pkg+'/fr.angersloire.carte.MainActivity')
     assert wait_for('Image de carte disponible',100), logs()
-    sleep(10)
+    sleep(18)
     w,h=snap('depart')
-    shell('input','swipe',w//2,h//2,int(w*.36),int(h*.43),1100)
+    shell('input','swipe',w//2,h//2,int(w*.36),int(h*.43),1800)
     sleep(9)
     snap('deplacement')
-    if button('Promenade'):
-        wait_for('Calcul 2 ·',50)
-        sleep(4)
-        snap('promenade')
+    assert button('Promenade') or button('Balade'), 'Commande Promenade introuvable'
+    wait_for('Calcul 2 ·',80)
+    sleep(6)
+    snap('promenade')
     print(logs()[-2400:])
     assert shell('pidof',pkg)
     assert 'FATAL EXCEPTION' not in logs()
