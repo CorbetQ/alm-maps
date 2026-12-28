@@ -1,20 +1,32 @@
 import assert from 'node:assert/strict'
-import {passagesMaine,remplaces} from '../app/src/main/assets/atlas/passages-maine.js'
+import {passagesMaine,traverseesMaine,separationsMaine,prioritesMaine,remplaces} from '../app/src/main/assets/atlas/passages-maine.js'
 import {measured} from '../app/src/main/assets/atlas/reservations.js'
 const covers=measured(passagesMaine)
-assert.equal(remplaces.size,passagesMaine.length)
-assert.deepEqual([...new Set(passagesMaine.map(q=>q.site))],[7,14,16,17,21])
-assert.equal(passagesMaine.flatMap(q=>q.stripes).length,51)
+assert.equal(remplaces.size,traverseesMaine.length)
+assert.deepEqual([...new Set(passagesMaine.map(q=>q.site))],[7,14,16,17,21,'a21','a34','a37'])
+assert.equal(traverseesMaine.flatMap(q=>q.stripes).length,128)
+assert.equal(separationsMaine.length,6)
+assert.equal(prioritesMaine.flatMap(q=>q.stripes).length,26)
+function separate(a,b){
+ for(const ring of [a,b])for(let i=0;i<2;i++){
+  const [u,v]=ring[i],[x,y]=ring[i+1],project=([p,q])=>(p-u)*(y-v)-(q-v)*(x-u)
+  const l=a.map(project),r=b.map(project)
+  if(Math.max(...l)<=Math.min(...r)||Math.max(...r)<=Math.min(...l))return true
+ }
+ return false
+}
+const seen=[]
 for(const q of passagesMaine){
  const [a,b]=q.xy
- assert(covers((a[0]+b[0])/2,(a[1]+b[1])/2,.1,new Set(['crosswalk'])))
- const [p,r]=q.stripes[0],x=p[1]-r[1],y=r[0]-p[0]
- const ranges=q.stripes.map(stripe=>{
-  const t=stripe.map(([i,j])=>i*x+j*y)
-  const w=(Math.max(...t)-Math.min(...t))/Math.hypot(x,y)
-  assert(w>.30&&w<.50)
-  return [Math.min(...t),Math.max(...t)]
- }).sort((a,b)=>a[0]-b[0])
- for(let i=1;i<ranges.length;i++)assert(ranges[i-1][1]<ranges[i][0],String(q.id))
+ assert(covers((a[0]+b[0])/2,(a[1]+b[1])/2,.1,new Set([q.type])))
+ for(const stripe of q.stripes){
+  const [[x,y],,[u,v],[p,r]]=stripe
+  const w=Math.hypot(p-x,r-y)
+  assert(w>.15&&w<.50&&Math.hypot(p-u,r-v)>.4)
+  if(q.type!=='hatch'){
+   for(const [id,previous] of seen)assert(separate(previous,stripe),id+' / '+q.id)
+   seen.push([q.id,stripe])
+  }
+ }
 }
-console.log('5 cadrages, 8 traversées, 51 bandes mesurées, séparées et réservées')
+console.log('8 cadrages, 19 traversées, 128 bandes et 26 carrés de priorité sans recouvrement, 6 traits de séparation')

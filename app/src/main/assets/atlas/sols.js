@@ -1,5 +1,6 @@
 import {placetteBleuets} from './bleuets.js'
 import {miniGiratoires} from './giratoires.js'
+import {completerLimites} from './limites-voirie.js'
 import {ajouterRaccords} from './raccords-chaussee.js'
 import {implantations} from './tram-implantations.js'
 import {nouveauxSupports} from './tram-releves.js'
@@ -434,6 +435,7 @@ export class Streets{
   }
   this.photos(f,screen)
   this.trim(this.pics,Math.max(11,f.images.length+f.photos.length+1))
+  completerLimites(f,r)
   if(f.surfaces.length)ajouterRaccords(f.surfaces,r)
   f.landings=refugeEnds(f.refuges)
   f.paved.sort((a,b)=>a.k-b.k)

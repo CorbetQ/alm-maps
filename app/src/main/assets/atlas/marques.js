@@ -167,6 +167,9 @@ function channels(c,r,g,s,turns,close){
   if(r.k>=7&&!r.link&&others.every(q=>q.link||q.k<r.k))return 0
   return clamp(Math.max(...others.map(v=>v.w))*.5+.52,2,8.2)
  }
+ // Un lien très court entre deux nœuds du même carrefour ne porte
+ // aucune rive intérieure. Préserver les observations et les priorités.
+ if(r.link&&r.k<=6&&n===1&&ns.at(-1).d<12&&gap(ns[0])&&gap(ns.at(-1)))return
  const extra=[]
  for(const q of turns){
   for(let i=1;i<ns.length;i++){

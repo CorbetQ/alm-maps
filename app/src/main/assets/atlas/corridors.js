@@ -1,3 +1,4 @@
+import {insertionMaine} from './insertions.js'
 import {measured,reserver} from './reservations.js'
 import {dejaPeint} from './traits-releves.js'
 const peinture=new Set(['line','dash','arrow','chevron','hatch','bar','crosswalk'])
@@ -89,7 +90,8 @@ export function construireReseau(rows){
    }
    const anneau=r.link&&anneaux.get(cle(r.xy[i]))
    const marge=anneau?.length?Math.min(11,anneau[0].w*.5/Math.max(.45,Math.abs(a.u*anneau[0].v-a.v*anneau[0].u))+.8):0
-   bouts.push({nx:-dy,ny:dx,w,autre,branche,sortie,fourche,anneau,marge,voisin:voisin?.r.id})
+   const aNiveau=r.link&&!!rues.get(cle(r.xy[i]))?.length&&!anneau
+   bouts.push({aNiveau,nx:-dy,ny:dx,w,autre,branche,sortie,fourche,anneau,marge,voisin:voisin?.r.id})
   }
   liens.set(code(r),bouts)
  }
@@ -300,7 +302,10 @@ export function corridors(c,s,items,observations=[]){
  const routes=[]
  for(const {r} of items)if(rapide(r)){
   const line=sections(r)
-  if(line)routes.push({r,line})
+  if(!line)continue
+  // Un court raccord traversant des accès de surface garde l’enrobé du carrefour.
+  if(line[0].aNiveau&&line.at(-1).aNiveau&&line.at(-1).t<=17.5&&r.n===1)continue
+  routes.push({r,line:insertionMaine(r,line)})
  }
  if(!routes.length)return
  c.save();c.lineJoin='round';c.lineCap='butt'
@@ -316,8 +321,8 @@ export function corridors(c,s,items,observations=[]){
   nappe(c,line,.018,teinte)
   // Limiter la transition à l'abscisse curviligne. Une boucle peut revenir
   // derrière le départ du dégradé alors qu'elle a déjà parcouru 300 m.
-  for(const q of [a,b])if(q.marge||q.autre!==undefined){
-   const k=q.anneau?.[0]?.k??q.autre,autre=k===8?'#63768a':k===7?'#72879a':'#9aa8b0'
+  for(const q of [a,b])if(q.marge||q.aNiveau||q.autre!==undefined||q.insertion){
+   const k=q.insertion?8:q.aNiveau?6:q.anneau?.[0]?.k??q.autre,autre=k===8?'#63768a':k===7?'#72879a':'#9aa8b0'
    if(autre===teinte)continue
    const zone=line.filter(p=>Math.abs(p.t-q.t)<=Math.min(b.t*.5,19))
    if(zone.length<2)continue
@@ -352,9 +357,12 @@ export function corridors(c,s,items,observations=[]){
   const sens=r.reverse?-1:1,n=Math.max(1,r.n||1)
   const bau=r.k===8&&!r.link&&r.w-n*3.35>1.4
   if(r.marking===false)continue
-  const raccord=q=>q.t>=a.marge&&fin-q.t>=b.marge
-  const clair=q=>r.link&&q.seuil!==undefined?raccord(q)&&q.seuil>.14:raccord(q)&&(!a.branche||q.t>=Math.min(19,fin*.78))&&(!b.branche||fin-q.t>=Math.min(19,fin*.78))
+  const raccord=q=>q.t>=(a.aNiveau?4.6:a.marge)&&fin-q.t>=(b.aNiveau?4.6:b.marge)
+  const clair=q=>q.insertion&&q.x>894&&q.x<983?false:r.link&&q.seuil!==undefined?raccord(q)&&q.seuil>.14:raccord(q)&&(!a.branche||q.t>=Math.min(19,fin*.78))&&(!b.branche||fin-q.t>=Math.min(19,fin*.78))
   const libre=q=>{
+   if(q.insertion&&r.id===772907705&&q.x>890)return false
+   if(q.insertion&&r.id===23578173&&q.x>911)return true
+   if(q.insertion&&r.id===533262561&&q.x<963)return true
    if(q.seuil!==undefined)return raccord(q)&&(r.link?q.seuil>-q.w/2+.24:q.seuil>q.w/2-.06)
    return clair(q)&&(!a.sortie||q.t>=Math.min(14,fin*.42))&&(!b.sortie||fin-q.t>=Math.min(14,fin*.42))
   }
@@ -365,6 +373,7 @@ export function corridors(c,s,items,observations=[]){
   const int=q=>interieur(q,sens)+sens*.34,ext=q=>sens*(q.w/2-(bau?2.16:.34))
   if(bau)trace(q=>sens*(q.w/2-1.08),'#566c80',1.98,[],libre)
   trace(int,blanc,normal,[],q=>{
+   if(q.insertion&&q.x>894&&q.x<983)return false
    if(!r.link)return clair(q)
    if(q.seuil!==undefined)return raccord(q)&&q.seuil>=q.w/2-.26
    return clair(q)&&(!a.fourche||q.t>5)&&(!b.fourche||fin-q.t>5)

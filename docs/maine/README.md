@@ -33,3 +33,9 @@ Le sélecteur **Système · Clair · Sombre** est enregistré sur le téléphone
 Les tests [de contraste](../../tests/apparence.py) vérifient 60 associations de texte et de fond en clair, en sombre et avec l’option Fort contraste. Sur les 42 états du test Compose, 449 occurrences de commandes visibles actives atteignent 48 dp dans les deux dimensions, sans débordement de texte signalé. La palette du survol nocturne renforce les tons clairs de la signalisation. Ces calculs ne mesurent pas la lisibilité de l’ensemble du contenu photographique, du relief ou des cartes. Les [tests du téléphone](../../tests/theme_android.py) vérifient les trois choix et les écrans de navigation dans l’application signée.
 
 Cartographie © contributeurs OpenStreetMap sous ODbL · © Angers Loire Métropole · IGN BD ORTHO® et BD TOPO® sous Licence ouverte 2.0.
+
+## Sur les berges et aux limites du territoire
+
+[Les cinq scènes des berges, avant, après et de nuit](../../versions/controles/Maine/Berges.pdf) · [La placette des Bleuets](../../versions/controles/Maine/05-bleuets.jpg)
+
+Un second examen porte sur les abords des 142 repères de l’audit dans 38 nouvelles vues aériennes. Il couvre notamment les coupures aux limites du territoire et des traversées de giratoires dont les bandes extérieures restaient incomplètes. Le [détail des contrôles](audit.md) explique pourquoi une interruption voisine d’un point de mesure peut échapper aux tests statistiques.

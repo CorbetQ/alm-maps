@@ -14,7 +14,8 @@ for(const q of passagesMaine){
   }}
   const areas=protegerMarques(m,{})
   assert(couvreMarque(areas,200,310,angle,88,14))
-  assert(!couvreMarque(areas,20,20,angle,88,14))
+  // Un autre bras du même carrefour peut couvrir le coin de l’écran.
+  assert([[60,50],[340,50],[60,570],[340,570]].some(([u,v])=>!couvreMarque(areas,u,v,angle,88,14)))
   assert.equal(protegerMarques({...m,moving:true},{}).length,0)
  }
 }

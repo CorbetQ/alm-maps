@@ -59,6 +59,7 @@ jobs:
           node tests/maine-voies.mjs
           node tests/maine-ouvrages.mjs
           node tests/maine-bleuets.mjs
+          node tests/limites-voirie.mjs
           node tests/passages-maine.mjs
           node tests/libelles-voirie.mjs
           node tests/raccords-terrain.mjs
