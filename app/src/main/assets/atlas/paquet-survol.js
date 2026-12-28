@@ -10,7 +10,7 @@ function check(n,pix,pick,front,silhouettes){
     (silhouettes!=null&&(!(silhouettes instanceof Uint8Array)||silhouettes.length!==Math.ceil(n/8))))
   throw RangeError('Dimensions du survol')
 }
-export function paquetSurvol(detail,W,H,pix,pick,front,night=0,silhouettes=null){
+export function paquetSurvol(detail,W,H,pix,pick,front,night=0,silhouettes=null,reserve=null){
  const n=W*H,sz=length(n,silhouettes),{v,list}=detail
  check(n,pix,pick,front,silhouettes)
  if(!Number.isInteger(W)||!Number.isInteger(H)||Math.min(W,H)<1||Math.max(W,H)>8192||
@@ -20,9 +20,14 @@ export function paquetSurvol(detail,W,H,pix,pick,front,night=0,silhouettes=null)
  let offset=tex+list.length*3
  const words=offset+list.reduce((s,t)=>s+t.W*t.H,0)
  if(words>16*1024*1024)throw RangeError('Survol trop volumineux')
- const a=new Uint32Array(words),b=new Uint8Array(a.buffer)
+ // Le worker peut remplir les plans directement dans la mémoire Wasm.
+ // Le chemin Android reçoit toujours un paquet autonome transférable.
+ const a=reserve?reserve(words):new Uint32Array(words)
+ if(!(a instanceof Uint32Array)||a.length!==words)throw RangeError('Capacité de survol')
+ const b=raw(a)
+ if(reserve&&silhouettes)a[header+sz-1]=0
  a.set([magic,W,H,v.length/18,list.length,silhouettes?1:0,0,words])
- new Float32Array(a.buffer,24,1)[0]=night
+ new Float32Array(a.buffer,a.byteOffset+24,1)[0]=night
  a.set(pix,header);a.set(pick,header+n);b.set(raw(front),4*(header+2*n))
  if(silhouettes)b.set(silhouettes,4*(header+3*n))
  b.set(raw(v),4*(header+sz))

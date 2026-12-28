@@ -1,3 +1,4 @@
+import {preparerGeometrie,geometries,lignes} from './geometrie.js'
 import {couvreEcran} from './plan-couvert.js'
 import {sol,feuillage,hiverPlan} from './saisons.js'
 import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
@@ -53,15 +54,31 @@ class Trace{
  }
  get path(){return this.type===1?null:(this._path??=linesToPath(this.lines,this.type===3))}
 }
+// Les objets x/y sont construits à la demande. Les limites de la tuile
+// permettent d'éliminer d'abord les bâtiments et les voies hors écran.
+function lireLignes(){
+ const m=this._segments
+ const value=lignes(m[0],m[1],m[2])
+ Object.defineProperty(this,'lines',{value,writable:true,configurable:true,enumerable:true})
+ this._segments=null
+ return value
+}
 function tileFeatures(layer,z,x,y) {
  const size=U/2**z,left=x*size-U/2-cx,top=y*size-U/2-cy
- const list=[]
+ const list=[],batch=geometries(layer,size/layer.extent,left,top)
  for(let i=0;i<layer.length;i++){
-  const item=layer.feature(i),lines=item.loadGeometry(),unit=size/item.extent,p=item.properties
-  let l=Infinity,t=Infinity,r=-Infinity,d=-Infinity
-  for(const line of lines)for(const pt of line){
-   pt.x=pt.x*unit+left;pt.y=pt.y*unit+top
-   l=Math.min(l,pt.x);t=Math.min(t,pt.y);r=Math.max(r,pt.x);d=Math.max(d,pt.y)
+  const item=batch?batch.items[i]:layer.feature(i),unit=size/item.extent,p=item.properties
+  let l=Infinity,t=Infinity,r=-Infinity,d=-Infinity,lines=null
+  if(batch){
+   const b=batch.indices[i],a=batch.points
+   l=a[b];t=a[b+1];r=a[b+2];d=a[b+3]
+   if(p.c==='rail'&&p.k&&z===14)lines=lignes(a,b,batch.indices[i+1])
+  }else{
+   lines=item.loadGeometry()
+   for(const line of lines)for(const pt of line){
+    pt.x=pt.x*unit+left;pt.y=pt.y*unit+top
+    l=Math.min(l,pt.x);t=Math.min(t,pt.y);r=Math.max(r,pt.x);d=Math.max(d,pt.y)
+   }
   }
   if(p.c==='rail'&&p.k&&z===14&&lines.length===1){
    const parts=decoupe(z,x,y,i,0,lines[0])
@@ -75,6 +92,10 @@ function tileFeatures(layer,z,x,y) {
   }
   const b=[l,t,r,d],X=(l+r)/2,Y=(t+d)/2
   const obj=new Trace(p,lines,b,X,Y,item.id||i,item.type)
+  if(!lines){
+   Object.defineProperty(obj,'_segments',{value:[batch.points,batch.indices[i],batch.indices[i+1]],writable:true})
+   Object.defineProperty(obj,'lines',{get:lireLignes,enumerable:true,configurable:true})
+  }
   if(p.c==="water")localiserLit(obj,z,x,y,size,left,top)
   list.push(obj)
  }
@@ -107,6 +128,7 @@ function inside(x,y,rings){
 }
 export class Atlas {
  constructor(el,data,showPins,inspect,notice,light=false){
+  preparerGeometrie()
   this.light=light
   this.el=el;this.c=el.getContext('2d',{alpha:false});this.showPins=showPins;this.inspect=inspect;this.notice=notice
   this.X=0;this.Y=0;this.s=1;this.pitch=39*rad;this.angle=0;this.tiles=new Map();this.missing=new Set()

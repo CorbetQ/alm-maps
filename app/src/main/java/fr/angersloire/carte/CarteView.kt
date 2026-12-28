@@ -28,7 +28,7 @@ import java.io.ByteArrayInputStream
 private const val HOST="appassets.androidplatform.net"
 private const val ORIGIN="https://$HOST/"
 private fun mime(file:String)=when(file.substringAfterLast('.')){
-    "html"->"text/html";"mjs","js"->"text/javascript";"css"->"text/css";"json","geojson"->"application/json"
+    "html"->"text/html";"mjs","js"->"text/javascript";"wasm"->"application/wasm";"css"->"text/css";"json","geojson"->"application/json"
     "svg"->"image/svg+xml";"png"->"image/png";"webp"->"image/webp";"jpg","jpeg"->"image/jpeg";"woff2"->"font/woff2"
     "pdf"->"application/pdf";else->"application/octet-stream"
 }
@@ -63,7 +63,7 @@ internal class LocalAtlas(private val vm:CarteModel, private val parent:WebView?
         return try{
             val type=mime(f)
             val headers=mapOf("Cache-Control" to "no-store","X-Content-Type-Options" to "nosniff",
-                "Content-Security-Policy" to "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'")
+                "Content-Security-Policy" to "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'")
             WebResourceResponse(type,if(type.startsWith("text/")||type.endsWith("json"))"utf-8" else null,
                 200,"OK",headers,try{vm.app.assets.open("atlas/$f")}catch(_:java.io.FileNotFoundException){
                     vm.packs.open(f)?:if(vm.packs.light&&(f.startsWith("data/mns/")||f.startsWith("data/sols/"))&&f.endsWith(".bin"))

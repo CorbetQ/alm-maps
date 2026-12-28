@@ -17,12 +17,14 @@ if(port)port.onmessage=({data})=>{
  const {done,timeout}=waiting;waiting=null;clearTimeout(timeout)
  done(data)
 }
-function send(data){
+// À la première image seulement, le pilote peut compiler la chaîne Vulkan
+// pendant plusieurs secondes. La page affiche le rendu de référence en parallèle.
+function send(data,froid){
  return new Promise((done,fail)=>{
   const timeout=setTimeout(()=>{
    broken=true;waiting=null
    fail(Error('Délai de calcul Vulkan dépassé'))
-  },8500)
+  },froid?45000:8500)
   waiting={done,timeout}
   try{port.postMessage(data)}
   catch(e){clearTimeout(timeout);broken=true;waiting=null;fail(e)}
@@ -46,7 +48,7 @@ export function calcul(op,parts,size,valid=()=>true){
     packet.set(a.subarray(i,i+n),16+used);used+=n;i+=n
     if(used+16!==packet.length)continue
     if(!valid())throw Error('Révision remplacée')
-    const result=await send(packet.buffer)
+    const result=await send(packet.buffer,!mesures[op]?.length&&offset+used===size)
     offset+=used;used=0
     if(offset===size){
      if(!(result instanceof ArrayBuffer)||!result.byteLength)throw Error('Calcul indisponible')

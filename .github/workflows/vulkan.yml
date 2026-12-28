@@ -2,7 +2,7 @@ name: Vulkan · comparaison Android
 on:
   push:
     branches: [developpement/vulkan]
-    paths: ['app/**','tests/vk_android*.py','outils/vulkan/**','.github/workflows/vulkan.yml']
+    paths: ['app/**','tests/vk_android*.py','tests/vk_emulateur.sh','outils/vulkan/**','.github/workflows/vulkan.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,8 @@ jobs:
           bash outils/vulkan/compiler.sh
           bash outils/lac/compiler.sh
           bash outils/installer_atlas.sh
+          node tests/vk_geometrie.mjs
+          node tests/vk_terrain.mjs
           node tests/vk_carte.mjs
           node tests/vk_labo.mjs
           node tests/vk_webgl_paquets.mjs
@@ -49,7 +51,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parcours: [carte, promenade]
+        include:
+          - {parcours: carte, api: 35}
+          - {parcours: promenade, api: 35}
+          - {parcours: promenade, api: 34}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -68,7 +73,7 @@ jobs:
           python3 -m pip install -q Pillow
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: default
           arch: x86_64
           profile: pixel_5
@@ -81,9 +86,9 @@ jobs:
             adb install ALC-Vulkan-test.apk
             adb shell dumpsys webviewupdate | head -15
             sleep 35
-            python3 -u tests/vk_android${{ matrix.parcours == 'promenade' && '_promenade.py --emulateur --sortie verification/bench --delai 1200' || '.py' }}
+            ${{ matrix.parcours == 'promenade' && 'bash tests/vk_emulateur.sh' || 'python3 -u tests/vk_android.py' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Android-Vulkan-${{ matrix.parcours }}
+          name: Android-Vulkan-${{ matrix.parcours }}-${{ matrix.api }}
           path: verification/

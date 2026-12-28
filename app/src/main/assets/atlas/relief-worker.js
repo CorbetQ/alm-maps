@@ -13,12 +13,13 @@ function envoyer(op,paquet){
   catch{attentes.delete(ticket);resolve(null)}
  })
 }
-const natif=chaineNative(envoyer,choix=>self.postMessage({choix}))
+let natif
 self.onmessage=async({data:{args,update,vulkan,calcul,fin,ticket}})=>{
  if(calcul!==undefined){
   const done=attentes.get(ticket)
   attentes.delete(ticket);done?.({buffer:calcul,fin});return
  }
+ if(vulkan)natif??=chaineNative(envoyer,choix=>self.postMessage({choix}))
  engine.projectionNative=vulkan?natif.projection:null
  engine.terrainNatif=vulkan?natif.terrain:null
  try{

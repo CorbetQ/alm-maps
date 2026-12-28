@@ -1,5 +1,5 @@
 import {chaineNative} from './chaine-native.js'
-import {terrainClassique} from './terrain-vulkan.js'
+import {terrainRendu} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
 import {arbresProches} from './arbres-proches.js'
 import {feuillage} from './saisons.js'
@@ -521,15 +521,13 @@ export class Paysage{
  }
  raster(args){
   const {detail,furniture,grade,fronts,works,W,H,T,s,src,sx,sy,m,photo,rect,feat,F,materials,terrainCalcule}=args
-  if(!terrainCalcule&&this.terrainNatif&&m.layers.relief){
-   const classique=()=>terrainClassique(this,args)
-   return this.terrainNatif(this,args,classique).then(Z=>this.raster({...args,terrainCalcule:Z}))
-  }
+  const Z=terrainCalcule||terrainRendu(this,args)
+  if(!(Z instanceof Float32Array))return Z.then(terrainCalcule=>this.raster({...args,terrainCalcule}))
   const {ca,sa,cp,sp,layers}=m,N=T*W,sca=s*ca,ssa=s*sa,da=ca/s,db=sa/s
   const pix=new Uint32Array(W*H)
   const cartoon=!layers.photo
   const themed=layers.heights
-  const Z=terrainCalcule||terrainClassique(this,args),id=new Uint32Array(N),shade=new Uint8Array(N),pick=new Uint32Array(W*H)
+  const id=new Uint32Array(N),shade=new Uint8Array(N),pick=new Uint32Array(W*H)
   const ref=layers.relief?this.get(m.X,m.Y):0,exag=layers.relief?m.exaggeration:0
   const get=(x,y)=>layers.relief?this.get(x,y):0
 

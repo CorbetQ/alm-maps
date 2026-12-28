@@ -36,7 +36,9 @@ struct Node {
 struct Constants {
     uint32_t cols, rows, grids, pad;
     float x0, y0, a, b;
-    float unused[8];
+    int32_t left,top;
+    uint32_t shift,offset;
+    float unused[4];
 };
 static_assert(sizeof(Camera)==80 && sizeof(Tile)==48 && sizeof(Node)==20 && sizeof(Constants)==64);
 
@@ -78,6 +80,37 @@ struct Relief {
     std::unique_ptr<uint8_t[]> raw;
     std::unique_ptr<Node[]> nodes;
     size_t capacity{};
+    // 64 × 64 coarse world cells. Each mask preserves the priority of up to
+    // 64 overlapping tiles. Empty cells immediately resolve to zero.
+    static constexpr uint32_t side=64;
+    static constexpr size_t extra=side*side*2*sizeof(uint32_t);
+    int32_t left{},top{};
+    uint32_t shift{},offset{};
+
+    void index(size_t n) {
+        left=top=1000000;
+        int32_t right=-1000000, bottom=-1000000;
+        for (uint32_t i=0;i<count;i++) {
+            const auto& g=grids[i];
+            left=std::min(left,g.x);
+            top=std::min(top,g.y);
+            right=std::max(right,g.x+int((g.w-1)*g.step));
+            bottom=std::max(bottom,g.y+int((g.h-1)*g.step));
+        }
+        shift=0;
+        while ((side<<shift)<uint32_t(std::max(right-left,bottom-top))) shift++;
+        offset=uint32_t(n/4);
+        uint32_t mask[side*side*2]{};
+        for (uint32_t i=0;i<count;i++) {
+            const auto& g=grids[i];
+            const uint32_t x=g.x-left, y=g.y-top;
+            const uint32_t lastX=(x+(g.w-1)*g.step-1)>>shift, lastY=(y+(g.h-1)*g.step-1)>>shift;
+            for (uint32_t v=y>>shift;v<=lastY;++v)
+                for (uint32_t u=x>>shift;u<=lastX;++u)
+                    mask[(v*side+u)*2+i/32]|=1u<<(i%32);
+        }
+        std::memcpy(raw.get()+n,mask,sizeof(mask));
+    }
 
     ~Relief() { survol_destroy(kernel); }
 
@@ -147,12 +180,17 @@ struct Relief {
         } else {
             revision=0;
             if (!descriptors(c,src,grids)) return false;
-            raw.reset(new(std::nothrow) uint8_t[n]);
+            raw.reset(new(std::nothrow) uint8_t[n+extra]);
             if (!raw) return false;
             std::memcpy(raw.get(),src,n);
             count=c.count;
+            index(n);
         }
-        if (!survol_dispatch(kernel,c.reuse?nullptr:src,c.reuse?0:n,nodes.get(),total*sizeof(Node),
+        k.left=left;
+        k.top=top;
+        k.shift=shift;
+        k.offset=offset;
+        if (!survol_dispatch(kernel,c.reuse?nullptr:raw.get(),c.reuse?0:n+extra,nodes.get(),total*sizeof(Node),
                              (k.cols+7)/8,(k.rows+7)/8,&k)) {
             revision=0;
             return false;

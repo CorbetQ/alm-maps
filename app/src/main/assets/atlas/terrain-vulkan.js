@@ -6,6 +6,58 @@ const pas=s=>Math.max(4,Math.min(10,Math.ceil(s*1.35)))
 const etats=new WeakMap()
 const maintenant=()=>performance.timeOrigin+performance.now()
 
+// Les dalles IGN sont publiées après décodage intégral, puis remplacées,
+// jamais modifiées en place. Ne conserver ici aucune référence forte vers
+// une ancienne dalle après son éviction du cache géographique.
+const identifiants=new WeakMap(),memoires=new WeakMap(),copies=new WeakMap()
+let numero=0
+function identifiant(obj){
+ if(!identifiants.has(obj))identifiants.set(obj,++numero)
+ return identifiants.get(obj)
+}
+function signature(engine){
+ const liste=[]
+ for(const g of engine.heights){
+  liste.push(identifiant(g),identifiant(g.data),g.version,g.x,g.y,g.width,g.height,g.step,
+   g.seam?.length||0,...(g.seam||[]))
+ }
+ return liste
+}
+const meme=(a,b)=>a?.length===b.length&&b.every((v,i)=>Object.is(a[i],v))
+function copieInitiale(z){
+ let copie=copies.get(z)
+ if(!copie){copie=z.slice();copies.set(z,copie)}
+ return copie
+}
+
+// Une seule vue par moteur. La copie immuable sert aussi à l'étalonnage.
+// Garde les accès caméra fixe (chargement progressif, pin, choix de couche)
+// en dehors des mesures. Le raster écrit toujours sur un tableau privé.
+export function terrainRendu(engine,args){
+ const {m,W,T,s,sx,sy}=args
+ const classique=()=>terrainClassique(engine,args)
+ if(!m.layers.relief||!engine.heights?.length){
+  memoires.delete(engine)
+  return classique()
+ }
+ const calcul=()=>engine.terrainNatif?engine.terrainNatif(engine,args,classique):classique()
+ if(W*T>2*1024*1024){
+  memoires.delete(engine)
+  return calcul()
+ }
+ const cle=[W,T,s,sx,sy,m.X,m.Y,m.s,m.ca,m.sa,m.sp,m.cp,m.exaggeration,...signature(engine)]
+ const precedent=memoires.get(engine)
+ if(precedent?.z&&meme(precedent.cle,cle))return precedent.z.slice()
+ const vue={cle}
+ memoires.set(engine,vue)
+ const retenir=z=>{
+  if(memoires.get(engine)===vue)vue.z=copieInitiale(z)
+  return z
+ }
+ const resultat=calcul()
+ return resultat instanceof Float32Array?retenir(resultat):resultat.then(retenir)
+}
+
 export function paquetTerrain(engine,{W,T,s,sx,sy,m},revision=1,reutiliser=false){
  const grilles=engine.heights
  if(!Number.isInteger(W)||!Number.isInteger(T)||Math.min(W,T)<1||Math.max(W,T)>8192||
@@ -101,9 +153,9 @@ export async function reliefNatif(engine,args,solutionJS,transmettre){
   etats.set(engine,etat)
  }
  if(etat.stop||etat.enCours)return solutionJS()
- const reutiliser=etat.dalles?.length===engine.heights.length&&engine.heights.every((g,i)=>g===etat.dalles[i])
+ const dalles=signature(engine),reutiliser=meme(etat.dalles,dalles)
  if(!reutiliser)etat.revision=etat.revision%0xffffffff+1
- const dalles=engine.heights.slice(),debut=maintenant()
+ const debut=maintenant()
  let operation
  try{
   const paquet=paquetTerrain(engine,args,etat.revision,reutiliser)
@@ -128,7 +180,7 @@ export async function reliefNatif(engine,args,solutionJS,transmettre){
   // à chaud doivent battre le CPU d'au moins 10 %, transferts compris.
   const t=performance.now(),z=solutionJS()
   etat.reference=performance.now()-t
-  const copie=z.slice() // Le reste du raster modifie Z dès le retour.
+  const copie=copieInitiale(z) // Le reste du raster modifie Z dès le retour.
   operation.then(reponse=>{
    const obtenu=recevoir(reponse)
    if(!obtenu)return

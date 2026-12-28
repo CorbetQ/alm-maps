@@ -17,6 +17,9 @@ layout(push_constant) uniform View {
     uint count;
     uint pad;
     vec4 origin_axes;
+    ivec2 first;
+    uint shift;
+    uint address;
 };
 uint pairAt(uint offset, uint i){
     uint value=words[offset+i/2u];
@@ -30,7 +33,17 @@ void main(){
     vec2 xy=origin_axes.xy+vec2(p.x*a.x+p.y*a.y,p.y*a.x-p.x*a.y);
     ivec2 cell=ivec2(floor(xy));
     Node q=Node(cell.x,cell.y,0u,0u,0u);
-    for(uint i=0u;i<count;i++){
+    uvec2 bin=uvec2(cell-first)>>shift;
+    uvec2 mask=uvec2(0);
+    if(bin.x<64u && bin.y<64u){
+        uint pos=address+2u*(bin.y*64u+bin.x);
+        mask=uvec2(words[pos],words[pos+1u]);
+    }
+    for(uint attempt=0u;attempt<count && (mask.x|mask.y)!=0u;attempt++){
+        uint halfIndex=mask.x==0u?1u:0u;
+        uint value=mask[halfIndex];
+        uint i=halfIndex*32u+uint(findLSB(value));
+        mask[halfIndex]=value&(value-1u);
         uint k=20u+12u*i;
         ivec2 local=cell-ivec2(words[k],words[k+1u]);
         uint stepSize=words[k+2u];

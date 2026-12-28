@@ -22,7 +22,7 @@ const id=new URL(location.href).searchParams.get('id')
 const rapport={schema:'alm.promenade.v1',id:/^[A-Za-z0-9_-]{1,64}$/.test(id||'')?id:'manuel',
  etat:'echec',largeur:W,hauteur:H,poses:N,prechauffage:chauffe,poses_controle:controles,
  mesure:'Projection synchronisée jusqu’au tampon RGBA en mémoire JS, hors présentation',
- scenes:[]}
+ scenes:[],diagnostic_webgl:[]}
 const send=(name,value)=>window.Angers?.message(JSON.stringify([name,value]))
 let annule=false,termine=false,compteur=0
 function dire(texte){
@@ -98,14 +98,54 @@ async function preparer(){
  return m
 }
 
+// Réserver le contexte avant classique(), qui sinon ouvre la toile en 2D
+// lorsque WebGL échoue. La seconde toile économise le tampon persistant.
+// Chaque lecture reste synchrone dans la même tâche que le dessin.
+async function ouvrirWebGL(site){
+ for(const conserver of [true,false]){
+  if(!conserver)await pause()
+  const canvas=toile(),test={site:site.id,api_exposee:typeof WebGLRenderingContext!=='undefined',
+   conservation_demandee:conserver,etat:'refuse'}
+  rapport.diagnostic_webgl.push(test)
+  canvas.addEventListener('webglcontextcreationerror',e=>{
+   test.motif=(e.statusMessage||'').replace(/\S+:\/\/\S+/g,'[…]')
+    .replace(/\s+/g,' ').slice(0,480)
+  },{once:true})
+  let gl
+  try{
+   gl=canvas.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:conserver})
+  }catch(e){test.exception=e.name}
+  if(!gl)continue
+  const fermer=()=>{gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.width=canvas.height=1}
+  test.texture_max=gl.getParameter(gl.MAX_TEXTURE_SIZE)
+  test.attributs=gl.getContextAttributes()
+  if(gl.isContextLost()||test.texture_max<2048){
+   test.etat=gl.isContextLost()?'contexte_perdu':'texture_trop_petite'
+   fermer()
+   continue
+  }
+  try{
+   const m=classique(canvas)
+   if(m.soft)throw Error()
+   test.etat='pret'
+   return {gl,m,fermer:()=>{m.drop?.();fermer()}}
+  }catch{
+   test.etat='initialisation_projection'
+   test.code_gl=gl.getError()
+   fermer()
+  }
+ }
+ const dernier=rapport.diagnostic_webgl.at(-1)
+ throw Error('WebGL indisponible · '+(dernier.motif||dernier.exception||
+  (dernier.api_exposee?dernier.etat:'API absente')))
+}
 async function lancerMoteur(nom,scene,site,poses,vue){
  const debut=performance.now(),pixels=W*H*4,sortie={moteur:noms[nom]}
  let fermer=()=>{},lire
  try{
   if(nom==='webgl'){
-   const canvas=toile(),m=classique(canvas),gl=canvas.getContext('webgl')
-   fermer=()=>{m.drop?.();gl?.getExtension('WEBGL_lose_context')?.loseContext();canvas.width=canvas.height=1}
-   if(m.soft||!gl)throw Error('WebGL indisponible sur cet appareil')
+   const moteur=await ouvrirWebGL(site),{gl,m}=moteur
+   fermer=moteur.fermer
    const info=gl.getExtension('WEBGL_debug_renderer_info')
    sortie.api=gl.getParameter(gl.VERSION)
    sortie.rendu=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).slice(0,180)
