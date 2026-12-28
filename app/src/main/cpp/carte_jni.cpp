@@ -29,11 +29,15 @@ extern "C" JNIEXPORT jbyteArray JNICALL BRIDGE(receive)(JNIEnv* env,jobject,jlon
     c->cursor+=n;
     if(c->cursor<c->total)return env->NewByteArray(0);
     const auto length=c->outputSize();
-    auto* memory=length?static_cast<jbyte*>(std::malloc(length)):nullptr;
+    // Les plans ALV1 débutent au mot 8. La sortie CPU peut donc réutiliser
+    // le bloc du transfert au lieu de créer un second tampon de 32 Mio.
+    const bool inplace=c->action==7 && c->total>=32 && length && length<=c->total-32;
+    auto* memory=inplace?reinterpret_cast<jbyte*>(c->input+32):
+        length?static_cast<jbyte*>(std::malloc(length)):nullptr;
     const bool success=memory&&c->execute(memory,length);
-    c->reset();
+    if(!inplace)c->reset();
     auto result=success?env->NewByteArray(length):nullptr;
     if(result)env->SetByteArrayRegion(result,0,length,memory);
-    std::free(memory);
+    if(inplace)c->reset();else std::free(memory);
     return result;
 }

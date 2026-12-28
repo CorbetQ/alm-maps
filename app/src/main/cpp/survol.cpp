@@ -266,12 +266,12 @@ bool survol_dispatch(void* kernel, const void* source, size_t size, void* out, s
 #include <memory>
 
 namespace {
-constexpr uint32_t header = 8, stride = 18, tile = 8;
+constexpr uint32_t header = 8, stride = 18, tile = 8, tileY = 4;
 struct Scene {
     uint32_t w, h, count, mask, words, texture;
     uint32_t first() const { return header + words; }
     uint32_t columns() const { return (w + tile - 1) / tile; }
-    uint32_t rows() const { return (h + tile - 1) / tile; }
+    uint32_t rows() const { return (h + tileY - 1) / tileY; }
 };
 bool parse(const void* packet, size_t bytes, Scene& s) {
     if (!packet || bytes < header * 4 || bytes > (64u<<20) || bytes % 4) return false;
@@ -293,8 +293,7 @@ struct Extent {
 template<class T>
 using Array = std::unique_ptr<T[], decltype(&std::free)>;
 
-bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* dest, size_t outBytes) {
-    const auto* raw = static_cast<const uint8_t*>(src);
+bool textures(const Scene& scene, const uint8_t* raw, size_t size) {
     const uint32_t table = scene.first()+stride*scene.count;
     uint32_t data = table+3*scene.texture;
     for (uint32_t t=table; t<table+3*scene.texture; t+=3) {
@@ -304,7 +303,22 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
         data+=tex[0]*tex[1];
         if (data > size/4) return false;
     }
-    if (data != size/4) return false;
+    return data==size/4;
+}
+
+// Limites communes au shader et au moteur CPU. Les conversions d'indices et
+// les produits de dimensions sont bornés avant toute lecture de texture.
+inline bool attributes(const float (&a)[stride], const Scene& scene) {
+    for (auto v:a) if (!(std::abs(v)<=16777216.)) return false;
+    if (a[9]<0 || a[11]<-1 || a[11]>scene.texture || (a[11]>0 && a[11]!=std::floor(a[11]))) return false;
+    for (uint32_t j=12;j<18;++j) if (std::abs(a[j])>65536) return false;
+    return true;
+}
+
+bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* dest, size_t outBytes) {
+    const auto* raw = static_cast<const uint8_t*>(src);
+    if (!textures(scene,raw,size)) return false;
+    const auto data=uint32_t((size-outBytes)/4);
     const auto cols = scene.columns(), rows = scene.rows(), count = cols*rows;
     Array<uint32_t> offsets(static_cast<uint32_t*>(std::calloc(count+1,4)),std::free);
     Array<Extent> extents(static_cast<Extent*>(std::calloc(scene.count+1,sizeof(Extent))),std::free);
@@ -313,9 +327,7 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
     for (uint32_t i = 0; i < scene.count; ++i) {
         float a[stride];
         std::memcpy(a,raw+4*(scene.first()+stride*i),sizeof(a));
-        for (auto v:a) if (!(std::abs(v)<=16777216.)) return false;
-        if (a[9]<0 || a[11]<-1 || a[11]>scene.texture || (a[11]>0 && a[11]!=std::floor(a[11]))) return false;
-        for (uint32_t j=12;j<18;++j) if (std::abs(a[j])>65536) return false;
+        if (!attributes(a,scene)) return false;
         const double x=a[0], y=a[1];
         const double det=(a[3]-x)*(a[7]-y)-(a[4]-y)*(a[6]-x);
         if (std::abs(det)<.001) continue;
@@ -325,8 +337,8 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
         int bottom=std::min(int(scene.h)-1,int(std::floor(std::max({a[1],a[4],a[7]})-.92)));
         if (left>right || top>bottom) continue;
         auto& e=extents[i];
-        e.l=left/tile; e.r=right/tile+1; e.t=top/tile; e.b=bottom/tile+1;
-        e.minx=left%tile; e.maxx=right%tile; e.miny=top%tile; e.maxy=bottom%tile;
+        e.l=left/tile; e.r=right/tile+1; e.t=top/tileY; e.b=bottom/tileY+1;
+        e.minx=left%tile; e.maxx=right%tile; e.miny=top%tileY; e.maxy=bottom%tileY;
         refs+=(e.r-e.l)*(e.b-e.t);
         // Une scène pathologique doit revenir au worker, sans soumettre au
         // pilote une boucle non bornée ou une quantité démesurée de travail.
@@ -339,7 +351,7 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
         std::memcpy(dest,raw+header*4,outBytes);
         return true;
     }
-    const size_t total=size+4*(3*count+refs);
+    const size_t total=size-outBytes+4*(3*count+refs);
     if (total>limit || !k->input.ensure(k->device,k->memory,total) ||
         !k->output.ensure(k->device,k->memory,outBytes)) return false;
     auto* a=static_cast<uint32_t*>(k->input.address);
@@ -347,7 +359,12 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
     // consomment ni groupe de travail ni bande passante du shader.
     const size_t payload=header*4+outBytes;
     std::memcpy(a,src,header*4);
-    std::memcpy(a+scene.first(),raw+payload,size-payload);
+    // Supprimer le trou laissé par le fond dans le tampon de lecture.
+    // Les textures gardent des indices absolus, décalés une fois côté hôte.
+    a[7]=data;
+    std::memcpy(a+header,raw+payload,size-payload);
+    for (uint32_t i=header+stride*scene.count+2;i<header+stride*scene.count+3*scene.texture;i+=3)
+        a[i]-=scene.words;
     std::memcpy(k->output.address,raw+header*4,outBytes);
     uint32_t cursor=data+3*count;
     for (uint32_t t=0;t<count;++t) {
@@ -374,16 +391,16 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
                 ny[j]=dir*(double(pts[r])-pts[q]);
                 double pad=0.02+0.000002*(std::abs(pts[q])+std::abs(pts[q+1]));
                 lim[j]=nx[j]*pts[q]+ny[j]*(pts[q+1]-.92)
-                      -(std::abs(nx[j])+std::abs(ny[j]))*(3.5+pad)-std::abs(d)*.00002;
+                      -std::abs(nx[j])*(3.5+pad)-std::abs(ny[j])*((tileY-1)*.5+pad)-std::abs(d)*.00002;
             }
         }
         // Les 64 Mio du paquet limitent l'indice à 20 bits. Les douze
-        // autres codent la boîte exacte (4 × 3 bits) dans la tuile 8 × 8.
+        // autres codent la boîte exacte (4 × 3 bits) dans la tuile 8 × 4.
         for (uint32_t y=e.t; y<e.b; ++y) {
-            uint32_t loY = y==e.t ? e.miny:0, hiY = y+1==e.b ? e.maxy:7;
+            uint32_t loY = y==e.t ? e.miny:0, hiY = y+1==e.b ? e.maxy:tileY-1;
             for (uint32_t x=e.l; x<e.r; ++x) {
                 if (prune) {
-                    const double px=x*tile+3.5, py=y*tile+3.5;
+                    const double px=x*tile+3.5, py=y*tileY+(tileY-1)*.5;
                     if (nx[0]*px+ny[0]*py<lim[0] || nx[1]*px+ny[1]*py<lim[1] ||
                         nx[2]*px+ny[2]*py<lim[2]) continue;
                 }
@@ -401,8 +418,11 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
         std::memcpy(dest,raw+header*4,outBytes);
         return true;
     }
-    if (active>65535) return false;
-    return k->run(total,dest,outBytes,active,1,nullptr);
+    // Au-delà de 65 535 tuiles occupées, distribuer les groupes sur deux
+    // axes, y compris sur les appareils limités au minimum de Vulkan 1.0.
+    const uint32_t bands=(active+65534)/65535;
+    a[0]=active;
+    return k->run(total,dest,outBytes,(active+bands-1)/bands,bands,nullptr);
 }
 }
 
@@ -417,4 +437,140 @@ bool survol_draw(void* kernel, const void* packet, size_t n, void* out, size_t o
     if (!k || k->broken || !out || !parse(packet,n,scene) || outBytes!=scene.words*4) return false;
     k->last=0;
     return bins(k,scene,packet,n,out,outBytes);
+}
+
+namespace {
+// Les buffers de la passerelle ne sont pas nécessairement alignés. memcpy
+// à taille constante donne au compilateur un accès sans hypothèse d'alignement.
+template<class T> inline T getWord(const uint8_t* src, uint32_t index) {
+    static_assert(sizeof(T)==4);
+    T v;
+    std::memcpy(&v, src+4*index, 4);
+    return v;
+}
+template<class T> inline void setWord(uint8_t* dst, uint32_t index, T v) {
+    static_assert(sizeof(T)==4);
+    std::memcpy(dst+4*index, &v, 4);
+}
+struct Plans {
+    uint8_t *pix, *ids, *front, *mask;
+    const uint8_t *raw, *table;
+    uint32_t width;
+    double night;
+};
+struct Triangle {
+    int l,r,t,b;
+    double x,y,ux,uy,vx,vy,det;
+};
+enum class Material { Solid, Glass, Texture };
+
+// Même précision intermédiaire et même ordre des mises à jour que
+// survol-raster.js. La profondeur est arrondie en float32 à chaque écriture.
+// Les trois spécialisations sortent les tests de matériau de la boucle.
+template<Material mode>
+void paint(const Plans& p, const Triangle& q, const float* a) {
+#ifdef __clang__
+#pragma clang fp contract(off)
+#endif
+    const double du=q.vy/q.det, dv=-q.uy/q.det;
+    const double z=a[2], hu=a[5]-z, hv=a[8]-z;
+    const auto col=uint32_t(a[9]);
+    const int red=col>>16, green=(col>>8)&255, blue=col&255;
+    const uint32_t solid=0xff000000u|(blue<<16)|(green<<8)|red;
+    const uint32_t id=uint32_t(std::max(0.f,a[10]));
+    auto* mask=a[10]<0 ? p.mask : nullptr;
+    const double alpha=-a[11], remain=1.-alpha;
+    const double s0=a[12], t0=a[13], su=a[14]-s0, tu=a[15]-t0;
+    const double sv=a[16]-s0, tv=a[17]-t0;
+    const uint8_t* tex=nullptr;
+    int w=0,h=0;
+    if constexpr (mode==Material::Texture) {
+        const auto i=(uint32_t(a[11])-1)*3;
+        w=int(getWord<uint32_t>(p.table,i));
+        h=int(getWord<uint32_t>(p.table,i+1));
+        tex=p.raw+4*getWord<uint32_t>(p.table,i+2);
+    }
+    const double dx=q.l-q.x;
+    for (int y=q.t; y<=q.b; ++y) {
+        const double dy=y-q.y;
+        double u=(dx*q.vy-dy*q.vx)/q.det, v=(q.ux*dy-q.uy*dx)/q.det;
+        uint32_t i=y*p.width+q.l;
+        for (int x=q.l; x<=q.r; ++x,++i,u+=du,v+=dv) {
+            // Si le pas s'éloigne du bord, aucun autre pixel de cette
+            // ligne ne pourra franchir ce demi-plan.
+            if (u<-.00001) { if (du<=0.) break; continue; }
+            if (v<-.00001) { if (dv<=0.) break; continue; }
+            if (u+v>1.00001) continue;
+            const double d=z+hu*u+hv*v;
+            if (d+.012<getWord<float>(p.front,i)) continue;
+            uint32_t rgba=solid;
+            if constexpr (mode==Material::Glass) {
+                const auto old=getWord<uint32_t>(p.pix,i);
+                const auto r=uint32_t(red*alpha+(old&255)*remain);
+                const auto g=uint32_t(green*alpha+((old>>8)&255)*remain);
+                const auto b=uint32_t(blue*alpha+((old>>16)&255)*remain);
+                rgba=0xff000000u|(b<<16)|(g<<8)|r;
+            }
+            if constexpr (mode==Material::Texture) {
+                const double s=(s0+u*su+v*sv)*w, t=(t0+u*tu+v*tv)*h;
+                const int ix=std::clamp(int(s),0,w-1), iy=std::clamp(int(t),0,h-1);
+                const auto* c=tex+4*(ix+w*iy);
+                if (c[3]<120) continue;
+                const int r=c[0]*red/255, g=c[1]*green/255, b=c[2]*blue/255;
+                rgba=0xff000000u|(b<<16)|(g<<8)|r;
+                if (p.night && id && b-r>22 && g-r>10 && r<125 && b>68 && b<182 &&
+                    (int(s*4/w)+5*int(t*4/h)+int(a[11])*3)%7<4) {
+                    rgba=0xfe000000u|uint32_t(r+(253-r)*p.night)|
+                         (uint32_t(g+(209-g)*p.night)<<8)|(uint32_t(b+(117-b)*p.night)<<16);
+                }
+            }
+            setWord(p.pix,i,rgba);
+            if (mask) mask[i>>3] |= uint8_t(1u<<(i&7));
+            if constexpr (mode!=Material::Glass) {
+                setWord(p.front,i,float(d));
+                if (id) setWord(p.ids,i,id);
+            }
+        }
+    }
+}
+}
+
+bool survol_cpu(const void* packet, size_t n, void* out, size_t outBytes) {
+#ifdef __clang__
+#pragma clang fp contract(off)
+#endif
+    Scene scene{};
+    const auto* raw=static_cast<const uint8_t*>(packet);
+    if (!out || !parse(packet,n,scene) || outBytes!=scene.words*4 || !textures(scene,raw,n)) return false;
+    auto* pix=static_cast<uint8_t*>(out);
+    if (pix!=raw+4*header) {
+        const auto srcAddr=reinterpret_cast<uintptr_t>(packet), dstAddr=reinterpret_cast<uintptr_t>(out);
+        if (dstAddr>=srcAddr ? dstAddr-srcAddr<n : srcAddr-dstAddr<outBytes) return false;
+        std::memcpy(pix,raw+4*header,outBytes);
+    }
+    const auto bytes=4*scene.w*scene.h;
+    const Plans planes{pix,pix+bytes,pix+2*bytes,scene.mask?pix+3*bytes:nullptr,raw,
+                       raw+4*(scene.first()+stride*scene.count),scene.w,getWord<float>(raw,6)};
+    uint32_t budget=128u<<20;
+    for (uint32_t i=0;i<scene.count;++i) {
+        float a[stride];
+        std::memcpy(a,raw+4*(scene.first()+stride*i),sizeof(a));
+        if (!attributes(a,scene)) return false;
+        const double x=a[0], y=a[1]-.92, x1=a[3], y1=a[4]-.92, x2=a[6], y2=a[7]-.92;
+        const double ux=x1-x, uy=y1-y, vx=x2-x, vy=y2-y, det=ux*vy-uy*vx;
+        if (std::abs(det)<.001) continue;
+        const int l=std::max(0,int(std::ceil(std::min({x,x1,x2}))));
+        const int r=std::min(int(scene.w)-1,int(std::floor(std::max({x,x1,x2}))));
+        const int t=std::max(0,int(std::ceil(std::min({y,y1,y2}))));
+        const int b=std::min(int(scene.h)-1,int(std::floor(std::max({y,y1,y2}))));
+        if (l>r || t>b) continue;
+        const uint32_t area=uint32_t(r-l+1)*(b-t+1);
+        if (area>budget) return false;
+        budget-=area;
+        const Triangle q{l,r,t,b,x,y,ux,uy,vx,vy,det};
+        if (a[11]<0.) paint<Material::Glass>(planes,q,a);
+        else if (a[11]>0.) paint<Material::Texture>(planes,q,a);
+        else paint<Material::Solid>(planes,q,a);
+    }
+    return true;
 }

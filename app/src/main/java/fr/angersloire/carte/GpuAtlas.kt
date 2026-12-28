@@ -59,10 +59,17 @@ internal class GpuAtlas private constructor(
                         if (result == null) {
                             model.gpuStatus = "Calcul indisponible · reprise avec le rendu classique"
                             Log.w("AtlasVulkan", "Repli du calcul $action")
-                        } else if (result.isNotEmpty() && action in 2..4 && measured.add(action)) {
-                            val label = when (action) { 2 -> "Promenade"; 3 -> "Survol 3D"; else -> "Déplacement" }
+                        } else if (result.isNotEmpty() && action in 2..7 && action!=5 && measured.add(action)) {
+                            val label = when (action) {
+                                2 -> "Promenade"
+                                3 -> "Survol 3D"
+                                6 -> "Relief LiDAR"
+                                7 -> "Survol C++"
+                                else -> "Déplacement"
+                            }
                             val ms = (System.nanoTime() - started) / 1000000
-                            model.gpuStatus = "Vulkan · $label · premier calcul $ms ms"
+                            val moteur=if(action==7) "Processeur" else "Vulkan"
+                            model.gpuStatus = "$moteur · $label · premier calcul $ms ms"
                             Log.i("AtlasVulkan", "Calcul $action · ${result.size} octets · $ms ms")
                         }
                         respond(reply, result)
@@ -96,8 +103,8 @@ internal class GpuAtlas private constructor(
 
     companion object {
         private const val ORIGIN = "https://appassets.androidplatform.net"
-        fun attach(view: WebView, model: CarteModel): GpuAtlas? {
-            if (!model.vulkan) return null
+        fun attach(view: WebView, model: CarteModel, laboratoire: Boolean = false): GpuAtlas? {
+            if (!model.vulkan && !(laboratoire && model.laboDisponible)) return null
             return runCatching {
                 check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
                 check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER))

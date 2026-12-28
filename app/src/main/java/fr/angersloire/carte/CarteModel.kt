@@ -43,6 +43,14 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var basic by mutableStateOf(prefs.getBoolean("planSimple",false))
     var camera by mutableStateOf<Camera?>(null)
     var vulkan by mutableStateOf(prefs.getBoolean("vulkan",BuildConfig.APPLICATION_ID.endsWith(".vulkan")))
+    val laboDisponible = BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".vulkan")
+    var bancId by mutableStateOf<String?>(null)
+    fun lancerBanc(id:String?=null){
+        if(!laboDisponible)return
+        bancId=id?.takeIf{it.matches(Regex("[A-Za-z0-9_-]{1,64}"))}?:java.util.UUID.randomUUID().toString()
+        sink=null
+        mapReady=false
+    }
     var gpuStatus by mutableStateOf("")
     fun choisirVulkan(on:Boolean){
         if(vulkan==on)return

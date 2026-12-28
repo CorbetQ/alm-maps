@@ -37,6 +37,9 @@ class MainActivity: ComponentActivity(),LocationListener {
             else ask.launch(arrayOf(ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION))
         }
         vm.say={text->if(speakingReady&&active) speaker?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"guide")}
+        if(state==null && vm.laboDisponible && intent.getBooleanExtra("banc_promenade",false)){
+            vm.lancerBanc(intent.getStringExtra("banc_id"))
+        }
         setContent{
             LaunchedEffect(vm.locationOn){if(!vm.locationOn)manager.removeUpdates(this@MainActivity)}
             LaunchedEffect(vm.guiding){

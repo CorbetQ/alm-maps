@@ -81,7 +81,7 @@ try:
         assert button('Zoom avant')
         sleep(12)
         snap('survol')
-        print([i for i in (2,3,4) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
+        print([i for i in (2,3,4,6,7) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
     print(logs()[-2400:])
     assert shell('pidof',pkg)
     assert 'FATAL EXCEPTION' not in logs()

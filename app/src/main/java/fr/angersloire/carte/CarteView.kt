@@ -33,7 +33,7 @@ private fun mime(file:String)=when(file.substringAfterLast('.')){
     "pdf"->"application/pdf";else->"application/octet-stream"
 }
 private val documents=setOf("/comparaison.html","/data/regards/sources.html")
-private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=null, private val close:(()->Unit)?=null):WebViewClient(){
+internal class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=null, private val close:(()->Unit)?=null):WebViewClient(){
     @SuppressLint("SetJavaScriptEnabled")
     private fun document(v:WebView,url:String){
         val view=WebView(v.context)

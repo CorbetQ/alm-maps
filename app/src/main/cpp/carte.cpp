@@ -1,6 +1,7 @@
 #include "carte.h"
 #include "promenade.h"
 #include "survol.h"
+#include "terrain.h"
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
@@ -21,6 +22,7 @@ bool frame(uint32_t w,uint32_t h){
 }
 Carte::~Carte(){
     reset();
+    terrain_destroy(relief);
     survol_destroy(plan);
     survol_destroy(aerien);
     promenade_destroy(rue);
@@ -31,8 +33,8 @@ void Carte::reset(){
 }
 bool Carte::reserve(uint32_t op,uint32_t ticket,size_t bytes){
     reset();
-    if(!ticket||op<1||op>5||!bytes||bytes%4)return false;
-    constexpr size_t caps[]={0,128*MiB,16*MiB,64*MiB,16*MiB+64,4};
+    if(!ticket||op<1||op>7||!bytes||bytes%4)return false;
+    constexpr size_t caps[]={0,128*MiB,16*MiB,64*MiB,16*MiB+64,4,32*MiB,64*MiB};
     if(bytes>caps[op])return false;
     input=static_cast<uint8_t*>(std::malloc(bytes));
     if(!input)return false;
@@ -49,7 +51,11 @@ size_t Carte::outputSize() const{
         uint32_t w=dim[0],h=dim[1];
         return frame(w,h)?w*h*4:0;
     }
-    if(action==3){
+    if(action==6){
+        const auto n=terrain_bytes(input,total);
+        return n<=24*MiB?n:0;
+    }
+    if(action==3||action==7){
         size_t n=survol_bytes(input,total);
         return n<=32*MiB?n:0;
     }
@@ -76,6 +82,7 @@ bool Carte::execute(void* out,size_t n){
     }
     if(action==1){
         // Ne pas garder la grille aérienne et la ville piétonne simultanément.
+        terrain_destroy(relief);relief=nullptr;
         survol_destroy(plan);plan=nullptr;width=height=0;
         survol_destroy(aerien);aerien=nullptr;
         if(!rue)rue=promenade_create();
@@ -92,6 +99,12 @@ bool Carte::execute(void* out,size_t n){
         }
         return true;
     }
+    if(action==6){
+        if(!relief)relief=terrain_create();
+        if(relief&&terrain_draw(relief,input,total,out,n))return true;
+        terrain_destroy(relief);relief=nullptr;return false;
+    }
+    if(action==7)return survol_cpu(input,total,out,n);
     if(action==3){
         if(!aerien)aerien=survol_create();
         if(!aerien||!survol_draw(aerien,input,total,out,n)){

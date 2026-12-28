@@ -1,4 +1,4 @@
-// Exercice des cinq commandes sans JNI. Le même objet sert au banc Chromium.
+// Exercice des commandes sans JNI. Le même objet sert au banc Chromium.
 #include "../app/src/main/cpp/carte.h"
 #include <cassert>
 #include <cstdlib>
@@ -27,6 +27,13 @@ int main(){
     assert(!c.reserve(4,1,1));
     assert(!c.reserve(2,1,1024*1024*256));
     assert(!c.reserve(100,1,4));
+    for(auto op:{6u,7u}){
+        assert(!c.reserve(op,1,128*1024*1024));
+        assert(c.reserve(op,1,48));
+        std::memset(c.input,0,48);
+        c.cursor=48;
+        assert(!c.outputSize());
+    }
     assert(c.reserve(4,1,64));
     assert(!c.outputSize());
     const uint32_t w=241,h=193;

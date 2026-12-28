@@ -1,0 +1,50 @@
+#version 450
+// A lattice vertex is shared by up to four adjacent cells. Read the packed
+// IGN decimetres exactly, in priority order, without optional Float64 shaders.
+layout(local_size_x=8, local_size_y=8) in;
+layout(set=0, binding=0, std430) readonly buffer Grids { uint words[]; };
+struct Node {
+    int x;
+    int y;
+    uint source;
+    uint a;
+    uint b;
+};
+layout(set=0, binding=1, std430) writeonly buffer Nodes { Node result[]; };
+layout(push_constant) uniform View {
+    uint cols;
+    uint rows;
+    uint count;
+    uint pad;
+    vec4 origin_axes;
+};
+uint pairAt(uint offset, uint i){
+    uint value=words[offset+i/2u];
+    if((i&1u)!=0u)value=(value>>16u)|(words[offset+i/2u+1u]<<16u);
+    return value;
+}
+void main(){
+    uvec2 p=gl_GlobalInvocationID.xy;
+    if(p.x>=cols||p.y>=rows)return;
+    vec2 a=origin_axes.zw;
+    vec2 xy=origin_axes.xy+vec2(p.x*a.x+p.y*a.y,p.y*a.x-p.x*a.y);
+    ivec2 cell=ivec2(floor(xy));
+    Node q=Node(cell.x,cell.y,0u,0u,0u);
+    for(uint i=0u;i<count;i++){
+        uint k=20u+12u*i;
+        ivec2 local=cell-ivec2(words[k],words[k+1u]);
+        uint stepSize=words[k+2u];
+        uint w=words[k+3u],h=words[k+4u];
+        if(local.x<0||local.y<0||uint(local.x)>=(w-1u)*stepSize||uint(local.y)>=(h-1u)*stepSize)continue;
+        uvec2 grid=uvec2(local)/stepSize;
+        uint offset=words[k+5u],pos=grid.x+grid.y*w;
+        uint top=pairAt(offset,pos),bottom=pairAt(offset,pos+w);
+        // Any negative Int16 measurement is a hole. Continue at coarser scale.
+        if(((top|bottom)&0x80008000u)!=0u)continue;
+        q.source=i+1u;
+        q.a=top;
+        q.b=bottom;
+        break;
+    }
+    result[p.y*cols+p.x]=q;
+}

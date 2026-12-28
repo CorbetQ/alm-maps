@@ -1,7 +1,7 @@
 #version 450
 // Une invocation possède le triplet couleur / identifiant / profondeur d'un
 // pixel. Chaque liste de tuile garde l'ordre original, même pour les vitrages.
-layout(local_size_x=8, local_size_y=8) in;
+layout(local_size_x=8, local_size_y=4) in;
 layout(set=0, binding=0, std430) readonly buffer Input { uint a[]; };
 layout(set=0, binding=1, std430) buffer Output { uint b[]; };
 
@@ -12,9 +12,11 @@ uint packRGB(uvec3 c) { return c.r | (c.g<<8u) | (c.b<<16u); }
 
 void main(){
     uint W=a[1],H=a[2];
-    uint cols=(W+7u)/8u, rows=(H+7u)/8u;
-    uint tile=a[a[7]+2u*cols*rows+gl_WorkGroupID.x];
-    uvec2 p=uvec2(tile%cols,tile/cols)*8u+gl_LocalInvocationID.xy;
+    uint cols=(W+7u)/8u, rows=(H+3u)/4u;
+    uint activeIndex=gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x;
+    if(activeIndex>=a[0])return;
+    uint tile=a[a[7]+2u*cols*rows+activeIndex];
+    uvec2 p=uvec2(tile%cols,tile/cols)*uvec2(8u,4u)+gl_LocalInvocationID.xy;
     if(p.x>=W || p.y>=H) return;
     uint n=W*H, k=p.y*W+p.x;
     uint color=b[k], code=b[n+k];
@@ -22,7 +24,7 @@ void main(){
     bool hidden=false;
     uint first=a[7]+2u*tile;
     float night=f(6u);
-    uint triangles=8u+3u*n+a[5]*((n+31u)/32u);
+    const uint triangles=8u;
     uint table=triangles+18u*a[3];
     for(uint i=a[first];i<a[first+1u];++i) {
         uint bin=a[i];

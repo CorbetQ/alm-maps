@@ -143,6 +143,9 @@ import androidx.compose.ui.unit.*
         m.fix?.let{fix->Label("Précision estimée du GPS ± ${fix.accuracy.toInt()} m",15,S,emerald)}
         Label("La carte, la recherche et les itinéraires fonctionnent hors ligne. Aucun historique de déplacements n’est enregistré. Vos favoris sont conservés sur ce téléphone.",15,c=dim)
         Heading("Affichage de la carte")
+        if(m.laboDisponible){
+            Item(R.drawable.i_layers,"Comparer WebGL et Vulkan","IceParc et Ralliement · chronométrage et fidélité des images"){m.lancerBanc()}
+        }
         if(m.basic){
             Label("Carte allégée active. La recherche et les itinéraires restent disponibles.",15,c=dim)
             Action("Relancer la carte détaillée",R.drawable.i_refresh_cw,Modifier.fillMaxWidth()){m.reload();m.page=Page.MAP}

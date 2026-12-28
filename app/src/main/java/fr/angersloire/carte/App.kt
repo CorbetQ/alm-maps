@@ -23,7 +23,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
     Tab(Page.ROUTE,"Trajet",R.drawable.i_route),Tab(Page.SAVED,"Favoris",R.drawable.i_bookmark))
 @Composable fun App(m:CarteModel,background:(@Composable ()->Unit)?=null){
     val downloadReport=rememberReportDownload(m)
-    if(background==null){ObserveHydro(m);ObserveIrigo(m)}
+    if(background==null && m.bancId==null){ObserveHydro(m);ObserveIrigo(m)}
     val density=LocalDensity.current
     val night=when(m.appearance){
         Appearance.SYSTEM->isSystemInDarkTheme()
@@ -52,6 +52,10 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
             surfaceContainerLowest=paper,surfaceTint=emerald,secondary=emerald,onSecondary=onAccent,
             secondaryContainer=mist,onSecondaryContainer=ink,outline=dim,outlineVariant=soft,
             onBackground=ink,onSurface=ink,onSurfaceVariant=dim,surfaceVariant=soft,primaryContainer=mist,onPrimaryContainer=ink,error=rust)){
+            if(m.bancId!=null){
+                BancGraphique(m,m.bancId!!)
+                return@MaterialTheme
+            }
             BackHandler(m.world.selected!=null||m.page!=Page.MAP||m.pin!=null||m.journey!=null||m.walk||m.classic||m.picking!=null){m.back()}
             var focus by remember(m.page,m.pin,m.journey,m.picking,m.mapVersion){mutableStateOf(false)}
             BackHandler(focus){focus=false}

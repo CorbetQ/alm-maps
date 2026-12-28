@@ -1,56 +1,26 @@
 import {Paysage} from './paysage.js'
 const engine=Object.assign(Object.create(Paysage.prototype),{heights:[],surfaces:{},mesh:new Map(),trees:[]})
-import {paquetSurvol,lireSurvol} from './paquet-survol.js'
-import {projeterSurvol} from './survol-raster.js'
-import {temoin,choisirSurvol} from './choix-survol.js'
-let retour,stop=false,essais=0,pret=false,limite=250
-function bilan(active){
- self.postMessage({choix:active?'Vulkan':'classique'})
-}
-async function projeter(...a){
- if(retour){projeterSurvol(...a);return}
- let request
- const t=performance.now()
- try{request=paquetSurvol(...a)}
- catch{projeterSurvol(...a);return}
- const debut=performance.timeOrigin+t
- const reponse=new Promise(resolve=>{
-  retour=resolve
-  self.postMessage({survol:request},[request.buffer])
+import {chaineNative} from './chaine-native.js'
+// Le contrôle à froid du terrain peut coïncider avec la projection des
+// bâtiments. Chaque promesse possède son propre ticket, même après annulation.
+const attentes=new Map()
+let numero=0
+function envoyer(op,paquet){
+ return new Promise(resolve=>{
+  const ticket=++numero
+  attentes.set(ticket,resolve)
+  try{self.postMessage({paquet,ticket,op},[paquet.buffer])}
+  catch{attentes.delete(ticket);resolve(null)}
  })
- if(!pret){
-  // La première image n'attend ni le pilote ni la compilation des shaders.
-  // Une deuxième scène tient compte du cache chaud avant le choix final.
-  const start=performance.now()
-  projeterSurvol(...a)
-  const reference=performance.now()-start
-  const verifier=temoin(a[3],a[4],a[5],a[7])
-  reponse.then(({buffer,fin})=>{
-   if(!buffer)return
-   const conforme=verifier(buffer),natif=fin-debut
-   if(!conforme){stop=true;bilan(false);return}
-   if(++essais<2)return
-   pret=choisirSurvol(reference,natif,true)
-   limite=Math.min(250,Math.max(32,reference*1.25))
-   stop=!pret;bilan(pret)
-  })
-  return
- }
- const {buffer}=await reponse
- if(buffer){
-  try{
-   lireSurvol(buffer,a[3],a[4],a[5],a[7])
-   if(performance.now()-t>limite){stop=true;bilan(false)}
-   return
-  }catch{stop=true;bilan(false)}
- }
- projeterSurvol(...a)
 }
-self.onmessage=async({data:{args,update,vulkan,calcul,fin}})=>{
+const natif=chaineNative(envoyer,choix=>self.postMessage({choix}))
+self.onmessage=async({data:{args,update,vulkan,calcul,fin,ticket}})=>{
  if(calcul!==undefined){
-  const done=retour;retour=null;done?.({buffer:calcul,fin});return
+  const done=attentes.get(ticket)
+  attentes.delete(ticket);done?.({buffer:calcul,fin});return
  }
- engine.projectionNative=vulkan&&!stop?projeter:null
+ engine.projectionNative=vulkan?natif.projection:null
+ engine.terrainNatif=vulkan?natif.terrain:null
  try{
   const previous=new Map(engine.heights.map(g=>[g.key,g]))
   for(const [id,g] of update.heights)previous.set(id,g)

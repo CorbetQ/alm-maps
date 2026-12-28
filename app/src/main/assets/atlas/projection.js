@@ -323,7 +323,7 @@ export function camera(el,force=false){
  if(!force&&disponible())return marcheNative(el,classique)
  return classique(el,force)
 }
-function classique(el,force=false){
+export function classique(el,force=false){
  if(!force){
   try{
    const g=el.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true})

@@ -52,6 +52,8 @@ public class GpuAtlas {
             if (args.length > 1) {
                 byte[] result=send(h,3,Files.readAllBytes(Path.of(args[1])));
                 same(result,Files.readAllBytes(Path.of(args[2])));
+                if(args.length>5) same(send(h,7,Files.readAllBytes(Path.of(args[1]))),
+                        Files.readAllBytes(Path.of(args[5])));
                 Path root=Path.of(args[3]);
                 same(send(h,1,Files.readAllBytes(root.resolve("scene.bin"))),packet(4).putInt(4).array());
                 byte[] image=send(h,2,Files.readAllBytes(root.resolve("frame00.bin")));

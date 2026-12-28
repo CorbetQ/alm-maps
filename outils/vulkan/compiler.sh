@@ -9,6 +9,6 @@ for spec in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7a-linux-androideabi
     mkdir -p "$out"
     "$bin/${spec#*:}26-clang++" -std=c++17 -Wall -Wextra -Werror -Wno-missing-field-initializers -fPIC -fvisibility=hidden -fno-rtti -fno-exceptions \
         -shared -O3 -static-libstdc++ -Wl,-z,max-page-size=16384,-soname,libcarte.so,-z,defs,--exclude-libs,ALL \
-        app/src/main/cpp/{carte,carte_jni,promenade,survol}.cpp -lvulkan -lm -o "$out/libcarte.so"
+        app/src/main/cpp/{carte,carte_jni,promenade,survol,terrain}.cpp -lvulkan -lm -o "$out/libcarte.so"
     "$bin/llvm-strip" --strip-unneeded "$out/libcarte.so"
 done

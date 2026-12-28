@@ -1,3 +1,5 @@
+import {chaineNative} from './chaine-native.js'
+import {terrainClassique} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
 import {arbresProches} from './arbres-proches.js'
 import {feuillage} from './saisons.js'
@@ -82,16 +84,13 @@ export class Paysage{
     this.worker=new Worker(new URL('./relief-worker.js',import.meta.url),{type:'module'})
     this.worker.onerror=()=>this.fallback()
     this.worker.onmessage=({data})=>{
-     if(data.choix){
-      globalThis.Angers?.message?.(JSON.stringify(['rendu','Survol · '+data.choix]))
-      return
-     }
-     if(data.survol){
+     if(data.choix){this.signaler(data.choix);return}
+     if(data.paquet){
       const worker=this.worker
-      const retour=buffer=>{if(worker===this.worker)worker.postMessage({calcul:buffer,fin:performance.timeOrigin+performance.now()},buffer?[buffer]:[])}
-      if(!disponible()||this.map.moving||document.getElementById("walk")?.open){retour(null);return}
-      calcul(3,[data.survol],data.survol.byteLength,()=>worker===this.worker&&!this.map.moving)
-       .then(b=>retour(b.buffer),()=>retour(null))
+      const {ticket,op,paquet}=data
+      this.envoyer(op,paquet,worker).then(({buffer,fin})=>{
+       if(worker===this.worker)worker.postMessage({calcul:buffer,fin,ticket},buffer?[buffer]:[])
+      })
       return
      }
      if(data.error){this.fallback();return}
@@ -362,9 +361,21 @@ export class Paysage{
   m.c.imageSmoothingQuality='high'
   m.c.drawImage(this.out.canvas,0,0,m.w,m.h)
  }
+ signaler(texte){
+  globalThis.Angers?.message?.(JSON.stringify(['rendu',texte]))
+ }
+ async envoyer(op,paquet,worker=this.worker){
+  const valide=()=>worker===this.worker&&!this.map.moving&&!document.getElementById('walk')?.open
+  let buffer=null
+  if(disponible()&&valide()&&[3,6,7].includes(op)){
+   try{buffer=(await calcul(op,[paquet],paquet.byteLength,valide)).buffer}catch{}
+  }
+  return {buffer,fin:performance.timeOrigin+performance.now()}
+ }
  fallback(){
   if(!this.worker)return
   this.worker.terminate();this.worker=null;this.job=null
+  if(disponible())this.signaler('Survol · calcul local hors worker')
   this.map.redraw()
  }
  finish(result){
@@ -464,8 +475,26 @@ export class Paysage{
   }
   const args={detail,furniture,grade,fronts,works:F.highways?.model||[],W,H,T,s,src,sx,sy,m:camera,photo:!!photos.length,rect,materials}
   if(!this.worker){
+   // Certains WebView refusent le worker de module sur une origine locale.
+   // Le canal binaire reste utilisable par la page avec les mêmes contrôles.
+   if(disponible()&&!this.echecNatif){
+    const chaine=this.chaine??=chaineNative((op,p)=>this.envoyer(op,p),s=>this.signaler(s))
+    this.projectionNative=chaine.projection
+    this.terrainNatif=chaine.terrain
+   }
+   const job=this.job
    const data=this.raster({...args,feat:features,F})
-   this.finish(data)
+   if(data?.then){
+    data.then(result=>{
+     if(this.job!==job)return
+     this.finish(result)
+     this.map.redraw()
+    }).catch(()=>{
+     if(this.job!==job)return
+     this.projectionNative=this.terrainNatif=null;this.echecNatif=true;this.job=null
+     this.map.redraw()
+    })
+   }else this.finish(data)
    return
   }
   // Typed mesh data are sent only once, then kept in the rendering worker.
@@ -490,33 +519,20 @@ export class Paysage{
   try{this.worker.postMessage({vulkan:disponible(),args:{...args,feat,F:ground},update:{heights,gridKeys,surfaces,mesh,trees,skin,discard:this.discard.splice(0)}},transfer)}
   catch(e){console.warn('Worker indisponible',e);this.fallback()}
  }
- raster({detail,furniture,grade,fronts,works,W,H,T,s,src,sx,sy,m,photo,rect,feat,F,materials}){
+ raster(args){
+  const {detail,furniture,grade,fronts,works,W,H,T,s,src,sx,sy,m,photo,rect,feat,F,materials,terrainCalcule}=args
+  if(!terrainCalcule&&this.terrainNatif&&m.layers.relief){
+   const classique=()=>terrainClassique(this,args)
+   return this.terrainNatif(this,args,classique).then(Z=>this.raster({...args,terrainCalcule:Z}))
+  }
   const {ca,sa,cp,sp,layers}=m,N=T*W,sca=s*ca,ssa=s*sa,da=ca/s,db=sa/s
   const pix=new Uint32Array(W*H)
   const cartoon=!layers.photo
   const themed=layers.heights
-  const Z=new Float32Array(N),id=new Uint32Array(N),shade=new Uint8Array(N),pick=new Uint32Array(W*H)
+  const Z=terrainCalcule||terrainClassique(this,args),id=new Uint32Array(N),shade=new Uint8Array(N),pick=new Uint32Array(W*H)
   const ref=layers.relief?this.get(m.X,m.Y):0,exag=layers.relief?m.exaggeration:0
   const get=(x,y)=>layers.relief?this.get(x,y):0
 
-  // Piecewise bilinear terrain sampling. Finer grids override coarser levels.
-  if(layers.relief){
-   const stride=Math.max(4,Math.min(10,Math.ceil(s*1.35)))
-   for(let y=0;y<T;y+=stride){
-    const row=y*W,dy=(y-sy),kmax=Math.min(T-y,stride)
-
-    for(let x=0;x<W;x+=stride){
-     const dx=x-sx,X=dx*da+dy*db,Y=dy*da-dx*db
-     const a=get(X,Y),b=get(X+da*stride,Y-db*stride),u=get(X+db*stride,Y+da*stride),v=get(X+stride*(da+db),Y+stride*(da-db))
-     const nx=Math.min(W-x,stride)
-     for(let k=0;k<kmax;k++){
-      const left=a+(u-a)*k/stride,right=b+(v-b)*k/stride
-      let z=(left-ref)*exag,dz=(right-left)*exag/stride
-      for(let l=0,pos=row+k*W+x;l<nx;l++,z+=dz)Z[pos+l]=z
-     }
-    }
-   }
-  }
   const civil=works?.length&&roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex})
   if(grade)for(let i=0;i<grade.length;i++)Z[i]+=grade[i]*.01
   const surfaces=Object.values(this.surfaces).filter(g=>g.data&&inRect(g,rect))

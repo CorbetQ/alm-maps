@@ -2,7 +2,7 @@ name: Vulkan · comparaison Android
 on:
   push:
     branches: [developpement/vulkan]
-    paths: ['app/**','tests/vk_android.py','outils/vulkan/**','.github/workflows/vulkan.yml']
+    paths: ['app/**','tests/vk_android*.py','outils/vulkan/**','.github/workflows/vulkan.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,10 +30,11 @@ jobs:
           bash outils/lac/compiler.sh
           bash outils/installer_atlas.sh
           node tests/vk_carte.mjs
+          node tests/vk_labo.mjs
           node tests/vk_webgl_paquets.mjs
           node tests/fluidite.mjs
           python3 tests/lac.py
-          gradle --no-daemon -PvulkanLab -PversionCarte=3.1.0-alpha01 -Pnumero=16 -PnomVersion=Monplaisir :app:testDebugUnitTest :app:assembleDebug
+          gradle --no-daemon -PvulkanLab -PversionCarte=3.1.0-alpha02 -Pnumero=17 -PnomVersion=Monplaisir :app:testDebugUnitTest :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ALC-Vulkan-test.apk
           unzip -Z1 ALC-Vulkan-test.apk | grep 'libcarte.so'
           test $(unzip -Z1 ALC-Vulkan-test.apk | grep -c '/libcarte.so') -eq 4
@@ -43,6 +44,22 @@ jobs:
           name: Monplaisir-test
           path: ALC-Vulkan-test.apk*
           compression-level: 0
+  emulation:
+    needs: carte
+    strategy:
+      fail-fast: false
+      matrix:
+        parcours: [carte, promenade]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: Monplaisir-test
+      - run: sha256sum --check ALC-Vulkan-test.apk.sha256
       - name: Préparer Android
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -64,9 +81,9 @@ jobs:
             adb install ALC-Vulkan-test.apk
             adb shell dumpsys webviewupdate | head -15
             sleep 35
-            python3 -u tests/vk_android.py
+            python3 -u tests/vk_android${{ matrix.parcours == 'promenade' && '_promenade.py --emulateur --sortie verification/bench --delai 1200' || '.py' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Android-Vulkan
+          name: Android-Vulkan-${{ matrix.parcours }}
           path: verification/

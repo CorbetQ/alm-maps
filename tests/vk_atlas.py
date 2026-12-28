@@ -2,7 +2,7 @@
 
 Serveur local sur port aléatoire, actif uniquement pendant l'essai. Le transport
 HTTP remplace le pont AndroidX. Ces durées ne servent pas à mesurer Android.
-g++ -std=c++17 -O3 -fPIC -shared tests/vk_carte.cpp app/src/main/cpp/{carte,survol,promenade}.cpp -lvulkan -o carte.so
+g++ -std=c++17 -O3 -fPIC -shared tests/vk_carte.cpp app/src/main/cpp/{carte,survol,promenade,terrain}.cpp -lvulkan -o carte.so
 python tests/vk_atlas.py ./carte.so verification
 """
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
