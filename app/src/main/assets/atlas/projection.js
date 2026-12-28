@@ -209,7 +209,18 @@ function gpu(g){
    g.drawArrays(g.TRIANGLES,0,scene.glass.length/9)
    g.depthMask(true);g.disable(g.BLEND)
   }
- },drop(){g.deleteBuffer(glass);g.deleteBuffer(actors);g.deleteBuffer(buf);for(let t of textures)g.deleteTexture(t);g.deleteProgram(pr);prev=null}}
+ },drop(detache=false){
+  prev=null
+  // Une cible retirée du DOM ne sera jamais réutilisée. Relâcher le
+  // contexte complet sans resynchroniser ses tampons de présentation.
+  if(detache){
+   const perte=g.getExtension('WEBGL_lose_context')
+   if(perte){perte.loseContext();return}
+  }
+  g.deleteBuffer(glass);g.deleteBuffer(actors);g.deleteBuffer(buf)
+  for(const t of textures)g.deleteTexture(t)
+  g.deleteProgram(pr)
+ }}
 }
 export function soft(ctx,activer=true){
  let old,skins,revision,wallsAt,pavingAt,out,zbuf

@@ -202,7 +202,11 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
     m.sink={op,payload->
         if(m.laboDisponible && (op=="walk" || op=="back" || op=="tilt" || op=="zoom"))Log.i("AtlasRender","Commande $op")
         val args=JSONArray(listOf(op,payload)).toString()
-        evaluateJavascript("window.carte&&window.carte(...$args)",null)
+        if(m.laboDisponible&&op=="tilt"){
+            evaluateJavascript("window.carte&&window.carte(...$args)") {
+                Log.i("AtlasRender","Commande de caméra traitée dans la WebView")
+            }
+        }else evaluateJavascript("window.carte&&window.carte(...$args)",null)
     }
     m.mapReady=false
     doOnLayout{view->

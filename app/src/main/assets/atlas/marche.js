@@ -308,9 +308,9 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
    const old=canvas
    canvas=old.cloneNode(false);canvas.width=canvas.height=1
    old.replaceWith(canvas)
-   const liberer=()=>{precedent.drop();old.width=old.height=1}
-   if(window.requestIdleCallback)requestIdleCallback(liberer,{timeout:1200})
-   else setTimeout(liberer,120)
+   // Redimensionner la cible WebGL ici peut bloquer le pilote après
+   // fermeture du dialogue. Le nouveau canevas appartient à la prochaine visite.
+   setTimeout(()=>precedent.drop(true),0)
   }else{
    precedent?.drop()
    canvas.width=1
