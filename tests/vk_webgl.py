@@ -9,6 +9,8 @@ import argparse
 import json
 from hashlib import sha256
 import math
+import os
+import subprocess
 import mimetypes
 import re
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -61,6 +63,40 @@ class Source(BaseHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
+def fixer_affinite():
+    """SwiftShader change parfois l’affinité de ses threads après taskset."""
+    if not Path('/proc/self/task').exists() or not hasattr(os,'sched_getaffinity'):
+        return None
+    cpus=os.sched_getaffinity(0)
+    # Le noyau Android/Linux de certains conteneurs n’expose pas
+    # /proc/PID/task/TID/children. Ne retenir que ce navigateur de test.
+    tree={}
+    for line in subprocess.check_output(['ps','-eo','pid=,ppid='],text=True).splitlines():
+        pid,parent=map(int,line.split())
+        tree.setdefault(parent,[]).append(pid)
+    descendants=[os.getpid()]
+    vus=set()
+    count=0
+    while descendants:
+        pid=descendants.pop()
+        if pid in vus:
+            continue
+        vus.add(pid)
+        descendants.extend(tree.get(pid,()))
+        task=Path('/proc')/str(pid)/'task'
+        for thread in task.glob('*'):
+            try:
+                if re.fullmatch(r'Thread<\d+>',(thread/'comm').read_text().strip()):
+                    tid=int(thread.name)
+                    os.sched_setaffinity(tid,cpus)
+                    assert os.sched_getaffinity(tid)==cpus
+                    count+=1
+            except (ProcessLookupError, FileNotFoundError):
+                continue
+    print('Affinité SwiftShader',sorted(cpus), count, 'threads',flush=True)
+    return dict(cpus=sorted(cpus),threads=count)
+
+
 def run(args,server):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=args.chromium,headless=True,
@@ -78,6 +114,7 @@ def run(args,server):
                 constructor(...a){super(...(a.length?a:['2026-06-10T14:00:00+02:00']))}
                 static now(){return +new Date()}
               }''')
+            page.expose_function('fixerAffinite',fixer_affinite)
             page.set_default_timeout(120000)
             page.goto('http://127.0.0.1:%s/index.html'%server.server_port)
             page.wait_for_function('!!(window.mm&&mm.transit&&window.carte)')

@@ -8,7 +8,10 @@ KEEP = 0xffffffff
 
 
 def tri(color, z=0., x=0., distance=1., u=.5, v=.5):
-    return b''.join(struct.pack('<9f', px+x, -distance, py, *color, u, v, z)
+    # A textured face uses nondegenerate UVs like the actual scene. This also
+    # avoids undefined anisotropic sampling for a zero-area texture footprint.
+    du = .35 if z > 0 else 0.
+    return b''.join(struct.pack('<9f', px+x, -distance, py, *color, u+px*du, v+py*du, z)
                     for px, py in [(-1., -1.), (1., -1.), (0., 1.)])
 
 

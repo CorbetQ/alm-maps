@@ -50,15 +50,41 @@ def bench(args):
     assert 0 < w*h <= 2400000
     out = c.create_string_buffer(w*h*4)
     raw = Path(args.scene).read_bytes()
+    # Some software GPU drivers override taskset for their internal workers.
+    # Restrict only this process's threads to the original mask on request.
+    available = os.sched_getaffinity(0) if args.pin else set()
+    def pin():
+        if not available:
+            return []
+        masks = []
+        for task in Path('/proc/self/task').iterdir():
+            try:
+                tid = int(task.name)
+                os.sched_setaffinity(tid, available)
+                mask = os.sched_getaffinity(tid)
+                if mask != available:
+                    raise RuntimeError(f"Unexpected CPU affinity for {tid}")
+                masks.append(sorted(mask))
+            except ProcessLookupError:
+                continue
+        return masks
     with Engine() as vk:
+        pin()
         start = perf_counter_ns()
         if not vk.scene(vk.ctx, raw, len(raw)):
             raise ValueError('scene')
         upload = (perf_counter_ns()-start)/1e6
         cmd = [(vk.ctx, p, len(p), out, len(out)) for p in packets]
+        # WebGL also performs one cold draw before its warm-up sequence.
+        start = perf_counter_ns()
+        if not vk.draw(*cmd[0]):
+            raise ValueError('cold')
+        cold = (perf_counter_ns()-start)/1e6
+        pin()
         for i in range(args.warmup):
             if not vk.draw(*cmd[i % args.count]):
                 raise ValueError('warmup')
+        workers = pin()
         times = []
         for call in cmd:
             start = perf_counter_ns()
@@ -69,7 +95,8 @@ def bench(args):
             raise ValueError('capture')
         Path(args.output).write_bytes(out.raw)
         order = sorted(times)
-        result = dict(device=vk.device(vk.ctx).decode(), samples=vk.samples(vk.ctx), width=w, height=h,
+        result = dict(affinity=sorted(available), pinned_threads=len(workers), cold_draw_ms=cold,
+                      device=vk.device(vk.ctx).decode(), samples=vk.samples(vk.ctx), width=w, height=h,
                       startup_ms=vk.startup, upload_ms=upload, warmup=args.warmup, count=len(times),
                       frame_ms=times, mean_ms=sum(times)/len(times), fps=1000*len(times)/sum(times),
                       p50=order[math.ceil(.50*len(times))-1], p95=order[math.ceil(.95*len(times))-1],
@@ -84,4 +111,5 @@ if __name__ == '__main__':
     parser.add_argument("output")
     parser.add_argument("count", type=int, nargs='?', default=48)
     parser.add_argument("--warmup", type=int, default=8)
+    parser.add_argument("--pin", action="store_true", help="Keep Vulkan threads within taskset's CPU mask")
     bench(parser.parse_args())

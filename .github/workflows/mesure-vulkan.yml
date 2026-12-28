@@ -1,0 +1,39 @@
+name: Vulkan · comparaison WebGL
+on:
+  push:
+    branches: [developpement/vulkan]
+    paths: ['.github/workflows/mesure-vulkan.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Préparer les scènes réelles
+        run: |
+          sudo apt-get -q update
+          sudo apt-get -yq install --no-install-recommends libvulkan-dev
+          python3 -m pip install -q playwright Pillow numpy
+          bash outils/installer_atlas.sh
+          ls /opt/google/chrome/*swift*
+          google-chrome --version
+          nproc
+      - name: Rejouer chaque trajet sur le même pilote SwiftShader
+        run: bash tests/vk_webgl_bench.sh benchmark-promenade
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Comparaison
+          path: benchmark-promenade/
+      - name: Exercer les matrices 2D et 3D et les paquets invalides
+        run: |
+          g++ -std=c++17 -O3 tests/vk_carte.cpp app/src/main/cpp/{carte,promenade,survol}.cpp -lvulkan -o controle
+          VK_ICD_FILENAMES=/opt/google/chrome/vk_swiftshader_icd.json ./controle

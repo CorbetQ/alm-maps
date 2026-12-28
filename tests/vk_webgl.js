@@ -62,6 +62,7 @@ async ([[x,y,angle,pitch,mode],count,save])=>{
    await store('frame'+String(i).padStart(2,'0')+'.bin',paquetImage(scene,p,w,h,f,0))
  }
  if(count){
+  meta.affinity=await window.fixerAffinite()
   meta.warmup=poses.slice(0,8).map(draw)
   console.log("préchauffage",meta.warmup.map(x=>Math.round(x.total_ms)).join(","))
   meta.frames=poses.slice(0,count).map(draw)
