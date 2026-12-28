@@ -1,0 +1,352 @@
+[
+  {
+    "nom": "Place du Ralliement",
+    "lon": -0.551815,
+    "lat": 47.471181,
+    "debut": 1896,
+    "fin": 1948,
+    "texte": "En 1896, les premiers tramways partent de la place vers La Pyramide et Érigné. Le 1ᵉʳ juillet, le café Gasnault accueille la première séance de cinéma angevine.",
+    "source": "Archives municipales d’Angers · Almanach, 1871–1900",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1871-1900/index.html"
+  },
+  {
+    "nom": "La Pyramide · Trélazé",
+    "lon": -0.48995,
+    "lat": 47.440796,
+    "debut": 1896,
+    "fin": 1948,
+    "texte": "La Pyramide donne son nom à l’une des deux premières lignes suburbaines du tramway électrique. Elle relie dès 1896 le Ralliement à ce secteur, à la limite des Ponts-de-Cé.",
+    "source": "Archives municipales d’Angers · Les tramways",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2019/les-tramways/index.html"
+  },
+  {
+    "nom": "Place Louis-Imbach",
+    "lon": -0.5476803,
+    "lat": 47.4736301,
+    "debut": 1896,
+    "fin": 1900,
+    "texte": "Les anciennes halles sont démolies en février 1896. Le nom actuel de la place sert ici à retrouver leur emplacement.",
+    "source": "Archives municipales d’Angers · Almanach, 1871–1900",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1871-1900/index.html"
+  },
+  {
+    "nom": "Jardin des Plantes",
+    "lon": -0.544274,
+    "lat": 47.474942,
+    "debut": 1900,
+    "fin": 1904,
+    "texte": "Édouard André présente son projet de jardin paysager en 1900. Les deux bassins et la cascade appartiennent au nouvel aménagement réalisé en 1905.",
+    "source": "Archives municipales d’Angers · Au fond du vallon, le jardin des Plantes",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/au-fond-du-vallon-le-jardin-des-plantes/index.html"
+  },
+  {
+    "nom": "Jardin du Mail",
+    "lon": -0.54567,
+    "lat": 47.470311,
+    "debut": 1877,
+    "fin": 1914,
+    "texte": "Le kiosque est prêt en mai 1877, deux mois après la décision du conseil municipal. Il appartient à la grande vogue des concerts en plein air de la Belle Époque.",
+    "source": "Archives municipales d’Angers · Le kiosque du jardin du Mail",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/le-kiosque-du-jardin-du-mail/index.html"
+  },
+  {
+    "nom": "Cirque-théâtre · place Molière",
+    "lon": -0.555097,
+    "lat": 47.473881,
+    "debut": 1866,
+    "fin": 1961,
+    "texte": "Un vaste bâtiment circulaire occupe la place de 1866 à 1962. Son entrée se trouve dans l’axe de la rue Plantagenêt.",
+    "source": "Archives municipales d’Angers · Le cirque-théâtre, place Molière",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2018/le-cirque-theatre/index.html"
+  },
+  {
+    "nom": "Halles de la République",
+    "lon": -0.555036,
+    "lat": 47.472485,
+    "debut": 1870,
+    "fin": 1970,
+    "texte": "Les premières halles accueillent le marché pendant un siècle. Fermées le 1ᵉʳ janvier 1971, elles sont démolies à partir du 4 janvier. Une photo postérieure peut montrer une place dégagée.",
+    "source": "Archives municipales d’Angers · Les premières halles de la République",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/les-premieres-halles-de-la-republique-le-ventre-d-angers/index.html"
+  },
+  {
+    "nom": "Place du Général-Leclerc",
+    "lon": -0.5441505,
+    "lat": 47.4710311,
+    "debut": 1948,
+    "fin": 1950,
+    "texte": "L’ancienne place du Champ-de-Mars vient de changer de nom. Le général de Gaulle inaugure la place du Général-Leclerc le 25 juillet 1948.",
+    "source": "Archives municipales d’Angers · Almanach, 1945–1962",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1945-1962/index.html"
+  },
+  {
+    "nom": "Ralliement · les autobus",
+    "lon": -0.551815,
+    "lat": 47.471181,
+    "debut": 1949,
+    "fin": 1950,
+    "texte": "Les dernières lignes de l’ancien tramway passent aux autobus. Celle d’Érigné bascule en décembre 1948 et celle de Trélazé le 1ᵉʳ mai 1949.",
+    "source": "Archives municipales d’Angers · L’autobus succède au tramway",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2019/l-autobus-succede-au-tramway/index.html"
+  },
+  {
+    "nom": "Château d’Angers · avant la galerie",
+    "lon": -0.559805,
+    "lat": 47.469986,
+    "debut": 1950,
+    "fin": 1951,
+    "texte": "La galerie de la tenture de l’Apocalypse reste à construire. Les travaux se déroulent entre 1952 et 1954. La vue de juin 1949 précède ces travaux.",
+    "source": "Archives municipales d’Angers · Almanach, 1945–1962",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1945-1962/index.html"
+  },
+  {
+    "nom": "Le Hutreau · Sainte-Gemmes-sur-Loire",
+    "lon": -0.557113,
+    "lat": 47.434129,
+    "debut": 1949,
+    "fin": 1951,
+    "texte": "Le domaine reçoit des familles en vacances depuis 1946. En dehors de l’été, il accueille aussi de jeunes travailleurs dans une maison de repos ouverte en 1949.",
+    "source": "Archives municipales d’Angers · Le Hutreau, un grand domaine aux portes d’Angers",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-hutreau-un-grand-domaine-aux-portes-d-angers/index.html"
+  },
+  {
+    "nom": "Plateau de Belle-Beille",
+    "lon": -0.594598,
+    "lat": 47.477603,
+    "debut": 1950,
+    "fin": 1952,
+    "texte": "La construction du grand ensemble commence le 20 avril 1953. Comparez les bâtiments et les voies du plateau sur les photographies d’après-guerre.",
+    "source": "Archives municipales d’Angers · Almanach, 1945–1962",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1945-1962/index.html"
+  },
+  {
+    "nom": "Château d’Angers · la galerie",
+    "lon": -0.559805,
+    "lat": 47.469986,
+    "debut": 1955,
+    "fin": 1965,
+    "texte": "La galerie construite de 1952 à 1954 abrite la tenture de l’Apocalypse. Comparez l’intérieur de l’enceinte avec la photographie de 1949.",
+    "source": "Archives municipales d’Angers · Almanach, 1945–1962",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1945-1962/index.html"
+  },
+  {
+    "nom": "Place La Rochefoucauld",
+    "lon": -0.5572966,
+    "lat": 47.4764598,
+    "debut": 1964,
+    "fin": 1965,
+    "texte": "La foire Saint-Martin s’installe ici pour la première fois en novembre 1964. La grande place libre voisine de la Maine devient un terrain de fête.",
+    "source": "Archives municipales d’Angers · Almanach, 1963–1970",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1963-1970/index.html"
+  },
+  {
+    "nom": "Montée Saint-Maurice",
+    "lon": -0.555342,
+    "lat": 47.470858,
+    "debut": 1965,
+    "fin": 1965,
+    "texte": "Au pied de la cathédrale, la montée accueillait la procession du Grand Sacre. Les Archives conservent une photographie de 1963. La dernière procession a lieu le 20 juin 1965.",
+    "source": "Archives municipales d’Angers · Almanach, 1963–1970",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1963-1970/index.html"
+  },
+  {
+    "nom": "La Roseraie",
+    "lon": -0.564297,
+    "lat": 47.448671,
+    "debut": 1965,
+    "fin": 1965,
+    "texte": "Le 8 juillet 1965, un arrêté crée la zone à urbaniser en priorité de La Roseraie. Les immeubles visibles sur une photographie plus tardive peuvent être postérieurs à cette décision.",
+    "source": "Archives municipales d’Angers · Almanach, 1963–1970",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1963-1970/index.html"
+  },
+  {
+    "nom": "Boulevard du Bon-Pasteur",
+    "lon": -0.574274,
+    "lat": 47.471752,
+    "debut": 1956,
+    "fin": 1969,
+    "texte": "Le boulevard de Tournemine, aujourd’hui boulevard du Bon-Pasteur, ouvre en août 1956. L’abattoir voisin reste en service jusqu’en 1970.",
+    "source": "Archives municipales d’Angers · Le Front de Maine avant le Front-de-Maine",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-front-de-maine-avant-le-front-de-maine/index.html"
+  },
+  {
+    "nom": "Le Hutreau · le séminaire",
+    "lon": -0.557113,
+    "lat": 47.434129,
+    "debut": 1953,
+    "fin": 1970,
+    "texte": "À Sainte-Gemmes-sur-Loire, les clarétains installent un séminaire en 1952. Ils occupent le domaine jusqu’à leur départ en 1971.",
+    "source": "Archives municipales d’Angers · Le Hutreau, un grand domaine aux portes d’Angers",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-hutreau-un-grand-domaine-aux-portes-d-angers/index.html"
+  },
+  {
+    "nom": "Arboretum Gaston-Allard",
+    "lon": -0.542418,
+    "lat": 47.450866,
+    "debut": 1960,
+    "fin": 1965,
+    "texte": "Le 25 février 1960, la Ville achète l’arboretum à l’Institut Pasteur. Repérez cette parcelle boisée au milieu des quartiers sud.",
+    "source": "Archives municipales d’Angers · Almanach, 1945–1962",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1945-1962/index.html"
+  },
+  {
+    "nom": "Nouvel hôtel de ville",
+    "lon": -0.547664,
+    "lat": 47.471272,
+    "debut": 1980,
+    "fin": 1981,
+    "texte": "Le bâtiment ouvre au public le 3 avril 1980. L’inauguration officielle n’a lieu que le 12 septembre 1981.",
+    "source": "Archives municipales d’Angers · Almanach, 1978–1988",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1978-1988/index.html"
+  },
+  {
+    "nom": "Place du Pilori",
+    "lon": -0.5497321,
+    "lat": 47.4732474,
+    "debut": 1979,
+    "fin": 1980,
+    "texte": "Le plateau piétonnier du Pilori est inauguré en septembre 1979. Depuis la place, suivez les rues étroites du centre commerçant.",
+    "source": "Archives municipales d’Angers · Almanach, 1978–1988",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1978-1988/index.html"
+  },
+  {
+    "nom": "Ralliement · le parking souterrain",
+    "lon": -0.551815,
+    "lat": 47.471181,
+    "debut": 1974,
+    "fin": 1980,
+    "texte": "Le chantier de 1971 à 1973 transforme la place et crée un parking sous son sol. Cherchez les accès en bordure de l’espace central.",
+    "source": "Archives municipales d’Angers · Almanach, 1971–1977",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1971-1977/index.html"
+  },
+  {
+    "nom": "Le Hutreau · le domaine municipal",
+    "lon": -0.557113,
+    "lat": 47.434129,
+    "debut": 1972,
+    "fin": 1980,
+    "texte": "En février 1972, la Ville d’Angers achète le domaine du Hutreau, sur la commune de Sainte-Gemmes-sur-Loire, pour y installer notamment un centre de loisirs.",
+    "source": "Archives municipales d’Angers · Le Hutreau, un grand domaine aux portes d’Angers",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-hutreau-un-grand-domaine-aux-portes-d-angers/index.html"
+  },
+  {
+    "nom": "Château de Villevêque",
+    "lon": -0.426405,
+    "lat": 47.56111,
+    "debut": 1979,
+    "fin": 2002,
+    "texte": "Daniel Duclaux acquiert le château en 1979. Il veut y présenter ses collections. En janvier 2003, Angers accepte le legs du château et d’environ 900 objets d’art.",
+    "source": "Archives municipales d’Angers · Villevêque, château des merveilles",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/villeveque-chateau-des-merveilles/index.html"
+  },
+  {
+    "nom": "Parc de Balzac",
+    "lon": -0.576524,
+    "lat": 47.468747,
+    "debut": 2000,
+    "fin": 2000,
+    "texte": "Le parc, en chantier depuis 1996, est inauguré le 11 juillet 2000. Marais, pâturages et verger aux oiseaux font partie des neuf espaces aménagés.",
+    "source": "Archives municipales d’Angers · Almanach, 1999–2003",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1999-2003/index.html"
+  },
+  {
+    "nom": "Gare Saint-Laud · la reconstruction",
+    "lon": -0.557116,
+    "lat": 47.464527,
+    "debut": 1999,
+    "fin": 2001,
+    "texte": "Le chantier de la gare met au jour des sépultures du Bas-Empire en 1999. La nouvelle gare est inaugurée le 25 octobre 2001.",
+    "source": "Archives municipales d’Angers · Almanach, 1999–2003",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1999-2003/index.html"
+  },
+  {
+    "nom": "Parc des expositions",
+    "lon": -0.496978,
+    "lat": 47.497927,
+    "debut": 1999,
+    "fin": 2000,
+    "texte": "Le 9 septembre 1999, le parc inaugure Novaxia. Ce bâtiment de 2 800 m² répartis sur deux niveaux permet d’accueillir plusieurs salons simultanément.",
+    "source": "Archives municipales d’Angers · Almanach, 1999–2003",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1999-2003/index.html"
+  },
+  {
+    "nom": "Musée des Beaux-Arts",
+    "lon": -0.554833,
+    "lat": 47.468979,
+    "debut": 1999,
+    "fin": 2000,
+    "texte": "La rénovation du musée est annoncée le 29 juin 1999. Comparez cet îlot du centre ancien avec une photographie plus récente.",
+    "source": "Archives municipales d’Angers · Almanach, 1999–2003",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1999-2003/index.html"
+  },
+  {
+    "nom": "Le futur site de Terra Botanica",
+    "lon": -0.567221,
+    "lat": 47.497602,
+    "debut": 1999,
+    "fin": 2000,
+    "texte": "En décembre 1999, le département choisit un terrain près de l’ancien aérodrome d’Angers-Avrillé pour le futur parc du végétal. Le repère indique le site actuel.",
+    "source": "Archives municipales d’Angers · Almanach, 1999–2003",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/1999-2003/index.html"
+  },
+  {
+    "nom": "Terra Botanica",
+    "lon": -0.567221,
+    "lat": 47.497602,
+    "debut": 2010,
+    "fin": 2010,
+    "texte": "Le 3 avril 2010, le parc du végétal est inauguré. Le survol de septembre 2008 précède cette ouverture. Comparez-le avec la vue récente pour repérer les aménagements.",
+    "source": "Archives municipales d’Angers · Almanach, 2008–2013",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html"
+  },
+  {
+    "nom": "Pont Confluences",
+    "lon": -0.552126,
+    "lat": 47.48034,
+    "debut": 2010,
+    "fin": 2010,
+    "texte": "Le pont est inauguré le 15 octobre 2010 et la ligne de tramway en juin 2011. La photographie de septembre 2008 précède ces deux inaugurations.",
+    "source": "Archives municipales d’Angers · Almanach, 2008–2013",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html"
+  },
+  {
+    "nom": "L’Atoll · Beaucouzé",
+    "lon": -0.624295,
+    "lat": 47.484911,
+    "debut": 2010,
+    "fin": 2010,
+    "texte": "La première pierre de L’Atoll est posée le 10 novembre 2010. Comparez les terrains photographiés en 2008 avec l’anneau du centre commercial actuel.",
+    "source": "Archives municipales d’Angers · Almanach, 2008–2013",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html"
+  },
+  {
+    "nom": "Le Quai · théâtre",
+    "lon": -0.564614,
+    "lat": 47.472461,
+    "debut": 2007,
+    "fin": 2010,
+    "texte": "La première pierre est posée en 2004. Le théâtre Le Quai est inauguré en juin 2007. Comparez la rive droite de la Maine avant et après le chantier.",
+    "source": "Archives municipales d’Angers · Almanach, 2004–2007",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2004-2007/index.html"
+  },
+  {
+    "nom": "Piscine Jean-Bouin",
+    "lon": -0.531661,
+    "lat": 47.459203,
+    "debut": 2004,
+    "fin": 2010,
+    "texte": "Après une réfection complète, la piscine rouvre le 5 janvier 2004. Son équipement est voisin du stade, dans le sud-est d’Angers.",
+    "source": "Archives municipales d’Angers · Almanach, 2004–2007",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2004-2007/index.html"
+  },
+  {
+    "nom": "Musée des Beaux-Arts rénové",
+    "lon": -0.554833,
+    "lat": 47.468979,
+    "debut": 2004,
+    "fin": 2010,
+    "texte": "Le musée rénové est inauguré le 17 juin 2004. Comparez la forme des bâtiments et les espaces libres de cet îlot du centre ancien avec le début du chantier.",
+    "source": "Archives municipales d’Angers · Almanach, 2004–2007",
+    "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2004-2007/index.html"
+  }
+]

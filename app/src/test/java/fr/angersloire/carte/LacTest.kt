@@ -31,12 +31,25 @@ class LacTest {
         assertFalse(e.copy(lieu=p.copy(info="Circulation alternée")).barre(t))
     }
     @Test fun geoportail(){
-        assertEquals(6,series.map{it.id}.distinct().size)
+        assertEquals(listOf(1900,1950,1965,1980,2000,2010,0), series.map { it.an })
+        assertEquals(series.size, series.map { it.id }.distinct().size)
         for(e in series){
             val url=e.lien(15,16333,11462)
             assertTrue(url.endsWith("&TILEMATRIX=15&TILEROW=11462&TILECOL=16333"))
             assertTrue(url.startsWith("https://data.geopf.fr/wmts?"))
+            assertTrue(url.contains("&LAYER=${e.id}&"))
+            assertTrue(url.contains("&TILEMATRIXSET=PM_${e.minZoom}_${e.maxZoom}&"))
+            val style=if(e.an in setOf(1950,1965,1980)) "BDORTHOHISTORIQUE&FORMAT=image/png"
+                else "normal&FORMAT=image/jpeg"
+            assertTrue(url.contains("&STYLE=$style&"))
+            assertTrue(e.source.isNotBlank() && e.periode.isNotBlank())
+            assertTrue(runCatching { e.lien(e.maxZoom+1, 0, 0) }.isFailure)
+            assertTrue(runCatching { e.lien(15, -1, 11462) }.isFailure)
         }
-        assertTrue(series[1].lien(15,16333,11462).contains("STYLE=BDORTHOHISTORIQUE&FORMAT=image/png"))
+        // La couche 1900TYPEMAPS ne couvre que Paris. Le millésime isolé 2010 est vide ici.
+        assertEquals("GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40",series.first().id)
+        assertTrue(series.first().periode.contains("1820"))
+        assertTrue(series.single { it.an==2010 }.id.endsWith("2006-2010"))
+        assertEquals(19,series.last().maxZoom)
     }
 }

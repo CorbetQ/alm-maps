@@ -9,7 +9,9 @@ android {
     defaultConfig {
         applicationId "fr.angersloire.carte"
         if (project.hasProperty("vulkanLab")) applicationId "fr.angersloire.carte.vulkan"
-        manifestPlaceholders = [titreCarte: project.hasProperty("vulkanLab") ? "ALC · Vulkan" : "Angers Loire Carte"]
+        if (project.hasProperty("tempsLab")) applicationId "fr.angersloire.carte.temps"
+        manifestPlaceholders = [titreCarte: project.hasProperty("tempsLab") ? "ALC · Époques" :
+            project.hasProperty("vulkanLab") ? "ALC · Vulkan" : "Angers Loire Carte"]
         buildConfigField 'boolean', 'CAPTURES', project.hasProperty('captures').toString()
         minSdk 26
         targetSdk 35

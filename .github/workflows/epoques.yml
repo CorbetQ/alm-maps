@@ -1,0 +1,69 @@
+name: Époques · parcours Android
+on:
+  push:
+    branches: [developpement/voyage-dans-le-temps]
+    paths: ['app/**','tests/*chrono*','tests/*epoques*','outils/vulkan/**','.github/workflows/epoques.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carte:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.10.2'
+      - name: Compiler l’édition de test et contrôler les sept fonds
+        run: |
+          bash outils/vulkan/compiler.sh
+          bash outils/vulkan/services.sh --host "$RUNNER_TEMP/almhost"
+          bash outils/lac/compiler.sh
+          bash outils/installer_atlas.sh
+          python3 -m pip install -q Pillow
+          python3 tests/epoques_ign.py
+          gradle --no-daemon -PtempsLab -PservicesHost="$RUNNER_TEMP/almhost" -PversionCarte=3.5.0-epoques -Pnumero=19 -PnomVersion=Époques :app:testDebugUnitTest :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ALC-Epoques.apk
+          test $(unzip -Z1 ALC-Epoques.apk | grep -c '/libservices.so') -eq 4
+          unzip -Z1 ALC-Epoques.apk | grep 'chrono/tram1900.json'
+          sha256sum ALC-Epoques.apk > ALC-Epoques.apk.sha256
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ALC-Epoques
+          path: ALC-Epoques.apk*
+          compression-level: 0
+      - name: Préparer Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader -memory 4096 -cores 4 -feature Vulkan -noaudio -no-boot-anim -no-snapshot
+          disk-size: 4096M
+          script: |
+            adb shell wm size 630x1220
+            adb shell wm density 240
+            adb install ALC-Epoques.apk
+            sleep 15
+            python3 -u tests/chrono_android.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Captures-Epoques
+          path: |
+            verification/
+            app/build/test-results/testDebugUnitTest/TEST-*Chrono*.xml
+            app/build/test-results/testDebugUnitTest/TEST-*Voyage*.xml

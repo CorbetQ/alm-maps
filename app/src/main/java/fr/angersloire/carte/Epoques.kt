@@ -1,122 +1,334 @@
 package fr.angersloire.carte
 
-import android.graphics.BitmapFactory
+import android.graphics.Paint
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Slider
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.sync.*
 import kotlin.math.*
 
-internal data class Epoque(val nom:String,val id:String,val pm:String,val archive:Boolean=false){
-    fun lien(z:Int,x:Int,y:Int):String{
-        val style=if(archive)"BDORTHOHISTORIQUE" else "normal"
-        val format=if(archive)"png" else "jpeg"
-        return "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=$id&STYLE=$style&FORMAT=image/$format&TILEMATRIXSET=PM_$pm&TILEMATRIX=$z&TILEROW=$y&TILECOL=$x"
-    }
-}
-private const val ORTHO="ORTHOIMAGERY.ORTHOPHOTOS"
-internal val series=listOf(
-    Epoque("État-major · XIXᵉ","GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40","6_15"),
-    Epoque("1950–1965","$ORTHO.1950-1965","0_18",true),
-    Epoque("1965–1980","$ORTHO.1965-1980","3_18",true),
-    Epoque("1980–1995","$ORTHO.1980-1995","3_18",true),
-    Epoque("2000–2005","${ORTHO}2000-2005","6_18"),
-    Epoque("Récent",ORTHO,"0_19")
-)
-private data class Vue(val x:Double,val y:Double){
-    fun geo()=Geo(Math.toDegrees(atan(sinh(PI*(1-2*y)))),360*x-180)
-}
-private fun Geo.vue()=Vue((lon+180)/360,(1-asinh(tan(Math.toRadians(lat)))/PI)*.5)
-private data class Case(val url:String,val x:Int,val y:Int,val ancien:Boolean)
+private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
+
 @Composable internal fun Epoques(m:CarteModel){
-    var focus by remember{mutableStateOf(m.center.vue())}
-    var index by remember{mutableIntStateOf(1)}
-    var zoom by remember{mutableIntStateOf(15)}
+    val appContext=LocalContext.current
+    val app=appContext.applicationContext
+    val d=LocalDensity.current.density.toDouble()
+    val fonds=remember{FondsTemps(app)}
+    var cam by remember{mutableStateOf(Chambre(m.center))}
+    var dates by remember{mutableStateOf(PaireTemps())}
+    var part by rememberSaveable{mutableFloatStateOf(.5f)}
+    var droite by rememberSaveable{mutableStateOf(false)}
+    var fiche by remember{mutableStateOf<Reperage?>(null)}
+    var panneau by remember{mutableStateOf<FenetreTemps?>(null)}
+    var marqueurs by rememberSaveable{mutableStateOf(true)}
+    var plan by rememberSaveable{mutableStateOf(true)}
+    var recharge by remember{mutableIntStateOf(0)}
     var taille by remember{mutableStateOf(IntSize.Zero)}
-    var part by remember{mutableFloatStateOf(.5f)}
-    var drag by remember{mutableStateOf(Offset.Zero)}
-    var reload by remember{mutableIntStateOf(0)}
-    val cache=remember{android.util.LruCache<String,ImageBitmap>(60)}
-    val images=remember{mutableStateMapOf<String,ImageBitmap>()}
-    val pas=max(taille.width,taille.height).coerceAtLeast(540)/3
-    val largeur=pas.toDouble()*(1 shl zoom)
-    val ax=focus.x*largeur-taille.width/2
-    val ay=focus.y*largeur-taille.height/2
-    val cases=remember(focus,index,zoom,taille){
-        buildList {
-            for(y in floor(ay/pas).toInt()..floor((ay+taille.height)/pas).toInt())
-                for(x in floor(ax/pas).toInt()..floor((ax+taille.width)/pas).toInt())
-                    for(i in listOf(index,series.lastIndex))add(Case(series[i].lien(zoom,x,y),x*pas,y*pas,i==index))
+    var volumes by remember{mutableStateOf<VolumesTemps?>(null)}
+    var indispo by remember{mutableStateOf(false)}
+    var historique by remember{mutableStateOf<PlanBaedeker?>(null)}
+    val archives by produceState<List<Reperage>>(emptyList()){
+        value=withContext(Dispatchers.IO){lireReperes(app)}
+    }
+    val tram by produceState<List<Desserte>>(emptyList()){
+        value=withContext(Dispatchers.IO){
+            app.assets.open("chrono/tram1900.json").bufferedReader().use{lireTram1900(it.readText())}
         }
     }
-    var etat by remember{mutableStateOf("")}
-    LaunchedEffect(cases,reload){
-        if(taille.width==0)return@LaunchedEffect
-        etat="Lecture des archives IGN…"
-        images.clear()
-        val permits=Semaphore(4)
-        delay(120)
-        cases.map{c->launch{
-            val bmp=cache.get(c.url)?:permits.withPermit{
-                withContext(Dispatchers.IO){runCatching{
-                    val data=donnees(c.url,900000)
-                    BitmapFactory.decodeByteArray(data,0,data.size)?.asImageBitmap()
-                }.getOrNull()}
-            }
-            if(bmp!=null){images[c.url]=bmp;cache.put(c.url,bmp)}
-        }}.joinAll()
-        etat=if(images.size<cases.size)"${cases.size-images.size} tuiles indisponibles. Changez de période ou réessayez." else "Faites glisser la carte pour déplacer les deux vues."
+    var montrerTram by rememberSaveable{mutableStateOf(true)}
+    var animerTram by rememberSaveable{mutableStateOf(!m.quiet)}
+    var ligne by rememberSaveable{mutableStateOf<String?>(null)}
+    val rails=remember{Traits1900()}
+    val traces=remember(tram,ligne,montrerTram){
+        tram.filter{montrerTram&&(ligne==null||it.id==ligne)}
     }
-    Section("Au fil du temps",m){
-        Label("Comparez un même lieu · ${m.city}",18,B)
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-            series.dropLast(1).forEachIndexed{i,d->
-                Token(d.nom,R.drawable.i_rotate_ccw,index==i){index=i;if(i==0)zoom=min(zoom,15)}
+    val g=series.first{it.an==dates.gauche}
+    val r=series.first{it.an==dates.droite}
+    val bornes=remember(cam,dates,archives){archives.filter{it.couvre(g.an)||dates.comparer&&it.couvre(r.an)}
+        .sortedBy{distance(cam.cible,it.point)}}
+    val listeG=remember(g,cam,taille,d){cam.tuiles(g,taille.width,taille.height,d)}
+    val listeD=remember(r,cam,taille,dates.comparer,d){if(dates.comparer)cam.tuiles(r,taille.width,taille.height,d) else emptyList()}
+    LaunchedEffect(listeG,listeD,recharge){
+        // Entrelacer les côtés pour que le second ne reste pas vide.
+        fonds.charger(buildList{
+            repeat(max(listeG.size,listeD.size)){
+                listeG.getOrNull(it)?.let(::add);listeD.getOrNull(it)?.let(::add)
             }
+        })
+    }
+    LaunchedEffect(cam.volumes){
+        if(cam.volumes&&volumes==null){
+            val index=withContext(Dispatchers.IO){runCatching{indexBati(app)}.getOrNull()}
+            volumes=index?.let{VolumesTemps(it)}
+            indispo=index==null
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-            Label(series[index].nom,15,B);Label("Vue récente",15,B)
+    }
+    LaunchedEffect(dates.visible(1900),plan){
+        historique=if(dates.visible(1900)&&plan)withContext(Dispatchers.IO){
+            runCatching{PlanBaedeker(app)}.getOrNull()
+        }else null
+    }
+    fun ici(p:Geo,niveau:Double=16.5){cam=cam.copy(cible=p,niveau=niveau);panneau=null}
+    fun bouger(x:Double=0.0,y:Double=0.0,z:Double=1.0,rot:Double=0.0){
+        cam=cam.geste(0.0,0.0,x,y,z,rot,d)
+    }
+    fun voir(repere:Reperage){
+        if(!repere.couvre(g.an)&&!(dates.comparer&&repere.couvre(r.an))){
+            val an=series.firstOrNull{repere.couvre(it.an)}?.an
+            if(an!=null)dates=dates.changer(an,false)
         }
-        val trait=emerald
-        Canvas(Modifier.fillMaxWidth().height(315.dp).background(soft).onSizeChanged{taille=it}
-            .semantics{contentDescription="Photographies et plans IGN. À gauche, ${series[index].nom}. À droite, photographie récente."}
-            .pointerInput(focus,largeur){
-                detectDragGestures(onDragEnd={
-                    val point=Vue(focus.x-drag.x/largeur,focus.y-drag.y/largeur)
-                    if(point.geo().inRegion())focus=point
-                    drag=Offset.Zero
-                },onDragCancel={drag=Offset.Zero}){change,movement->change.consume();drag+=movement}
-            }){
-            val split=size.width*part
-            for(c in cases){
-                val bmp=images[c.url]?:continue
-                clipRect(left=if(c.ancien)0f else split,right=if(c.ancien)split else size.width){
-                    drawImage(bmp,dstOffset=IntOffset((c.x-ax+drag.x).roundToInt(),(c.y-ay+drag.y).roundToInt()),dstSize=IntSize(pas,pas))
+        ici(repere.point,17.0);fiche=repere;panneau=FenetreTemps.FICHE
+    }
+    val loupe=remember{Paint(Paint.ANTI_ALIAS_FLAG)}
+    val urbain=plan&&dates.visible(1900)&&historique!=null&&distance(cam.cible,Geo(47.47134,-.55142))<1810&&cam.niveau>=13
+    BoxWithConstraints(Modifier.fillMaxSize()){
+        val compact=maxHeight<430.dp||LocalDensity.current.fontScale>1.45f
+        Column(Modifier.fillMaxSize()){
+            Row(Modifier.fillMaxWidth().background(panel).padding(horizontal=5.dp),
+                verticalAlignment=Alignment.CenterVertically){
+                Tool(R.drawable.i_arrow_left,"Retour"){m.back()}
+                Label(if(compact)"Époques" else "Voyage dans le temps",18,B,mod=Modifier.weight(1f).semantics{heading()},lines=2)
+                Tool(R.drawable.i_search,"Chercher un lieu ou une commune"){panneau=FenetreTemps.LIEUX}
+                Tool(R.drawable.i_info,"Sources et mode d’emploi"){panneau=FenetreTemps.SOURCES}
+            }
+            Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xffded8c9)).clipToBounds()
+                .onSizeChanged{taille=it}){
+                val presentation=if(dates.comparer)"${g.nom} à gauche, ${r.nom} à droite" else g.nom
+                Canvas(Modifier.fillMaxSize().semantics{
+                    contentDescription="Carte historique, $presentation"
+                    stateDescription="Zoom ${cam.niveau.roundToInt()}. ${if(cam.volumes)"Volumes" else "Plan"}."
+                    customActions=listOf(
+                        CustomAccessibilityAction("Vers le nord"){bouger(y=taille.height*.25);true},
+                        CustomAccessibilityAction("Vers le sud"){bouger(y=-taille.height*.25);true},
+                        CustomAccessibilityAction("Vers l’est"){bouger(x=-taille.width*.25);true},
+                        CustomAccessibilityAction("Vers l’ouest"){bouger(x=taille.width*.25);true},
+                        CustomAccessibilityAction("Pivoter de 30 degrés"){bouger(rot=PI/6);true})
+                }.pointerInput(d){
+                    detectTransformGestures{pt,pan,zoom,rotation->
+                        cam=cam.geste(pt.x-size.width*.5,pt.y-size.height*.5,pan.x.toDouble(),pan.y.toDouble(),
+                            zoom.toDouble(),Math.toRadians(rotation.toDouble()),d)
+                    }
+                }.pointerInput(d,dates,archives,marqueurs){
+                    detectTapGestures(onDoubleTap={pt->
+                        cam=cam.geste(pt.x-size.width*.5,pt.y-size.height*.5,0.0,0.0,2.0,0.0,d)
+                    },onTap={pt->
+                        if(marqueurs){
+                            val an=if(dates.comparer&&pt.x>=part*size.width)dates.droite else dates.gauche
+                            val rep=archives.asSequence().filter{it.couvre(an)}.map{
+                                val q=cam.versEcran(it.point.projeterAncien(),d)
+                                it to hypot(q.x+size.width*.5-pt.x,q.y+size.height*.5-pt.y)
+                            }.minByOrNull{it.second}
+                            if(rep!=null&&rep.second<24*d)voir(rep.first)
+                        }
+                    })
+                }){
+                    drawIntoCanvas{surface->
+                        val c=surface.nativeCanvas
+                        val coupe=if(dates.comparer)size.width*part else size.width
+                        fun cote(an:Int,debut:Float,fin:Float,cases:List<CleAncienne>){
+                            c.save();c.clipRect(debut,0f,fin,size.height)
+                            fonds.dessiner(c,taille,cam,d,cases)
+                            if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
+                            volumes?.dessiner(c,taille,cam,dates,an,d)
+                            if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
+                            if(marqueurs)for(rep in bornes){
+                                if(!rep.couvre(an))continue
+                                val pt=cam.versEcran(rep.point.projeterAncien(),d)
+                                val x=pt.x.toFloat()+size.width*.5f
+                                val y=pt.y.toFloat()+size.height*.5f
+                                if(x<debut||x>fin||y<0||y>size.height)continue
+                                loupe.color=0xffffffff.toInt();c.drawCircle(x,y,10.dp.toPx(),loupe)
+                                loupe.color=0xff843515.toInt();c.drawCircle(x,y,8.dp.toPx(),loupe)
+                                loupe.color=0xffffdc99.toInt();c.drawCircle(x,y,3.dp.toPx(),loupe)
+                            }
+                            c.restore()
+                        }
+                        cote(g.an,0f,coupe,listeG)
+                        if(dates.comparer)cote(r.an,coupe,size.width,listeD)
+                    }
+                }
+                if(animerTram&&!m.quiet&&cam.niveau>=14&&traces.isNotEmpty()&&dates.visible(1900)&&panneau==null&&
+                    distance(cam.cible,Geo(47.449,-.535))<13500){
+                    Motrices1900(cam,d,traces,dates,part)
+                }
+                if(dates.comparer)SeparateurTemps(part,taille.width){part=it}
+                Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    val legende=if(urbain)"1899 · État-major" else null
+                    EtiquetteTemps(g,if(g.an==1900)legende else null,compact,dates.comparer,Modifier.weight(1f)){
+                        droite=false;panneau=FenetreTemps.DATES
+                    }
+                    if(dates.comparer){
+                        Tool(R.drawable.i_arrow_right_left,"Inverser les époques",shadow=true){dates=dates.inverser()}
+                        EtiquetteTemps(r,if(r.an==1900)legende else null,compact,true,Modifier.weight(1f)){
+                            droite=true;panneau=FenetreTemps.DATES
+                        }
+                    }
+                }
+                if(!compact)Column(Modifier.align(Alignment.CenterEnd).padding(end=8.dp).shadow(3.dp,round).background(panel,round)){
+                    Tool(R.drawable.i_plus,"Zoom avant"){bouger(z=2.0)}
+                    Tool(R.drawable.i_minus,"Zoom arrière"){bouger(z=.5)}
+                    Box(Modifier.rotate(Math.toDegrees(cam.angle).toFloat())){
+                        Tool(R.drawable.i_compass,"Orienter au nord"){cam=cam.copy(angle=0.0)}
+                    }
+                }
+                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(8.dp),
+                    horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){
+                    val etat=fonds.etat
+                    val bilan=when{
+                        cam.volumes&&indispo -> "Bâti indisponible"
+                        cam.volumes&&cam.niveau<15.5 -> "Zoomez pour le bâti"
+                        cam.volumes&&volumes==null -> "Préparation du bâti"
+                        etat.termine&&etat.charge<etat.total -> "Aperçu · Réessayer"
+                        else -> if(cam.volumes)"Volumes estimés" else "© IGN"
+                    }
+                    Column(Modifier.weight(1f).wrapContentWidth(Alignment.Start).clip(medium).background(panel.copy(alpha=.96f))
+                        .clickable{if(etat.charge<etat.total)recharge++ else panneau=FenetreTemps.SOURCES}
+                        .padding(horizontal=10.dp,vertical=6.dp)){
+                        Label(bilan,13,B,lines=1)
+                        if(!etat.termine)LinearProgressIndicator(Modifier.width(90.dp),color=emerald,trackColor=soft)
+                    }
+                    if(compact){
+                        Tool(R.drawable.i_plus,"Zoom avant",shadow=true){bouger(z=2.0)}
+                        Tool(R.drawable.i_minus,"Zoom arrière",shadow=true){bouger(z=.5)}
+                    }
+                    Tool(R.drawable.i_crosshair,"Recentrer sur la carte de départ",shadow=true){cam=Chambre(m.center)}
+                    Box(Modifier.shadow(4.dp,CircleShape).background(panel,CircleShape).size(48.dp)
+                        .clickable(role=Role.Button){
+                            cam=cam.copy(volumes=!cam.volumes,niveau=if(cam.volumes)cam.niveau else max(cam.niveau,16.5))
+                        }.semantics{contentDescription=if(cam.volumes)"Passer en 2D" else "Passer en 3D"},
+                        contentAlignment=Alignment.Center){Label(if(cam.volumes)"2D" else "3D",17,B,emerald)}
                 }
             }
-            drawLine(Color.White,Offset(split,0f),Offset(split,size.height),4.dp.toPx())
-            drawLine(trait,Offset(split,0f),Offset(split,size.height),2.dp.toPx())
+            Column(Modifier.fillMaxWidth().background(panel).padding(vertical=4.dp)){
+                if(!compact&&!dates.comparer){
+                    val liste=rememberScrollState()
+                    LaunchedEffect(g.an){liste.scrollTo((series.indexOf(g)*70*d-100*d).toInt().coerceAtLeast(0))}
+                    Row(Modifier.horizontalScroll(liste).padding(horizontal=8.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                        for(e in series){
+                            val actuel=e.an==g.an
+                            Box(Modifier.heightIn(min=48.dp).clip(CircleShape).background(if(actuel)emerald else soft)
+                                .clickable(role=Role.Button){dates=dates.changer(e.an,false)}.semantics{selected=actuel}
+                                .padding(horizontal=15.dp,vertical=9.dp),contentAlignment=Alignment.Center){
+                                Label(e.nom,16,B,if(actuel)onAccent else ink)
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=8.dp,vertical=3.dp),
+                    horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Token(if(dates.comparer)"Vue simple" else "Comparer",R.drawable.i_arrow_right_left,dates.comparer){
+                        dates=dates.copy(comparer=!dates.comparer)
+                    }
+                    if(dates.visible(1900))Token(if(montrerTram&&ligne!=null)"Tram · $ligne" else "Tram 1900",
+                        R.drawable.i_train_front,montrerTram){panneau=FenetreTemps.TRAM}
+                    Token("Archives",R.drawable.i_book_open){panneau=FenetreTemps.ARCHIVES}
+                    Tool(R.drawable.i_map_pin,"Localiser ce point sur la carte actuelle"){m.mark(m.dropped(cam.cible))}
+                    if(compact)Tool(R.drawable.i_compass,"Orienter au nord"){cam=cam.copy(angle=0.0)}
+                    Tool(R.drawable.i_refresh_cw,"Recharger les images"){recharge++}
+                }
+            }
         }
-        Slider(part,{part=it},Modifier.semantics{contentDescription="Part de la vue ancienne"})
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-            Token("Zoom −",R.drawable.i_map){zoom=max(12,zoom-1)}
-            Token("Zoom +",R.drawable.i_map){zoom=min(if(index==0)15 else 18,zoom+1)}
-            Token("Recentrer",R.drawable.i_map_pinned){focus=m.center.vue()}
-            Token("Recharger",R.drawable.i_rotate_ccw){reload++}
+        if(panneau!=null)PanneauTemps(when(panneau){
+            FenetreTemps.TRAM -> "Tramway de 1900"
+            FenetreTemps.ARCHIVES -> "Archives municipales"
+            FenetreTemps.SOURCES -> "Sources et gestes"
+            FenetreTemps.LIEUX -> "Où aller ?"
+            FenetreTemps.DATES -> if(!dates.comparer)"Choisir une époque" else if(droite)"Époque de droite" else "Époque de gauche"
+            else -> "Mémoire du lieu"
+        },{panneau=null}){
+            when(panneau){
+                FenetreTemps.DATES -> series.forEach{e->
+                    val selection=e.an==if(droite)r.an else g.an
+                    Item(if(selection)R.drawable.i_check else R.drawable.i_calendar_days,
+                        if(e.an==0)"Vue récente" else e.nom,if(e.an==1900)"Plan de 1899 et carte d’état-major" else e.periode){
+                        dates=dates.changer(e.an,droite);panneau=null
+                    }
+                }
+                FenetreTemps.TRAM -> if(tram.isNotEmpty()){
+                    MenuTram1900(tram,montrerTram,ligne,animerTram&&!m.quiet,{montrerTram=it},{animerTram=it}){id->
+                        montrerTram=true
+                        ligne=id?.takeUnless{it=="centre"}
+                        val choix=tram.filter{ligne==null||it.id==ligne}
+                        cam=if(id=="centre")Chambre(Geo(47.471181,-.551815),16.6)
+                            else cadrer1900(choix,taille.width/d,taille.height/d)
+                        panneau=null
+                    }
+                } else Label("Chargement du réseau…")
+                FenetreTemps.LIEUX -> LieuxTemps(m,cam.cible){ici(it)}
+                FenetreTemps.SOURCES -> SourcesTemps(cam.cible,dates,plan,{plan=it},marqueurs,{marqueurs=it})
+                FenetreTemps.ARCHIVES -> {
+                    Label("Les pastilles brunes ouvrent les notices. Choisir un autre lieu peut changer l’époque.",15,c=dim)
+                    val tous=bornes+archives.filterNot{it in bornes}.sortedBy{distance(it.point,cam.cible)}
+                    if(tous.isEmpty())Label("Aucune notice disponible.")
+                    for(rep in tous)Item(R.drawable.i_landmark,rep.nom,
+                        "${rep.periode} · ${metres(distance(rep.point,cam.cible))}"){voir(rep)}
+                }
+                FenetreTemps.FICHE -> fiche?.let{rep->
+                    Heading(rep.nom)
+                    Label("${rep.periode}",16,B,emerald)
+                    Label(rep.texte)
+                    Label(rep.source,14,c=dim)
+                    Action("Consulter la source",R.drawable.i_external_link,Modifier.fillMaxWidth()){openLink(appContext,rep.url)}
+                    Action("Comparer ici",R.drawable.i_arrow_right_left,Modifier.fillMaxWidth(),false){
+                        dates=dates.copy(comparer=true);panneau=null
+                    }
+                }
+                else -> Unit
+            }
         }
-        Label(etat,14,c=dim)
-        Action("Voir ici sur la carte",R.drawable.i_map_pin){m.mark(m.dropped(focus.geo()))}
-        Label("© IGN · Géoplateforme. Les fourchettes indiquent la période de prise de vue, variable selon le secteur. La vue récente est la dernière orthophoto publiée. Les tuiles du secteur affiché sont demandées en ligne.",14,c=dim)
+    }
+}
+
+@Composable private fun EtiquetteTemps(epoque:Epoque,precision:String?,compact:Boolean,duo:Boolean,
+                                      mod:Modifier,choisir:()->Unit){
+    Row(mod.shadow(4.dp,medium).background(panel,medium).clip(medium).heightIn(min=48.dp)
+        .clickable(role=Role.Button,onClick=choisir).padding(horizontal=9.dp,vertical=6.dp),
+        verticalAlignment=Alignment.CenterVertically){
+        Column(Modifier.weight(1f)){
+            Label(if(epoque.an==0)"Vue récente" else epoque.nom,if(duo)16 else 18,B,emerald,lines=2)
+            if(!compact)Label(precision?:epoque.periode,13,S,dim,lines=2)
+        }
+        Pic(R.drawable.i_chevron_down,17)
+    }
+}
+
+@Composable private fun BoxScope.SeparateurTemps(part:Float,largeur:Int,placer:(Float)->Unit){
+    val densite=LocalDensity.current
+    val centre=(largeur*part).roundToInt()
+    val centreActuel=rememberUpdatedState(part)
+    Box(Modifier.offset{IntOffset(centre-with(densite){24.dp.roundToPx()},0)}.width(48.dp).fillMaxHeight()
+        .semantics{
+            contentDescription="Part de la vue de gauche"
+            progressBarRangeInfo=ProgressBarRangeInfo(part,.08f.. .92f)
+            setProgress{placer(it.coerceIn(.08f,.92f));true}
+        }.pointerInput(largeur){
+            var valeur=0f
+            detectDragGestures(onDragStart={valeur=centreActuel.value}){change,move->
+                change.consume()
+                valeur=(valeur+move.x/largeur.coerceAtLeast(1)).coerceIn(.08f,.92f)
+                if(largeur>0)placer(valeur)
+            }
+        },contentAlignment=Alignment.Center){
+        Box(Modifier.fillMaxHeight().width(4.dp).background(Color.White))
+        Box(Modifier.fillMaxHeight().width(2.dp).background(emerald))
+        Box(Modifier.size(44.dp).shadow(4.dp,CircleShape).background(emerald,CircleShape)
+            .border(2.dp,Color.White,CircleShape),contentAlignment=Alignment.Center){Pic(R.drawable.i_arrow_right_left,22,onAccent)}
     }
 }

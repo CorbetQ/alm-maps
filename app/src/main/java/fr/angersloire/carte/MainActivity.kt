@@ -65,6 +65,10 @@ class MainActivity: ComponentActivity(),LocationListener {
         if(state==null && vm.laboDisponible && intent.getBooleanExtra("banc_promenade",false)){
             vm.lancerBanc(intent.getStringExtra("banc_id"))
         }
+        // Seule l'édition d'essai indépendante démarre dans la visionneuse.
+        if(state==null && BuildConfig.APPLICATION_ID=="fr.angersloire.carte.temps"){
+            vm.page=Page.EPOQUES
+        }
         setContent{
             LaunchedEffect(vm.locationOn){if(!vm.locationOn)manager.removeUpdates(this@MainActivity)}
             LaunchedEffect(vm.guiding){
