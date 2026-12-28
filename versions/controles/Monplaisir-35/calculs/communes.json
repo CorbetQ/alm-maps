@@ -1,0 +1,263 @@
+[
+  {
+    "commune": "Angers",
+    "capture": "01.png",
+    "centre": [
+      -0.5515588,
+      47.4739884
+    ],
+    "sha256": "ec69b41698aa2f446f5a242066dc45932300763d06e2aa6edddcc0be50bb7ca3"
+  },
+  {
+    "commune": "Avrillé",
+    "capture": "02.png",
+    "centre": [
+      -0.5956539,
+      47.5045657
+    ],
+    "sha256": "5cd0e9ccd8989c566db2eaff3161e453251cd02c4040bda44655f8cb699354a0"
+  },
+  {
+    "commune": "Beaucouzé",
+    "capture": "03.png",
+    "centre": [
+      -0.636681,
+      47.4763
+    ],
+    "sha256": "d25e28f05eb278cbf63e743de9785b75e9f1a2ab873b3da74cd099749a4b09be"
+  },
+  {
+    "commune": "Béhuard",
+    "capture": "04.png",
+    "centre": [
+      -0.6440124,
+      47.3792709
+    ],
+    "sha256": "f8d0e9db5a8dddfdf28245e9fd701e635a007e75874b2d62e131d03398a8d1ee"
+  },
+  {
+    "commune": "Bouchemaine",
+    "capture": "05.png",
+    "centre": [
+      -0.6085356,
+      47.4234644
+    ],
+    "sha256": "c5f784182f8c853a1394b8525cac9f3885f4eb74ab8106c72a4b1ebac4bd6627"
+  },
+  {
+    "commune": "Briollay",
+    "capture": "06.png",
+    "centre": [
+      -0.5073254,
+      47.5654856
+    ],
+    "sha256": "5eadf73036ad4fbb46b7ca814631671d85a92f073e159cbe0cefa17bae3926bd"
+  },
+  {
+    "commune": "Cantenay-Épinard",
+    "capture": "07.png",
+    "centre": [
+      -0.566667,
+      47.533333
+    ],
+    "sha256": "f9d5a9df821cc95b43bd2c09578cc3e7e6e73d1c428d258b47714831bd86fb27"
+  },
+  {
+    "commune": "Écouflant",
+    "capture": "08.png",
+    "centre": [
+      -0.5301394,
+      47.5315221
+    ],
+    "sha256": "a38be0da8d65e86890ca9cefe4b3d18a83754ba7a3d47953c63eca776fff4384"
+  },
+  {
+    "commune": "Écuillé",
+    "capture": "09.png",
+    "centre": [
+      -0.5636537,
+      47.6151831
+    ],
+    "sha256": "c5a3c59cef548cec137f1e277ab00bb169a45e57f98fb9138edf01d5b9b57310"
+  },
+  {
+    "commune": "Feneu",
+    "capture": "10.png",
+    "centre": [
+      -0.5942994,
+      47.5708996
+    ],
+    "sha256": "1940165e7c437215c0f3f5a35d718de9058803d7b47f7dc43ebaf3975aa9c279"
+  },
+  {
+    "commune": "Longuenée-en-Anjou",
+    "capture": "11.png",
+    "centre": [
+      -0.6806619,
+      47.5209007
+    ],
+    "sha256": "88b4bfda8e72933872e542d1330e8c64767117ea66d4af21b11674f09d01c39e"
+  },
+  {
+    "commune": "Montreuil-Juigné",
+    "capture": "12.png",
+    "centre": [
+      -0.6099197,
+      47.5291981
+    ],
+    "sha256": "add150ee278b24fb5d33877cb1e170aefa238b477e02cfd3e0c490f8d89f01f9"
+  },
+  {
+    "commune": "Mûrs-Erigné",
+    "capture": "13.png",
+    "centre": [
+      -0.5361153,
+      47.3992042
+    ],
+    "sha256": "a6df29f65cbffe6fe56a8d0224e60d3b24988cda31dc555e294c5fd3d81b4afe"
+  },
+  {
+    "commune": "Le Plessis-Grammoire",
+    "capture": "14.png",
+    "centre": [
+      -0.4308085,
+      47.5004506
+    ],
+    "sha256": "d2557f7c78597bf923cc3e65d46e33643914f95298d66f2e06ee7a9af506d3ba"
+  },
+  {
+    "commune": "Les Ponts-de-Cé",
+    "capture": "15.png",
+    "centre": [
+      -0.5270662,
+      47.4286962
+    ],
+    "sha256": "540c7a714a71ff17d5c8d7c4e7063592b31d16dfc5004b43b5075a40bb58b244"
+  },
+  {
+    "commune": "Saint-Barthélemy-d'Anjou",
+    "capture": "16.png",
+    "centre": [
+      -0.4932941,
+      47.4683081
+    ],
+    "sha256": "aa00a208eb8a730edcf80cccf71b3a669a61c1e8119326ac0275e53fcfa4ffdb"
+  },
+  {
+    "commune": "Saint-Clément-de-la-Place",
+    "capture": "17.png",
+    "centre": [
+      -0.7454567,
+      47.5249775
+    ],
+    "sha256": "c8a21b8fd0929a231fe666dc823b4ddcc4ea5977c15fd5d16b7bb0e0fbd2d3de"
+  },
+  {
+    "commune": "Sainte-Gemmes-sur-Loire",
+    "capture": "18.png",
+    "centre": [
+      -0.5587967,
+      47.4243064
+    ],
+    "sha256": "57aa9b95c0ced4512df44916d03cca55e3a19d89c15cf052b7b076c90acf766f"
+  },
+  {
+    "commune": "Saint-Lambert-la-Potherie",
+    "capture": "19.png",
+    "centre": [
+      -0.6786062,
+      47.4811787
+    ],
+    "sha256": "f52095e309cf430dbc20bff1bf4083d6691cd8338b71bd15c0f0c065c5fb7735"
+  },
+  {
+    "commune": "Saint-Léger-de-Linières",
+    "capture": "20.png",
+    "centre": [
+      -0.70931,
+      47.459828
+    ],
+    "sha256": "1b89247b39f0a1efc4abe299897fdf0e6fc5f383d3c7c48a69cdf86f57549095"
+  },
+  {
+    "commune": "Saint-Martin-du-Fouilloux",
+    "capture": "21.png",
+    "centre": [
+      -0.7039366,
+      47.4316327
+    ],
+    "sha256": "8b0cb63df39f557db7bcaefa22eaa5cd7fb368d0c6e3635020fa14832789d0d0"
+  },
+  {
+    "commune": "Loire-Authion",
+    "capture": "22.png",
+    "centre": [
+      -0.318489,
+      47.408741
+    ],
+    "sha256": "df18fdd994e0746cb045cefb80ae440eb5b4909ac5b05b5687b95c99d0a109ce"
+  },
+  {
+    "commune": "Verrières-en-Anjou",
+    "capture": "23.png",
+    "centre": [
+      -0.4562332,
+      47.5068401
+    ],
+    "sha256": "a5d8556aeb07ae8e56044be33e70ce71ff463c23e7a002b1d1b2dad49cd61841"
+  },
+  {
+    "commune": "Sarrigné",
+    "capture": "24.png",
+    "centre": [
+      -0.3844286,
+      47.5016164
+    ],
+    "sha256": "25e874986948464324dfec71134d93b865f99d3f95baf8d38950d69e4c38b6fb"
+  },
+  {
+    "commune": "Savennières",
+    "capture": "25.png",
+    "centre": [
+      -0.6570828,
+      47.3830917
+    ],
+    "sha256": "65abfa2a42ac61a65610e12dea624e9ee7f30965c6908de7810052799814cedb"
+  },
+  {
+    "commune": "Soulaines-sur-Aubance",
+    "capture": "26.png",
+    "centre": [
+      -0.5227535,
+      47.3640497
+    ],
+    "sha256": "ada43685270bd186bcbb648b8ec57ba4fbe7c57219d27b1aa39a8c40e55569cf"
+  },
+  {
+    "commune": "Soulaire-et-Bourg",
+    "capture": "27.png",
+    "centre": [
+      -0.5513603,
+      47.5794316
+    ],
+    "sha256": "f9eda4ba8c658bedbee33c90258a0cd2004bc4c6f574dfead22c483550024ff1"
+  },
+  {
+    "commune": "Trélazé",
+    "capture": "28.png",
+    "centre": [
+      -0.4652452,
+      47.4460674
+    ],
+    "sha256": "1b806f1757dfa71bbfb9b75e6ea786b8748034e87137f5f2507671578431040c"
+  },
+  {
+    "commune": "Rives-du-Loir-en-Anjou",
+    "capture": "29.png",
+    "centre": [
+      -0.4230772,
+      47.5601026
+    ],
+    "sha256": "73b666b9ce65762b2dd799696ea48c02564ffde4ad455a98a0863cdbe3dd7fff"
+  }
+]

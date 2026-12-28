@@ -1,0 +1,58 @@
+{
+  maillages: 503,
+  cpp: 503,
+  s: 0.45,
+  smooth: false,
+  ms_js_cpp: [ 31.708081999999195, 3.163730000000214 ]
+}
+{
+  maillages: 503,
+  cpp: 503,
+  s: 1.65,
+  smooth: true,
+  ms_js_cpp: [ 56.37409900000057, 29.20565499999975 ]
+}
+{
+  maillages: 503,
+  cpp: 503,
+  s: 5.3,
+  smooth: true,
+  ms_js_cpp: [ 15.741060000000289, 9.411627999999837 ]
+}
+{
+  maillages: 1771,
+  cpp: 1771,
+  s: 0.45,
+  smooth: false,
+  ms_js_cpp: [ 18.12857299999996, 7.493121000001338 ]
+}
+{
+  maillages: 1771,
+  cpp: 1771,
+  s: 1.65,
+  smooth: true,
+  ms_js_cpp: [ 73.74926300000152, 32.129485999997996 ]
+}
+{
+  maillages: 1771,
+  cpp: 1771,
+  s: 5.3,
+  smooth: true,
+  ms_js_cpp: [ 44.59765700000207, 18.119316000000254 ]
+}
+mns {
+  maillages: 150904,
+  triangles: 5438556,
+  comparaisons: 157733,
+  cpp: 157733,
+  replis: 0,
+  cellules: 3602776
+}
+toits {
+  maillages: 157628,
+  triangles: 6052383,
+  comparaisons: 164457,
+  cpp: 164457,
+  replis: 0,
+  cellules: 4330523
+}

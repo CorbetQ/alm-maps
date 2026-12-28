@@ -1,0 +1,20 @@
+50 12719
+100 33109
+150 84091
+200 127944
+250 147980
+{
+  decoupes: 5421,
+  trianglesProduits: 25010,
+  faitages: 7352,
+  tuiles: 290,
+  toitures: 157628,
+  triangles: 6052383,
+  profils: 125979,
+  formes: { flat: 50432, 'irrégulier': 92761, v: 9045, hip: 1263, u: 3303 },
+  lissages: 157063,
+  normales: 157628,
+  replis: 0
+}
+Profils au-delà de l’ancienne limite (bâtiment, indices) [ [ 44933814, 20130 ] ]
+Lot hors cache, copies incluses 800 médianes JS et Wasm (ms) [ 37.315247999998974, 26.99565900000016 ]

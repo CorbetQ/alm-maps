@@ -1,0 +1,2 @@
+{"gestes":10000,"transitions":10000,"erreurMax":3.637978807091713e-12}
+Pincement, pause, glissement, clic, annulation, recentrage et invalidation vérifiés.

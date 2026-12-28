@@ -1,0 +1,38 @@
+{
+  "survol.png": {
+    "largeur": 585,
+    "hauteur": 938,
+    "pixels": 548730,
+    "differents_rgba": 0,
+    "ecart_sup_12": 0,
+    "ecart_max": 0,
+    "mae_rgb": 0.0
+  },
+  "geste2d.png": {
+    "largeur": 585,
+    "hauteur": 938,
+    "pixels": 548730,
+    "differents_rgba": 0,
+    "ecart_sup_12": 0,
+    "ecart_max": 0,
+    "mae_rgb": 0.0
+  },
+  "geste3d.png": {
+    "largeur": 585,
+    "hauteur": 938,
+    "pixels": 548730,
+    "differents_rgba": 0,
+    "ecart_sup_12": 0,
+    "ecart_max": 0,
+    "mae_rgb": 0.0
+  },
+  "rue.png": {
+    "largeur": 585,
+    "hauteur": 938,
+    "pixels": 548730,
+    "differents_rgba": 0,
+    "ecart_sup_12": 0,
+    "ecart_max": 0,
+    "mae_rgb": 0.0
+  }
+}

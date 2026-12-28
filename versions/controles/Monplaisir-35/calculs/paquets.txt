@@ -1,0 +1,2 @@
+Paquets Vulkan complets et différentiels, caméra, lampes et animation vérifiés.
+Retouches sur 1 800 pans, contrôle de chaque flottant et repli pour une révision manquante vérifiés.

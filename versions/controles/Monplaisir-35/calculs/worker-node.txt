@@ -1,0 +1,10 @@
+{
+  active: true,
+  profiles: [ 'u', undefined, undefined ],
+  pixels: 14848
+}
+{
+  active: false,
+  profiles: [ 'u', undefined, undefined ],
+  pixels: 14848
+}

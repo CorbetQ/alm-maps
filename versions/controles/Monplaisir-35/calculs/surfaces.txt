@@ -1,0 +1,12 @@
+Sols auxiliaires 126 143 médianes JS et Wasm (ms) [ 1.0069299999995565, 0.45430900000064867 ]
+Sols auxiliaires 362 379 médianes JS et Wasm (ms) [ 19.215253000000303, 11.645077999999558 ]
+Sols auxiliaires 751 768 médianes JS et Wasm (ms) [ 51.11298700000043, 36.121759999999995 ]
+{
+  dalles: 61,
+  sondes: 3843067,
+  sansMesure: 35972,
+  dessins: 125,
+  mesures: 63,
+  emprisesSansMesure: 62,
+  cellules: 7054430
+}

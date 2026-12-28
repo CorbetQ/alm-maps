@@ -1,0 +1,37 @@
+12-28 20:07:18.800 I/AtlasVulkan( 2377): Canal binaire installé
+12-28 20:07:25.681 I/AtlasRender( 2377): Surface 630 x 1011, couleurs 1
+12-28 20:07:30.060 I/AtlasRender( 2377): Surface 630 x 1011, couleurs 47
+12-28 20:07:30.060 I/AtlasRender( 2377): Image de carte disponible
+12-28 20:07:39.845 I/AtlasVulkan( 2377): Survol · worker autonome actif · WASM 2/2
+12-28 20:07:42.329 I/AtlasVulkan( 2377): Calcul 6 · 4374720 octets · 230 ms
+12-28 20:07:42.526 I/AtlasVulkan( 2377): Calcul 3 · 7050568 octets · 188 ms
+12-28 20:08:03.915 I/AtlasRender( 2377): Commande walk
+12-28 20:08:04.097 I/AtlasRender( 2377): Rue ouverte
+12-28 20:08:08.018 I/AtlasVulkan( 2377): Chargement de la rue · 77454092 octets
+12-28 20:08:20.532 I/AtlasVulkan( 2377): Rue reçue · 17825792 / 77454092 octets
+12-28 20:08:20.813 I/AtlasVulkan( 2377): Rue reçue · 34603008 / 77454092 octets
+12-28 20:08:21.024 I/AtlasVulkan( 2377): Rue reçue · 51380224 / 77454092 octets
+12-28 20:08:21.224 I/AtlasVulkan( 2377): Rue reçue · 68157440 / 77454092 octets
+12-28 20:08:21.422 I/AtlasVulkan( 2377): Rue reçue · 77454092 / 77454092 octets
+12-28 20:08:21.720 I/AtlasVulkan( 2377): Rue chargée sur le GPU
+12-28 20:08:21.744 I/AtlasVulkan( 2377): Calcul 8 · 4 octets · 17 ms
+12-28 20:08:21.749 I/AtlasVulkan( 2377): Image directe présentée sur la texture Android
+12-28 20:08:30.467 I/AtlasRender( 2377): Rue fermée
+12-28 20:08:39.492 I/AtlasRender( 2377): Commande tilt
+12-28 20:08:39.500 I/AtlasRender( 2377): Caméra 2D
+12-28 20:08:50.529 I/AtlasRender( 2377): Commande zoom
+12-28 20:09:07.881 I/AtlasRender( 2377): Commande tilt
+12-28 20:09:07.884 I/AtlasRender( 2377): Caméra 3D
+12-28 20:09:20.551 I/AtlasRender( 2377): Commande zoom
+12-28 20:09:21.656 I/AtlasVulkan( 2377): Survol · C++ local
+12-28 20:09:31.614 I/AtlasRender( 2377): Commande zoom
+12-28 20:09:46.136 I/AtlasRender( 2377): Commande walk
+12-28 20:09:46.151 I/AtlasRender( 2377): Rue ouverte
+12-28 20:09:49.353 I/AtlasVulkan( 2377): Chargement de la rue · 74530100 octets
+12-28 20:09:59.466 I/AtlasVulkan( 2377): Rue reçue · 17825792 / 74530100 octets
+12-28 20:10:00.118 I/AtlasVulkan( 2377): Rue reçue · 34603008 / 74530100 octets
+12-28 20:10:00.522 I/AtlasVulkan( 2377): Rue reçue · 51380224 / 74530100 octets
+12-28 20:10:00.929 I/AtlasVulkan( 2377): Rue reçue · 68157440 / 74530100 octets
+12-28 20:10:01.183 I/AtlasVulkan( 2377): Rue reçue · 74530100 / 74530100 octets
+12-28 20:10:02.307 I/AtlasRender( 2377): Commande back
+12-28 20:10:02.827 I/AtlasRender( 2377): Rue fermée

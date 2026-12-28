@@ -1,0 +1,8 @@
+{ froid: [ 462.565, 431.393 ] }
+{
+  triangles: 231756,
+  poses: 7,
+  pixels: 2592000,
+  medianeCpuMsJs: 134.015,
+  medianeCpuMsCpp: 84.278
+}

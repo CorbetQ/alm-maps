@@ -1,14 +1,22 @@
 # Angers Loire Carte
 
-[Installer Saint-Serge pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v3.0.1/Angers-Loire-Carte-3.0.1.apk) · [Notes de version](versions/3.0.1.md) · [28 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Monplaisir 3.5.0](https://github.com/CorbetQ/alm-maps/releases/download/v3.5.0/Angers-Loire-Carte-3.5.0.apk) · [Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v3.5.0/ALC-Legere-3.5.0.apk) · [Notes de version](versions/3.5.0.md) · [31 rapports en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
-Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+Application Android pour les 29 communes d’Angers Loire Métropole. L’APK complète contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
-## Monplaisir · branche expérimentale Vulkan
+## Monplaisir 3.5.0 · la carte et la promenade
+
+[Rapport PDF](docs/versions/3.5.0-Monplaisir.pdf) · [Essais et mesures](versions/controles/Monplaisir-35/) · [Comparateur interactif à télécharger](https://github.com/CorbetQ/alm-maps/releases/download/v3.5.0/Angers-Loire-Carte-3.5.0-Comparateur.html)
+
+La promenade peut envoyer ses images Vulkan directement à l’écran sur Android. Pour revenir au rendu de référence, ouvrez **Réglages → Affichage de la carte → Accélération Vulkan**. Le choix du moteur est conservé. Les deux éditions partagent le même certificat. Installez une seule des deux, par-dessus la version stable précédente.
+
+Les calculs de navigation, la recherche, la caméra, le terrain, les profils du bâti et le rendu logiciel utilisent C++ via le NDK ou WebAssembly. Kotlin et Jetpack Compose gèrent l’interface et les services Android. La carte détaillée utilise encore la WebView et JavaScript pour assembler les couches et les scènes, avec des solutions de repli quand un module est indisponible.
+
+### Archives des essais de Monplaisir
 
 [Monplaisir 3.1.0-alpha03](versions/controles/Monplaisir-3/) · [Rapport PDF](docs/Monplaisir-alpha03.pdf) · [Compilation et essais](versions/controles/Monplaisir-3/Protocole.md)
 
-Cette édition utilise le C++ pour les itinéraires et le guidage, l’annuaire, les tuiles hors ligne, les données Irigo et les crues. Le rendu associe les bibliothèques Android à des modules C++ WebAssembly, à JavaScript et à Compose. La promenade peut présenter directement les images Vulkan sur Android. La version stable sur la branche principale reste inchangée.
+Cette édition utilise le C++ pour les itinéraires et le guidage, l’annuaire, les tuiles hors ligne, les données Irigo et les crues. Le rendu associe les bibliothèques Android à des modules C++ WebAssembly, à JavaScript et à Compose. La promenade peut présenter directement les images Vulkan sur Android.
 
 [Essais Android de la deuxième alpha](versions/controles/Monplaisir-2/) · [Rapport illustré en PDF](docs/Monplaisir-alpha02.pdf) · [Refaire les mesures](versions/controles/Monplaisir-2/Protocole.md)
 
@@ -129,9 +137,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [quinze rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [dix-huit rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Saint-Serge
+## Compiler Monplaisir
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -139,11 +147,13 @@ JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus réc
 bash outils/installer_atlas.sh
 # Linux avec NDK installé dans $ANDROID_HOME/ndk pour le pilote des visites 3D
 bash outils/lac/compiler.sh
+bash outils/vulkan/compiler.sh
+bash outils/vulkan/services.sh --host "$PWD/verification/host"
 python3 tests/lac.py
 python3 tests/PlacesCheck.py
 python3 tests/rapports.py
 python3 tests/releves.py
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+./gradlew -PservicesHost="$PWD/verification/host" :app:testDebugUnitTest :app:assembleDebug
 ```
 
 Le script installe et vérifie le [lot de données versionné](https://github.com/CorbetQ/alm-maps/tree/atlas-1.1.0) à partir de son commit et du [manifeste](versions/atlas-1.1.0.sha256). Avec les sources extraites du ZIP, téléchargez aussi [les données](https://github.com/CorbetQ/alm-maps/releases/download/v1.1.0/Angers-Loire-Carte-1.1.0-donnees.zip), vérifiez leur SHA-256 puis passez le chemin du ZIP en argument au script. Les commandes de génération des données de Ralliement sont historiques et ne sont pas nécessaires à cette compilation.
@@ -165,11 +175,12 @@ node tests/bellebeille.mjs
 node tests/performances_rails.mjs
 node tests/sports.mjs
 node tests/tram_confluences.mjs
-./gradlew -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
+bash outils/vulkan/services.sh --host "$PWD/verification/host"
+./gradlew -PservicesHost="$PWD/verification/host" -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 10. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.5.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 19. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 3.0.1 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

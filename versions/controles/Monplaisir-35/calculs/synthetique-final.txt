@@ -1,0 +1,30 @@
+{ froid: [ 609.143, 372.546 ] }
+{
+  triangles: 259,
+  poses: 7,
+  pixels: 460800,
+  medianeCpuMsJs: 15.111,
+  medianeCpuMsCpp: 11.874
+}
+Façades et lampes identiques, y compris les égalités.
+{
+  x: 418,
+  y: -1046,
+  flottants: 3801357,
+  appels: [ 281580, 70940 ],
+  cpuMs: [ 917.045, 273.331 ]
+}
+{
+  x: 234,
+  y: -133,
+  flottants: 3801357,
+  appels: [ 281580, 70940 ],
+  cpuMs: [ 938.166, 480.059 ]
+}
+{
+  x: -31.25,
+  y: 609.18,
+  flottants: 3801357,
+  appels: [ 281580, 70940 ],
+  cpuMs: [ 681.174, 588.07 ]
+}

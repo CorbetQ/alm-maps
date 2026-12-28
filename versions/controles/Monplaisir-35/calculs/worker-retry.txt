@@ -1,0 +1,14 @@
+Survol · worker autonome actif · WASM 2/2
+appassets.androidplatform.net [] ['blob:https://appassets.androidplatform.net/e4492110-23e9-4cf5-9812-1eec7cdf3a64'] ['Survol · worker autonome actif · WASM 2/2']
+Failed to load resource: the server responded with a status of 404 (Not Found)
+Failed to load resource: the server responded with a status of 404 (Not Found)
+Failed to load resource: the server responded with a status of 404 (Not Found)
+Survol · worker autonome actif · WASM 0/2
+appassets.androidplatform.net ['survol.wasm', 'finition.wasm'] ['blob:https://appassets.androidplatform.net/100c0557-0b1f-4a31-b702-9c5fa4385c24'] ['Survol · worker autonome actif · WASM 0/2']
+Failed to load resource: the server responded with a status of 404 (Not Found)
+Worker autonome indisponible Error: ./relief-autonome.js
+    at lire (https://appassets.androidplatform.net/atlas/paysage.js:113:19)
+    at async Promise.all (index 0)
+    at async Paysage.workerAuton
+appassets.androidplatform.net ['relief-autonome.js'] ['https://appassets.androidplatform.net/atlas/relief-worker.js'] []
+localhost [] ['https://localhost/atlas/relief-worker.js'] []

@@ -203,6 +203,7 @@ jobs:
           python3 tests/apk.py "fichiers/$BASE.apk"
           zipalign -c -P 16 4 "fichiers/$BASE.apk"
           python3 tests/lac.py "fichiers/$BASE.apk" fichiers/ALC-Legere-3.5.0.apk
+          python3 tests/monplaisir.py "fichiers/$BASE.apk" fichiers/ALC-Legere-3.5.0.apk
       - uses: actions/upload-artifact@v6
         with:
           name: signee
@@ -287,8 +288,10 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          python3 outils/comparateur_monplaisir.py "fichiers/$BASE-Comparateur.html"
+          python3 -m pip install -q Pillow
+          python3 outils/comparateur35.py "fichiers/$BASE-Comparateur.html"
           cp docs/versions/3.5.0-Monplaisir.pdf "fichiers/$BASE-Rapport.pdf"
+          cp versions/controles/Monplaisir-35/Communes.pdf "fichiers/$BASE-29-communes.pdf"
           cp docs/mail/communes.csv "fichiers/$BASE-Communes.csv"
           gh release upload "$TAG" fichiers/* --clobber
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
@@ -301,7 +304,7 @@ jobs:
               assert a["size"]==p.stat().st_size
               with p.open('rb') as f:assert a["digest"]=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
               print(p.name,a["size"],a["digest"])
-          assert len(assets)==11
+          assert len(assets)==12
           PY
   publier:
     # Le transfert au brouillon privé et les essais de mise à jour peuvent
