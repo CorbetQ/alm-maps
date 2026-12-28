@@ -32,7 +32,7 @@ def snap(name):
 def wait_for(text,seconds):
     start=monotonic()
     while monotonic()-start<seconds:
-        if text in logs():return True
+        if any(mark in logs() for mark in ([text] if isinstance(text,str) else text)):return True
         if monitor.poll() is not None:raise RuntimeError('Émulateur arrêté')
         sleep(2)
     return False
@@ -59,7 +59,7 @@ try:
     snap('deplacement')
     assert button('Promenade') or button('Balade'), 'Commande Promenade introuvable'
     if 'Canal binaire installé' in logs():
-        wait_for('Calcul 2 ·',55)
+        assert wait_for(('Image directe présentée','Calcul 2 ·'),70), logs()[-1100:]
     else:
         sleep(14)
     sleep(6)
@@ -81,13 +81,14 @@ try:
         assert button('Zoom avant')
         sleep(12)
         snap('survol')
-        print([i for i in (2,3,4,6,7) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
+        print([i for i in (2,3,4,6,7,8) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
     print(logs()[-2400:])
     assert shell('pidof',pkg)
     assert 'FATAL EXCEPTION' not in logs()
     if 'AtlasVulkan' not in logs():
         raise RuntimeError("Aucun calcul sur la passerelle binaire")
-    assert re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
+    (out/'trames.txt').write_text(shell('dumpsys','gfxinfo',pkg,'framestats'))
+    assert 'Image directe présentée' in logs() or re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
 finally:
     if monitor.poll() is None: monitor.terminate()
     stream.close()

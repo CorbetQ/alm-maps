@@ -52,3 +52,4 @@ verification/
 !app/src/main/assets/visites.bin
 !app/src/main/assets/irigo-direct.bin
 /app/src/main/jniLibs/*/libcarte.so
+/app/src/main/jniLibs/*/libservices.so

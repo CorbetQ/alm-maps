@@ -2,6 +2,16 @@
 #include <jni.h>
 #include <cstdlib>
 #include <new>
+#ifdef __ANDROID__
+#include "promenade.h"
+#include <android/native_window_jni.h>
+static void detach(Carte* c){
+    if(c->bound&&c->rue)promenade_surface(c->rue,nullptr);
+    c->bound=false;
+    if(c->window)ANativeWindow_release(static_cast<ANativeWindow*>(c->window));
+    c->window=nullptr;
+}
+#endif
 
 // Protocole borné. Ni chemin d'accès, ni shader, ni adresse mémoire fournis par JS.
 #define BRIDGE(name) Java_fr_angersloire_carte_GpuAtlas_##name
@@ -9,8 +19,21 @@ extern "C" JNIEXPORT jlong JNICALL BRIDGE(create)(JNIEnv*,jobject){
     return reinterpret_cast<jlong>(new(std::nothrow) Carte);
 }
 extern "C" JNIEXPORT void JNICALL BRIDGE(dispose)(JNIEnv*,jobject,jlong handle){
-    delete reinterpret_cast<Carte*>(handle);
+    auto* c=reinterpret_cast<Carte*>(handle);
+#ifdef __ANDROID__
+    if(c)detach(c);
+#endif
+    delete c;
 }
+#ifdef __ANDROID__
+// Toutes les opérations, y compris la destruction de la fenêtre, sont sérialisées.
+extern "C" JNIEXPORT void JNICALL BRIDGE(window)(JNIEnv* env,jobject,jlong handle,jobject surface){
+    auto* c=reinterpret_cast<Carte*>(handle);
+    if(!c)return;
+    detach(c);
+    if(surface)c->window=ANativeWindow_fromSurface(env,surface);
+}
+#endif
 extern "C" JNIEXPORT jbyteArray JNICALL BRIDGE(receive)(JNIEnv* env,jobject,jlong handle,jbyteArray bytes){
     auto* c=reinterpret_cast<Carte*>(handle);
     if(!c||!bytes)return nullptr;
@@ -32,12 +55,13 @@ extern "C" JNIEXPORT jbyteArray JNICALL BRIDGE(receive)(JNIEnv* env,jobject,jlon
     // Les plans ALV1 débutent au mot 8. La sortie CPU peut donc réutiliser
     // le bloc du transfert au lieu de créer un second tampon de 32 Mio.
     const bool inplace=c->action==7 && c->total>=32 && length && length<=c->total-32;
-    auto* memory=inplace?reinterpret_cast<jbyte*>(c->input+32):
+    jbyte ack[4];
+    auto* memory=length==4?ack:inplace?reinterpret_cast<jbyte*>(c->input+32):
         length?static_cast<jbyte*>(std::malloc(length)):nullptr;
     const bool success=memory&&c->execute(memory,length);
     if(!inplace)c->reset();
     auto result=success?env->NewByteArray(length):nullptr;
     if(result)env->SetByteArrayRegion(result,0,length,memory);
-    if(inplace)c->reset();else std::free(memory);
+    if(inplace)c->reset();else if(memory!=ack)std::free(memory);
     return result;
 }

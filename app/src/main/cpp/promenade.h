@@ -22,3 +22,11 @@ bool promenade_draw(void* engine, const void* input, size_t bytes, void* rgba, s
 const char* promenade_device(void* engine);
 int promenade_samples(void* engine);
 }
+
+// Android only. The renderer acquires its own ANativeWindow reference.
+// Call with nullptr before disposing the Surface. The owner must serialize
+// attach/detach with scene/draw/present and destruction.
+extern "C" bool promenade_surface(void* engine, void* window);
+// Same input as promenade_draw. True means the queue accepted presentation,
+// not that a physical screen refresh has occurred. No RGBA returned to CPU.
+extern "C" bool promenade_present(void* engine, const void* input, size_t bytes);

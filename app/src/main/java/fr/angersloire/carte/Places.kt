@@ -2,6 +2,8 @@ package fr.angersloire.carte
 
 import java.io.DataInputStream
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.text.Normalizer
 import java.util.Locale
 import java.util.PriorityQueue
@@ -19,7 +21,110 @@ data class Place(
  * Les adresses numérotées sont instanciées à la demande via search et byId.
  */
 class Places(input: InputStream) {
+    private val index: Catalogue = if (AnnuaireNatif.disponible) {
+        val bytes = input.use { it.readBytes() }
+        try { AnnuaireNatif(bytes) } catch (_: UnsatisfiedLinkError) {
+            // Un ancien paquet de bibliothèques peut ne pas contenir l’annuaire.
+            CatalogueJvm(bytes.inputStream())
+        }
+    } else CatalogueJvm(input)
+
+    internal val moteurNatif get() = index is AnnuaireNatif
+    val all get() = index.all
+    val addressCount get() = index.addressCount
+    fun byId(id: String) = index.byId(id)
+    fun search(query: String, near: Geo, category: String? = null, limit: Int = 30): List<Place> {
+        if (limit <= 0) return emptyList()
+        // La normalisation Unicode du système est identique sur les deux moteurs.
+        return index.search(CatalogueJvm.normalize(query.take(180)), near,
+            category?.takeIf { it.isNotBlank() }, limit)
+    }
+}
+
+private interface Catalogue {
     val all: List<Place>
+    val addressCount: Int
+    fun byId(id: String): Place?
+    fun search(raw: String, near: Geo, category: String?, limit: Int): List<Place>
+}
+
+/**
+ * Le C++ construit et consulte un index immuable. Le tampon direct appartient
+ * à la JVM, sans pointeur natif persistant, verrou global ni libération manuelle.
+ * Seules les fiches visibles par Compose sont matérialisées en objets Kotlin.
+ */
+private class AnnuaireNatif(bytes: ByteArray) : Catalogue {
+    private external fun ouvrir(bytes: ByteArray): ByteBuffer
+    private external fun identifier(index: ByteBuffer, id: String): Int
+    private external fun chercher(index: ByteBuffer, mots: String, lat: Double, lon: Double,
+                                 categorie: String?, limite: Int): IntArray
+
+    private val index = ouvrir(bytes).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+    private val count = index.getInt(8)
+    override val addressCount = index.getInt(20)
+    private val dictionary: Array<String>
+    override val all: List<Place>
+
+    init {
+        // Le contrat binaire natif est décrit par Header, Row et House dans places.cpp.
+        val entries = index.getInt(4)
+        val start = index.getInt(28)
+        val d = index.duplicate().order(ByteOrder.nativeOrder())
+        d.position(start)
+        val temp = ByteArray(65535)
+        dictionary = Array(entries) {
+            val off = d.int
+            val len = d.int
+            index.position(off)
+            index.get(temp, 0, len)
+            String(temp, 0, len, Charsets.UTF_8)
+        }
+        index.position(0)
+        d.position(32)
+        fun text() = dictionary[d.int]
+        all = List(count) {
+            val id = text()
+            val point = Geo(d.int / 1e7, d.int / 1e7)
+            val item = Place(id, text(), point, text(), text(), text(), text(), text(),
+                text(), text(), text(), text(), text())
+            d.position(d.position() + 12) // libellés de recherche déjà indexés
+            item
+        }
+    }
+
+    private fun place(hit: Int): Place {
+        if (hit >= 0) return all[hit]
+        val pos = 32 + count * 68 + hit.inv() * 24
+        val number = index.getInt(pos)
+        val tag = dictionary[index.getInt(pos + 4)]
+        val street = all[index.getInt(pos + 20)]
+        val full = street.id.substring(2) + "_" + number.toString().padStart(5, '0') +
+            if (tag.isEmpty()) "" else "_$tag"
+        val unit = if (tag.isEmpty()) "$number" else "$number $tag"
+        return Place("a:$full", unit + " " + street.name,
+            Geo(index.getInt(pos + 8) / 1e7, index.getInt(pos + 12) / 1e7), "Adresses",
+            address = dictionary[index.getInt(pos + 16)],
+            info = "Repère sur la voie. L’entrée du bâtiment peut être décalée.",
+            source = "Base Adresse Nationale · Licence Ouverte 2.0 · 25/12/2026")
+    }
+
+    override fun byId(id: String): Place? =
+        identifier(index, id).takeUnless { it == Int.MIN_VALUE }?.let(::place)
+
+    override fun search(raw: String, near: Geo, category: String?, limit: Int) =
+        chercher(index, raw, near.lat, near.lon, category, limit).map(::place)
+
+    companion object {
+        val disponible = try {
+            System.loadLibrary("services")
+            true
+        } catch (_: LinkageError) { false } catch (_: SecurityException) { false }
+    }
+}
+
+/** Repli pour une ABI sans bibliothèque et référence des essais de parité. */
+private class CatalogueJvm(input: InputStream) : Catalogue {
+    override val all: List<Place>
     private val nameKeys: Array<String>
     private val areas: Array<String>
     private val aliases: Array<String>
@@ -29,7 +134,7 @@ class Places(input: InputStream) {
     private val starts: IntArray
     private val houses: IntArray
     private val strings: Array<String>
-    val addressCount: Int get() = houses.size / 5
+    override val addressCount: Int get() = houses.size / 5
 
     init {
         DataInputStream(input.buffered(64 * 1024)).use { data ->
@@ -103,7 +208,7 @@ class Places(input: InputStream) {
     }
 
     /** Identifiants BAN conservés pour retrouver une destination après un redémarrage. */
-    fun byId(id: String): Place? {
+    override fun byId(id: String): Place? {
         byKey[id]?.let { return all[it] }
         if (!id.startsWith("a:")) return null
         val parts = id.substring(2).split('_')
@@ -141,9 +246,7 @@ class Places(input: InputStream) {
     private val ordering = compareBy<Hit>({it.penalty}, {it.meters}, {it.place.id})
 
     /** Recherche française. Priorité au libellé et au numéro, puis au voisinage à vol d’oiseau. */
-    fun search(query: String, near: Geo, category: String? = null, limit: Int = 30): List<Place> {
-        if (limit <= 0) return emptyList()
-        val raw = normalize(query.take(180))
+    override fun search(raw: String, near: Geo, category: String?, limit: Int): List<Place> {
         val words = if (raw in setOf("pres de moi", "autour de moi", "a proximite")) "" else raw
         val selected = category?.takeIf { it.isNotBlank() } ?: intent[words]
         val candidates = PriorityQueue<Hit>(minOf(limit, 40), ordering.reversed())
@@ -226,7 +329,7 @@ class Places(input: InputStream) {
         return candidates.sortedWith(ordering).map { it.place }
     }
 
-    private companion object {
+    companion object {
         val intent = mapOf("restaurants" to "Restaurants", "resto" to "Restaurants", "restaurant" to "Restaurants",
             "loisirs" to "Loisirs", "cafes" to "Cafés", "parcs" to "Parcs", "parc" to "Parcs",
             "services" to "Services", "sante" to "Santé", "culture" to "Culture", "patrimoine" to "Patrimoine",

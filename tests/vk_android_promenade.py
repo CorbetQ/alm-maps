@@ -60,6 +60,15 @@ def valide(data,identifiant):
             require(len(t)==48 and all(math.isfinite(x) and x>0 for x in t),'échantillons')
             require(t[23]==m['p50_ms'] and t[45]==m['p95_ms'],'centiles')
             require(abs(statistics.fmean(t)-m['moyenne_ms'])<=.001,'moyenne')
+        d=s['vulkan'].get('direct',{})
+        if d and 'erreur' not in d:
+            t=sorted(d['temps_ms'])
+            require(d['paquets']==57 and len(t)==48 and all(math.isfinite(x) and x>0 for x in t),'échantillons directs')
+            require(t[23]==d['p50_ms'] and t[45]==d['p95_ms'],'centiles directs')
+            require([q['pose'] for q in d['par_pose']]==[0,6,12,30,36],'poses Android')
+            print(s['id'],'texture Android',d['p50_ms'],d['p95_ms'],'ms',flush=True)
+        else:
+            print(s['id'],'texture Android indisponible',flush=True)
         quality=s['qualite']
         require([p['pose'] for p in quality['par_pose']]==[0,6,12,30,36],'poses de contrôle')
         for q in [quality,*quality['par_pose']]:

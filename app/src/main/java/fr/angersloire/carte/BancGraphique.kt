@@ -149,7 +149,7 @@ private class MessagesBanc(
             Tool(R.drawable.i_arrow_left,"Quitter le test",click=quitter)
             Label("WebGL et Vulkan",20,B,mod=Modifier.weight(1f).padding(start=6.dp))
         }
-        AndroidView(factory={w},modifier=Modifier.weight(1f).fillMaxWidth())
+        AndroidView(factory={SurfaceAtlas(w,gpu,true)},modifier=Modifier.weight(1f).fillMaxWidth())
         Label(progress,14,c=dim,mod=Modifier.padding(12.dp))
         if(rapport!=null)Action("Exporter les mesures",R.drawable.i_download,Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp)){
             export.launch("ALC-$id.json")

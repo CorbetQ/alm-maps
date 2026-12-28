@@ -1,11 +1,17 @@
 #include "promenade.h"
+#ifdef __ANDROID__
+#include <android/native_window.h>
+#ifndef VK_USE_PLATFORM_ANDROID_KHR
+#define VK_USE_PLATFORM_ANDROID_KHR
+#endif
+#endif
 #include <vulkan/vulkan.h>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <new>
 
-// Vulkan 1.0, offscreen and synchronous at the JNI boundary. One owner per
+// Vulkan 1.0, Android presentation or synchronous RGBA readback. One owner per
 // WebView. The render worker never shares handles or staging memory with JS.
 namespace {
 #include "promenade_shaders.inc"
@@ -161,7 +167,14 @@ struct Renderer {
     bool ready = false;
     bool valid = true;
 
+#ifdef __ANDROID__
+#include "promenade_surface.inc"
+#endif
+
     void releaseTargets() {
+#ifdef __ANDROID__
+        releaseFrames();
+#endif
         if (framebuffer) vkDestroyFramebuffer(device, framebuffer, nullptr);
         framebuffer = {};
         color.release(device);
@@ -173,6 +186,9 @@ struct Renderer {
     ~Renderer() {
         if (device) {
             vkDeviceWaitIdle(device);
+#ifdef __ANDROID__
+            releaseWindow();
+#endif
             if (pool) vkDestroyCommandPool(device, pool, nullptr);
             if (fence) vkDestroyFence(device, fence, nullptr);
             releaseTargets();
@@ -204,6 +220,11 @@ struct Renderer {
         app.pEngineName = "ALC-promenade";
         app.apiVersion = VK_API_VERSION_1_0;
         ic.pApplicationInfo = &app;
+#ifdef __ANDROID__
+        const char* instanceExtensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME};
+        ic.enabledExtensionCount = 2;
+        ic.ppEnabledExtensionNames = instanceExtensions;
+#endif
         CHECK_VK(vkCreateInstance(&ic, nullptr, &instance));
         uint32_t n = 0;
         CHECK_VK(vkEnumeratePhysicalDevices(instance, &n, nullptr));
@@ -260,6 +281,12 @@ struct Renderer {
         di.queueCreateInfoCount = 1;
         di.pQueueCreateInfos = &qi;
         di.pEnabledFeatures = &enabled;
+#ifdef __ANDROID__
+        queueFamily = family;
+        const char* swapchain = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
+        di.enabledExtensionCount = 1;
+        di.ppEnabledExtensionNames = &swapchain;
+#endif
         CHECK_VK(vkCreateDevice(gpu, &di, nullptr, &device));
         vkGetDeviceQueue(device, family, 0, &queue);
         VK_INFO(VkCommandPoolCreateInfo, pi, COMMAND_POOL_CREATE_INFO);
@@ -375,10 +402,10 @@ struct Renderer {
 
     bool layoutAndPass();
     bool pipeline();
-    bool targets(uint32_t w, uint32_t h);
+    bool targets(uint32_t w, uint32_t h, bool direct);
     bool texture(Image& dst, const uint8_t* src, uint32_t w, uint32_t h);
     bool scene(const uint8_t* data, size_t bytes);
-    bool draw(const uint8_t* data, size_t bytes, void* rgba, size_t size);
+    bool draw(const uint8_t* data, size_t bytes, void* rgba, size_t size, bool display = false);
 };
 
 bool Renderer::layoutAndPass() {
@@ -520,14 +547,15 @@ bool Renderer::pipeline() {
     return true;
 }
 
-bool Renderer::targets(uint32_t w, uint32_t h) {
-    if (framebuffer && resolved.w == w && resolved.h == h) return true;
-    releaseTargets();
+bool Renderer::targets(uint32_t w, uint32_t h, bool direct) {
+    if (color.w != w || color.h != h) releaseTargets();
+    if (framebuffer && !direct) return true;
     constexpr auto temporary = VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
     if (!image(color, w,h, 1, COLOR, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | temporary, AA) ||
-        !image(depth, w,h, 1, zFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | temporary, AA) ||
-        !image(resolved, w,h, 1, COLOR, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, VK_SAMPLE_COUNT_1_BIT) ||
-        !buffer(readback, w*h*4, VK_BUFFER_USAGE_TRANSFER_DST_BIT)) return false;
+        !image(depth, w,h, 1, zFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | temporary, AA)) return false;
+    if (direct) return true;
+    if (!image(resolved, w,h, 1, COLOR, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+               VK_SAMPLE_COUNT_1_BIT)) return false;
     VkImageView views[] = {color.view, depth.view, resolved.view};
     VK_INFO(VkFramebufferCreateInfo, fi, FRAMEBUFFER_CREATE_INFO);
     fi.renderPass = pass;
@@ -597,6 +625,9 @@ bool Renderer::texture(Image& dst, const uint8_t* src, uint32_t w, uint32_t h) {
 }
 
 bool Renderer::scene(const uint8_t* data, size_t bytes) {
+#ifdef __ANDROID__
+    if (!completeFrame()) return false;
+#endif
     uint32_t header[14];
     if (!data || bytes < sizeof(header)) return false;
     std::memcpy(header, data, sizeof(header));
@@ -696,9 +727,9 @@ bool Renderer::scene(const uint8_t* data, size_t bytes) {
     return true;
 }
 
-bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size) {
+bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size, bool display) {
     float frame[46];
-    if (!ready || !data || !rgba || bytes < sizeof(frame)) return false;
+    if (!ready || !data || (!display && !rgba) || bytes < sizeof(frame)) return false;
     const auto motion = bytes - sizeof(frame);
     if (motion > MAX_DYNAMIC_BYTES || motion % TRIANGLE) return false;
     std::memcpy(frame, data, sizeof(frame));
@@ -706,10 +737,17 @@ bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size) 
     if (frame[0] < 1 || frame[1] < 1 || frame[0] > 8192 || frame[1] > 8192) return false;
     const auto w = uint32_t(frame[0]), h = uint32_t(frame[1]);
     const auto& limits = props.limits;
-    if (frame[0] != float(w) || frame[1] != float(h) || w*h > MAX_FRAME_PIXELS || size < w*h*4 ||
+    if (frame[0] != float(w) || frame[1] != float(h) || w*h > MAX_FRAME_PIXELS || (!display && size < w*h*4) ||
         w > limits.maxFramebufferWidth || h > limits.maxFramebufferHeight ||
         w > limits.maxImageDimension2D || h > limits.maxImageDimension2D ||
         w > limits.maxViewportDimensions[0] || h > limits.maxViewportDimensions[1]) return false;
+    bool direct = false;
+#ifdef __ANDROID__
+    if (!completeFrame()) return false;
+    if (display && !acquireImage(w, h, direct)) return false;
+#else
+    if (display) return false;
+#endif
     Uniforms values{};
     std::memcpy(values.fixed, frame+2, sizeof(values.fixed));
     for (uint32_t i = 0; i < 8; i++) std::memcpy(values.lights[i], frame+22+i*3, 3*sizeof(float));
@@ -718,7 +756,9 @@ bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size) 
         if (!buffer(dynamic, motion, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT)) return false;
         std::memcpy(dynamic.cpu, data+sizeof(frame), motion);
     }
-    if (!targets(w,h) || !begin()) return false;
+    if (!targets(w,h,direct)) return false;
+    if (!display && !buffer(readback, w*h*4, VK_BUFFER_USAGE_TRANSFER_DST_BIT)) return false;
+    if (!begin()) return false;
     VkClearValue clears[2]{};
     clears[1].depthStencil.depth = 1.f;
     VkRect2D rect{{0,0},{w,h}};
@@ -726,6 +766,9 @@ bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size) 
     VK_INFO(VkRenderPassBeginInfo, rp, RENDER_PASS_BEGIN_INFO);
     rp.renderPass = pass;
     rp.framebuffer = framebuffer;
+#ifdef __ANDROID__
+    if (direct && !windowFramebuffer(rp.framebuffer)) return false;
+#endif
     rp.renderArea = rect;
     rp.clearValueCount = 2;
     rp.pClearValues = clears;
@@ -750,6 +793,9 @@ bool Renderer::draw(const uint8_t* data, size_t bytes, void* rgba, size_t size) 
         triangles(vertices[1], count[1]);
     }
     vkCmdEndRenderPass(cmd);
+#ifdef __ANDROID__
+    if (display) return publish(direct);
+#endif
 
     VkBufferImageCopy copy{};
     copy.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT,0,0,1};
@@ -797,4 +843,31 @@ extern "C" const char* promenade_device(void* engine) {
 
 extern "C" int promenade_samples(void* engine) {
     return engine ? int(AA) : 0;
+}
+
+extern "C" bool promenade_surface(void* engine, void* window) {
+    auto* r = static_cast<Renderer*>(engine);
+    if (!r) return false;
+#ifdef __ANDROID__
+    return (!window || r->valid) && r->attach(static_cast<ANativeWindow*>(window));
+#else
+    return !window;
+#endif
+}
+
+extern "C" bool promenade_present(void* engine, const void* input, size_t bytes) {
+#ifdef __ANDROID__
+    auto* r = static_cast<Renderer*>(engine);
+    if (!r || !r->valid || !r->window) return false;
+    const auto* data = static_cast<const uint8_t*>(input);
+    if (r->draw(data, bytes, nullptr, 0, true)) return true;
+    // The consumer may resize between acquire and present. Retry only this
+    // transient failure, once, after retiring the old swapchain.
+    if (r->outdated && r->draw(data, bytes, nullptr, 0, true)) return true;
+    r->releaseWindow();
+    r->valid = false;
+#else
+    (void)engine; (void)input; (void)bytes;
+#endif
+    return false;
 }

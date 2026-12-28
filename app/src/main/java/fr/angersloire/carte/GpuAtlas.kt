@@ -3,6 +3,7 @@ package fr.angersloire.carte
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.Surface
 import android.webkit.WebView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
@@ -27,6 +28,20 @@ internal class GpuAtlas private constructor(
     private var busy = false
     private val measured = mutableSetOf<Int>()
 
+    var screen:SurfaceAtlas?=null
+    private external fun window(handle:Long,surface:Surface?)
+    private var target:Surface?=null // thread de rendu
+
+    fun replace(surface:Surface?,after:()->Unit={}){
+        if(closed){after();return}
+        executor.execute {
+            try{
+                target=surface
+                if(handle!=0L)window(handle,surface)
+            }finally{ui.post{after()}}
+        }
+    }
+
     private external fun create(): Long
     private external fun receive(handle: Long, bytes: ByteArray): ByteArray?
     private external fun dispose(handle: Long)
@@ -43,6 +58,18 @@ internal class GpuAtlas private constructor(
             val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
             val action = header.int
             val offset = header.getInt(12)
+            if(action==9){
+                val capture=if(offset==0 && bytes.size==20 && model.laboDisponible)
+                    runCatching{screen?.readback()}.getOrNull() else null
+                respond(reply,capture)
+                return@addWebMessageListener
+            }
+            if(action==8&&screen?.available!=true){
+                respond(reply,null)
+                return@addWebMessageListener
+            }
+            if(action==8&&offset==0&&bytes.size>=40)
+                before=screen?.prepare(header.getFloat(36))?:0L
             if (offset == 0) started = System.nanoTime()
             busy = true
             executor.execute {
@@ -50,6 +77,7 @@ internal class GpuAtlas private constructor(
                     if (handle == 0L) {
                         System.loadLibrary("carte")
                         handle = create()
+                        if(handle!=0L&&target!=null)window(handle,target)
                     }
                     if (handle == 0L) null else receive(handle, bytes)
                 }.getOrNull()
@@ -59,12 +87,13 @@ internal class GpuAtlas private constructor(
                         if (result == null) {
                             model.gpuStatus = "Calcul indisponible · reprise avec le rendu classique"
                             Log.w("AtlasVulkan", "Repli du calcul $action")
-                        } else if (result.isNotEmpty() && action in 2..7 && action!=5 && measured.add(action)) {
+                        } else if (result.isNotEmpty() && action in 2..8 && action!=5 && measured.add(action)) {
                             val label = when (action) {
                                 2 -> "Promenade"
                                 3 -> "Survol 3D"
                                 6 -> "Relief LiDAR"
                                 7 -> "Survol C++"
+                                8 -> "Promenade directe"
                                 else -> "Déplacement"
                             }
                             val ms = (System.nanoTime() - started) / 1000000
@@ -72,7 +101,17 @@ internal class GpuAtlas private constructor(
                             model.gpuStatus = "$moteur · $label · premier calcul $ms ms"
                             Log.i("AtlasVulkan", "Calcul $action · ${result.size} octets · $ms ms")
                         }
-                        respond(reply, result)
+                        val active=screen
+                        if(action==8 && result?.size==4 && active!=null){
+                            busy=true
+                            active.afterUpdate(before){shown->
+                                busy=false
+                                if(!closed){
+                                    if(shown&&measured.add(80))Log.i("AtlasVulkan","Image directe présentée sur la texture Android")
+                                    respond(reply,if(shown)result else null)
+                                }
+                            }
+                        }else respond(reply, result)
                     }
                 }
             }
@@ -81,6 +120,7 @@ internal class GpuAtlas private constructor(
         Log.i("AtlasVulkan", "Canal binaire installé")
     }
 
+    private var before=0L
     private var started = 0L
     private fun respond(reply: JavaScriptReplyProxy, data: ByteArray?) {
         // La trame d'origine peut avoir été fermée pendant un changement de vue.

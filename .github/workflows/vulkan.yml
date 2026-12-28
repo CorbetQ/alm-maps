@@ -27,6 +27,8 @@ jobs:
       - name: Quatre architectures Android, pont binaire et moteur de secours
         run: |
           bash outils/vulkan/compiler.sh
+          bash outils/vulkan/services.sh
+          bash outils/vulkan/services.sh --host "$RUNNER_TEMP/almhost"
           bash outils/lac/compiler.sh
           bash outils/installer_atlas.sh
           node tests/vk_geometrie.mjs
@@ -38,10 +40,11 @@ jobs:
           node tests/vk_webgl_paquets.mjs
           node tests/fluidite.mjs
           python3 tests/lac.py
-          gradle --no-daemon -PvulkanLab -PversionCarte=3.1.0-alpha02 -Pnumero=17 -PnomVersion=Monplaisir :app:testDebugUnitTest :app:assembleDebug
+          gradle --no-daemon -PvulkanLab -PservicesHost="$RUNNER_TEMP/almhost" -PversionCarte=3.1.0-alpha03 -Pnumero=18 -PnomVersion=Monplaisir :app:testDebugUnitTest :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ALC-Vulkan-test.apk
           unzip -Z1 ALC-Vulkan-test.apk | grep 'libcarte.so'
           test $(unzip -Z1 ALC-Vulkan-test.apk | grep -c '/libcarte.so') -eq 4
+          test $(unzip -Z1 ALC-Vulkan-test.apk | grep -c '/libservices.so') -eq 4
           sha256sum ALC-Vulkan-test.apk > ALC-Vulkan-test.apk.sha256
       - uses: actions/upload-artifact@v6
         with:

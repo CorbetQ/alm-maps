@@ -41,3 +41,9 @@ body.theme-sombre :is(button[aria-pressed=true],.switch button.active,#filters b
 body.theme-sombre input::placeholder{color:var(--sub)}
 body.theme-sombre #credits,body.theme-sombre #scale{color:var(--ink);background:#091520ec;text-shadow:none}
 body.theme-sombre :focus-visible{outline:3px solid #ffc878;outline-offset:2px}
+
+/* L'image native est derrière la page. Garder les contrôles de la promenade,
+   le rideau météo, les crédits et les panoramas dans la couche accessible. */
+html.rue-directe,html.rue-directe body,html.rue-directe #walk,
+html.rue-directe #walk::backdrop,html.rue-directe #viewport{background:transparent!important}
+html.rue-directe main,html.rue-directe #eye{visibility:hidden!important}

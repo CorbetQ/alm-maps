@@ -2,6 +2,9 @@ package fr.angersloire.carte
 
 import java.io.DataInputStream
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -11,11 +14,19 @@ import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
+private object IrigoNatif {
+    val charge by lazy { runCatching { System.loadLibrary("services") }.isSuccess }
+    external fun choisir(horaires: ByteBuffer): IntArray?
+}
+
 /**
  * Horaires théoriques GTFS. Index immuable, utilisable sur un thread de calcul.
  * Les recherches gardent leurs propres étiquettes et leurs parcours piétons.
  */
-class Irigo(input: InputStream) {
+class Irigo internal constructor(input: InputStream, private val natif: Boolean) {
+    constructor(input: InputStream) : this(input, true)
+    private val compteur = AtomicInteger()
+    internal val choixNatifs get() = compteur.get()
     private class Stop(val name: String, val point: Geo, val transfers: IntArray)
     private class Line(
         val name: String, val direction: String, val schematic: Boolean,
@@ -198,7 +209,7 @@ class Irigo(input: InputStream) {
         fun estimate(a: Int, b: Int, meters: Int): Int =
             known[key(a,b)]?.seconds ?: ceil(meters * 1.28 / WALK_SPEED).toInt()
 
-        fun choose(): Ride? {
+        fun choisirKotlin(): Ride? {
             // Les correspondances se propagent au tour suivant, jamais dans le même tour.
             var ready = arrayOfNulls<Label>(n)
             for (i in 0 until n) if (approach[i] <= RADIUS) {
@@ -258,6 +269,62 @@ class Irigo(input: InputStream) {
                 }
             }
             return best?.ride
+        }
+
+
+        // Une seule copie contiguë de la fenêtre par itinéraire. Seuls les
+        // temps de marche peuvent changer après contrôle sur la voirie.
+        val motsMarche = stops.sumOf { 3 + it.transfers.size }
+        var index = if (natif && IrigoNatif.charge) {
+            val taille = 7L + motsMarche + w.runs.sumOf { 1L + it.trip.arr.size * 4L }
+            if (taille > 8_000_000L) null else try {
+                ByteBuffer.allocateDirect(taille.toInt() * 4).order(ByteOrder.nativeOrder()).also { buffer ->
+                    val p = buffer.asIntBuffer()
+                    p.put(n).put(w.runs.size).put(w.now).put(BOARD).put(TRANSFER).put(HORIZON).put(BLOCKED)
+                    p.position(7 + motsMarche)
+                    for (run in w.runs) {
+                        val t = run.trip
+                        p.put(t.arr.size)
+                        for (i in t.arr.indices) {
+                            p.put(t.line.stop[i]).put(t.line.access[i])
+                            p.put(t.arr[i] + run.shift).put(t.dep[i] + run.shift)
+                        }
+                    }
+                }
+            } catch (_: OutOfMemoryError) { null }
+        } else null
+
+        fun choose(): Ride? {
+            val buffer = index ?: return choisirKotlin()
+            val p = buffer.asIntBuffer()
+            p.position(7)
+            for (i in stops.indices) {
+                val near = stops[i].transfers
+                p.put(if (approach[i] <= RADIUS) estimate(-1, i, approach[i]) else BLOCKED)
+                p.put(if (exit[i] <= RADIUS) estimate(i, -1, exit[i]) else BLOCKED)
+                p.put(near.size / 2)
+                for (k in near.indices step 2) {
+                    val j = near[k]
+                    p.put(j).put(estimate(i, j, near[k+1]))
+                }
+            }
+            // Un tableau vide signifie qu'aucune course ne convient.
+            // null signale un moteur absent ou un paquet incompatible.
+            val result = try { IrigoNatif.choisir(buffer) } catch (_: LinkageError) { null }
+            if (result == null || result.size > 9 || result.size % 3 != 0) {
+                index = null
+                return choisirKotlin()
+            }
+            var ride: Ride? = null
+            for (i in result.indices step 3) {
+                val run = w.runs.getOrNull(result[i]) ?: return choisirKotlin()
+                val from = result[i+1]
+                val to = result[i+2]
+                if (from < 0 || from >= to || to >= run.trip.arr.size) return choisirKotlin()
+                ride = Ride(ride, run, from, to)
+            }
+            compteur.incrementAndGet()
+            return ride
         }
 
         fun checkWalk(a: Int, b: Int): Walk {

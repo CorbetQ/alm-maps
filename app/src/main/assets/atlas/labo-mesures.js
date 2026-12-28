@@ -47,14 +47,17 @@ export function verifierImage(pixels){
 
 // Une seule préférence locale pour les prochaines promenades. Les autres
 // couches ont des coûts distincts et gardent leur propre choix de moteur.
-const cle='alm.promenade.alpha02'
+const cle='alm.promenade.alpha03'
 export function moteurMesure(scenes){
  if(scenes?.length!==2||scenes.some(s=>!s.comparable||s.webgl.msaa!==4||s.vulkan.msaa!==4))return null
- const plusRapide=(a,b)=>scenes.every(s=>s[a].p50_ms<.9*s[b].p50_ms&&s[a].p95_ms<=s[b].p95_ms)
  if(scenes.some(s=>s.qualite.mae_rgb>1||s.qualite.ecart_sup_12_pct>2))return 'WebGL'
- if(plusRapide('webgl','vulkan'))return 'WebGL'
- if(plusRapide('vulkan','webgl')&&scenes.every(s=>
-    s.qualite.mae_rgb<=1&&s.qualite.ecart_sup_12_pct<=2))return 'Vulkan'
+ const direct=scenes.map(s=>s.vulkan.direct)
+ if(direct.some(Boolean)&&!direct.every(d=>d?.par_pose?.length===5&&
+     d.par_pose.every(p=>p.mae_rgb<=1&&p.ecart_sup_12_pct<=2)))return 'WebGL'
+ const vk=scenes.map((s,i)=>direct[i]||s.vulkan)
+ const bat=(a,b)=>a.p50_ms<.9*b.p50_ms&&a.p95_ms<=b.p95_ms
+ if(scenes.every((s,i)=>bat(s.webgl,vk[i])))return 'WebGL'
+ if(scenes.every((s,i)=>bat(vk[i],s.webgl)))return 'Vulkan'
  return null
 }
 export function retenirMoteur(scenes){

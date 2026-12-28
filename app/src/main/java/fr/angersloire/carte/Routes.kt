@@ -2,6 +2,8 @@ package fr.angersloire.carte
 
 import java.io.DataInputStream
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.PriorityQueue
 import kotlin.math.*
 import java.util.zip.CheckedInputStream
@@ -30,6 +32,13 @@ data class RouteProfile(
         TravelStyle.LIGHT -> mode==Mode.BIKE || mode==Mode.WALK
         else -> mode==Mode.WALK
     }
+}
+
+private object RoutageNatif {
+    val charge by lazy { runCatching { System.loadLibrary("services") }.isSuccess }
+    external fun chercher(graphe:ByteBuffer, travail:ByteBuffer, mode:Int, style:Int, options:Int,
+                          depart:Int, arrivee:Int, allure:Double, debut:Double, fin:Double,
+                          x:Double, y:Double, travaux:BooleanArray?):IntArray?
 }
 
 private data class RoadSign(val lanes:String,val destination:String,val number:String)
@@ -66,7 +75,7 @@ private class Supplement(data:InputStream,count:Int,crc:Long) {
  * opposés. Les niveaux distincts d'un pont ne sont jamais soudés en XY.
  * Appeler hors du thread d'affichage, y compris pour le chargement.
  */
-class Routes(input: InputStream, extra:InputStream?=null) {
+class Routes(input: InputStream, extra:InputStream?=null, private val natif:Boolean=true) {
     private val supplement:Supplement?
     private val source: IntArray
     private val shape: IntArray
@@ -92,9 +101,12 @@ class Routes(input: InputStream, extra:InputStream?=null) {
     private class Ban(val mask: Int, val chain: IntArray)
     private val bans = HashMap<Int, MutableList<Ban>>()
     // Espace de travail réutilisé pour les différentes marches d'un trajet Irigo.
-    private val best: DoubleArray
-    private val prev: IntArray
-    private val touched: IntArray
+    private lateinit var best: DoubleArray
+    private lateinit var prev: IntArray
+    private lateinit var touched: IntArray
+    private var moteur:Pair<ByteBuffer,ByteBuffer>?=null
+    internal var recherchesNatives=0
+        private set
     private var used = 0
 
     init {
@@ -162,11 +174,68 @@ class Routes(input: InputStream, extra:InputStream?=null) {
             outgoing = IntArray(offsets.last())
             val next = offsets.copyOf()
             for (i in source.indices) if (mask(i) != 0) outgoing[next[source[i]]++] = i
-            best = DoubleArray(source.size) { Double.POSITIVE_INFINITY }
-            prev = IntArray(source.size)
-            touched = IntArray(source.size)
         }
         supplement=extra?.let{Supplement(it,lengths.size,crc.value)}
+        if(natif&&RoutageNatif.charge){
+            moteur=try { preparerMoteur() } catch(_:OutOfMemoryError){null}
+        }
+    }
+
+    /** Format RTE1 identique aux enregistrements Link du moteur C++.
+     * Une seule copie compacte. Les polylignes et les noms restent côté JVM.
+     * Seules les coordonnées d'extrémité servent au minorant de l'A*. */
+    private fun preparerMoteur():Pair<ByteBuffer,ByteBuffer>? {
+        val n=lengths.size
+        val nr=1+bans.size+bans.values.sumOf { list->list.sumOf{it.chain.size+1} }
+        if(n !in 1..1_000_000||signals.size !in 1..2_000_000||nr !in 1..4_000_000)return null
+        val heads=IntArray(source.size)
+        val rules=IntArray(nr)
+        var k=1
+        for((arc,list) in bans){
+            heads[arc]=k
+            rules[k++]=list.size
+            for(ban in list){
+                rules[k++]=ban.mask
+                rules[k++]=ban.chain.size-1
+                for(j in ban.chain.lastIndex-1 downTo 0)rules[k++]=ban.chain[j]
+            }
+        }
+        val words=5+12*n+offsets.size+signals.size+outgoing.size+nr
+        val graph=ByteBuffer.allocateDirect(4*words).order(ByteOrder.nativeOrder())
+        val out=graph.asIntBuffer()
+        out.put(intArrayOf(0x52544531,n,signals.size,outgoing.size,nr))
+        // Lots de 1 024 pour limiter les appels aux écritures directes d'ART.
+        val temp=IntArray(12*1024)
+        fun packed(data:ByteArray,j:Int,flags:Byte):Int =
+            (data[j].toInt() and 255) or ((data[j+1].toInt() and 255) shl 8) or
+                ((data[j+2].toInt() and 255) shl 16) or (flags.toInt() shl 24)
+        k=0
+        for(i in 0 until n){
+            val a=shape[i]
+            val b=shape[i+1]-1
+            if(b<=a)return null
+            temp[k++]=source[2*i];temp[k++]=source[2*i+1]
+            temp[k++]=x[a].toRawBits();temp[k++]=y[a].toRawBits()
+            temp[k++]=x[b].toRawBits();temp[k++]=y[b].toRawBits()
+            temp[k++]=lengths[i].toRawBits()
+            temp[k++]=packed(speed,3*i,access[i])
+            temp[k++]=packed(weight,3*i,flags[i])
+            temp[k++]=label[i].code or (details(2*i) shl 16)
+            temp[k++]=heads[2*i];temp[k++]=heads[2*i+1]
+            if(k==temp.size){out.put(temp);k=0}
+        }
+        out.put(temp,0,k)
+        out.put(offsets)
+        k=0
+        for(signal in signals){
+            temp[k++]=signal.toInt()
+            if(k==temp.size){out.put(temp);k=0}
+        }
+        out.put(temp,0,k)
+        out.put(outgoing)
+        out.put(rules)
+        check(!out.hasRemaining())
+        return graph to ByteBuffer.allocateDirect(8+16*source.size)
     }
 
     private fun mask(arc: Int) = (access[arc / 2].toInt() ushr ((arc and 1) * 3)) and 7
@@ -365,6 +434,26 @@ class Routes(input: InputStream, extra:InputStream?=null) {
         val closed=if(m==0)null else exclusions(closures)
         val origin = nearest(start, m,profile,closed) ?: return null
         val goal = nearest(end, m,profile,closed) ?: return null
+        moteur?.let { (graph,work) ->
+            val options=(if(profile.noSteps)1 else 0) or (if(profile.avoidTolls)2 else 0) or
+                (if(profile.avoidFast)4 else 0)
+            val path=try {
+                RoutageNatif.chercher(graph,work,m,profile.style.ordinal,options,
+                    origin.link,goal.link,profile.style.pace,origin.offset,goal.offset,goal.x,goal.y,closed)
+            }catch(_:LinkageError){null}
+            // Un tableau vide signifie qu'aucun chemin n'est autorisé.
+            // Seul null désigne une indisponibilité technique du moteur.
+            if(path!=null){
+                recherchesNatives++
+                return if(path.isEmpty())null else describe(path.asList(),origin,goal,m,profile,closed!=null)
+            }
+            moteur=null
+        }
+        if(!::best.isInitialized){
+            best=DoubleArray(source.size){Double.POSITIVE_INFINITY}
+            prev=IntArray(source.size)
+            touched=IntArray(source.size)
+        }
         for (i in 0 until used) best[touched[i]] = Double.POSITIVE_INFINITY
         used = 0
         val queue = PriorityQueue<State>()

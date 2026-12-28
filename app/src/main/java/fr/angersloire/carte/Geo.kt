@@ -1,6 +1,8 @@
 package fr.angersloire.carte
 
 import kotlin.math.*
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Locale
 
 data class Geo(val lat: Double, val lon: Double) {
@@ -24,7 +26,15 @@ fun duration(seconds:Int):String {
     val mins=max(1,(seconds+30)/60)
     return if(mins<60) "$mins min" else if(mins%60==0) "${mins/60} h" else "${mins/60} h ${mins%60}"
 }
-class Guidance(private val path:Journey) {
+private object GuidageNatif {
+    val charge by lazy { runCatching { System.loadLibrary("services") }.isSuccess }
+    external fun projeter(path:ByteBuffer,lat:Double,lon:Double,scale:Double,previous:Double,
+                          permitted:Double):DoubleArray?
+}
+class Guidance(private val path:Journey,natif:Boolean=true) {
+    private var trace:ByteBuffer?=null
+    internal var projectionsNatives=0
+        private set
     private val p=path.points
     private val cum=DoubleArray(p.size)
     private var last:Double?=null
@@ -33,6 +43,14 @@ class Guidance(private val path:Journey) {
     init {
         require(p.isNotEmpty())
         for(i in 1 until p.size) cum[i]=cum[i-1]+distance(p[i-1],p[i])
+        if(natif&&p.size<=1_000_000&&GuidageNatif.charge){
+            trace=try {
+                ByteBuffer.allocateDirect(24*p.size).order(ByteOrder.nativeOrder()).also {
+                    val out=it.asDoubleBuffer()
+                    for(i in p.indices)out.put(p[i].lat).put(p[i].lon).put(cum[i])
+                }
+            }catch(_:OutOfMemoryError){null}
+        }
     }
     fun locate(fix:Fix):Progress {
         val x=fix.point
@@ -41,14 +59,24 @@ class Guidance(private val path:Journey) {
         var snap=p.first()
         var along=0.0
         val scale=cos(Math.toRadians(x.lat))
-        for(i in 0 until p.lastIndex) {
+        val permitted=max(55.0,(fix.timeMs-lastTime)*.047)
+        val native=trace?.let {
+            try { GuidageNatif.projeter(it,x.lat,x.lon,scale,last?:-1.0,permitted) }
+            catch(_:LinkageError){trace=null;null}
+        }
+        if(native!=null){
+            at=native[0].toInt()
+            snap=Geo(native[1],native[2])
+            along=native[3]
+            projectionsNatives++
+        }else for(i in 0 until p.lastIndex) {
             val a=p[i]; val b=p[i+1]
             val dx=(b.lon-a.lon)*scale
             val dy=b.lat-a.lat
             val r=((dx*(x.lon-a.lon)*scale+dy*(x.lat-a.lat))/max(1e-20,dx*dx+dy*dy)).coerceIn(0.0,1.0)
             val h=Geo(a.lat+r*dy,a.lon+r*(b.lon-a.lon))
             val m=cum[i]+r*(cum[i+1]-cum[i])
-            val skipped=last?.let{max(0.0,abs(m-it)-max(55.0,(fix.timeMs-lastTime)*.047))}?:0.0
+            val skipped=last?.let{max(0.0,abs(m-it)-permitted)}?:0.0
             val score=distance(h,x)+min(42.0,.38*skipped)
             if(score<best){ best=score;at=i;snap=h;along=m }
         }

@@ -5,6 +5,8 @@
 // Une instance par WebView. Un seul thread possède les ressources et les files.
 struct Carte {
     void *relief=nullptr,*plan=nullptr,*aerien=nullptr,*rue=nullptr;
+    void* window=nullptr;
+    bool bound=false;
     uint32_t width=0, height=0;
     uint8_t* input=nullptr;
     size_t cursor=0,total=0;

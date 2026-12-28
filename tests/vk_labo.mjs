@@ -46,3 +46,10 @@ assert.equal(retenirMoteur([scene(8,15),scene(9,17)]),'WebGL')
 assert(preferenceWebGL())
 assert.equal(retenirMoteur(rapides),null)
 assert(!preferenceWebGL())
+const okDirect={p50_ms:8,p95_ms:10,par_pose:Array.from({length:5},()=>({mae_rgb:0,ecart_sup_12_pct:0}))}
+const direct=[scene(12,21),scene(11,18)]
+for(const f of direct)f.vulkan.direct=okDirect
+assert.equal(moteurMesure(direct),'Vulkan')
+direct[1].vulkan.direct.erreur='indisponible'
+direct[1].vulkan.direct={erreur:'indisponible'}
+assert.equal(moteurMesure(direct),'WebGL')

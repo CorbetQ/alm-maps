@@ -33,8 +33,8 @@ void Carte::reset(){
 }
 bool Carte::reserve(uint32_t op,uint32_t ticket,size_t bytes){
     reset();
-    if(!ticket||op<1||op>7||!bytes||bytes%4)return false;
-    constexpr size_t caps[]={0,128*MiB,16*MiB,64*MiB,16*MiB+64,4,32*MiB,64*MiB};
+    if(!ticket||op<1||op>8||!bytes||bytes%4)return false;
+    constexpr size_t caps[]={0,128*MiB,16*MiB,64*MiB,16*MiB+64,4,32*MiB,64*MiB,16*MiB};
     if(bytes>caps[op])return false;
     input=static_cast<uint8_t*>(std::malloc(bytes));
     if(!input)return false;
@@ -44,12 +44,12 @@ bool Carte::reserve(uint32_t op,uint32_t ticket,size_t bytes){
 size_t Carte::outputSize() const{
     if(!input||cursor!=total)return 0;
     if(action==1||action==5)return 4;
-    if(action==2&&total>=184){
+    if((action==2||action==8)&&total>=184){
         float dim[2];
         std::memcpy(dim,input,sizeof(dim));
         for(auto f:dim)if(!(f>=1&&f<=8192&&f==std::floor(f)))return 0;
         uint32_t w=dim[0],h=dim[1];
-        return frame(w,h)?w*h*4:0;
+        return frame(w,h)?(action==8?4:w*h*4):0;
     }
     if(action==6){
         const auto n=terrain_bytes(input,total);
@@ -76,7 +76,7 @@ size_t Carte::outputSize() const{
 bool Carte::execute(void* out,size_t n){
     if(!n||!out||!input||cursor!=total)return false;
     if(action==5){
-        promenade_destroy(rue);rue=nullptr;
+        promenade_destroy(rue);rue=nullptr;bound=false;
         std::memset(out,0,n);
         return true;
     }
@@ -87,15 +87,30 @@ bool Carte::execute(void* out,size_t n){
         survol_destroy(aerien);aerien=nullptr;
         if(!rue)rue=promenade_create();
         if(!rue||!promenade_scene(rue,input,total)){
-            promenade_destroy(rue);rue=nullptr;return false;
+            promenade_destroy(rue);rue=nullptr;bound=false;return false;
         }
         int samples=promenade_samples(rue);
         std::memcpy(out,&samples,sizeof(samples));
         return true;
     }
+    if(action==8){
+#ifdef __ANDROID__
+        if(n!=4||!window||!rue)return false;
+        if(!bound){
+            if(!promenade_surface(rue,window))return false;
+            bound=true;
+        }
+        if(!promenade_present(rue,input,total))return false;
+        const uint32_t ack=8;
+        std::memcpy(out,&ack,4);
+        return true;
+#else
+        return false;
+#endif
+    }
     if(action==2){
         if(!rue||!promenade_draw(rue,input,total,out,n)){
-            promenade_destroy(rue);rue=nullptr;return false;
+            promenade_destroy(rue);rue=nullptr;bound=false;return false;
         }
         return true;
     }

@@ -20,6 +20,9 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
+    if (project.hasProperty("servicesHost")) {
+        testOptions.unitTests.all { systemProperty 'java.library.path', project.property('servicesHost') }
+    }
     buildFeatures { compose true; buildConfig true }
     androidResources { noCompress += ['mbtiles','bin','webp','gz','woff2','jpg','png'] }
     packaging { resources { excludes += ['META-INF/LICENSE.md','META-INF/LICENSE-notice.md'] } }

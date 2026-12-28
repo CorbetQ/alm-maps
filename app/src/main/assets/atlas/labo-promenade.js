@@ -208,6 +208,40 @@ async function lancerMoteur(nom,scene,site,poses,vue){
   }
   Object.assign(sortie,distribution(temps))
   vue.note.textContent=sortie.p50_ms.toLocaleString('fr-FR',{maximumFractionDigits:1})+' ms en médiane'
+  // Même scène déjà chargée. Les lectures de contrôle des cinq textures
+  // ne font pas partie des temps de présentation.
+  if(nom==='vulkan'&&location.origin==='https://appassets.androidplatform.net'){
+   try{
+    const mesures=[],paires=[]
+    let froid=0
+    for(let i=-chauffe-1;i<N;i++){
+     await pause()
+     const pose=poses[i===-chauffe-1?0:i<0?i+chauffe:i]
+     const debut=performance.now()
+     const frame=paquetImage(scene,pose,W,H,F,0)
+     const ack=await calcul(8,[frame],frame.length,actif)
+     const ms=arrondir(performance.now()-debut)
+     if(ack.length!==4||new DataView(ack.buffer,ack.byteOffset).getUint32(0,true)!==8)throw Error('Présentation')
+     if(i===-chauffe-1)froid=ms
+     if(i<0)continue
+     mesures.push(ms)
+     if(controles.includes(i)){
+      const raw=await calcul(9,[new Uint8Array(4)],4,actif)
+      verifierImage(raw)
+      const ciel=fond(site.nuit).getContext('2d').getImageData(0,0,W,H).data
+      paires.push({pose:i,...comparer(captures.get(i),raw,ciel)})
+     }
+     if((i+1)%12===0)dire(site.nom+' · Surface Android · '+(i+1)+' sur '+N)
+    }
+    sortie.direct={...distribution(mesures),premiere_ms:froid,par_pose:paires,
+     mesure:'Caméra à notification de mise à jour de la texture Android, sans relecture',paquets:57}
+    ajouter(vue.note,'span',' · direct '+sortie.direct.p50_ms.toLocaleString('fr-FR')+' ms')
+   }catch(e){
+    vivant()
+    sortie.direct={erreur:'Présentation ou lecture de contrôle indisponible'}
+    vue.note.textContent+=' · direct indisponible'
+   }
+  }
   return {sortie,captures}
  }finally{await fermer()}
 }

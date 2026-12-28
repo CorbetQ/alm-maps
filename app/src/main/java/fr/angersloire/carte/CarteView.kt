@@ -258,7 +258,8 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
         onDispose{owner.lifecycle.removeObserver(obs);gpu?.close();w.removeJavascriptInterface("Angers");w.destroy()}
     }
     key(w){
-        AndroidView(factory={w},modifier=modifier,update={
+        AndroidView(factory={SurfaceAtlas(w,gpu)},modifier=modifier,update={
+            it.showStreet(m.walk)
             it.importantForAccessibility=if(m.page==Page.MAP)View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         })
     }
