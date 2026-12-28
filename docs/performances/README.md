@@ -4,6 +4,8 @@ L’essai le plus exigeant combine un plan très détaillé et un itinéraire GP
 
 Ces résultats décrivent une session de Chromium sur une machine Linux partagée. Les deux séries utilisent les mêmes données et les mêmes réglages. Elles ne mesurent ni la fréquence d’affichage d’un téléphone ni le délai entre le toucher et l’image sur une dalle Android. Les nouveaux contenus de la carte ont été isolés pour comparer les moteurs sur les mêmes objets.
 
+Le [carnet de Belle-Beille](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Belle-Beille-2.2.0-carnet.pdf) rassemble les 26 vues avant et après, les orthophotographies IGN et les liens vers les photographies. Cette annexe de 30 pages se télécharge en ligne. Les [mesures sur sept sites remodelés](https://github.com/CorbetQ/alm-maps/tree/main/versions/controles/mesures-2.2.0) comparent les deux versions complètes.
+
 ## Mesures
 
 | Opération | Échantillons par version | Médiane avant | Médiane après | 95e centile avant | 95e centile après |

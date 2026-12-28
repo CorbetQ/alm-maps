@@ -1,5 +1,7 @@
 # Recherche des extérieurs manquants
 
+Le [carnet de Belle-Beille](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Belle-Beille-2.2.0-carnet.pdf) rassemble les 26 vues avant et après, les orthophotographies IGN et les liens vers les photographies. Cette annexe de 30 pages se télécharge en ligne. Les [mesures sur sept sites remodelés](https://github.com/CorbetQ/alm-maps/tree/main/versions/controles/mesures-2.2.0) comparent les deux versions complètes.
+
 Le [carnet de la version 2.1.0](../../versions/controles/Photographies-2.1.0.md) signalait 26 lieux sans autre référence que la vue du ciel. Cette enquête ajoute **42 images de référence pour 23 lieux**. Sur les trois autres, l’orthophoto et les emprises restent les seules bases de dessin validées ici.
 
 | Couverture | Fiches | Interprétation |

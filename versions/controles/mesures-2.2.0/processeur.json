@@ -1,0 +1,286 @@
+[
+  [
+    "centre",
+    0,
+    3803,
+    [
+      [
+        " L0 · fill",
+        1947
+      ],
+      [
+        " L0 · stroke",
+        945
+      ],
+      [
+        " L0 · drawImage",
+        118
+      ],
+      [
+        "atlas.js L561 · label",
+        99
+      ],
+      [
+        " L0 · (idle)",
+        61
+      ],
+      [
+        "atlas.js L286 · gather",
+        60
+      ],
+      [
+        "survol-plan.js L56 · survolPlan",
+        46
+      ],
+      [
+        "quartiers.js L29 · profilLocal",
+        32
+      ],
+      [
+        " L0 · (garbage collector)",
+        24
+      ],
+      [
+        "voirie.js L381 · drawRoads",
+        23
+      ],
+      [
+        "voirie.js L337 · bridgePlan",
+        22
+      ],
+      [
+        "app.js L779 · drawPins",
+        22
+      ],
+      [
+        "atlas.js L312 · draw",
+        21
+      ],
+      [
+        "atlas.js L46 · get path",
+        21
+      ],
+      [
+        "infrastructures.js L65 · select",
+        17
+      ],
+      [
+        " L0 · lineTo",
+        15
+      ]
+    ]
+  ],
+  [
+    "centre",
+    0.96,
+    1198,
+    [
+      [
+        " L0 · (idle)",
+        903
+      ],
+      [
+        "atlas.js L139 · screen",
+        30
+      ],
+      [
+        " L0 · lineTo",
+        23
+      ],
+      [
+        "citadis.js L8 · polygon",
+        23
+      ],
+      [
+        "atlas.js L286 · gather",
+        19
+      ],
+      [
+        "app.js L10 · fmt",
+        18
+      ],
+      [
+        " L0 · fill",
+        17
+      ],
+      [
+        " L0 · stroke",
+        17
+      ],
+      [
+        "mobile.js L40 · projectRoute",
+        12
+      ],
+      [
+        " L0 · (program)",
+        11
+      ],
+      [
+        "citadis.js L30 · P",
+        10
+      ],
+      [
+        " L0 · (garbage collector)",
+        10
+      ],
+      [
+        " L0 · matchMedia",
+        9
+      ],
+      [
+        "app.js L779 · drawPins",
+        8
+      ],
+      [
+        "citadis.js L23 · carriage",
+        7
+      ],
+      [
+        "atlas.js L135 · trackScreen",
+        6
+      ]
+    ]
+  ],
+  [
+    "ronceray",
+    0,
+    1946,
+    [
+      [
+        " L0 · drawImage",
+        1602
+      ],
+      [
+        " L0 · (idle)",
+        81
+      ],
+      [
+        " L0 · stroke",
+        25
+      ],
+      [
+        " L0 · fill",
+        20
+      ],
+      [
+        "voirie.js L381 · drawRoads",
+        18
+      ],
+      [
+        " L0 · clip",
+        14
+      ],
+      [
+        "voirie.js L337 · bridgePlan",
+        14
+      ],
+      [
+        " L0 · lineTo",
+        12
+      ],
+      [
+        "atlas.js L286 · gather",
+        11
+      ],
+      [
+        "survol-plan.js L56 · survolPlan",
+        10
+      ],
+      [
+        "app.js L779 · drawPins",
+        10
+      ],
+      [
+        " L0 · (program)",
+        8
+      ],
+      [
+        "atlas.js L540 · tree",
+        8
+      ],
+      [
+        "infrastructures.js L77 · draw",
+        7
+      ],
+      [
+        "atlas.js L139 · screen",
+        7
+      ],
+      [
+        "atlas.js L312 · draw",
+        6
+      ]
+    ]
+  ],
+  [
+    "ronceray",
+    0.8,
+    963,
+    [
+      [
+        " L0 · (idle)",
+        748
+      ],
+      [
+        "atlas.js L139 · screen",
+        42
+      ],
+      [
+        "app.js L10 · fmt",
+        22
+      ],
+      [
+        "mobile.js L40 · projectRoute",
+        19
+      ],
+      [
+        " L0 · (program)",
+        13
+      ],
+      [
+        " L0 · lineTo",
+        13
+      ],
+      [
+        "app.js L779 · drawPins",
+        12
+      ],
+      [
+        "atlas.js L286 · gather",
+        10
+      ],
+      [
+        "atlas.js L312 · draw",
+        7
+      ],
+      [
+        "mobile.js L59 · paint",
+        7
+      ],
+      [
+        " L1 · ",
+        6
+      ],
+      [
+        "mobile.js L31 · xy",
+        6
+      ],
+      [
+        "atlas.js L135 · trackScreen",
+        6
+      ],
+      [
+        " L0 · stroke",
+        6
+      ],
+      [
+        " L0 · querySelector",
+        5
+      ],
+      [
+        " L0 · fill",
+        4
+      ]
+    ]
+  ]
+]

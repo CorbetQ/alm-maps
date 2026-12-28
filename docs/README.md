@@ -4,6 +4,8 @@
 
 **19 PDF · 380 pages** répartis entre les six versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
+Le [carnet de Belle-Beille](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Belle-Beille-2.2.0-carnet.pdf) rassemble les 26 vues avant et après, les orthophotographies IGN et les liens vers les photographies. Cette annexe de 30 pages se télécharge en ligne. Les [mesures sur sept sites remodelés](https://github.com/CorbetQ/alm-maps/tree/main/versions/controles/mesures-2.2.0) comparent les deux versions complètes.
+
 Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) est une annexe en ligne de 85 pages distincte des 19 rapports embarqués. Son index permet de comparer 243 captures de la carte aux orthophotos IGN et de consulter les références photographiques.
 
 ## Sur le téléphone

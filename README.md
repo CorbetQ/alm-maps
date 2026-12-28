@@ -20,6 +20,8 @@ Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus
 
 [Rapport illustré](docs/versions/2.2.0-Belle-Beille.pdf) · [Comparateur hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0-Comparateur.html) · [Scènes Blender](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0-Blender.zip)
 
+Le [carnet de Belle-Beille](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Belle-Beille-2.2.0-carnet.pdf) rassemble les 26 vues avant et après, les orthophotographies IGN et les liens vers les photographies. Cette annexe de 30 pages se télécharge en ligne. Les [mesures sur sept sites remodelés](https://github.com/CorbetQ/alm-maps/tree/main/versions/controles/mesures-2.2.0) comparent les deux versions complètes.
+
 Cherchez **Bauné** et tournez autour de la mairie pour voir son horloge. Au **stade Raymond-Kopa**, inclinez la carte au-dessus des gradins. Au **lac de Maine**, rapprochez-vous de la piste. Les [mesures de toiture et les façades](docs/bellebeille/README.md), les [références des 26 lieux](docs/observations/README.md), l’[inventaire sportif](docs/sports/README.md) et les [essais de performance](docs/performances/README.md) détaillent le travail et ses limites.
 
 ## Maison d’Adam · architecture et tramway
