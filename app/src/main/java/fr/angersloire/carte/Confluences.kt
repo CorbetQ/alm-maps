@@ -3,7 +3,15 @@ package fr.angersloire.carte
 import android.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
+import java.text.Normalizer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -63,15 +71,28 @@ private fun request(url:String,limit:Int):ByteArray {
 }
 
 internal data class CarInfo(val id:String,val line:String,val model:String,val status:String,val destination:String,
-    val next:String,val speed:Int?,val limit:Int?,val stamp:Long?) {
+    val next:String,val speed:Int?,val limit:Int?,val stamp:Long?,val atStop:Boolean=false) {
     val title get()=(if(line.isBlank())"Rame" else "Ligne $line")+" · "+id
-    val details get()=listOfNotNull(
+    val heading get()=title+if(destination.isNotBlank())" → $destination" else ""
+    val source get()=if(status=="live"&&stamp!=null)"Relevé de "+localHour(stamp) else "Simulation"
+    val station get()=next.takeIf{it.isNotBlank()}?.let{
+        if(atStop||status=="stop")"À quai · $it" else "Prochain arrêt · $it"
+    }
+    val description get()=listOfNotNull(
         when(status){"depot"->"Au dépôt";"layover"->"Au terminus";"deadhead"->"Haut-le-pied"
-            "stop"->"À quai";else->null},
-        next.takeIf{it.isNotBlank()}?.let{if(status=="stop")it else "Vers $it"},
-        speed?.let{"$it km/h"},limit?.let{"Limite $it km/h"},
-        if(status=="live"&&stamp!=null)"Relevé de "+localHour(stamp) else "Simulation"
+            else->null},station,
+        speed?.let{"$it km/h"},limit?.let{"Limite $it km/h"}
     ).joinToString(" · ")
+    val details get()=listOf(description,source).filter{it.isNotBlank()}.joinToString(" · ")
+}
+private val accentsTram=Regex("[^a-z0-9]+")
+private fun cleTram(text:String)=Normalizer.normalize(text.lowercase(),Normalizer.Form.NFD).replace(accentsTram,"")
+internal fun filtreRames(cars:List<CarInfo>,line:String,query:String,pinned:String?):List<CarInfo>{
+    val key=cleTram(query)
+    return cars.filter{r->
+        (line.isBlank()||r.line==line) && (key.isEmpty()||r.id.contains(key)||
+            cleTram(r.destination).contains(key)||cleTram(r.next).contains(key))
+    }.sortedWith(compareBy<CarInfo>{it.id!=pinned}.thenBy{it.status=="depot"}.thenBy{it.line}.thenBy{it.id})
 }
 private fun JSONObject.field(key:String)=if(isNull(key))"" else getString(key).take(100)
 internal fun parseCars(o:JSONObject):List<CarInfo>{
@@ -82,7 +103,8 @@ internal fun parseCars(o:JSONObject):List<CarInfo>{
         CarInfo(r.field("id"),r.field("line"),r.field("model"),r.field("status"),r.field("destination"),
             r.field("stop").ifBlank{r.field("nextStop")},
             if(r.isNull("speed"))null else r.getDouble("speed").roundToInt(),
-            if(r.isNull("limit"))null else r.getInt("limit"),if(r.isNull("timestamp"))null else r.getLong("timestamp"))
+            if(r.isNull("limit"))null else r.getInt("limit"),if(r.isNull("timestamp"))null else r.getLong("timestamp"),
+            r.field("stop").isNotBlank())
     }
 }
 internal class Confluences(val m:CarteModel){
@@ -96,6 +118,14 @@ internal class Confluences(val m:CarteModel){
     var refresh by mutableIntStateOf(0)
     var trains by mutableStateOf(emptyList<CarInfo>())
     var selected by mutableStateOf<CarInfo?>(null)
+    var waitingForLive by mutableStateOf(false)
+    var paused by mutableStateOf(false)
+    var tramLine by mutableStateOf("")
+    var tramQuery by mutableStateOf("")
+    var refreshingCars by mutableStateOf(false)
+    var carsRefresh by mutableIntStateOf(0)
+    private var sequence=0
+    private var awaiting=false
     var available by mutableStateOf(false)
     var simulated by mutableStateOf(true)
     var serviceDate by mutableStateOf("")
@@ -109,8 +139,13 @@ internal class Confluences(val m:CarteModel){
         }
     }
     fun snapshot(data:JSONObject){
+        // Les réponses de la WebView sont asynchrones. Un état antérieur
+        // au dernier geste ne doit pas annuler ou rétablir son suivi.
+        if(awaiting&&data.optInt("sequence",-1)!=sequence)return
+        awaiting=false
+        val complete=data.optBoolean("complete",true)
         val cars=parseCars(data)
-        available=true
+        if(complete)available=true
         val wasSimulated=simulated
         simulated=data.optBoolean("simulated",true)
         if(selected!=null&&wasSimulated!=simulated){
@@ -119,25 +154,38 @@ internal class Confluences(val m:CarteModel){
         }
         serviceDate=data.field("date")
         val id=data.field("follow")
-        if(id.isNotBlank()){
-            selected=cars.firstOrNull{it.id==id}
-            if(selected!=null)m.follow=false
-        }else selected=null
-        if(m.page==Page.TRAMWAY)trains=cars
+        waitingForLive=selected?.status=="live"&&data.field("waiting")==selected?.id
+        if(waitingForLive){
+            if(complete&&m.page==Page.TRAMWAY)trains=cars
+            return
+        }
+        if(id.isBlank()&&selected!=null&&wasSimulated==simulated&&selected?.status=="live")
+            m.notice="Le relevé de cette rame a expiré. Choisissez une autre rame dans Irigo."
+        selected=cars.firstOrNull{it.id==id && id.isNotBlank()}
+        paused=selected!=null&&data.optBoolean("paused")
+        if(selected!=null)m.follow=false
+        if(complete&&m.page==Page.TRAMWAY)trains=cars
     }
     fun showCars(){
         tramFrom=m.page
         if(m.layers["trams"]!=true){m.layers=m.layers+("trams" to true);m.settings()}
-        available=false;trains=emptyList()
+        available=false;trains=emptyList();awaiting=false
         m.page=Page.TRAMWAY
     }
+    private fun command(car:CarInfo?,resume:Boolean=false){
+        awaiting=true
+        sequence++
+        paused=false
+        m.send("followTram",listOf(car?.id,sequence,car?.status!="live",resume))
+    }
+    fun recenter(){selected?.let{command(it,true)}}
     fun track(car:CarInfo?){
         if(car!=null){
             if(m.guiding){m.notice="Arrêtez le guidage avant de suivre une rame.";return}
             m.clearJourney()
             m.clearPin();m.follow=false;m.page=Page.MAP
         }
-        selected=car;m.send("followTram",car?.id)
+        waitingForLive=false;selected=car;command(car)
     }
     fun ambiance(){
         val v=weather?.takeIf{weatherOn&&it.city==city}
@@ -179,11 +227,15 @@ internal class Confluences(val m:CarteModel){
     }
     LaunchedEffect(f.weather,city,f.light,f.weatherOn,m.mapVersion){f.ambiance()}
     val tracking=m.page==Page.TRAMWAY||f.selected!=null
-    val network=m.layers["trams"]==true&&tracking
-    LaunchedEffect(owner,m.mapVersion,network,f.live){
-        if(!network||!f.live){m.send("positions",null);return@LaunchedEffect}
+    val enabled=m.layers["trams"]==true&&f.live
+    val watching=tracking||(m.page==Page.MAP&&!m.walk&&!m.classic)
+    LaunchedEffect(owner,m.mapVersion,watching,enabled,f.carsRefresh){
+        if(!enabled){m.send("positions",null);return@LaunchedEffect}
+        if(!watching)return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
+            if(m.page==Page.MAP&&f.selected==null)delay(1200)
             while(isActive){
+                f.refreshingCars=true
                 try{
                     val data=withContext(Dispatchers.IO){
                         val body=request("https://ara-api.enroute.mobi/irigo/gtfs/vehicle-positions",1024*1024)
@@ -191,14 +243,21 @@ internal class Confluences(val m:CarteModel){
                     }
                     m.send("positions",data)
                 }catch(e:CancellationException){throw e}
-                catch(_:Exception){m.send("positions",null)}
-                delay(35_000)
+                catch(_:Exception){
+                    // Les relevés précédents restent valables pendant 90 s.
+                    // La WebView les retire ensuite selon leur horodatage.
+                }finally{f.refreshingCars=false}
+                if(m.page==Page.TRAMWAY||f.selected!=null)m.send("trams",m.page==Page.TRAMWAY)
+                delay(15_000)
             }
         }
     }
-    LaunchedEffect(owner,m.page,tracking,m.mapVersion){
+    LaunchedEffect(owner,m.page,tracking,m.mapVersion,f.simulated){
         if(tracking)owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
-            while(isActive){m.send("trams",m.page==Page.TRAMWAY);delay(if(m.page==Page.TRAMWAY)2500L else 1000L)}
+            while(isActive){
+                m.send("trams",m.page==Page.TRAMWAY)
+                delay(if(!f.simulated)5000L else if(m.page==Page.TRAMWAY)2500L else 1000L)
+            }
         }
     }
 }
@@ -242,57 +301,79 @@ internal class Confluences(val m:CarteModel){
     val f=m.world
     var timeout by remember{mutableStateOf(false)}
     LaunchedEffect(f.available){if(!f.available){delay(12000);timeout=true}}
-    var line by rememberSaveable{mutableStateOf("")}
-    Section("Suivre une rame",m){
-        Toggle("Positions Irigo","Consulter les relevés GTFS-RT toutes les 35 secondes pendant le suivi.",f.live){
-            f.live=it;m.prefs.edit().putBoolean("irigoLive",it).apply()
-        }
-        val visible=f.trains.filter{line.isEmpty()||it.line==line}
-        Frame {
-            Heading(when{
-                !f.available&&timeout->"Réseau indisponible"
-                !f.available->"Chargement des rames…"
-                !f.simulated->"Positions Irigo"
-                else->"Simulation GTFS"
-            })
-            if(timeout&&!f.available)Label("Revenez à la carte pour relancer le chargement de l’atlas.",15,c=dim)
-            if(f.available) Label(if(f.simulated)
-                (if(f.live)"Aucune position récente reçue. " else "")+"Service simulé du ${f.serviceDate.split("-").reversed().joinToString("/")}. Vitesses estimées."
-                else "Relevés de moins de 90 secondes. Certaines rames peuvent manquer.",15,c=dim)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                for(l in listOf("","A","B","C")){
-                    Token(l.ifEmpty{"Toutes"},R.drawable.i_train_front,l==line){line=l}
-                }
-            }
-            if(f.available){
-                val scope=if(line.isEmpty())"Toutes les lignes" else "Ligne $line"
-                val result=when{
-                    visible.isNotEmpty()->"${visible.size} rame"+(if(visible.size>1)"s" else "")+" · Touchez une fiche pour la suivre."
-                    f.simulated->"Aucune rame simulée en ce moment. Choisissez Toutes pour voir le dépôt."
-                    else->"Aucun relevé récent pour cette ligne. Des rames peuvent circuler."
-                }
-                Label("$scope · $result",15,S)
+    val line=f.tramLine
+    val current=f.selected?.id
+    val visible=remember(f.trains,line,f.tramQuery,current){filtreRames(f.trains,line,f.tramQuery,current)}
+    Column(Modifier.fillMaxSize()){
+        Header("Suivre une rame",{m.back()}){
+            Tool(R.drawable.i_route,"Calculer un trajet Irigo"){
+                if(m.mode!=Mode.TRANSIT){m.clearJourney();m.mode=Mode.TRANSIT}
+                if(m.origin==null)m.origin=m.fix?.let{Stopover("Ma position",it.point)}
+                m.page=Page.ROUTE
             }
         }
-        for(r in visible.sortedWith(compareBy<CarInfo>{it.status=="depot"}.thenBy{it.line}.thenBy{it.id})){
-            key(r.id){
-                Item(R.drawable.i_train_front,r.title+(if(r.destination.isBlank())"" else " → "+r.destination),
-                    r.model+" · "+r.details){f.track(r)}
+        LazyColumn(Modifier.fillMaxWidth(),contentPadding=PaddingValues(14.dp,6.dp,14.dp,28.dp),
+            verticalArrangement=Arrangement.spacedBy(9.dp)){
+            item("filtres"){
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        for(l in listOf("","A","B","C")){
+                            Token(l.ifEmpty{"Toutes"},R.drawable.i_train_front,l==line){f.tramLine=l}
+                        }
+                    }
+                    OutlinedTextField(f.tramQuery,{f.tramQuery=it.take(56)},Modifier.fillMaxWidth(),singleLine=true,
+                        label={Text(if(LocalDensity.current.fontScale>1.3f)"Filtrer" else "Nº, arrêt ou direction")},shape=medium,
+                        leadingIcon={Pic(R.drawable.i_search)},trailingIcon={
+                            if(f.tramQuery.isNotEmpty())Tool(R.drawable.i_x,"Effacer la recherche"){f.tramQuery=""}
+                        })
+                    Toggle("Positions Irigo",when{
+                        !f.live->"Simulation seule"
+                        f.simulated&&f.refreshingCars->"Recherche de relevés…"
+                        f.simulated->"Sans relevé récent · Simulation GTFS"
+                        else->"Actualisation toutes les 15 s · Relevés de moins de 90 s"
+                    },f.live){
+                        f.live=it;m.prefs.edit().putBoolean("irigoLive",it).apply()
+                    }
+                    if(f.available&&f.simulated)Label("Service simulé du "+f.serviceDate.split("-").reversed().joinToString("/"),14,c=dim)
+                    val scope=if(line.isEmpty())"Toutes les lignes" else "Ligne $line"
+                    val result=when{
+                        f.waitingForLive&&visible.isEmpty()->"En attente du prochain relevé"
+                        !f.available&&timeout->"Réseau indisponible. Revenez à la carte pour réessayer."
+                        !f.available->"Chargement…"
+                        visible.isNotEmpty()->"${visible.size} rame"+(if(visible.size>1)"s" else "")+" · Touchez pour suivre"
+                        f.tramQuery.isNotBlank()->"Aucune rame trouvée"
+                        f.simulated->"Aucune rame simulée en ce moment"
+                        else->"Aucun relevé récent pour cette ligne"
+                    }
+                    Row(Modifier.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically){
+                        Label("$scope · $result",15,S,mod=Modifier.weight(1f).semantics{liveRegion=LiveRegionMode.Polite})
+                        if(f.live&&!f.refreshingCars)Tool(R.drawable.i_refresh_cw,"Actualiser les positions Irigo"){f.carsRefresh++}
+                    }
+                }
+            }
+            items(visible,key={"rame-"+it.id}){r->
+                Item(if(r.id==current)R.drawable.i_locate_fixed else R.drawable.i_train_front,r.heading,
+                    (if(r.id==current)"Suivi en cours · " else "")+r.details+" · "+r.model){f.track(r)}
             }
         }
     }
 }
+
 @Composable internal fun Tracking(m:CarteModel,car:CarInfo){
-    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
-        Frame(Modifier.weight(1f)){
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Column(Modifier.weight(1f)){
-                    Label(car.title,17,B)
-                    Label(car.details,14,S,emerald)
-                }
-                Tool(R.drawable.i_train_front,"Choisir une autre rame"){m.world.track(null);m.world.showCars()}
-                Tool(R.drawable.i_x,"Arrêter le suivi du tramway"){m.world.track(null)}
+    val f=m.world
+    Column(Modifier.padding(horizontal=12.dp).fillMaxWidth().clip(medium).background(panel).padding(8.dp)){
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f).padding(start=6.dp)){
+                Label(car.title,16,B)
+                Label(if(f.waitingForLive)"Signal en attente" else if(f.paused)"Carte libre" else car.source,14,S,emerald)
             }
+            if(f.waitingForLive)Tool(R.drawable.i_refresh_cw,"Actualiser les positions Irigo"){f.carsRefresh++}
+            else Tool(R.drawable.i_locate_fixed,"Recentrer sur la rame et reprendre le suivi",f.paused){f.recenter()}
+            Tool(R.drawable.i_train_front,"Choisir une autre rame"){f.showCars()}
+            Tool(R.drawable.i_x,"Arrêter le suivi du tramway"){f.track(null)}
         }
+        if(car.destination.isNotBlank())Label("→ "+car.destination,16,B,mod=Modifier.padding(start=6.dp))
+        val caption=if(f.waitingForLive)"Position masquée · "+car.source+" · reprise si la course est confirmée" else if(f.paused)"Recentrer pour reprendre · "+car.source else car.description
+        if(caption.isNotBlank())Label(caption,14,c=dim,mod=Modifier.padding(start=6.dp))
     }
 }

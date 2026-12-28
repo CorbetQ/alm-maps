@@ -1,3 +1,4 @@
+import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
 import {protegerMarques,couvreMarque} from './libelles-voirie.js'
 import {bergesPlan,parvisAquaVita} from './berges.js'
 import {ajouterEmprises,variantesPlan} from './variantes.js'
@@ -72,6 +73,7 @@ function tileFeatures(layer,z,x,y) {
   }
   const b=[l,t,r,d],X=(l+r)/2,Y=(t+d)/2
   const obj=new Trace(p,lines,b,X,Y,item.id||i,item.type)
+  if(p.c==="water")localiserLit(obj,z,x,y,size,left,top)
   list.push(obj)
  }
  return list
@@ -161,15 +163,17 @@ export class Atlas {
  redraw(){
   if(!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=null;this.draw()})
  }
- fly(coords,s=this.s,ang=this.angle,pitch=this.pitch,instant=false){
+ fly(coords,s=this.s,ang=this.angle,pitch=this.pitch,instant=false,keepScale=false){
+  clearTimeout(this.stopTimer)
   if(this.layers.light&&pitch>0)this.detail()
   let [tx,ty]=plane(coords);s=clamp(s,this.minScale,36)
   const [x,y,old,a,p]=[this.X,this.Y,this.s,this.angle,this.pitch]
   const distance=Math.hypot(tx-x,ty-y)
   const low=Math.min(old,s,Math.max(this.minScale,Math.min(this.w,this.h)*.9/(distance+.1)))
-  const far=distance*old>this.w*1.1&&distance*s>this.w*1.1
+  const far=!keepScale&&distance*old>this.w*1.1&&distance*s>this.w*1.1
   const start=performance.now(),time=far?1000:distance*old>160?650:390
   const id=this.anim=(this.anim||0)+1
+  this.followId=keepScale?id:0
   const tick=()=>{
    if(id!==this.anim)return
    let f=instant||this.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(performance.now()-start)/time)
@@ -206,14 +210,14 @@ export class Atlas {
   const wake=()=>{this.anim++;this.moving=true;clearTimeout(this.stopTimer);this.stopTimer=setTimeout(()=>{this.moving=false;this.redraw()},150)}
   this.el.addEventListener('contextmenu',e=>e.preventDefault())
   this.el.onpointerdown=e=>{
-   this.anim++;this.el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,local(e));initial=local(e)
+   clearTimeout(this.stopTimer);this.anim++;this.el.setPointerCapture(e.pointerId);initial=local(e);pointers.set(e.pointerId,initial)
    drag=pointers.size>1||e.button!==0
   }
   this.el.onpointermove=e=>{
    if(!pointers.has(e.pointerId))return
    let [x,y]=local(e),[ox,oy]=pointers.get(e.pointerId)
    if(!drag&&Math.hypot(x-initial[0],y-initial[1])<(e.pointerType==="touch"?10:7))return
-   drag=true;wake()
+   drag=true;this.anim++;this.moving=true
    const p=pointers.size===2?pinch():null
    pointers.set(e.pointerId,[x,y])
    if(p){
@@ -230,12 +234,12 @@ export class Atlas {
    this.redraw()
   }
   this.el.onpointerup=e=>{
-   if(!pointers.delete(e.pointerId))return
+   if(!pointers.delete(e.pointerId)||pointers.size)return
    if(!drag&&e.button===0)this.hit(...local(e))
    this.moving=false;this.redraw()
   }
   this.el.onlostpointercapture=this.el.onpointercancel=e=>{
-   if(pointers.delete(e.pointerId)){drag=true;this.moving=false;this.redraw()}
+   if(pointers.delete(e.pointerId)&&!pointers.size){drag=true;this.moving=false;this.redraw()}
   }
   this.el.ondblclick=e=>{this.inspect(null);wake();this.zoomAt(1.7,...local(e));this.redraw()}
   this.el.addEventListener('wheel',e=>{
@@ -290,7 +294,7 @@ export class Atlas {
    clearTimeout(this.tileTimer);this.tileTimer=null;this.redraw()
   }
  }
- gather(z,bld,rect,items){
+ gather(z,bld,rect,items,overscan=false){
   let size=U/2**z,pad=bld?.15*size+120:0,dx=U/2+cx,dy=U/2+cy
   const [l,t,r,b]=rect
   let pending=0
@@ -309,13 +313,48 @@ export class Atlas {
      const bounds=f.b,x1=bounds[0],y1=bounds[1],x2=bounds[2],y2=bounds[3]
      if(x2<l||x1>r||y2<t||y1>b)continue
      let X=f.X-this.X,Y=f.Y-this.Y
-     if((x2-x1+y2-y1)<80&&(Math.abs(X*this.ca-Y*this.sa)>w||Math.abs(X*this.sa+Y*this.ca)>h))continue
+     if(!overscan&&(x2-x1+y2-y1)<80&&(Math.abs(X*this.ca-Y*this.sa)>w||Math.abs(X*this.sa+Y*this.ca)>h))continue
      let key=bld?'bati':f.p.c
      ;(items[key]??=[]).push(f)
     }
    }
   if(bld)ajouterEmprises(this,rect,items,Trace)
   return pending
+ }
+ // Le fond est indépendant des textes, épingles et rames mobiles.
+ labelData(F){
+  const {place,river,landmark,road,stop}=F
+  return {place,river,landmark,road,stop,marques:protegerMarques(this,F.street),highways:F.highways?{model:F.highways.model}:null}
+ }
+ // Un plan simplifié orienté au nord couvre les bords découverts. La marge
+ // absorbe les petits glissements et la rotation, sans redécoder les rues.
+ gesture(){
+  const {w,h,s,d,c,cp,X,Y}=this
+  const diameter=Math.hypot(w,h/cp),radius=diameter*.5/s
+  let base=this.gestureBase
+  if(!base||radius>base.radius||radius<base.radius*.4||
+    Math.max(Math.abs(base.x-X),Math.abs(base.y-Y))+radius>base.radius||
+    (base.pending&&base.version!==this.tileVersion)||base.hydro!==(this.hydroRevision||0)){
+   const size=Math.min(900,Math.ceil(diameter)),r=radius*1.45,F={}
+   const image=base?.image||document.createElement('canvas')
+   if(image.width!==size||image.height!==size)image.width=image.height=size
+   const ctx=image.getContext('2d',{alpha:false}),zoom=size/(r*2)
+   const pending=this.gather(s<.065?10:12,false,[X-r,Y-r,X+r,Y+r],F,true)
+   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e6e8df';ctx.fillRect(0,0,size,size)
+   ctx.setTransform(zoom,0,0,zoom,size/2-X*zoom,size/2-Y*zoom)
+   for(const k of ['urban','park','wood','water','square']){ctx.fillStyle=terrain[k];each(F[k],f=>ctx.fill(f.path,'evenodd'))}
+   ctx.strokeStyle='#afb5b8';ctx.lineWidth=6;ctx.lineCap='round';each(F.road,f=>ctx.stroke(f.path))
+   base=this.gestureBase={x:X,y:Y,radius:r,image,pending,version:this.tileVersion,hydro:this.hydroRevision||0}
+  }
+  c.setTransform(d,0,0,d,0,0)
+  c.save();c.translate(w/2,h/2);c.scale(s,s*cp);c.rotate(this.angle)
+  c.imageSmoothingEnabled=false
+  c.drawImage(base.image,base.x-X-base.radius,base.y-Y-base.radius,2*base.radius,2*base.radius)
+  c.restore()
+  planNight(this,null)
+  if(this.planCache?.key)this.model.movingView(this,this.planCache.view,this.planCache.image)
+  else if(this.pitch>.005)this.model.movingView(this)
+  this.rendered3D=false;this.showPins(0);this.transit?.paint()
  }
  draw(){
   if(!this.w||!this.h)return
@@ -335,12 +374,45 @@ export class Atlas {
    return
   }
   this.fitFrame=null
-  // Une seule image 2D opaque, à la résolution de l’écran, avant les noms,
-  // les épingles et les rames. Jamais de rééchantillonnage pendant un geste.
-  const cacheable=!this.moving&&!this.pitch&&!this.layers.photo&&!this.layers.groundPhoto&&
-   !this.layers.light&&!this.model.loading&&!this.roads.pending&&this.el.width*this.el.height<=2400000
+  // En suivi, le calcul précédent peut durer plus qu’un recentrage.
+  // Afficher le déplacement et ne préparer que la dernière cible lorsque
+  // le worker rend la main. Le retour du worker déclenche redraw().
+  const waitFollow=this.followId===this.anim&&this.pitch>.005&&this.model.job&&
+   this.model.job.key!==this.model.viewKey()
+  if(this.moving||waitFollow){
+   this.gesture()
+   return
+  }
+  this.gestureBase=null
+  // À caméra fixe, ne pas refaire les sélections spatiales et la voirie
+  // pour un simple changement de position GPS ou de rame.
+  const reuse=!this.layers.photo&&!this.layers.groundPhoto&&!this.model.loading&&!this.roads.pending
+  if(this.pitch>.005&&reuse&&this.reliefCache&&!this.streets.pending&&
+    this.reliefCache.key===this.model.key&&this.model.key===this.model.viewKey()&&!this.model.job){
+   const frame=this.reliefCache
+   this.rendered3D=true
+   if(frame.image){
+    c.setTransform(1,0,0,1,0,0);c.drawImage(frame.image,0,0)
+    c.setTransform(d,0,0,d,0,0)
+    this.objs=this.model.features
+   }else{
+    c.setTransform(d,0,0,d,0,0)
+    this.model.paintFrame(this)
+    // Ne conserver une copie à l'échelle de l'écran qu'au deuxième
+    // affichage. Elle évite le filtre haute qualité sur les trames suivantes.
+    if(frame.painted&&this.el.width*this.el.height<=1400000){
+     frame.image=this.snapshot()
+    }
+    frame.painted=true
+   }
+   this.overlays(frame.F,0)
+   return
+  }
+  this.reliefCache=null
+  // Une seule image 2D opaque à la résolution de l’écran.
+  const cacheable=reuse&&!this.pitch&&!this.layers.light&&this.el.width*this.el.height<=2400000
   const key=cacheable&&[w,h,d,this.X,this.Y,s,this.angle,this.exaggeration,this.selected,this.wall,
-   this.tileVersion,this.model.revision,this.sky?.night,!!this.transit,...Object.values(this.layers)].join('/')
+   this.tileVersion,this.model.revision,this.sky?.night,this.hydroRevision||0,!!this.transit,...Object.values(this.layers)].join('/')
   if(key&&this.planCache?.key===key&&!this.streets.absent.length){
    c.setTransform(1,0,0,1,0,0);c.drawImage(this.planCache.image,0,0)
    c.setTransform(d,0,0,d,0,0)
@@ -350,27 +422,11 @@ export class Atlas {
    return
   }
   if(this.planCache){this.planCache.key=null;this.planCache.F=this.planCache.objs=null}
-  if(!cacheable&&!this.moving)this.planCache=null
-  // Réutiliser la dernière projection pendant le geste. Préparer le détail
-  // au relâchement. Le plan de fond simplifié remplit les bords découverts.
-  const prev=this.model.view
-  if(this.moving&&prev&&this.pitch>.005&&this.model.out&&!this.layers.photo&&
-    Math.abs(prev.x-this.X)*s<w*.55&&Math.abs(prev.y-this.Y)*s<h*.55/cp&&s/prev.s>.56&&s/prev.s<2.1){
-   c.setTransform(d,0,0,d,0,0)
-   c.fillStyle=this.sky?.night>.5?'#273856':'#e6e8df';c.fillRect(0,0,w,h)
-   const pad=Math.hypot(w,h/cp)*.56/s+8,F={}
-   this.gather(s<.065?10:12,false,[this.X-pad,this.Y-pad,this.X+pad,this.Y+pad],F)
-   c.save();c.translate(w/2,h/2);c.scale(s,s*cp);c.rotate(this.angle);c.translate(-this.X,-this.Y)
-   for(const k of ['urban','park','wood','water','square']){c.fillStyle=terrain[k];each(F[k],f=>c.fill(f.path,'evenodd'))}
-   c.strokeStyle='#afb5b8';c.lineWidth=6;c.lineCap='round';each(F.road,f=>c.stroke(f.path))
-   c.restore()
-   planNight(this,null);this.model.movingView(this)
-   this.rendered3D=false;this.showPins(0);this.transit?.paint();return
-  }
+  if(!cacheable)this.planCache=null
   const pad=168+20/s
   const ex=(w*Math.abs(ca)+h*Math.abs(sa)/cp)/s/2+pad,ey=(w*Math.abs(sa)+h*Math.abs(ca)/cp)/s/2+pad
   const rect=[this.X-ex,this.Y-ey,this.X+ex,this.Y+ey],F={}
-  if(!this.moving)this.model.terrain?.(rect)
+  this.model.terrain?.(rect)
   F.highways=this.roads.select(rect)
   F.street=this.streets.select(rect,F.highways,F)
   const z=s<.062?10:s<.25?12:14
@@ -378,7 +434,7 @@ export class Atlas {
   if(s>=.205&&this.layers.buildings)pending+=this.gather(14,true,rect,F)
   // Wait briefly for a group of tiles. The last callback always draws the complete frame.
   const scene=[w,h,this.X,this.Y,s,this.pitch,this.angle].join('/')
-  if(!this.moving&&pending&&this.previewScene===scene&&performance.now()-this.previewTime<240){
+  if(pending&&this.previewScene===scene&&performance.now()-this.previewTime<240){
    this.showPins(pending)
    return
   }
@@ -391,21 +447,36 @@ export class Atlas {
   this.rendered3D=this.pitch>.005||this.layers.photo
   if(this.rendered3D){
    try{
-    let ready=!this.moving&&this.model.draw(F,rect,pending)
+    const ready=this.model.draw(F,rect,pending)
+    const job=this.model.job,preview=job&&job.key===this.model.viewKey()
+    if((ready||preview)&&reuse&&!pending&&!this.model.loading&&!this.streets.pending&&!this.streets.absent.length){
+     this.reliefCache={key:ready?this.model.key:job.key,F:this.labelData(F)}
+    }
     if(!ready){
      this.rendered3D=false
-     if(!this.moving&&this.tempScene===scene&&performance.now()-this.tempTime<320){
+     if(this.tempScene===scene&&!preview&&performance.now()-this.tempTime<320){
       this.showPins(pending+this.model.loading+(this.model.job?1:0))
       return
      }
      this.tempScene=scene;this.tempTime=performance.now()
-     c.fillStyle='#ddded4';c.fillRect(0,0,w,h)
-     c.save();c.translate(w/2,h/2);c.scale(s,s*cp);c.rotate(this.angle);c.translate(-this.X,-this.Y)
-     c.lineCap=c.lineJoin='round'
-     this.ground(F)
-     c.restore()
+     if(preview){
+      // Le worker a déjà reçu ce fond. Montrer son rectangle central,
+      // sans retracer les chaussées ni les quais pendant la projection.
+      const image=this.model.bg.canvas,vh=h*job.W/w/cp
+      c.drawImage(image,0,(image.height-vh)/2,job.W,vh,0,0,w,h)
+     }else{
+      c.fillStyle='#ddded4';c.fillRect(0,0,w,h)
+      c.save();c.translate(w/2,h/2);c.scale(s,s*cp);c.rotate(this.angle);c.translate(-this.X,-this.Y)
+      c.lineCap=c.lineJoin='round'
+      this.ground(F)
+      c.restore()
+     }
      planNight(this,F)
      this.model.movingView(this)
+    }
+    if(this.reliefCache){
+     this.overlays(this.reliefCache.F,ready?0:1)
+     return
     }
     const boxes=this.showPins(pending+(this.model.job?1:0)+this.model.loading+(this.layers.photo?this.model.photoPending||0:0))
     this.transit?.reserve?.(boxes)
@@ -436,16 +507,18 @@ export class Atlas {
   c.restore()
   planNight(this,F)
   if(key&&!pending&&!this.streets.pending&&!this.streets.absent.length&&!this.model.loading){
-   let image=this.planCache?.image
-   if(!image||image.width!==this.el.width||image.height!==this.el.height){
-    image=document.createElement('canvas');image.width=this.el.width;image.height=this.el.height
-   }
-   image.getContext('2d',{alpha:false}).drawImage(this.el,0,0)
-   const {place,river,landmark,road,stop}=F
-   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop,marques:protegerMarques(this,F.street),highways:F.highways?{model:F.highways.model}:null}}
+   const image=this.snapshot(this.planCache?.image)
+   const view={x:this.X,y:this.Y,s,cp,a:this.angle,w,h}
+   this.planCache={image,key,view,objs:this.objs,F:this.labelData(F)}
   }
-  if(key&&this.planCache?.key===key)F.marques=this.planCache.F.marques
-  this.overlays(F,pending)
+  this.overlays(key&&this.planCache?.key===key?this.planCache.F:F,pending)
+ }
+ snapshot(image){
+  if(!image||image.width!==this.el.width||image.height!==this.el.height){
+   image=document.createElement('canvas');image.width=this.el.width;image.height=this.el.height
+  }
+  image.getContext('2d',{alpha:false}).drawImage(this.el,0,0)
+  return image
  }
  overlays(F,pending){
   let boxes=this.showPins(pending)
@@ -457,6 +530,7 @@ export class Atlas {
  ground(F,volume=false){
   const {s,c}=this
   const area=(key)=>{
+   if(key==="water"){ruisseaux(this,c,F);return peindreLit(this,c,F.water)}
    c.fillStyle=c.strokeStyle=terrain[key];c.lineWidth=.55/s
    each(F[key],f=>{c.fill(f.path,'evenodd');if(f.p.s>6000)c.stroke(f.path)})
   }
@@ -468,8 +542,6 @@ export class Atlas {
   talus(this,c,F)
   parvisAquaVita(this,F)
   terrains(c,this)
-  c.strokeStyle=F.highways?'#68bcd9':'#7cc4db'
-  each(F.river,f=>{c.lineWidth=f.p.k?Math.max(1.6/s,3):Math.max(.7/s,1.4);c.stroke(f.path)})
   let groups=[[],[]]
   if(!F.street)each(F.road,f=>{
    const k=f.p.k
@@ -507,7 +579,7 @@ export class Atlas {
   })
   if(F.rail?.length)appareils(c,this)
   parcPlan(c,this);polesPlan(c,this);abords(c,this)
-  if(!volume)this.roads.draw(c,F,false)
+  if(!volume){this.roads.draw(c,F,false);crue(this,c)}
   if(!this.pitch&&!this.layers.photo)this.transit?.ground()
  }
  structures(buildings){
@@ -571,6 +643,23 @@ export class Atlas {
  labels(F,boxes){
   const {s,c,w,h}=this
   c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
+  // Ne mémoriser que les textes réellement visibles. Toute variation des
+  // rectangles réservés aux épingles ou aux terminus refait le placement.
+  const key=F.marques&&document.fonts?.status==='loaded'?JSON.stringify(boxes):null
+  const paint=(txt,x,y,size,color,weight,angle,style,a,b)=>{
+   this.transit?.labelBox?.(x-a,y-b,x+a,y+b)
+   c.font=style+' '+weight+' '+size+'px Atlas, sans-serif'
+   c.save();c.translate(x,y);c.rotate(angle)
+   c.strokeStyle=style?'#e3f7fc':'#ffffff';c.lineWidth=style?2:3.5
+   if(this.sky?.night>.56&&!this.layers.heights){c.strokeStyle='#0a1c30';c.lineWidth=4;color=style?'#ace6fc':'#f0f7ff'}
+   if(this.layers.photo){c.strokeStyle='rgba(15,27,34,.74)';c.lineWidth=3.4;color=style?'#d6f6ff':'#fff'}
+   c.strokeText(txt,0,0);c.fillStyle=color;c.fillText(txt,0,0);c.restore()
+  }
+  if(key&&key===F.labelKey){
+   for(const args of F.visibleLabels)paint(...args)
+   return
+  }
+  if(key){F.labelKey=key;F.visibleLabels=[]}
   const used=new Set()
   const label=(txt,x,y,size,color,weight=550,angle=0,space=12,style='')=>{
    if(txt==='Place Kennedy'&&used.has('Place du Président Kennedy')||txt==='Place du Président Kennedy'&&used.has('Place Kennedy'))return
@@ -579,12 +668,9 @@ export class Atlas {
    const len=c.measureText(txt).width+7,co=Math.abs(Math.cos(angle)),si=Math.abs(Math.sin(angle))
    const a=(co*len+si*size)/2,b=(si*len+co*size)/2
    if(x<a||x+a>w||y<b||y+b>h||boxes.some(([l,t,r,d])=>x+a>l&&x-a<r&&y+b>t&&y-b<d))return
-   boxes.push([x-a-space,y-b-space,x+a+space,y+b+space]);used.add(txt);this.transit?.labelBox?.(x-a,y-b,x+a,y+b)
-   c.save();c.translate(x,y);c.rotate(angle)
-   c.strokeStyle=style?'#e3f7fc':'#ffffff';c.lineWidth=style?2:3.5
-   if(this.sky?.night>.56&&!this.layers.heights){c.strokeStyle='#0a1c30';c.lineWidth=4;color=style?'#ace6fc':'#f0f7ff'}
-   if(this.layers.photo){c.strokeStyle='rgba(15,27,34,.74)';c.lineWidth=3.4;color=style?'#d6f6ff':'#fff'}
-   c.strokeText(txt,0,0);c.fillStyle=color;c.fillText(txt,0,0);c.restore()
+   boxes.push([x-a-space,y-b-space,x+a+space,y+b+space]);used.add(txt)
+   if(key)F.visibleLabels.push([txt,x,y,size,color,weight,angle,style,a,b])
+   paint(txt,x,y,size,color,weight,angle,style,a,b)
   }
   let placeList=(F.place||[]).sort((a,b)=>a.p.k-b.p.k)
   each(placeList,f=>{

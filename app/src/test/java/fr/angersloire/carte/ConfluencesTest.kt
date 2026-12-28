@@ -37,4 +37,19 @@ class ConfluencesTest {
         assertTrue("Simulation" in car.details)
         assertTrue("Limite 15" in car.details)
     }
+    @Test fun arretDirectEtRecherche(){
+        val cars=parseCars(JSONObject("""{"trains":[
+            {"id":"2012","line":"A","destination":"Avrillé-Ardenne","status":"live","stop":"Foch-Maison Bleue","timestamp":1700000000},
+            {"id":"1004","line":"B","destination":"Belle-Beille Campus","status":"service","nextStop":"Molière"},
+            {"id":"1008","line":"B","destination":"Monplaisir","status":"service","nextStop":"Patton"}]}"""))
+        assertEquals("Ligne A · 2012 → Avrillé-Ardenne",cars.first().heading)
+        assertEquals("À quai · Foch-Maison Bleue",cars.first().station)
+        assertEquals("Prochain arrêt · Molière",cars[1].station)
+        assertEquals("2012",filtreRames(cars,"","AVRILLE",null).single().id)
+        assertEquals("2012",filtreRames(cars,"A","Foch Maison",null).single().id)
+        assertEquals("1004",filtreRames(cars,"B","moliere",null).single().id)
+        assertEquals("1008",filtreRames(cars,"","1008",null).single().id)
+        assertTrue(filtreRames(cars,"C","1008",null).isEmpty())
+        assertEquals("1008",filtreRames(cars,"B","","1008").first().id)
+    }
 }

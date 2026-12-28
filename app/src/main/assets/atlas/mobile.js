@@ -1,3 +1,4 @@
+import {hydro,echelle} from './hydro.js'
 import {atmosphere} from './ambiance.js'
 // Android mesure la surface après les barres système, les onglets et le clavier.
 // Convertir les pixels physiques en pixels CSS avant de construire la projection.
@@ -18,12 +19,14 @@ export function mobile(map,places,plane,wgs,inspect) {
  const c=canvas.getContext('2d'), walk=document.getElementById('walk')
  let line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
  const ambiance=atmosphere(map,wgs)
- let lastRequest=0,nextRetry=0
+ let lastRequest=0,nextRetry=0,tramSequence=0
+ map.onTramPause=()=>fleet(false)
+ const emitFleet=all=>send('fleet',{...map.transit.snapshot(all),sequence:tramSequence,complete:all===true})
  function fleet(all){
-   if(map.transit?.snapshot)send('fleet',map.transit.snapshot(all))
+   if(map.transit?.snapshot)emitFleet(all)
    else if(map.loadTransport&&performance.now()>=nextRetry){
     nextRetry=performance.now()+15000
-    map.loadTransport().then(()=>{if(map.transit?.snapshot)send('fleet',map.transit.snapshot(all))})
+    map.loadTransport().then(()=>{if(map.transit?.snapshot)emitFleet(all)})
    }
  }
  let center='',timer,clickTimer
@@ -60,6 +63,7 @@ export function mobile(map,places,plane,wgs,inspect) {
    if(classic)return
    if(canvas.width!==map.el.width || canvas.height!==map.el.height){canvas.width=map.el.width;canvas.height=map.el.height}
    c.setTransform(map.d,0,0,map.d,0,0);c.clearRect(0,0,map.w,map.h)
+   echelle(map,c,xy)
    if(line.length){
      c.lineCap=c.lineJoin='round'
      const {path,done}=projectRoute()
@@ -86,7 +90,7 @@ export function mobile(map,places,plane,wgs,inspect) {
    }
  }
  function update(){
-   if(goal||position||line.length)paint()
+   if(map.gauge||goal||position||line.length)paint()
    if(map.moving)return
    const pt=wgs([map.X,map.Y]),key=[...pt,map.s,map.pitch,map.angle].join()
    if(center!==key){center=key;clearTimeout(timer);timer=setTimeout(()=>send('center',[...pt,map.pitch>.02,map.at(map.X,map.Y)?.name||'',map.s,map.angle]),100)}
@@ -118,6 +122,7 @@ export function mobile(map,places,plane,wgs,inspect) {
  new ResizeObserver(()=>{if(fit)requestAnimationFrame(frame)}).observe(map.el)
  window.carte=(op,v)=>{
    switch(op) {
+     case 'hydro':hydro(map,v,plane,send);paint();break
      case 'ambiance':ambiance(v);break
      case 'positions':
        clearInterval(lastRequest)
@@ -129,7 +134,14 @@ export function mobile(map,places,plane,wgs,inspect) {
          },250)
        }
        break
-     case 'followTram':fit=false;map.transit?.follow?.(v);fleet(false);break
+     case 'followTram':
+       fit=false
+       if(Array.isArray(v)){
+        tramSequence=v[1]
+        if(v[3])map.transit?.resume(v[0])
+        else map.transit?.follow?.(v[0],v[2])
+       }else map.transit?.follow?.(v)
+       fleet(false);break
      case 'trams':fleet(v);break
      case 'view': fit=false;map.fly(v[0],v[1],v[2],v[3],!!v[4]);break
      case 'goal': goal=v?plane(v):null;paint();break

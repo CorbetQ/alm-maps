@@ -23,6 +23,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
     Tab(Page.ROUTE,"Trajet",R.drawable.i_route),Tab(Page.SAVED,"Favoris",R.drawable.i_bookmark))
 @Composable fun App(m:CarteModel,background:(@Composable ()->Unit)?=null){
     val downloadReport=rememberReportDownload(m)
+    if(background==null)ObserveHydro(m)
     val density=LocalDensity.current
     val night=when(m.appearance){
         Appearance.SYSTEM->isSystemInDarkTheme()
@@ -61,6 +62,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                         Label("Atlas complet",18,B,mod=Modifier.padding(start=10.dp))
                     }
                     val main=m.page==Page.MAP
+                    if(main)WaterBar(m)
                     Box(Modifier.weight(1f).fillMaxWidth()){
                         if(background!=null)background()
                         else AtlasView(m,Modifier.fillMaxSize().then(if(main)Modifier else Modifier.alpha(0f).clearAndSetSemantics{}))
@@ -77,6 +79,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                                 Page.ROUTE -> Planner(m)
                                 Page.STEPS -> Steps(m)
                                 Page.LAYERS -> Layers(m)
+                                Page.HYDRO -> HydroBoard(m)
                                 Page.SETTINGS -> Settings(m)
                                 Page.DATA -> Data(m)
                                 Page.TRAMWAY -> TramBoard(m)
@@ -274,11 +277,7 @@ fun openAtlas(m:CarteModel){
                 MapChip(if(iconsOnly)"" else "Atlas","Atlas complet",if(wide||iconsOnly)R.drawable.i_box else 0,
                     Modifier.weight(1f),docked=true){openAtlas(m)}
                 MapChip(if(iconsOnly)"" else "Irigo","Irigo",if(wide||iconsOnly)R.drawable.i_train_front else 0,
-                    Modifier.weight(1f),docked=true){
-                    if(m.mode!=Mode.TRANSIT){m.clearJourney();m.mode=Mode.TRANSIT}
-                    if(m.origin==null)m.origin=m.fix?.let{Stopover("Ma position",it.point)}
-                    m.page=Page.ROUTE
-                }
+                    Modifier.weight(1f),docked=true){m.world.showCars()}
             }
         }
     }

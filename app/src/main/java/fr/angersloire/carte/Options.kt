@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.*
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)){
                 Tool(R.drawable.i_minus,"Zoom arrière",true){m.send("zoom",.58);m.back()}
                 Tool(R.drawable.i_plus,"Zoom avant",true){m.send("zoom",1.72);m.back()}
+                if(!m.basic)Tool(R.drawable.i_waves,"Ouvrir les rivières et crues"){m.hydro.open()}
                 Token("Nord",R.drawable.i_navigation){m.follow=false;m.send("north");m.back()}
             }
             Action("Choisir une commune",R.drawable.i_map_pin,Modifier.fillMaxWidth(),false){showCities=true}
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.*
         }
         TramItem(m)
         Atmosphere(m)
+        Item(R.drawable.i_waves,"Rivières et crues","Hauteurs Vigicrues · 23 scénarios sur la Maine et la Loire"){m.hydro.open()}
         Item(R.drawable.i_box,"Atlas complet","Ouvrages, sols, tramway, façades et inspection du bâti"){openAtlas(m)}
         Item(R.drawable.i_footprints,"Promenade","Explorer la rue depuis le centre de la carte"){m.openWalk(null)}
         Heading("Couches")
@@ -175,6 +177,9 @@ import androidx.compose.ui.unit.*
         Heading("Déplacements")
         Label("Réseau routier OpenStreetMap du 25 décembre 2026. Hors trafic, fermetures temporaires et aléas. Le tracé se termine sur une voie accessible du modèle, qui peut être éloignée de l’entrée réelle. Le guidage est une aide expérimentale. Le GPS et les itinéraires ne garantissent pas la sécurité ou l’accessibilité d’un passage.")
         Label("Irigo et Angers Loire Métropole · GTFS statique du 10 décembre 2026 · ODbL 1.0. Le suivi utilise les positions publiées par Irigo sur Ara ou la simulation régulée. Météo par Open-Meteo sous CC BY 4.0. Correspondances et temps de marche estimés. Les horaires hors période sont des exemples.")
+        Heading("Cours d’eau et crues")
+        Label("Source: EC JRC/Google · Global Surface Water 1984–2021. Les couleurs indiquent une présence historique d’eau et la proximité des rives. Elles ne mesurent pas la profondeur. © VIGICRUES, VIGInond, Licence Ouverte 2.0. Les hauteurs aux stations peuvent être retardées. Les zones potentielles ne tiennent pas compte des coupures de routes.")
+        Item(R.drawable.i_external_link,"Vigilance et hauteurs officielles","Vigicrues"){openLink(ctx,"https://www.vigicrues.gouv.fr/")}
         Heading("Lieux")
         Label("Base Adresse Nationale, Acceslibre · Licence Ouverte 2.0. Les adresses peuvent être interpolées. Les équipements d’accessibilité ne sont renseignés que lorsqu’ils sont documentés. Les photos et conditions d’accès sont créditées sur les fiches.")
         Label("Pictogrammes Lucide · licences ISC et MIT. Crédits détaillés de la carte dans l’atlas complet.")

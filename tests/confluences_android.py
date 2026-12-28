@@ -31,8 +31,8 @@ def check():
     tap(app_screen("Couches et commandes"))
     tap(app_screen("Auto"))
     tap(app_screen("Suivre une rame"))
-    # Le filtre peut être visible avant la première réponse. Le texte du
-    # service déplace alors les boutons. Attendre la liste avant de viser B.
+    # Vérifier la liste après la première réponse, que le flux Irigo soit
+    # disponible ou que l’atlas utilise les horaires simulés.
     def summary(tree, name):
         return next((line for n in tree.iter("node") for attr in ("text", "content-desc")
                      for line in n.get(attr, "").splitlines()
@@ -48,6 +48,16 @@ def check():
     capture("suivi-B", tree)
     back()
     app_screen("Affichage")
+    back()
+    # Le raccourci de la carte ouvre la flotte directement, sans passer
+    # par le planificateur. Le filtre B doit survivre à la fermeture.
+    tap(app_screen("Irigo"))
+    direct = wait("Irigo depuis la carte", lambda t: summary(t, "Ligne B")
+                  and find(t, {APP}, "Calculer un trajet Irigo") is not None
+                  and find(t, {APP}, "Toutes") is not None)
+    capture("irigo-direct", direct)
+    tap(find(direct, {APP}, "Toutes"))
+    wait("Retour à la flotte complète", lambda t: summary(t, "Toutes les lignes"))
     back()
     app_screen("Réglages")
 

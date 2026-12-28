@@ -2,7 +2,9 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**23 PDF · 430 pages** répartis entre les dix versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**24 PDF · 438 pages** répartis entre les onze versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+
+Pour Loire, [suivre une rame](loire/irigo.md), [lire les mesures de fluidité](loire/performance.md) et [comprendre les zones inondables](loire/crues.md).
 
 Pour Maine, [comparer les deux versions](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0-Comparateur.html) et [consulter l’audit des routes](maine/README.md).
 
@@ -29,6 +31,7 @@ Les 23 rapports de version sont intégrés à l’application. Vous pouvez les l
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [2.7.0 · Loire](versions/2.7.0-Loire.pdf) | 8 | Le suivi des rames Irigo, les mesures de fluidité, les lits des cours d’eau et les 23 scénarios de crue. | [Notes](../versions/2.7.0.md) |
 | [2.6.0 · Maine](versions/2.6.0-Maine.pdf) | 12 | Les raccords de chaussée et les ponts des 29 communes, le contrôle métrique du réseau, la nouvelle navigation et le thème sombre. |
 | [2.5.0 · Grand-Maine](versions/2.5.0-Grand-Maine.pdf) | 12 | Les rues des 29 communes, les raccords de ponts, les entrées de tunnel et la peinture au sol. Comparatifs illustrés. |
 | [2.4.0 · AquaVita](versions/2.4.0-AquaVita.pdf) | 12 | Les accès de l’A11, les ponts, le nouveau relief et les bâtiments des 29 communes. Rendus avant et après. |

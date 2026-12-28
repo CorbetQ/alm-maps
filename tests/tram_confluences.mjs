@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {loadTram} from '../app/src/main/assets/atlas/tram/simulation.js'
 import {courbe,horaires} from '../app/src/main/assets/atlas/tram/physique.js'
-import {vehicules,positionner} from '../app/src/main/assets/atlas/tram/positions.js'
+import {vehicules,positionner,actualiserRames} from '../app/src/main/assets/atlas/tram/positions.js'
 import {voiesLimitees} from '../app/src/main/assets/atlas/tram/vitesses.js'
 
 const data=JSON.parse(readFileSync(new URL('../app/src/main/assets/atlas/tram/circulations.json',import.meta.url)))
@@ -105,6 +105,18 @@ assert.equal(direct.status,'live')
 assert.equal(direct.nextStop,pt.name)
 assert(Math.hypot(direct.x-pt.x,direct.y-pt.y)<3)
 for(const u of [-16,0,16])assert(Number.isFinite(sim.sample(direct,u).angle))
+// Un flux partiel ou dupliqué préserve les positions fraîches sans
+// recalculer la projection. Une régression temporelle est refusée.
+const stale={...direct,timestamp:now-91,id:'1007'}
+const another={...direct,timestamp:now-90,id:'1008'}
+const noProjection=()=>assert.fail('Projection redondante')
+const kept=actualiserRames([direct,stale,another],[...rows,{...direct,timestamp:now-30}],noProjection,now)
+assert.deepEqual(kept,[direct,another])
+assert.deepEqual(actualiserRames(kept,[],noProjection,now+1),[direct])
+assert.deepEqual(actualiserRames(kept,[],noProjection,now+86),[])
+const replaced=actualiserRames(kept,[{...rows[0],timestamp:now}],r=>positionner(r,sim,()=>[pt.x,pt.y]),now+1)
+assert.equal(replaced[0].timestamp,now)
+assert.equal(replaced.length,1)
 console.log('GTFS-RT vérifié, y compris absence de vitesse, doublons, expiration et flux incomplet.')
 if(process.argv[2]){
   const live=vehicules(readFileSync(process.argv[2]).toString('base64'))

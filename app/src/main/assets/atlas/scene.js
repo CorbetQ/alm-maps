@@ -1,3 +1,4 @@
+import {crue,attendreLit} from './hydro.js'
 import {berges3D} from './berges.js'
 import {architecture} from './atelier.js'
 import {sports3D} from './sports.js'
@@ -183,7 +184,7 @@ class Scene extends Formes {
   c.save();c.fillStyle='#eadfc7';c.fillRect(0,0,W,W)
   c.setTransform(sc,0,0,sc,-X*sc,-Y*sc);c.lineJoin=c.lineCap='round'
   m.ground(this.F,true)
-  m.roads.draw(c,this.F,true)
+  m.roads.draw(c,this.F,true);crue(m,c)
   traverser(c,m,this.F,layTrack)
   m.tramGround?.(m,true)
   // Contact shadows connect walls, curbs and tree trunks to the surface.
@@ -300,6 +301,8 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  if(!complete||!m.roads.loaded||!F.highways||gaps.length){
   throw Error('SCENE_INCOMPLETE '+(gaps.join(', ')||(!complete?'délai de chargement':'ouvrages')))
  }
+ await attendreLit(m,F)
+ if(!keep())return
  const z=new Scene(m,F,R)
  m.c=canvas(W).getContext('2d',{willReadFrequently:true})
  z.base();stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);berges3D(z);architecture(z);reperes(z);accessories(z,streetObjects);walls(z,earcut)

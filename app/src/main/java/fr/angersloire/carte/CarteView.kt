@@ -133,6 +133,7 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                         val dimensions=a()
                         Log.i("AtlasRender","Surface ${dimensions.getInt(0)} x ${dimensions.getInt(1)}, couleurs ${dimensions.getInt(2)}")
                     }
+                    "hydro"->m.hydro.ack(a())
                     "fleet"->m.world.snapshot(e.getJSONObject(1))
                     "sector"->m.world.gpsCity=e.getString(1).take(100)
                     "walk"->m.walk=e.getBoolean(1)

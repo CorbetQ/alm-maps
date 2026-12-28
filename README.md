@@ -1,8 +1,18 @@
 # Angers Loire Carte
 
-[Installer Maine pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0.apk) · [Notes de version](versions/2.6.0.md) · [23 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Loire pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.7.0/Angers-Loire-Carte-2.7.0.apk) · [Notes de version](versions/2.7.0.md) · [24 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Loire · les rames, les rivières et les crues
+
+[Rapport illustré](docs/versions/2.7.0-Loire.pdf) · [Suivi Irigo](docs/loire/irigo.md) · [Mesures de fluidité](docs/loire/performance.md) · [Données hydrologiques](docs/loire/crues.md)
+
+Ouvrez **Irigo** sur la carte pour choisir une rame. Déplacez le plan librement, puis appuyez sur la cible pour reprendre le suivi. L’application consulte les positions toutes les 15 secondes et signale les passages à la simulation.
+
+Dans **Couches et commandes → Rivières et crues**, consultez les relevés des dix stations et explorez les 23 scénarios de la Maine et de la Loire. Les contours indiquent des emprises potentielles. Pour les consignes de sécurité, consultez [Vigicrues](https://www.vigicrues.gouv.fr/) et les autorités locales.
+
+Le fond des cours d’eau illustre les rives et l’occurrence historique de l’eau. Source: EC JRC/Google, Global Surface Water v1.4, 1984–2021. Les couleurs ne donnent aucune profondeur navigable.
 
 ## Maine · les voies sur berge et les 29 communes
 

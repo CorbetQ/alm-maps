@@ -12,7 +12,7 @@ import java.time.ZonedDateTime
 import java.io.File
 import kotlin.math.*
 
-enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY, BUILDINGS }
+enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY, BUILDINGS, HYDRO }
 enum class Target { DETAIL, ORIGIN, DESTINATION }
 data class Stopover(val name:String,val point:Geo)
 val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
@@ -73,6 +73,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var guiding by mutableStateOf(false)
     var progress by mutableStateOf<Progress?>(null)
     internal val world=Confluences(this)
+    internal val hydro=Hydro(this)
     val reports=ReportLibrary(app,viewModelScope){notice=it}
     var release by mutableStateOf<ReleaseInfo?>(null)
     var downloaded by mutableStateOf<File?>(null)
@@ -165,6 +166,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     }
     fun ready(){
         mapReady=true;mapFailed=false
+        hydro.sync(true)
         settings()
         send("view",listOf(center.pair(),scale,angle,if(tilt).85 else 0,true))
         pin?.let{send("goal",it.point.pair())}
@@ -180,6 +182,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
                 Page.FIND->from
                 Page.DATA, Page.REPORTS->Page.SETTINGS
                 Page.TRAMWAY->world.tramFrom
+                Page.HYDRO->hydro.from
                 Page.STEPS->Page.MAP
                 else->Page.MAP
             }

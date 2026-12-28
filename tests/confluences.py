@@ -173,7 +173,25 @@ def verify(page, output, promenade, deadline):
     }""")
     assert page.locator("#panel").is_hidden()
     picture("rame")
-    page.evaluate("carte('followTram',null)")
+    # Une manipulation manuelle déverrouille la caméra sans perdre l'identité.
+    page.mouse.move(160, 340)
+    page.mouse.down()
+    page.mouse.move(161, 341)
+    assert not page.evaluate("fleet(false).paused")
+    page.mouse.move(235, 350, steps=3)
+    page.mouse.up()
+    paused = until("fleet(false).paused && fleet(false)")
+    assert paused["follow"] == train["id"] and not paused["complete"]
+    page.evaluate("id=>carte('followTram',[id,1,true,true])", train["id"])
+    resumed = until("fleet(false).sequence===1 && fleet(false)")
+    assert not resumed["paused"] and resumed["follow"] == train["id"]
+    other = next(t for t in current["trains"] if t["id"] != train["id"])
+    # L'application ne doit jamais poursuivre un numéro demandé en direct dans la simulation.
+    page.evaluate("id=>carte('followTram',[id,2,false,false])", other["id"])
+    assert page.evaluate("fleet(false).follow") == train["id"]
+    page.evaluate("id=>carte('followTram',[id,3,true,false])", other["id"])
+    assert page.evaluate("fleet(false).follow") == other["id"]
+    page.evaluate("carte('followTram',[null,4,true,false])")
     assert page.evaluate("fleet(false).follow===null && fleet(false).trains.length===0")
     result["simulation"] = {"ligne": train["line"], "rame": train["id"], "date": fleet["date"]}
     if promenade:

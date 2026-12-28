@@ -1,3 +1,4 @@
+import {crue} from './hydro.js'
 import {volumeEstime} from './volumes.js'
 import {projeterSurvol,ombresSurvol} from './survol-raster.js'
 import {profilLocal,toonRoofs} from './quartiers.js'
@@ -306,9 +307,14 @@ export class Paysage{
   let i=Math.floor(x*this.W/this.map.w),j=Math.floor(y*this.H/this.map.h)
   return this.features[this.pick[j*this.W+i]-1]||null
  }
- movingView(m){
-  const c=m.c,old=this.view
-  if(!old||!this.out)return false
+ viewKey(){
+  const m=this.map
+  return [m.w,m.h,m.d,m.X,m.Y,m.s,m.pitch,m.angle,!!m.moving,m.exaggeration,m.selected,m.wall,
+   m.tileVersion,m.sky?.night||0,m.hydroRevision||0,!!m.transit,this.revision,...Object.values(m.layers)].join('/')
+ }
+ movingView(m,old=this.view,image=this.out?.canvas){
+  const c=m.c
+  if(!old||!image)return false
   let dx=old.x-m.X,dy=old.y-m.Y
   if(Math.abs(dx)*m.s>m.w*.9||Math.abs(dy)*m.s>m.h/m.cp*.9||m.s/old.s<.42||m.s/old.s>3.1)return false
   c.save()
@@ -316,7 +322,7 @@ export class Paysage{
   c.translate(dx*m.s,dy*m.s);c.scale(m.s/old.s,m.s/old.s)
   c.rotate(-old.a);c.scale(1,1/old.cp)
   c.imageSmoothingQuality='low'
-  c.drawImage(this.out.canvas,-old.w/2,-old.h/2,old.w,old.h)
+  c.drawImage(image,-old.w/2,-old.h/2,old.w,old.h)
   c.restore()
   return true
  }
@@ -333,17 +339,21 @@ export class Paysage{
    if(!this.throttle)this.throttle=setTimeout(()=>{this.throttle=0;m.redraw()},8600)
    return false
   }
-  const key=[m.w,m.h,m.X,m.Y,m.s,m.pitch,m.angle,m.moving,m.exaggeration,m.selected,m.wall,m.tileVersion,m.sky?.night||0,this.revision,...Object.values(m.layers)].join('/')
+  const key=this.viewKey()
   if(this.key!==key){
    if(this.job)return false
    this.render(F,photos,rect,key)
    if(this.job)return false
   }
   if(!this.out)return false
+  this.paintFrame(m)
+  return true
+ }
+ paintFrame(m){
+  m.objs=this.features
   m.c.imageSmoothingEnabled=true
   m.c.imageSmoothingQuality='high'
   m.c.drawImage(this.out.canvas,0,0,m.w,m.h)
-  return true
  }
  fallback(){
   if(!this.worker)return
@@ -394,6 +404,7 @@ export class Paysage{
   }
   if(!F.street)roadSkin(bg,F,m,this.materials,photos.length)
   if(!photos.length)m.roads.draw(bg,F,true)
+  crue(m,bg)
   try{m.c=bg;m.transit?.ground(m,true)}finally{m.c=original}
   if(layers.borders||m.s<.06){
    bg.fillStyle='#f8fbf988'

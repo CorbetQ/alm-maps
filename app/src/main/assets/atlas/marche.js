@@ -153,6 +153,18 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   for(const v of dlg.querySelectorAll('[data-k]'))v.disabled=!!mode&&/up|down/.test(v.dataset.k)
  }
  slider.oninput=()=>view.style.setProperty('--clip',mode===1?'calc('+slider.value+'% + '+(20-.4*slider.value)+'px)':'100%')
+ // Réutiliser la mise à jour de la rue quand une emprise est ajoutée ou retirée.
+ // Regrouper les changements rapprochés sans interrompre une scène en préparation.
+ let hydroTimer
+ atlas.crueModifiee=()=>{
+  clearTimeout(hydroTimer)
+  if(!dlg.open)return
+  hydroTimer=setTimeout(()=>{
+   if(!dlg.open)return
+   if(busy||refining){atlas.crueModifiee();return}
+   if(cam&&scene)go({...cam},true)
+  },350)
+ }
  document.addEventListener("atlas-light",()=>{if(scene&&dlg.open&&!busy)draw()})
  function draw(moving=false){
   if(!scene||!dlg.open)return

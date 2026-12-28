@@ -100,3 +100,15 @@ export function positionner(r,sim,plane){
   return {...r,sample,x:pos.x,y:pos.y,angle:pos.angle,model:sim.fleet.find(t=>t.id===r.id)?.model??'Citadis',
     status:'live',destination:sim.tripName(r.tripId,r.line),limit:null,stop:r.station?stop:null,nextStop:r.station?null:stop,nextTime:null}
 }
+
+// Un flux vide, incomplet ou retardé ne doit ni faire reculer une rame
+// ni invalider un point encore frais. La mesure d'origine reste datée.
+export function actualiserRames(anciennes,mesures,projeter,maintenant=Date.now()/1000){
+  const parId=new Map()
+  for(const t of anciennes)if(fraiche(t.timestamp,maintenant))parId.set(t.id,t)
+  for(const m of mesures){
+    if(fraiche(m.timestamp,maintenant)&&!(parId.get(m.id)?.timestamp>=m.timestamp))
+      parId.set(m.id,projeter(m))
+  }
+  return [...parId.values()]
+}

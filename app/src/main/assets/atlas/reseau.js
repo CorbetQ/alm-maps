@@ -2,7 +2,7 @@ import {voies} from './tram-rails.js'
 import {reserveTermini,paintTermini} from './tram/labels.js'
 import {paintTrains,findTrain} from './citadis.js'
 import {network} from './quais-irigo.js'
-import {vehicules,positionner,fraiche} from './tram/positions.js'
+import {vehicules,positionner,fraiche,actualiserRames} from './tram/positions.js'
 import {plane,wgs} from './atlas.js'
 import {loadTram} from './tram/simulation.js'
 const $=q=>document.querySelector(q)
@@ -72,6 +72,7 @@ export async function transit(map,callbacks){
  if(!valid(date)){date=sim.defaultDate;sec=8*3600+5*60;$('#now').disabled=true;$('#now').title='Horaires indisponibles pour aujourd’hui'}
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  let running=!motion.matches,rate=1,active=false
+ let waiting=null
  let focus=null,follow=false,filter='*',oldTime=performance.now(),lastDraw=-5000,previousList='',prevSecond=-1,view=null,prePins=true
  let trains=sim.state(date,sec),hits=[],live=false,lastFollow=-Infinity
  const nativeMode=()=>document.body.classList.contains('natif')
@@ -118,7 +119,12 @@ export async function transit(map,callbacks){
  }
  const look=(t,zoom=8.5)=>{
   if(!t)return
-  focus=t.id;follow=true;map.layers.trams=true
+  waiting=null;focus=t.id;follow=true;map.layers.trams=true
+  if(nativeMode()){
+   // Ne pas faire pivoter la carte selon le sens de marche.
+   fly(t.x,t.y,Math.min(4.5,map.w/100),map.angle,.525)
+   return
+  }
   let angle=-t.angle
   if(Math.cos(t.angle)<0)angle+=Math.PI
   angle=Math.atan2(Math.sin(angle),Math.cos(angle))+.31
@@ -205,7 +211,7 @@ export async function transit(map,callbacks){
   const W=Math.round(w*d),H=Math.round(h*d)
   if(el.width!==W||el.height!==H){el.width=W;el.height=H}
   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
-  if(!map.layers.trams){hits=[];return}
+  if(!map.layers.trams||waiting&&!live){hits=[];return}
   paintTermini(ctx,w,termini)
   const all=use()
   const atDepot=map.s>1.55&&Math.hypot(map.X-sim.depot.x,map.Y-sim.depot.y)<300+Math.hypot(w,h/map.cp)/map.s*.55
@@ -226,7 +232,16 @@ export async function transit(map,callbacks){
  }
  // On garde séparés simulation et relevés. Un numéro identique ne garantit
  // pas la même course dans le tableau de marche et sur le terrain.
- function setLive(releves){
+ // Quand un flux a déjà 80 s à sa réception, un seul retard peut masquer la rame.
+ // Mémoriser seulement son identité et le choix de caméra pendant 60 s de plus.
+ function setLive(releves,disabled=false){
+  if(disabled)waiting=null
+  const old=live&&focus&&trains.find(t=>t.id===focus)
+  const now=Date.now()/1000
+  if(!disabled&&old&&old.tripId&&nativeMode()&&!releves.some(t=>t.id===old.id)&&now<old.timestamp+150){
+   waiting={id:old.id,line:old.line,trip:old.tripId,until:old.timestamp+150,auto:follow}
+  }
+  if(waiting&&now>=waiting.until)waiting=null
   const next=!!releves.length
   if(live!==next){
    focus=null;follow=false;live=next;previousList='';prevSecond=-1
@@ -242,29 +257,37 @@ export async function transit(map,callbacks){
   }
   if(live){
    trains=releves
+   if(waiting){
+    const t=trains.find(t=>t.id===waiting.id)
+    if(t){
+     if(t.tripId===waiting.trip&&t.line===waiting.line){focus=t.id;follow=waiting.auto}
+     waiting=null
+    }
+   }
    if(focus&&!trains.some(t=>t.id===focus)){focus=null;follow=false}
   }else clock(performance.now())
   listing(true);paint()
  }
  function expire(){
+  if(waiting&&Date.now()/1000>=waiting.until){waiting=null;paint()}
   if(!live)return
   const now=Date.now()/1000
   const fresh=trains.filter(t=>fraiche(t.timestamp,now))
   if(fresh.length!==trains.length)setLive(fresh)
  }
  function positions(base64){
-  const latest=vehicules(base64).map(r=>positionner(r,sim,plane))
-  setLive(latest)
+  const latest=base64===null?[]:actualiserRames(live?trains:[],vehicules(base64),r=>positionner(r,sim,plane))
+  if(base64===null||latest.length!==trains.length||latest.some((t,i)=>trains[i]!==t))setLive(latest,base64===null)
   return latest.length
  }
  function snapshot(which){
   expire()
   const [day,seconds]=live?nowParis():[date,sec]
-  const tracked=follow?focus:null
-  const rows=which===false?trains.filter(t=>t.id===tracked):
+  const tracked=focus
+  const rows=waiting&&!live?[]:which===false?trains.filter(t=>t.id===tracked):
    typeof which==='string'?trains.filter(t=>t.id===which):trains
-  return {date:day,seconds:Math.floor(seconds),simulated:!live,running:live||running,
-    rate:live?1:rate,follow:tracked,trains:rows.map(t=>{
+  return {date:day,seconds:Math.floor(seconds),waiting:waiting?.id??null,simulated:!live&&!waiting,running:live||running,
+    rate:live?1:rate,follow:tracked,paused:!!tracked&&!follow,trains:rows.map(t=>{
      const [lon,lat]=live?[t.lon,t.lat]:wgs([t.x,t.y])
      return {id:t.id,line:t.line,model:t.model,status:t.status,destination:t.destination,
       nextStop:t.nextStop,stop:t.stop,nextTime:t.nextTime==null?null:Math.round(t.nextTime)%86400,
@@ -272,14 +295,25 @@ export async function transit(map,callbacks){
       lon,lat,tripId:t.tripId,timestamp:t.timestamp??null}
     })}
  }
- function followId(id){
+ function followId(id,simulated){
   expire()
-  if(id==null){focus=null;follow=false;listing(true);paint();return true}
+  if(id==null){waiting=null;focus=null;follow=false;listing(true);paint();return true}
+  // Une liste affichée juste avant le passage au direct peut contenir
+  // le même numéro, mais son affectation était simulée.
+  if(waiting&&!live||simulated!=null&&simulated===live)return false
   const t=trains.find(r=>r.id===String(id))
   if(!t)return false
   if(active&&filter!=='*'&&!use().includes(t))select('*')
   look(t);listing(true);paint()
   return true
+ }
+ function resume(id){
+  expire()
+  const t=focus===id&&trains.find(r=>r.id===id)
+  if(!t)return
+  follow=true
+  map.fly(wgs([t.x,t.y]),map.s,map.angle,map.pitch,false,true)
+  listing(true)
  }
  const clock=t=>{
   if(live)return
@@ -301,12 +335,15 @@ export async function transit(map,callbacks){
   if(t-lastDraw<(live?500:hits.length&&map.s>1?34:active?85:360))return
   lastDraw=t;expire();clock(t);listing()
   const track=focus&&follow&&trains.find(t=>t.id===focus)
-  if(track&&!map.moving&&t-lastFollow>=800){
+  if(track&&!map.moving&&t-lastFollow>=700){
    const [x,y]=map.screen(track.x,track.y)
-   if(Math.abs(x-map.w/2)>map.w*.20||Math.abs(y-map.h/2)>map.h*.18){
+   // Laisser davantage de marge à la rame pendant un calcul de relief,
+   // sans retarder la mise à jour de sa position sur la couche mobile.
+   const busy=map.pitch>.005&&!!map.model.job
+   if(Math.abs(x-map.w/2)>map.w*(busy?.20:.125)||Math.abs(y-map.h/2)>map.h*(busy?.15:.12)){
     // Seule la couche transparente s'anime à la cadence des trains.
     lastFollow=t
-    map.fly(wgs([track.x,track.y]),map.s,map.angle,map.pitch,true)
+    map.fly(wgs([track.x,track.y]),map.s,map.angle,map.pitch,false,true)
    }
   }
   if(!live)paint()
@@ -389,14 +426,25 @@ export async function transit(map,callbacks){
   const btn=e.target.closest('[data-vehicle]')
   if(btn){look(trains.find(t=>t.id===btn.dataset.vehicle));listing(true);collapseOptions();announce('Suivi de la rame '+btn.dataset.vehicle)}
  }
- map.el.addEventListener('pointermove',e=>{if(e.buttons&&follow){follow=false;if(nativeMode())focus=null;listing(true)}})
- const stopFollowing=()=>{if(follow){follow=false;if(nativeMode())focus=null;listing(true)}}
+ // Faire glisser libère uniquement la caméra. Un tremblement au toucher
+ // ne suffit pas pour mettre le suivi en pause.
+ let touch=null
+ const stopFollowing=()=>{
+  if(waiting)waiting.auto=false
+  if(!follow)return
+  follow=false;listing(true)
+  if(nativeMode())map.onTramPause?.()
+ }
+ map.el.addEventListener('pointerdown',e=>{touch=[e.clientX,e.clientY]})
+ map.el.addEventListener('pointermove',e=>{
+  if(e.buttons&&(follow||waiting)&&touch&&Math.hypot(e.clientX-touch[0],e.clientY-touch[1])>6)stopFollowing()
+ })
  map.el.addEventListener('wheel',stopFollowing,{passive:true})
  mapBox.addEventListener('click',e=>{if(e.target.closest('[data-pan]'))stopFollowing()})
  map.el.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))stopFollowing()})
  const api={
-  sim,paint,reserve,snapshot,positions,follow:followId,labelBox(l,t,r,b){obstacles.push([l-2,t-2,r+2,b+2])},
-  get termini(){return termini},get active(){return active},get trains(){return trains},get time(){return sec},get date(){return date},
+  sim,paint,reserve,snapshot,positions,follow:followId,resume,labelBox(l,t,r,b){obstacles.push([l-2,t-2,r+2,b+2])},
+  get termini(){return termini},get active(){return active},get trains(){return waiting&&!live?[]:trains},get time(){return sec},get date(){return date},
   close(){if(active)toggle(false,true);else if(focus)followId(null)},
   end(){clearInterval(timer);obs?.disconnect();motion.removeEventListener?.('change',pauseIfReduced)},
   ground(view=map,volume=false){if(view.layers.trams)tracks(view,sim,active,filter,volume)},

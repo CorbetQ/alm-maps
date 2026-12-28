@@ -1,4 +1,4 @@
-name: Android · Maine
+name: Android · Loire
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de Maine
+        description: Préparer le brouillon signé de Loire
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v2.6.0
-  BASE: Angers-Loire-Carte-2.6.0
+  TAG: v2.7.0
+  BASE: Angers-Loire-Carte-2.7.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -71,6 +71,9 @@ jobs:
           node tests/sports.mjs
           node tests/performances_rails.mjs
           node tests/tram_confluences.mjs
+          node tests/fluidite.mjs
+          node tests/crues.mjs
+          python3 tests/emprises_crues.py
           gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - uses: actions/upload-artifact@v6
         with:
@@ -80,7 +83,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   maquettes:
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.6.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.7.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -111,7 +114,7 @@ jobs:
           retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.6.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.7.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -156,7 +159,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='10' versionName='2.6.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='11' versionName='2.7.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -193,8 +196,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.5.0/Angers-Loire-Carte-2.5.0.apk" -o ancienne.apk
-          echo "9a593421f2f45d631c34159254be3b404cb8364967bb0cb1e48e6393402dc111  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0.apk" -o ancienne.apk
+          echo "649d58a85b141586fb6a3dcb97c0a075c89296dd5bdf0c4e395d6f4e60ddb19e  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -206,10 +209,11 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.5.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.6.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=2.6.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.7.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.7.0
             python3 tests/confluences_android.py
+            python3 tests/rivieres_android.py
             python3 tests/rapports_android.py
             python3 tests/theme_android.py
             python3 tests/architecture_android.py
@@ -247,10 +251,9 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          cp docs/maine/comparer.html "fichiers/$BASE-Comparateur.html"
-          cp docs/versions/2.6.0-Maine.pdf "fichiers/$BASE-Rapport.pdf"
+          cp docs/versions/2.7.0-Loire.pdf "fichiers/$BASE-Rapport.pdf"
           gh release upload "$TAG" fichiers/* --clobber
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.6.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.7.0.md
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
           from pathlib import Path
