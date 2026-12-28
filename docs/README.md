@@ -4,6 +4,8 @@
 
 **28 PDF · 520 pages** répartis entre les quinze versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
+En complément des versions publiées, [le rapport expérimental Monplaisir](Monplaisir-alpha02.pdf) compare WebGL et Vulkan sur deux émulateurs Android. [Mesures et protocole](../versions/controles/Monplaisir-2/).
+
 Pour Lac de Maine, voir [le guidage](lac-mobilite.md), [le suivi et les crues](lac-mobilites-eau.md) et [les saisons](lac/saisons.md).
 
 Pour Le Mail, [voir les relevés par commune](mail/README.md) et [comparer les 31 cadrages](https://github.com/CorbetQ/alm-maps/releases/download/v2.9.0/Angers-Loire-Carte-2.9.0-Comparateur.html).

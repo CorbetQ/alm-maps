@@ -1,0 +1,18 @@
+{
+  "plan": {
+    "tuiles": 819,
+    "entites": 287263,
+    "chemins": 291698,
+    "sommets": 2077256,
+    "ecarts": 0,
+    "replis": 0
+  },
+  "bati": {
+    "tuiles": 290,
+    "entites": 165383,
+    "chemins": 165763,
+    "sommets": 1387636,
+    "ecarts": 0,
+    "replis": 0
+  }
+}

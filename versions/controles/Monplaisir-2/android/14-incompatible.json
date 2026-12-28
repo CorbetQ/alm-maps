@@ -1,0 +1,34 @@
+{
+  "schema": "alm.promenade.v1",
+  "id": "d65235d4a2991ffb11e32700",
+  "etat": "echec",
+  "largeur": 720,
+  "hauteur": 450,
+  "poses": 48,
+  "prechauffage": 8,
+  "poses_controle": [
+    0,
+    6,
+    12,
+    30,
+    36
+  ],
+  "mesure": "Projection synchronisée jusqu’au tampon RGBA en mémoire JS, hors présentation",
+  "scenes": [],
+  "diagnostic_webgl": [],
+  "erreur": "Activez le laboratoire Vulkan et vérifiez la compatibilité de WebView.",
+  "appareil": {
+    "modele": "Android SDK built for x86_64",
+    "marque": "unknown",
+    "sdk": 34,
+    "android": "14",
+    "abi": "x86_64",
+    "emulateurDetecte": true,
+    "webview": "113.0.5672.136",
+    "version": "3.1.0-alpha02"
+  },
+  "controle_adb": {
+    "emulateur_detecte": true,
+    "duree_secondes": 4.93
+  }
+}

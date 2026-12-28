@@ -1,0 +1,300 @@
+{
+  "operations": [
+    {
+      "op": 6,
+      "id": 2,
+      "total": 4737572,
+      "retour": 4165200,
+      "ok": true
+    },
+    {
+      "op": 3,
+      "id": 3,
+      "total": 9336512,
+      "retour": 6653352,
+      "ok": true
+    },
+    {
+      "op": 6,
+      "id": 4,
+      "total": 1052856,
+      "retour": 6966336,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 5,
+      "total": 2496064,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 6,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 7,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 8,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 9,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 10,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 11,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 12,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 13,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 14,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 15,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 16,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 17,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 18,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 19,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 20,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 21,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 22,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 23,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 24,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 25,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 26,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 27,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 28,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 29,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 30,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 31,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 32,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 33,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 4,
+      "id": 34,
+      "total": 2194984,
+      "retour": 2194920,
+      "ok": true
+    },
+    {
+      "op": 1,
+      "id": 35,
+      "total": 79845428,
+      "retour": 4,
+      "ok": true
+    },
+    {
+      "op": 2,
+      "id": 36,
+      "total": 184,
+      "retour": 2819076,
+      "ok": true
+    },
+    {
+      "op": 5,
+      "id": 37,
+      "total": 4,
+      "retour": 4,
+      "ok": true
+    }
+  ],
+  "plans": [
+    "Angers",
+    "Avrillé",
+    "Beaucouzé",
+    "Béhuard",
+    "Bouchemaine",
+    "Briollay",
+    "Cantenay-Épinard",
+    "Écouflant",
+    "Écuillé",
+    "Feneu",
+    "Longuenée-en-Anjou",
+    "Montreuil-Juigné",
+    "Mûrs-Erigné",
+    "Le Plessis-Grammoire",
+    "Les Ponts-de-Cé",
+    "Saint-Barthélemy-d'Anjou",
+    "Saint-Clément-de-la-Place",
+    "Sainte-Gemmes-sur-Loire",
+    "Saint-Lambert-la-Potherie",
+    "Saint-Léger-de-Linières",
+    "Saint-Martin-du-Fouilloux",
+    "Loire-Authion",
+    "Verrières-en-Anjou",
+    "Sarrigné",
+    "Savennières",
+    "Soulaines-sur-Aubance",
+    "Soulaire-et-Bourg",
+    "Trélazé",
+    "Rives-du-Loir-en-Anjou"
+  ],
+  "statut": [
+    {
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 30,
+      "6": 2
+    },
+    [
+      "Survol · worker autonome actif · WASM 2/2"
+    ]
+  ],
+  "errors": []
+}

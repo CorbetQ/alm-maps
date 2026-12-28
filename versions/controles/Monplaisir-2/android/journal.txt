@@ -1,0 +1,11 @@
+--------- beginning of main
+12-28 18:25:17.375 I/AtlasVulkan( 2368): Canal binaire installé
+12-28 18:25:22.410 I/AtlasRender( 2368): Surface 630 x 977, couleurs 2
+12-28 18:25:27.430 I/AtlasRender( 2368): Surface 630 x 977, couleurs 88
+12-28 18:25:27.510 I/AtlasRender( 2368): Image de carte disponible
+12-28 18:25:31.356 I/AtlasVulkan( 2368): Survol · worker autonome actif · WASM 2/2
+12-28 18:25:32.871 I/AtlasVulkan( 2368): Calcul 6 · 4238640 octets · 275 ms
+12-28 18:25:33.513 I/AtlasVulkan( 2368): Calcul 3 · 6775572 octets · 262 ms
+12-28 18:26:11.638 I/AtlasVulkan( 2368): Calcul 2 · 3487176 octets · 178 ms
+12-28 18:26:39.784 I/AtlasVulkan( 2368): Calcul 4 · 2235240 octets · 226 ms
+12-28 18:26:54.632 I/AtlasVulkan( 2368): Survol · classique
