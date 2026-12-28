@@ -46,6 +46,7 @@ function iceParc(z){
   [56,130.7],[29,130.7],[27.5,130.2],[26,129.1],[24.1,125.1],[2.9,84.3],[1.4,81.4],[.3,76.7],[-.5,69.3]]
  const base=[[5,35],[5,4.4],[55,4.4],...arc(55,3.55,.85,pi/2,0),[55.85,3.2],[56,2.1],[56.9,1.3],[58,.95],
   ...arc(72.1,4,3.05,-pi/2,0),[75.1,38],...coque.slice(9),[0,35]]
+ z.footprint?.(base.map(([x,y])=>P(x,y,0)))
  dalle(base,-2.4,4.05,0xc3cbd2,gris)
  const etage=[[5,35],[5,4.5],...arc(69,8.5,4,-pi/2,0),[73,35],[75.2,35],...coque.slice(9),[0,35]]
  dalle(etage,4.04,11.02,0xc7d1dc,gris,true)
@@ -229,6 +230,7 @@ function tour(z,x,y,h,coupes,j){
    points.push([R,loge,.115*sin(i*10*pi/n+k+j)])
   }
   for(let i=0;i<n;i++){
+   if(!i&&!k)z.footprint?.(points.map(([r,a],t)=>P(t,r-a,0)))
    const [r,a,q]=points[i],[s,b,w]=points[(i+1)%n]
    const U=(o,e)=>P(i,r+o,e),V=(o,e)=>P(i+1,s+o,e)
    const u=(o,e)=>U(o-a,e),v=(o,e)=>V(o-b,e)

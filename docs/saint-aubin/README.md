@@ -2,7 +2,7 @@
 
 [Rapport illustré](../versions/2.3.0-Saint-Aubin.pdf) · [Version et téléchargements](../../versions/2.3.0.md)
 
-Les quatre maquettes extérieures partagent leur géométrie entre le survol incliné, la promenade et l’[export Blender](monuments.blend). Le plan vertical conserve les emprises cartographiques. Dans l’application, ouvrir **Explorer → Architecture en 3D**. Une sélection sur la carte garde le volume détaillé et le teinte pour l’identifier.
+Les quatre maquettes extérieures partagent leur géométrie entre le survol incliné, la promenade et l’[export Blender](monuments.blend). Le plan vertical conserve les emprises cartographiques. Dans l’application, ouvrir **Explorer → Architecture en 3D**. **Voir depuis la rue** place la caméra sur un point extérieur dédié. Les contours des rez-de-chaussée servent au déplacement et à la mini-carte. Une sélection sur la carte garde le volume détaillé et le teinte pour l’identifier.
 
 - [IceParc et les neuf immeubles des Kalouguine](glace.md)
 - [Arborescence et Métamorphose](tours.md)

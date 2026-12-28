@@ -122,6 +122,9 @@ function arborescence(o){
  // Le quai et les deux retours n’ont ni la même orientation, ni la même hauteur.
  const south=curve([[-18.7,4.8,1.3],[-1.2,5.1,3],[-.6,14,2],[16.1,18.6,0],[11.9,34.3,0],[-17.3,26.4,1.7]])
  const east=curve([[2,-26.8,1],[23.8,-25.8,0],[23.9,-15.1,0],[30.4,-14.5,0],[30.3,-9.5,0],[2,-10.7,3]])
+ const footprint=r=>z.footprint?.(r.map(([x,y])=>o.P(x,y,0)))
+ footprint(south);footprint(east)
+ footprint([[-15.2,-.75],[-.8,-.75],[-.8,5.7],[-15.2,5.7]])
  for(const [r,floors] of [[south,5],[east,3]]){
   for(let i=0;i<floors;i++){
    const h=3.55+3.06*i
@@ -161,6 +164,7 @@ function arborescence(o){
  box(-8,2.47,3.4,14.6,6.58,.23,ivory)
  // Hall en retrait du nez de balcon et parement en bois naturel.
  const stem=curve([[-13.3,-18.95,2],[-7.1,-26,3],[6.88,-26.1,2.8],[8.66,-3.9,4],[-14,-3.08,4]])
+ footprint(stem)
  skin(stem,-1,12.09,0xd4a374)
  if(mid){
   for(let i=0;i<22;i++)box(-6+i*.59,-26.12-i*.003,-.27,.1,.26,12.33,0xeec99d)
@@ -180,6 +184,7 @@ function arborescence(o){
  for(let i=0;i<4;i++){
   const h=3.4+2.89*i
   const r=curve([[-17.7,-18.6,4],[5,-18.6,5],[8.8,-1.3,4],[-17.1,-1.4,4]])
+  if(!i)footprint(r)
   facade(r,i?h-2.89:-.7,h,false)
   slab(r,h,.28)
   if(i)fence(r,h,true)
@@ -288,6 +293,12 @@ function metamorphose(o){
   [-13.48,-50.5,4],[-13.5,-67.3,1],[32.4,-66.7,4],[31.25,-8.56,8],[21,-4.18,4],
   [17.67,-12.1,4],[7.24,-17.87,4],[-5.65,-17.4,6],[-13,-7.12,4],[-39.62,-7.08,0]])
  const S=curve([[-40.84,25.32,1],[-12.02,25.38,4],[-11.6,8.25,4],[20.7,8.1,5],[30.76,16.57,6],[27.36,51.58,3],[-40.72,50.32,0]])
+ // Les ailes ferment le rez-de-chaussée, la voûte, l’œil et le patio restent accessibles.
+ if(z.footprint){
+  const ring=r=>r.map(([x,y])=>P(x,y,0))
+  z.footprint(ring(N))
+  z.footprint(ring(S),ring(courtyard))
+ }
  for(const r of [N,S,courtyard]){
   facade(r,-1,4.28,true,1.96)
   facade(r,4.28,8.08,true,1.91)

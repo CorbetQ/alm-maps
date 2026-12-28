@@ -1,4 +1,12 @@
+// Repères piétons calés sur les façades, azimut depuis le nord, inclinaison en radians.
+const architectures=[
+ ['aubin-ice','Angers IceParc',418,-1046,16,.22],
+ ['aubin-arbo','Arborescence',119,-820,163,.38],
+ ['aubin-meta2','Métamorphose',466,-1007,70,.255],
+ ['aubin-kalo','Les Kalouguine',2578,-1924,90,.33]
+]
 const sites=[
+ ...architectures,
  ['monprofit','Place Monprofit',-946.48,-491.64,163,-.09],
  ['doutre','La Doutre · Beaurepaire',-393.84,-491.77,112,-.04],
  ['ralliement','Le Grand Théâtre',234,-133,223,.285],

@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 
@@ -40,6 +39,15 @@ private fun visit(m:CarteModel,site:PerspectiveSite,scale:Double){
     val scale=site.scale*(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp/390.0).coerceIn(.75,1.55)
     Action(if(m.basic)"Situer sur le plan" else "Voir le bâtiment en 3D",R.drawable.i_box,Modifier.fillMaxWidth()){
         visit(m,site,scale)
+    }
+    if(!m.basic)Action("Voir depuis la rue",R.drawable.i_footprints,Modifier.fillMaxWidth(),false){
+        if(!m.mapReady){m.notice="La carte est en préparation. Réessayez dans quelques instants."}
+        else {
+            m.follow=false
+            m.clearPin()
+            m.page=Page.MAP
+            m.send("walk","aubin-"+site.image)
+        }
     }
 }
 @Composable fun Buildings(m:CarteModel){

@@ -268,7 +268,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
             ActionPair({mod->Action("Carte",R.drawable.i_map,mod,false){m.mark(p)}},
                 {mod->Action("Trajet",R.drawable.i_route,mod){m.plan(p)}})
             architecture.find{it.id==p.id}?.let{SeeSite(m,it)}
-            if(!m.basic&&p.visit.isNotBlank())Item(R.drawable.i_footprints,"Visiter en 3D","Vue à hauteur de piéton"){m.openWalk(p)}
+            if(!m.basic&&p.visit.isNotBlank()&&architecture.none{it.id==p.id})Item(R.drawable.i_footprints,"Visiter en 3D","Vue à hauteur de piéton"){m.openWalk(p)}
             if(p.info.isNotBlank())SelectionContainer{Label(p.info,16,c=ink)}
             if(p.category !in setOf("Adresses","Repère")){
                 Frame{

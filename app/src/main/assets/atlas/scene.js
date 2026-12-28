@@ -144,6 +144,22 @@ class Scene extends Formes {
   if(m.model.theatre&&Math.hypot(m.X-211,m.Y+109)<190)this.portrait=new Page(2048)
   this.origin=m.model.get(m.X,m.Y);this.walls=[];this.items=[];this.obstacles=[]
  }
+ // Les maquettes dédiées remplacent les prismes BD TOPO, aussi dans le mini-plan.
+ footprint(...rings){
+  const path=new Path2D(),b=[Infinity,Infinity,-Infinity,-Infinity]
+  const lines=rings.map(ring=>{
+   path.moveTo(ring[0][0],ring[0][1])
+   const points=ring.map(([x,y])=>{
+    path.lineTo(x,y)
+    b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y)
+    b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)
+    return {x,y}
+   })
+   path.closePath()
+   return points
+  })
+  ;(this.socles??=[]).push({path,b,lines})
+ }
  close(x,y,r){return Math.hypot(x-this.x,y-this.y)<r}
  point(p,c,t,uv){
   if(this.n+9>this.va.length){const a=new Float32Array(this.va.length*2);a.set(this.va);this.va=a}
@@ -286,6 +302,7 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  const z=new Scene(m,F,R)
  m.c=canvas(W).getContext('2d',{willReadFrequently:true})
  z.base();stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);architecture(z);reperes(z);accessories(z,streetObjects);walls(z,earcut)
+ if(z.socles)z.walls.push(...z.socles)
  if(typeof dessinerRames==='function'){
   const cars=Object.create(z);if(z.trackLevel)cars.level=z.trackLevel;cars.va=new Float32Array(81000)
   let prev
