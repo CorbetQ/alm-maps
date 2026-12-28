@@ -1,3 +1,4 @@
+import {complement} from './mail.js'
 import {lecture,usage} from './architecture.js'
 export const toonRoofs=[0x657da5,0x839db8,0x617b9d,0x7787aa,0x6583a7,0x597497,0x6786ac,0x6a87a8,0xb67362,0xd37f55,0x6f8dab,0x607a9c,0x869cb3,0x778fab]
 // Delta-coded BD TOPO ID, official district or municipality, orthophoto tone.
@@ -38,7 +39,9 @@ export function profilLocal(f,initial=false){
  }
  const tech=g&&usage(m)
  if(tech)return {n,i,g,tech,wall:tech==='serre'?0xc5d5d4:tech==='halle'?0xcad1d2:style.wall,roof:shades[packed&15],rim:style.rim,wood:style.wood,modern:true,block}
- return {n,i,wall:pallet[f.id%pallet.length],roof:shades[packed&15],rim:style.rim,wood:style.wood,modern,block}
+ const ajout=complement(m,i,g)
+ const second=!ajout&&m.n==='Indifférenciée'?g:null
+ return {n,i,complement:ajout,second,wall:pallet[f.id%pallet.length],roof:shades[packed&15],rim:style.rim,wood:style.wood,modern,block}
 }
 export function localDetail(z,r,f,A,B,u,v,len,ground,niveaux,shop){
  const {i,rim,wood,block}=r

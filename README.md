@@ -1,8 +1,14 @@
 # Angers Loire Carte
 
-[Installer Les Ardoisières pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0.apk) · [Notes de version](versions/2.8.0.md) · [25 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Le Mail pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.9.0/Angers-Loire-Carte-2.9.0.apk) · [Notes de version](versions/2.9.0.md) · [26 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Le Mail · façades et rues en 3D
+
+[Rapport illustré](docs/versions/2.9.0-Le-Mail.pdf) · [Comparateur hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.9.0/Angers-Loire-Carte-2.9.0-Comparateur.html) · [Résultats et sources](docs/mail/README.md)
+
+Survolez l’église de Saint-Léger-de-Linières en inclinant la carte. Les noms cherchent une place sur l’axe visible de leur rue. Passez en promenade rue du Mail pour examiner les menuiseries. Les 50 styles sont enrichis à partir de clichés de rue. Les registres distinguent les mesures individuelles des finitions déduites d’une famille de bâtiments.
 
 ## Les Ardoisières · architecture et voirie des 29 communes
 

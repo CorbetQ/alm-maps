@@ -358,7 +358,7 @@ export class Paysage{
   const frame=typeof ImageData==='function'?new ImageData(bytes,W,H):this.out.createImageData(W,H)
   if(frame.data!==bytes)frame.data.set(bytes)
   this.out.putImageData(frame,0,0)
-  this.W=W;this.H=H;this.pick=result.pick;this.depth=result.depth
+  this.W=W;this.H=H;this.pick=result.pick;this.depth=result.depth;this.silhouettes=result.silhouettes
   this.view=j.view;this.key=j.key;this.features=this.map.objs=features
   for(let i=0;i<features.length;i++){
    const f=features[i]
@@ -835,7 +835,9 @@ export class Paysage{
    }
   }
   if(civil)civil.paint(pix,pick,front)
-  if(detail)projeterSurvol(detail,W,H,pix,pick,front,m.night)
+  // Un bit par pixel pour les éléments architecturaux sans fiche.
+  const silhouettes=detail&&layers.labels&&layers.buildings?new Uint8Array(Math.ceil(W*H/8)):null
+  if(detail)projeterSurvol(detail,W,H,pix,pick,front,m.night,silhouettes)
   if(cartoon&&m.s>.21&&layers.buildings&&!themed){
    // Fine ink silhouette around distinct volumes. Suppress subpixel edges
    // at district zoom scales to keep densely built blocks legible.
@@ -916,7 +918,7 @@ export class Paysage{
   if(m.night)illuminate({pix,pick,front,W,H,lights,s,night:m.night})
   const depth=new Int16Array(front.length)
   for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
-  return {pix,pick,depth,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}
+  return {pix,pick,depth,silhouettes,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}
  }
 }
 // Gouraud interpolation on measured roof meshes only. Local slopes share

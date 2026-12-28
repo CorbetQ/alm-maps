@@ -1,5 +1,5 @@
 import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
-import {protegerMarques,couvreMarque} from './libelles-voirie.js'
+import {protegerMarques,couvreMarque,masqueBati,placeSurAxe} from './libelles-voirie.js'
 import {bergesPlan,parvisAquaVita} from './berges.js'
 import {ajouterEmprises,variantesPlan} from './variantes.js'
 import {talus} from './talus.js'
@@ -641,6 +641,9 @@ export class Atlas {
   }})
  }
  labels(F,boxes){
+  // L'aperçu en attente du worker peut encore montrer l'ancienne caméra.
+  // N'inscrire aucun placement dans le cache avant la projection définitive.
+  if(this.pitch>.005&&!this.rendered3D)return
   const {s,c,w,h}=this
   c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
   // Ne mémoriser que les textes réellement visibles. Toute variation des
@@ -660,7 +663,7 @@ export class Atlas {
    return
   }
   if(key){F.labelKey=key;F.visibleLabels=[]}
-  const used=new Set()
+  const used=new Set(),bati=masqueBati(this)
   const label=(txt,x,y,size,color,weight=550,angle=0,space=12,style='')=>{
    if(txt==='Place Kennedy'&&used.has('Place du Président Kennedy')||txt==='Place du Président Kennedy'&&used.has('Place Kennedy'))return
    if(used.has(txt)||x<6||y<7||x>w-6||y>h-9)return
@@ -712,9 +715,21 @@ export class Atlas {
    const size=water?s>.4?16:13:k>=4?13.5:12.5
    let text=water?name:name.replace(/^Boulevard /,'Bd ').replace(/^Avenue /,'Av. ').replace(/^Promenade /,'Prom. ')
    let len=text.length*size*.51
-   if(zones.length&&!water){
+   if((zones.length||bati)&&!water){
     c.font='520 '+size+'px Atlas, sans-serif'
     len=c.measureText(text).width+7
+   }
+   if(bati&&!water){
+    if(used.has(text))return
+    const libre=(x,y,angle,a,b)=>{
+     if(boxes.some(([l,t,r,d])=>x+a>l&&x-a<r&&y+b>t&&y-b<d))return false
+     if(zones.length&&couvreMarque(zones,x,y,angle,len,size))return false
+     if(!f.p.b&&ponts.length&&chevauche(name,x,y,angle,len))return false
+     return !bati(x,y,angle,len,size)
+    }
+    const p=placeSurAxe(this,f.lines,len,size,libre)
+    if(p)label(text,p[0],p[1],size,'#505d5e',520,p[2],14)
+    return
    }
    for(const line of f.lines){
     if(line.length<2)continue
@@ -762,17 +777,24 @@ export class Atlas {
     if(best)label(text,best[0],best[1],size,water?'#185e7b':'#505d5e',water?590:520,best[2],water?18:14,water?'italic':'')
    }
   }
+  const rues=()=>{
+   if(s<=.15||this.moving)return
+   const roads=(F.road||[]).filter(f=>f.p.name).sort((a,b)=>b.p.k-a.p.k)
+   each(roads,f=>along(f))
+  }
+  if(bati)rues()
   each((F.river||[]).sort((a,b)=>Math.hypot(a.X-this.X,a.Y-this.Y)-Math.hypot(b.X-this.X,b.Y-this.Y)),f=>along(f,true))
   each(F.landmark,f=>{
    const {k,name,s:area}=f.p
    if(s<.08||area*s*s<5800||name.length>31)return
    let [x,y]=this.screen(f.X,f.Y)
+   if(bati&&k==='square'){
+    c.font='610 12.5px Atlas, sans-serif'
+    if(bati(x,y,0,c.measureText(name).width+7,12.5))return
+   }
    label(name,x,y,12.5,k==='water'?'#20637c':k==='square'?'#505d5e':'#357845',610)
   })
-  if(s>.15&&!this.moving){
-   const roads=(F.road||[]).filter(f=>f.p.name).sort((a,b)=>b.p.k-a.p.k)
-   each(roads,f=>along(f))
-  }
+  if(!bati)rues()
   if(s>1.25)each(F.stop,f=>{
    let [x,y]=this.screen(f.X,f.Y)
    label(f.p.name,x,y,12,'#386da3',600)

@@ -1,3 +1,4 @@
+import {teinteRue} from './mail.js'
 import {nef,pignons} from './nefs.js'
 import {clocher} from './clochers.js'
 import {versants,faitages} from './versants.js'
@@ -6,7 +7,7 @@ import {tuileCanvas,couverture,parement} from './parements.js'
 import {volumeEstime,bordsEstimes} from './volumes.js'
 import {frontons} from './frontons.js'
 import {reliefsBlender} from './reperes-blender.js'
-import {bardage,peindre,nbTravees,mitoyen,reliefs} from './architecture.js'
+import {travéesDuPan,bardage,peindre,nbTravees,mitoyen,reliefs} from './architecture.js'
 import {courtine,remparts} from './patrimoine.js'
 import {frontTheatre} from './theatre.js'
 import {profilLocal,localDetail} from './quartiers.js'
@@ -17,7 +18,7 @@ import {color,clamp} from './formes.js'
 const roofColors=[0x516789,0x435877,0x5e7593,0x637b98,0x67778e,0x586d90,0x52667c,0x768399,0x496487,0xa86345,0xc17551,0x6a7893,0x596f8f,0x6e8299]
 const palettes=[0xf1dfbc,0xf6e6c8,0xe7d2ab,0xe8c5a6,0xffe6bf,0xe2d6c3,0xffeac4,0xe9ded2,0xf8ebd3]
 const stains=['#3c6476','#366357','#844437','#26666a','#273f5b','#4a696b','#2d554a']
-function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,hauteur=0){
+function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,hauteur=0,bois=0){
  const W=ratio,H=levels*3.2,dx=W/n
  c.scale(w/W,h/H)
  const rect=(x,y,b,d,k)=>{c.fillStyle=k;c.fillRect(x,y,b,d)}
@@ -80,7 +81,7 @@ function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,haut
   if(j===0&&shop){
    // Leave the full quoin clear on narrow, chamfered shop fronts.
    const pad=Math.min(.52,W*.12),span=W-2*pad
-   const store=shop.b===44275329?'#243040':shop.b===44274913?'#174a40':shop.service==='pharmacy'?'#146b5d':paint
+   const store=bois?'#'+bois.toString(16).padStart(6,'0'):shop.b===44275329?'#243040':shop.b===44274913?'#174a40':shop.service==='pharmacy'?'#146b5d':paint
    const bays=clamp(Math.round(span/1.82),1,20),step=span/bays
    const entrance=clamp(Math.floor((shop.u*W-pad)/step),0,bays-1)
    rect(pad-.045,y+.08,span+.09,3.12,'#273948')
@@ -331,7 +332,9 @@ export function walls(z,earcut){
   const mesh=id===44499817&&meshBrut&&d<135?clocher(z,f,meshBrut,ground,ref):modele||meshBrut
   const support=church&&!site&&nef(f,meshBrut)
   let corniche
-  const body=hex(items.find(i=>i['building:colour'])?.['building:colour'])||localCol||(!castle&&!church?style.wall:0)||(castle?0xdec6a6:modern?0xddd7c8:palettes[id%palettes.length])
+  const explicite=hex(items.find(i=>i['building:colour'])?.['building:colour'])
+  const reference=explicite||localCol||(!castle&&!church?style.wall:0)||(castle?0xdec6a6:modern?0xddd7c8:palettes[id%palettes.length])
+  const initial=!explicite&&!site&&!castle&&(church||p.n==='Château')?teinteRue(reference,id,-1):reference
   const roof=toitPole(id)||hex(items.find(i=>i['roof:colour'])?.['roof:colour'])||(!castle&&!church&&style.roof)||(castle?0x857669:roofColors[id%roofColors.length])
   const h=clamp(p.frontMns||p.h||5,1.65,79),floor=ground-.24
   let eave=id===44278282?ground+30:ground+h
@@ -357,7 +360,7 @@ export function walls(z,earcut){
     if(support){
      corniche=ground+support.min
      for(const pt of tops)pt[2]=Math.max(corniche,pt[2])
-     pignons(z,support,tops,corniche,body)
+     pignons(z,support,tops,corniche,initial)
      eave=corniche
     }
     const tile=courant&&d<=45&&m.layers.textures&&matiere(z,couverture(style))
@@ -433,6 +436,7 @@ export function walls(z,earcut){
   let pan=-1
   for(const {A:upperA,B:upperB,len,u,v,door,shop,seuil,seuilB} of edgeList){
    pan++
+   const body=explicite||site||castle||church||terrace||parc||theatre||p.n==='Château'||style.tech==='serre'?initial:teinteRue(initial,id,pan)
    let A=upperA,B=upperB
    if(seuil!=null){
     const L=.85-.09*v+.063*u
@@ -499,7 +503,7 @@ export function walls(z,earcut){
    }
    let shared=false
    const regular=!site&&!castle&&!church&&!theatre&&!parc&&p.n!=='Château'&&len>1.38&&h>=2.8
-   const g=!site&&!church&&!castle&&style.g,s=regular&&g?.kit,tech=g&&style.tech
+   const g=!site&&!church&&!castle&&(style.g||style.complement||style.second),s=regular&&travéesDuPan(id,pan,g,len),tech=g&&style.tech
    const blocked=!terrace&&!!g&&mitoyen(g,pan)&&!door&&!shop
    const main=!terrace&&!!g&&pan===g.pan&&g.origine!==0
    let lineBase=floor,wallHeight=h,section
@@ -545,12 +549,12 @@ export function walls(z,earcut){
    if(!uv&&len>1.38&&d<140){
     const n=s?nbTravees(s,len):clamp(Math.round(len/(church?4.7:modern?3.9:3.05)),1,22)
     const levels=corniche!==undefined?1:courses
-    const key=[tech,s?.id,main,blocked,body,n,levels,id%9,door?.num,shop?.label,modern,church].join(':')
+    const key=[tech,s?.id,s?.boisMail,s?.voletPhoto,main,blocked,body,n,levels,id%9,door?.num,shop?.label,modern,church].join(':')
     // Quantise the base colour atlas by storey, not by each measured
     // vertex height. The projected close-up atlas still uses the full
     // visible area of the wall and keeps the original letter sizes.
     const factor=z.aerial?(d<15?24:d<34?13:7):d<24?10:d<52?8:5
-    const type=castle?'castle':corniche!==undefined?'nef':church?'church':h<2.8||p.m2<12?'blank':'home'
+    const type=castle?'castle':corniche!==undefined?'nef':church?'church':blocked||h<2.8||p.m2<12?'blank':'home'
     const draw=(c,w,ht)=>{
      if(tech&&!shop){
       bardage(c,w,ht,body,tech,clamp(Math.round(len/4),1,30),main&&!blocked,len,wallHeight,z.m.layers.textures!==false)
@@ -559,7 +563,7 @@ export function walls(z,earcut){
      if(!s||shop){
       c.save()
       surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8,
-       !s&&(regular||corniche!==undefined)&&z.m.layers.textures!==false?wallHeight:0)
+       !s&&(regular||corniche!==undefined)&&z.m.layers.textures!==false?wallHeight:0,s?.boisMail)
       c.restore()
      }
      if(s){
@@ -580,8 +584,8 @@ export function walls(z,earcut){
    }
    z.quad(a,b,B,A,shared?color(body,L):uv?color(0xffffff,landmark?1:L):color(body,L),uv)
    if(s&&!terrace&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop,door,modele)
-   else if(!tech&&!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
-   if(!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
+   else if(!blocked&&!tech&&!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
+   if(!blocked&&!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
     const P=(u0,v0,t)=>[A[0]+u*u0+v*v0,A[1]+v*u0-u*v0,t]
     const n=clamp(Math.round(len/(modern?3.9:3.05)),1,22)
     const levels=courses,z0=(a[2]+b[2])/2,z1=(A[2]+B[2])/2

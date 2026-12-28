@@ -18,6 +18,8 @@ self.onmessage=({data:{args,update}})=>{
   if(update.skin)engine.skin=update.skin
   if(update.trees)engine.trees=update.trees
   const result=engine.raster(args)
-  self.postMessage(result,[result.pick.buffer,result.pix.buffer,result.depth.buffer])
+  const transfer=[result.pick.buffer,result.pix.buffer,result.depth.buffer]
+  if(result.silhouettes)transfer.push(result.silhouettes.buffer)
+  self.postMessage(result,transfer)
  }catch(e){self.postMessage({error:String(e)})}
 }

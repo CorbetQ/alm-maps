@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('sortie',type=Path)
 parser.add_argument('--scripts',type=Path,help='Répertoire du moteur JavaScript à comparer, sans les données')
+parser.add_argument('--lavoir',action='store_true',help='Deux vues du clocher pour le contrôle des noms de rue')
 parser.add_argument('--choix',nargs='*')
 parser.add_argument('--chromium',default='/usr/bin/chromium')
 args=parser.parse_args()
@@ -52,6 +53,9 @@ with sync_playwright() as pw:
     p.wait_for_function(ready)
     p.evaluate('carte("settings",[true,false,{trams:false}]);carte("ambiance",["day",0,0,0,0])')
     views=json.loads((root.parents[4]/'outils/ardoisieres/cadrages.json').read_text())
+    if args.lavoir:
+        views={'clocher': dict(rue='Tour',vue=[-11621,1184,8.5,1.02,-.30]),
+               'place':dict(rue='Place',vue=[-11618,1189,8,.93,.87])}
     args.sortie.mkdir(exist_ok=True,parents=True)
     for code in args.choix or views:
         v=views[code]['vue']

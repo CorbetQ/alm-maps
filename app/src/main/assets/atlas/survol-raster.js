@@ -2,7 +2,7 @@ import {clamp} from './formes.js'
 export const stride=18
 // Draw in the same scanline depth metric as Paysage. At a given screen
 // pixel the nearest surface has the largest unprojected north-south index.
-export function projeterSurvol(batch,W,H,pix,pick,front,night=0){
+export function projeterSurvol(batch,W,H,pix,pick,front,night=0,silhouettes=null){
  const {v:a,list}=batch
  for(let j=0;j<a.length;j+=stride){
   // Native terrain floors Y and retains the furthest scanline per pixel.
@@ -13,7 +13,7 @@ export function projeterSurvol(batch,W,H,pix,pick,front,night=0){
   const l=Math.max(0,Math.ceil(Math.min(x,x1,x2))),r=Math.min(W-1,Math.floor(Math.max(x,x1,x2)))
   const t=Math.max(0,Math.ceil(Math.min(y,y1,y2))),b=Math.min(H-1,Math.floor(Math.max(y,y1,y2)))
   if(t>b||l>r)continue
-  const du=vy/det,dv=-uy/det,hu=a[j+5]-d,hv=a[j+8]-d,code=a[j+10]
+  const du=vy/det,dv=-uy/det,hu=a[j+5]-d,hv=a[j+8]-d,code=Math.max(0,a[j+10]),masque=silhouettes&&a[j+10]<0
   const col=a[j+9],red=col>>16,green=(col>>8)&255,blue=col&255
   const flat=0xff000000|(blue<<16)|(green<<8)|red
   const tex=list[a[j+11]-1],s0=a[j+12],t0=a[j+13],su=a[j+14]-s0,tu=a[j+15]-t0,sv=a[j+16]-s0,tv=a[j+17]-t0
@@ -24,6 +24,7 @@ export function projeterSurvol(batch,W,H,pix,pick,front,night=0){
     const depth=d+hu*u+hv*v
     if(depth+.012<front[k])continue
     if(a[j+11]<0){
+     if(masque)silhouettes[k>>3]|=1<<(k&7)
      const u=-a[j+11],v=1-u,p=pix[k]
      pix[k]=0xff000000|((blue*u+(p>>16&255)*v)<<16)|((green*u+(p>>8&255)*v)<<8)|((red*u+(p&255)*v)|0)
      continue
@@ -42,6 +43,7 @@ export function projeterSurvol(batch,W,H,pix,pick,front,night=0){
      if(b-r>22&&g-r>10&&r<125&&b>68&&b<182&&((i*4/tex.W|0)+5*(h*4/tex.H|0)+a[j+11]*3)%7<4)
       pix[k]=0xfe000000|Math.floor(r+(253-r)*night)|Math.floor(g+(209-g)*night)<<8|Math.floor(b+(117-b)*night)<<16
     }
+    if(masque)silhouettes[k>>3]|=1<<(k&7)
     front[k]=depth
     if(code||!pick[k])pick[k]=code
    }

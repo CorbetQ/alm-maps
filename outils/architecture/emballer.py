@@ -24,6 +24,11 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
         target.write(root/'docs/ardoise'/file,'Ardoisieres/Matieres/'+file)
     for file in sorted((root/'outils/ardoise/textures').glob('*.png')):
         target.write(file,'textures/'+file.name)
+    for file in sorted((root/'docs/mail').iterdir()):
+        if file.is_file() and file.suffix in ('.gz','.md','.csv'):
+            target.write(file,'Mail/'+file.name,compress_type=zipfile.ZIP_DEFLATED)
+    for name in ('styles-01.png','styles-26.png'):
+        target.write(root/'versions/controles/Mail'/name,'Mail/'+name)
     target.write(src/'bilan.json','bilan.json')
     target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
     for file in ('Facades.blend','pans.json','toits.json','README.md','comparateur.html'):

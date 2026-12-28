@@ -36,3 +36,105 @@ export function couvreMarque(zones,x,y,angle,len,h){
  }
  return false
 }
+
+// Les coordonnées des noms sont en pixels CSS. Le raster des bâtiments a sa
+// propre résolution, indépendante de la densité de l'écran. Balayer les lignes
+// du rectangle orienté permet de détecter aussi un mince retour de toiture.
+export function masqueBati(m){
+ if(!m.rendered3D||m.pitch<=.005||!m.layers.buildings||!m.model?.pick)return
+ const {W,H,pick,silhouettes}=m.model
+ if(!W||!H)return
+ const sx=W/m.w,sy=H/m.h
+ return (x,y,angle,len,height)=>{
+  const u=Math.cos(angle),v=Math.sin(angle)
+  const a=len/2+1,b=height/2+3.5
+  const dx=Math.abs(u)*a+Math.abs(v)*b,dy=Math.abs(v)*a+Math.abs(u)*b
+  const top=Math.max(0,Math.floor((y-dy)*sy)),bottom=Math.min(H-1,Math.floor((y+dy)*sy))
+  for(let j=top;j<=bottom;j++){
+   const h=(j+.5)/sy-y
+   let lo=-dx,hi=dx
+   if(Math.abs(u)>.00001){
+    const c=-h*v/u,d=a/Math.abs(u)
+    lo=Math.max(lo,c-d);hi=Math.min(hi,c+d)
+   }
+   if(Math.abs(v)>.00001){
+    const c=h*u/v,d=b/Math.abs(v)
+    lo=Math.max(lo,c-d);hi=Math.min(hi,c+d)
+   }
+   if(lo>hi)continue
+   const end=j*W+Math.min(W-1,Math.floor((x+hi)*sx))
+   for(let i=j*W+Math.max(0,Math.floor((x+lo)*sx));i<=end;i++){
+    if(pick[i]||silhouettes&&(silhouettes[i>>3]&(1<<(i&7))))return true
+   }
+  }
+  return false
+ }
+}
+
+// Chercher sur l'abscisse de l'axe projeté, y compris si le milieu d'un
+// segment est hors écran. Les deux extrémités et tous les points intermédiaires
+// doivent rester assez proches d'une droite pour porter le libellé complet.
+export function placeSurAxe(m,lines,len,size,libre){
+ const {w,h}=m,r=len/2
+ let best,score=Infinity
+ for(const line of lines){
+  if(line.length<2)continue
+  const points=[],d=[]
+  let total=0
+  for(const p of line){
+   const q=m.screen(p.x,p.y),prev=points.at(-1)
+   if(prev){
+    const dist=Math.hypot(q[0]-prev[0],q[1]-prev[1])
+    if(dist<.01)continue
+    total+=dist
+   }
+   points.push(q);d.push(total)
+  }
+  if(total<len)continue
+  function at(t){
+   let i=1,j=d.length-1
+   while(i<j){
+    const mid=(i+j)>>1
+    if(d[mid]<t)i=mid+1;else j=mid
+   }
+   const a=points[i-1],b=points[i],f=(t-d[i-1])/(d[i]-d[i-1])
+   return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,i]
+  }
+  const offer=t=>{
+   const [x,y]=at(t)
+   const cost=(x-w/2)**2+(y-h/2)**2
+   if(cost>=score||x<6||y<7||x>w-6||y>h-9)return
+   const [ax,ay,i]=at(t-r),[bx,by,j]=at(t+r)
+   const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)
+   if(L<.97*len)return
+   const u=dx/L,v=dy/L
+   const a=(Math.abs(u)*len+Math.abs(v)*size)/2,b=(Math.abs(v)*len+Math.abs(u)*size)/2
+   if(x<a+2||x+a>w-2||y<b+2||y+b>h-2)return
+   const drift=(X,Y)=>Math.abs((X-x)*v-(Y-y)*u)
+   let turn=Math.max(drift(ax,ay),drift(bx,by))
+   for(let k=i;k<j;k++)turn=Math.max(turn,drift(...points[k]))
+   if(turn>size*.4)return
+   const weight=cost+turn*turn*100
+   if(weight>=score)return
+   const angle=Math.atan2(u<0?-dy:dy,Math.abs(dx))
+   if(libre(x,y,angle,a,b)){best=[x,y,angle];score=weight}
+  }
+  for(let i=1;i<d.length;i++){
+   const [ax,ay]=points[i-1],[bx,by]=points[i]
+   if(Math.max(ax,bx)<0||Math.min(ax,bx)>w||Math.max(ay,by)<0||Math.min(ay,by)>h)continue
+   const L=d[i]-d[i-1],center=d[i-1]+((w/2-ax)*(bx-ax)+(h/2-ay)*(by-ay))/L
+   const limit=Math.hypot(w,h)/2
+   const l=Math.max(r,d[i-1],center-limit),z=Math.min(total-r,d[i],center+limit)
+   if(l>z)continue
+   const t=Math.max(l,Math.min(z,center))
+   offer(t)
+   for(let step=10;step*step<score&&(t-step>l||t+step<z);step+=10){
+    if(t-step>l)offer(t-step)
+    if(t+step<z)offer(t+step)
+   }
+   if(t>l)offer(l)
+   if(t<z)offer(z)
+  }
+ }
+ return best
+}

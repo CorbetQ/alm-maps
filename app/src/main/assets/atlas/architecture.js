@@ -1,9 +1,12 @@
 // Bibliothèque Maison d’Adam. Identifiants IGN triés, masques de pans de
 // longueur variable (y compris les bâtiments qui dépassent 32 arêtes).
+import {facadeMesuree,arcadeMail} from './travees-mail.js'
+import {prise} from './prises.js'
 import {parement,tuileCanvas,plaque,patiner} from './parements.js'
 import {cases,styles} from './styles-angers.js'
 import {modules} from './modules-angers.js'
 import {clamp,color} from './formes.js'
+import {reprises,occulter,residentiel,store,tableaux,cotefond} from './menuiseries.js'
 
 const raw=atob(cases),ids=new Uint32Array(165383),offsets=new Uint32Array(ids.length)
 let pos=0
@@ -55,8 +58,14 @@ const sheets=new Map()
 // La même projection orthographique de chaque module Blender est utilisée
 // par le raster aérien (worker sans DOM) et les UV de la promenade.
 export function planche(s,part){
- const name=s.id+'/'+part
+ const bois=part==='baie'?s.voletPhoto:s.boisMail
+ const name=s.id+'/'+part+(bois?'/'+bois:'')
  if(sheets.has(name))return sheets.get(name)
+ if(part==='bardage'){
+  const sheet={pix:cotefond(s,scale)}
+  sheets.set(name,sheet)
+  return sheet
+ }
  const [v,faces]=modules[s.id][part]
  const pix=new Uint32Array(scale*scale),depth=new Float32Array(scale*scale).fill(-100)
  const x=j=>(v[j*3]+160)*scale/320,y=j=>(320-v[j*3+2])*scale/320
@@ -74,10 +83,11 @@ export function planche(s,part){
     if(l<-.00001||r<-.00001||l+r>1.00001)continue
     const z=v[a*3+1]*(1-l-r)+v[b*3+1]*l+v[c*3+1]*r,index=j*scale+i
     if(z<depth[index])continue
-    depth[index]=z;pix[index]=k
+    depth[index]=z;pix[index]=bois&&k===styles[s.id].accent?bois:k
    }
   }
  }
+ reprises(bois?{...styles[s.id],accent:bois}:styles[s.id],part,pix,scale)
  // Les épaisseurs des cadres, appuis et volets sont celles des modules
  // Blender, en centimètres. Reporter les ombres sur les pièces en retrait
  // sans épaissir leurs silhouettes ni masquer les vitrages par une bordure.
@@ -95,8 +105,13 @@ export function planche(s,part){
  sheets.set(name,sheet)
  return sheet
 }
-function vignette(s,part){
+function travee(s,part,ferme){
  const sheet=planche(s,part)
+ if(!ferme||part!=='baie')return sheet
+ return sheet.volet??={pix:store(s,sheet.pix,scale)}
+}
+function vignette(s,part,ferme){
+ const sheet=travee(s,part,ferme)
  if(!sheet.canvas){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
   canvas.width=canvas.height=scale
@@ -112,31 +127,41 @@ function vignette(s,part){
  return sheet.canvas
 }
 function choix(s,main,n,i,entree,shop){
- if(entree!=null&&i===Math.floor(clamp(entree,0,.99999)*n))return 'porte'
- if(main&&entree==null&&i===(s.id%2===0?Math.floor(n/2):0))return 'porte'
+ const industriel=s.id>=46
+ const acces=entree!=null?Math.floor(clamp(entree,0,.99999)*n):s.id%2===0||industriel?Math.floor(n/2):0
+ if((main||entree!=null)&&i===acces)return 'porte'
+ if(industriel&&!shop&&(!main||Math.abs(i-acces)>Math.max(1,Math.floor(n*.23))))return 'bardage'
  if((main||shop)&&s.type==='commerce')return 'boutique'
  if(main&&n>1&&i===n-1&&(s.id===5||s.id===13))return 'garage'
  return 'baie'
 }
-export function colonne(f,pan,len,a,door,shop){
- const g=f.style?.g
+export function travéesDuPan(id,k,g,len){
+ if(!g?.kit)return null
+ const s=facadeMesuree(id,k,g.kit,len)
+ const voletPhoto=prise(id)?.volet
+ return voletPhoto?{...s,voletPhoto}:s
+}
+export function colonne(f,pan,len,a,door,shop,g=f.style?.g,kit){
  if(f.style?.tech){
   const count=clamp(Math.round(len/4),1,30),t=clamp(a/len,0,.99999)*count
   return {mode:f.style.tech,x:t%1,entree:!mitoyen(g,pan)&&g.pan===pan&&g.origine!==0&&Math.floor(t)===Math.floor(count/2)}
  }
  if(!g?.kit)return null
- const s=g.kit,main=g.pan===pan&&g.origine!==0,n=nbTravees(s,len)
+ const s=kit||travéesDuPan(f.id,pan,g,len),main=g.pan===pan&&g.origine!==0,n=nbTravees(s,len)
  const phase=clamp(1-a/len,0,.99999)*n,i=phase|0
  const part=choix(s,main,n,i,door==null?null:1-door,shop)
  const blocked=mitoyen(g,pan)&&door==null&&!shop
- return {s,blocked,u:Math.min(127,(phase-i)*scale|0),base:planche(s,part).pix,high:planche(s,'baie').pix}
+ const high=planche(s,s.id>=46?'bardage':'baie').pix
+ const base=travee(s,part,occulter(s,i,n,0)).pix
+ const alt=residentiel(s)?travee(s,'baie',true).pix:high
+ return {s,blocked,u:Math.min(127,(phase-i)*scale|0),base,high,alt,rythme:s.id+n+i*3}
 }
 export function teinte(c,t,wall){
  if(c.mode)return nuance(c.mode,c.x,t,wall,c.entree)
  if(c.blocked||t<0)return wall
  const y=t-Math.floor(t)
- if(c.s.bandeaux&&y<.046)return c.s.cadre
- const k=(t<1?c.base:c.high)[(127-(y*scale|0))*scale+c.u]
+ if(c.s.bandeaux&&y>=.954)return c.s.cadre
+ const k=(t<1?c.base:(c.rythme+Math.floor(t)*2)%7<2?c.alt:c.high)[(127-(y*scale|0))*scale+c.u]
  return k||wall
 }
 export function peindre(c,w,h,body,s,n,levels,main,blocked,door,shop,len=n*s.pas,height=levels*3.2,textures=true){
@@ -156,8 +181,8 @@ export function peindre(c,w,h,body,s,n,levels,main,blocked,door,shop,len=n*s.pas
   const y=h-(j+1)*dy
   if(j===0&&shop)continue
   for(let i=0;i<n;i++){
-   const part=j?'baie':choix(s,main,n,i,door?.u,shop)
-   c.drawImage(vignette(s,part),i*dx,y,dx,dy)
+   const part=j?(s.id>=46?'bardage':'baie'):choix(s,main,n,i,door?.u,shop)
+   c.drawImage(vignette(s,part,occulter(s,i,n,j)),i*dx,y,dx,dy)
    if(!j&&door?.num&&part==='porte'){
     c.fillStyle='#24577a';c.fillRect((i+.064)*dx,y+dy*.265,.17*dx,.127*dy)
     c.save();c.translate((i+.148)*dx,y+dy*.329);c.scale(dx/300,dy/300)
@@ -200,7 +225,7 @@ function hauteur(mesh,x,y){
 }
 export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null,modele=null){
  if(!g.kit||len<2.48||top-base<2.18||mitoyen(g,k))return
- const s=g.kit,main=g.pan===k&&g.origine!==0
+ const s=travéesDuPan(f.id,k,g,len),main=g.pan===k&&g.origine!==0
  const x=(A[0]+B[0])*.5,y=(A[1]+B[1])*.5
  if(!z.close(x,y,62))return
  const P=(d,r,h)=>[A[0]+u*d+v*r,A[1]+v*d-u*r,h]
@@ -219,6 +244,7 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null,model
    top=lowest
   }
  }
+ arcadeMail(z,f.id,k,A,u,v,len,base,top,levels)
  const angle=Math.atan2(v,u),dy=(top-base)/levels,n=nbTravees(s,len),dx=len/n
  const band=(h,height,w,d,col)=>z.box(...P(len*.5,d*.37,h),w,d,height,col,angle)
  if(s.bandeaux)for(let j=1;j<levels;j++)band(base+j*dy-.07,.122,len,.208,s.cadre)
@@ -272,12 +298,14 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null,model
   for(let i=0;i<n;i++){
    // Le placage de façade est lu depuis B. Même colonne, mêmes
    // coordonnées que la texture, y compris pour les portes décalées.
-   const part=j?'baie':choix(s,main,n,n-1-i,door?.u,shop)
+   const part=j?(s.id>=46?'bardage':'baie'):choix(s,main,n,n-1-i,door?.u,shop)
+   if(part==='bardage')continue
    const mid=(i+.5)*dx
-   poser(z,s,part,P,mid,base+dy*j,dx/3.2,dy/3.2,true)
+   poser(z,s,part,P,mid,base+dy*j,(part==='porte'?-dx:dx)/3.2,dy/3.2,true)
+   if(z.aerial?z.m.s>=7.5:z.close(x,y,18))tableaux(z,s,part,P,mid,base+dy*j,dx,dy)
   }
  }
- if(!s.lucarnes||s.pignon||!main||dx<2.53||g.rise<1.38||!z.m.layers.roofs)return
+ if(!s.lucarnes||!main||dx<2.53||g.rise<1.38||!z.m.layers.roofs)return
  const mesh=modele||z.m.model.mesh.get(f.id)
  if(!mesh||mesh.q.length>4800)return
  // Une lucarne ne peut reposer que sur un versant mesuré orienté vers la rue.
@@ -286,9 +314,27 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null,model
   const mid=(i+.5)*dx
   const a=hauteur(mesh,...P(mid,-.28,0)),b=hauteur(mesh,...P(mid,-2.16,0))
   if(a==null||b==null||b-a<.86||b-a>2.66)continue
-  const anchor=a-(z.aerial?z.m.model.get(f.X,f.Y)-z.level(f.X,f.Y):z.origin)
+  // La travée centrale seule ne détecte pas les lucarnes posées à cheval
+  // sur un arêtier. Vérifier les deux joues, la portée et la remontée.
+  let appui=a
+  for(const d of [mid-.66,mid+.66]){
+   const pied=hauteur(mesh,...P(d,-.28,0))
+   const aval=hauteur(mesh,...P(d,-1.34,0))
+   if(pied==null||aval==null||Math.abs(pied-a)>.20||aval-pied<.31||aval-pied>1.61){
+    appui=null;break
+   }
+   appui=Math.min(appui,pied)
+  }
+  if(appui==null)continue
+  const anchor=appui-(z.aerial?z.m.model.get(f.X,f.Y)-z.level(f.X,f.Y):z.origin)
   if(Math.abs(anchor-top)>1.16)continue
-  poser(z,s,'lucarne',(d,r,h)=>P(d,r-.28,h),mid,anchor-.064,1,clamp((b-a)/1.31,.84,1.14))
+  const echelle=clamp((b-a)/1.31,.84,1.14),pied=anchor-.064
+  poser(z,s,'lucarne',(d,r,h)=>P(d,r-.28,h),mid,pied,1,echelle)
+  if(close){
+   // Deux jambages et traverse alignés sur la menuiserie de la lucarne.
+   for(const sign of [-1,1])z.box(...P(mid+sign*.465,-.211,pied+.17*echelle),.091,.15,1.04*echelle,s.cadre,angle)
+   z.box(...P(mid,-.202,pied+1.201*echelle),1.09,.164,.087*echelle,s.cadre,angle)
+  }
  }
 }
 
@@ -300,13 +346,26 @@ export function usage(p){
  return null
 }
 export function nuance(mode,x,r,wall,entree){
- if(r<.09)return 0x8b8881
- if(mode==='serre')return x<.054||r>.90||Math.abs(r-.59)<.022?0xe1e5d7:r>.59?0x99b7b9:0x719498
- if(entree&&x>.09&&x<.91&&r<.84)return x<.135||x>.865||r>.80?0x566672:r*15%1<.10?0x839396:0xaab5b4
+ // Modules de 4 m. L'ossature légère, le linteau et le rejingot
+ // se lisent selon le même profil dans le worker et en promenade.
+ if(r<.09)return r<.064?0x88867f:0xb8b3a5
+ if(mode==='serre'){
+  if(x<.031||x>.979||r>.949||Math.abs(r-.59)<.014)return 0xe1e5d7
+  if(x<.053||r>.90||Math.abs(x-.5)<.013)return 0x65818a
+  return r>.59?r>.81?0xb7d2ce:0x99b7b9:x+r>.86?0x7fa7ab:0x719498
+ }
+ if(entree&&x>.09&&x<.91&&r<.84){
+  if(x<.135||x>.865||r>.80)return r>.818?0x85969a:0x526372
+  if(r<.15||x<.17||r>.76)return 0x778893
+  if(mode==='halle'&&r>.56&&r<.68)return (x*5)%1<.12?0x93a4ab:0x38596b
+  return r*12%1<.16?0x839396:r*12%1>.89?0xcbd1c7:0xaab5b4
+ }
  if(mode==='halle'){
-  if(r>.64&&r<.78)return x<.04||x>.95?0x8b9397:0x48677a
+  if(r>.64&&r<.78)return x<.04||x>.95||x*3%1<.042?0xb8c3c6:r>.74?0x38576e:0x50788a
+  if(r>.622&&r<=.64)return 0xe6e1d3
   if(x<.043||r>.963)return 0x687988
  }
+ if(mode==='annexe'&&r>.918)return r>.956?0xb8b5aa:0x9b9586
  return wall
 }
 export function bardage(c,w,h,body,mode,n,main,len=n*4,height=4,textures=true){

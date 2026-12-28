@@ -1,4 +1,4 @@
-name: Android · Les Ardoisières
+name: Android · Le Mail
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé des Ardoisières
+        description: Préparer le brouillon signé du Mail
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v2.8.0
-  BASE: Angers-Loire-Carte-2.8.0
+  TAG: v2.9.0
+  BASE: Angers-Loire-Carte-2.9.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -45,6 +45,8 @@ jobs:
           node tests/rails_confluences.mjs
           node tests/mobilier.mjs
           node tests/architecture.mjs
+          node tests/menuiseries.mjs
+          node tests/mail.mjs
           node tests/parements.mjs
           node tests/qualite-voirie.mjs
           node tests/matieres-ouvrages.mjs
@@ -90,7 +92,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   maquettes:
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.8.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.9.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -125,7 +127,7 @@ jobs:
           retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.8.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.9.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -170,7 +172,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='12' versionName='2.8.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='13' versionName='2.9.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -207,8 +209,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.7.0/Angers-Loire-Carte-2.7.0.apk" -o ancienne.apk
-          echo "a1e8369d576be0ad3519339a04d8e2b4bac5d0f16f727af7a267823d06d5fd7a  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0.apk" -o ancienne.apk
+          echo "6fedb9baf55605ef2267dabcc60b5bf57104616df19509976bbe838effb62a1e  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -220,9 +222,9 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.7.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.8.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=2.8.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.9.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.9.0
             python3 tests/confluences_android.py
             python3 tests/rivieres_android.py
             python3 tests/rapports_android.py
@@ -262,9 +264,9 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          cp docs/ardoisieres/comparer.html "fichiers/$BASE-Comparateur.html"
-          cp docs/versions/2.8.0-Les-Ardoisieres.pdf "fichiers/$BASE-Rapport.pdf"
-          cp versions/controles/Ardoisieres/Promenades.pdf "fichiers/$BASE-Promenades.pdf"
+          cp docs/mail/comparer.html "fichiers/$BASE-Comparateur.html"
+          cp docs/versions/2.9.0-Le-Mail.pdf "fichiers/$BASE-Rapport.pdf"
+          cp docs/mail/communes.csv "fichiers/$BASE-Communes.csv"
           gh release upload "$TAG" fichiers/* --clobber
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
@@ -296,4 +298,4 @@ jobs:
           set -euo pipefail
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.8.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.9.0.md

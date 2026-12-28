@@ -4,7 +4,7 @@ import {berges3D} from './berges.js'
 import {estDeduit} from './volumes.js'
 import {architecture} from './atelier.js'
 import {sports3D} from './sports.js'
-import {reliefs,nbEtages} from './architecture.js'
+import {reliefs,nbEtages,mitoyen} from './architecture.js'
 // The same physical objects as the walk, projected into the orthographic
 // camera. Positions are local screen coordinates before conversion to float32.
 import {Formes,unit,clamp} from './formes.js'
@@ -84,7 +84,7 @@ class Survol extends Formes{
   return this.inView(x,y,r>=300?r:r>180?126:r>=100?64:r<50?4:15,r>85?78:35)
  }
  pane(a,b,c,d,k,alpha){
-  (this.glass??=[]).push([a,b,c,d,k,alpha])
+  (this.glass??=[]).push([a,b,c,d,k,alpha,this.protege])
  }
  tri(A,B,C,k=unit,t=0,a,b,c){
   const ca=this.ca,sa=this.sa,ox=this.sx,oy=this.sy,base=this.baseY,cp=this.cp,S=this.proj
@@ -107,7 +107,9 @@ class Survol extends Formes{
    const c=out[j+9]
    out[j+9]=((c&0xfefefe)>>>1)+0x136e5a
   }
-  out[j+10]=this.code||0
+  // Un volume architectural sans identifiant de sélection protège aussi
+  // sa silhouette. Le raster sépare ce marqueur des identifiants cliquables.
+  out[j+10]=this.code||(this.protege?-1:0)
   if(t<0)out[j+11]=t
   if(t===2&&a){
    const ref=Math.floor(a[0])
@@ -138,11 +140,13 @@ class Survol extends Formes{
    if(len<3.6||len>76||!this.inView((a.x+b.x)*.5,(a.y+b.y)*.5,len*.5+1,h+6))continue
    const u=dx/len,v=dy/len
    if(m.sa*v-m.ca*u<-.15)continue
-   if(style.g){
-    const top=modele?modele.fit.eave-offset:ground+style.g.h
-    reliefs(this,f,style.g,k,[a.x,a.y,top],[b.x,b.y,top],u,v,len,ground,top,nbEtages(f.p,top-ground),false,null,modele)
+   const g=style.g||style.complement
+   if(g){
+    const top=modele?modele.fit.eave-offset:ground+g.h
+    reliefs(this,f,g,k,[a.x,a.y,top],[b.x,b.y,top],u,v,len,ground,top,nbEtages(f.p,top-ground),false,null,modele)
     continue
    }
+   if(style.second&&mitoyen(style.second,k))continue
    localDetail(this,style,f,[a.x,a.y,z],[b.x,b.y,z],u,v,len,ground,floors,false)
   }
  }
@@ -154,16 +158,18 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
  ctx.save()
  try{
   if(L.trams&&m.s>=.69)stations(z)
+  z.protege=L.buildings&&L.labels
   if(L.buildings){
    if(m.s>=.69)gares(z)
    if(m.s>=.82)poles(z)
    edifices(z)
   }
-  z.code=0
+  z.code=0;z.protege=false
   if(m.s>=.72)jardins(z)
+  z.protege=L.buildings&&L.labels
   if(m.s>=.88)sports3D(z)
-  berges3D(z)
-  architecture(z)
+  z.protege=false;berges3D(z)
+  z.protege=L.buildings&&L.labels;architecture(z)
   const keep=new Set(z.F.bati)
   const nearby=[]
   for(const f of features){
@@ -180,14 +186,15 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
    // The existing aerial renderer continues to handle signs, overhead
    // lines, traffic lights, deck elevations and other shared equipment.
    z.F.street={...z.F.street,equipment:[],extra:z.F.street.extra.filter(t=>t.type!=='tree'&&t.type!=='wire'&&(L.trees||!['hedge','tree_row'].includes(t.type)))}
-   z.code=0;reperes(z);streetObjects(z)
+   z.code=0;z.protege=false;reperes(z);streetObjects(z)
   }
   if(nearby.length){
-   z.F.bati=nearby
+   z.protege=L.buildings&&L.labels;z.F.bati=nearby
    walls(z,earcut)
   }
   z.code=0
-  for(const [a,b,c,d,k,alpha] of z.glass||[]){
+  for(const [a,b,c,d,k,alpha,protege] of z.glass||[]){
+   z.protege=protege
    z.tri(a,b,c,k,-alpha);z.tri(c,d,a,k,-alpha)
   }
   return {v:z.v.subarray(0,z.n),list:z.page.list,replace:z.replace,crowns:z.crowns,equipment}

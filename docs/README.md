@@ -2,7 +2,9 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**25 PDF · 476 pages** répartis entre les douze versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**26 PDF · 510 pages** répartis entre les treize versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+
+Pour Le Mail, [voir les relevés par commune](mail/README.md) et [comparer les 31 cadrages](https://github.com/CorbetQ/alm-maps/releases/download/v2.9.0/Angers-Loire-Carte-2.9.0-Comparateur.html).
 
 Pour Les Ardoisières, [consulter la norme et les contrôles par commune](ardoisieres/README.md) et [examiner les neuf matières](ardoise/Parements.png).
 
@@ -33,6 +35,7 @@ Les 23 rapports de version sont intégrés à l’application. Vous pouvez les l
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [2.9.0 · Le Mail](versions/2.9.0-Le-Mail.pdf) | 34 | Façades et noms de rues en 3D. Vues avant et après dans les 29 communes, sources photographiques et limites des relevés. | [Notes](../versions/2.9.0.md) |
 | [2.8.0 · Les Ardoisières](versions/2.8.0-Les-Ardoisieres.pdf) | 38 | Des maquettes de référence aux rues des 29 communes. Règles de modélisation, matériaux Blender et 29 comparaisons avant et après. | [Notes](../versions/2.8.0.md) |
 | [2.7.0 · Loire](versions/2.7.0-Loire.pdf) | 8 | Le suivi des rames Irigo, les mesures de fluidité, les lits des cours d’eau et les 23 scénarios de crue. | [Notes](../versions/2.7.0.md) |
 | [2.6.0 · Maine](versions/2.6.0-Maine.pdf) | 12 | Les raccords de chaussée et les ponts des 29 communes, le contrôle métrique du réseau, la nouvelle navigation et le thème sombre. |
