@@ -6,6 +6,10 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 ## Monplaisir · branche expérimentale Vulkan
 
+[Monplaisir 3.1.0-alpha03](versions/controles/Monplaisir-3/) · [Rapport PDF](docs/Monplaisir-alpha03.pdf) · [Compilation et essais](versions/controles/Monplaisir-3/Protocole.md)
+
+Cette édition utilise le C++ pour les itinéraires et le guidage, l’annuaire, les tuiles hors ligne, les données Irigo et les crues. Le rendu associe les bibliothèques Android à des modules C++ WebAssembly, à JavaScript et à Compose. La promenade peut présenter directement les images Vulkan sur Android. La version stable sur la branche principale reste inchangée.
+
 [Essais Android de la deuxième alpha](versions/controles/Monplaisir-2/) · [Rapport illustré en PDF](docs/Monplaisir-alpha02.pdf) · [Refaire les mesures](versions/controles/Monplaisir-2/Protocole.md)
 
 Pour comparer les deux moteurs dans l’application de laboratoire, ouvrir **Réglages → Affichage de la carte → Comparer WebGL et Vulkan**. La carte reste hybride. Le choix du moteur de promenade tient compte des chronos et des écarts de couleur sur deux scènes.

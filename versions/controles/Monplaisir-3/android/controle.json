@@ -1,0 +1,82 @@
+{
+  "apk": 429020542,
+  "abi": {
+    "arm64-v8a": [
+      "AnnuaireNatif_chercher",
+      "AnnuaireNatif_identifier",
+      "AnnuaireNatif_ouvrir",
+      "AnnuaireNatif_pointer",
+      "ApplicationNative_guidage",
+      "ApplicationNative_position",
+      "ApplicationNative_reception",
+      "ApplicationNative_retour",
+      "CruesNatives_courbe",
+      "CruesNatives_tester",
+      "DirectIrigo_extraire",
+      "GuidageNatif_projeter",
+      "IrigoNatif_choisir",
+      "RoutageNatif_chercher",
+      "TuileNative_decoder"
+    ],
+    "armeabi-v7a": [
+      "AnnuaireNatif_chercher",
+      "AnnuaireNatif_identifier",
+      "AnnuaireNatif_ouvrir",
+      "AnnuaireNatif_pointer",
+      "ApplicationNative_guidage",
+      "ApplicationNative_position",
+      "ApplicationNative_reception",
+      "ApplicationNative_retour",
+      "CruesNatives_courbe",
+      "CruesNatives_tester",
+      "DirectIrigo_extraire",
+      "GuidageNatif_projeter",
+      "IrigoNatif_choisir",
+      "RoutageNatif_chercher",
+      "TuileNative_decoder"
+    ],
+    "x86": [
+      "AnnuaireNatif_chercher",
+      "AnnuaireNatif_identifier",
+      "AnnuaireNatif_ouvrir",
+      "AnnuaireNatif_pointer",
+      "ApplicationNative_guidage",
+      "ApplicationNative_position",
+      "ApplicationNative_reception",
+      "ApplicationNative_retour",
+      "CruesNatives_courbe",
+      "CruesNatives_tester",
+      "DirectIrigo_extraire",
+      "GuidageNatif_projeter",
+      "IrigoNatif_choisir",
+      "RoutageNatif_chercher",
+      "TuileNative_decoder"
+    ],
+    "x86_64": [
+      "AnnuaireNatif_chercher",
+      "AnnuaireNatif_identifier",
+      "AnnuaireNatif_ouvrir",
+      "AnnuaireNatif_pointer",
+      "ApplicationNative_guidage",
+      "ApplicationNative_position",
+      "ApplicationNative_reception",
+      "ApplicationNative_retour",
+      "CruesNatives_courbe",
+      "CruesNatives_tester",
+      "DirectIrigo_extraire",
+      "GuidageNatif_projeter",
+      "IrigoNatif_choisir",
+      "RoutageNatif_chercher",
+      "TuileNative_decoder"
+    ]
+  },
+  "wasm": {
+    "assets/atlas/finition.wasm": "f1e7b519982f332ae466960fdbadbcee3dfa927a6d5c2793da9ee4139dd7b379",
+    "assets/atlas/geometrie.wasm": "489bdc193303dfe461d9a8c34ea0572ce26743e1dc85bcb24a5b38e5ca780552",
+    "assets/atlas/libelles.wasm": "d056e7a58605f4e2016f155503dfbd77724a817679b85510731396aa5e31accf",
+    "assets/atlas/relief-autonome.js": "5929f11719a31c4c8f2771a59278f73696d47da9c94dca7f6f75c50a46d8cfe6",
+    "assets/atlas/survol.wasm": "c118541a221caa69a3afbb0b1004f3afcdb8e542491edeac12bcc0e548ea9c14",
+    "assets/atlas/tram/tram.wasm": "1ce5f9628f797f3655803512b3b4950940377ca89a8f55eb10686168c4c3c163",
+    "assets/atlas/voirie.wasm": "c5f758d29ae59df67326f793028ae9c22e80870d1efc7167c3c26f8c7b1a50b4"
+  }
+}

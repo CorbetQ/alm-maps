@@ -1,0 +1,10 @@
+{
+  cellules: 322,
+  axes: 27753,
+  anneaux: 18563,
+  sommets: 1304612,
+  commandes: 17287425,
+  horsLimite: 0,
+  raccords: 2080
+}
+{ anneaux: 510, sommets: 39741, medianeJS: 15.92, medianeCpp: 13.427 }

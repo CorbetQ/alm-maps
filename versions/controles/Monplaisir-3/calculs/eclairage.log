@@ -1,0 +1,7 @@
+{
+  couleurs: 16777216,
+  images: 8,
+  ecarts: 0,
+  medianeCpuMsJS: 7.346,
+  medianeCpuMsCpp: 2.852
+}

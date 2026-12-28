@@ -1,0 +1,14 @@
+{
+  etats: 102860,
+  poses: 16452,
+  releves: 402,
+  moteur: 'C++ / WebAssembly',
+  voies: 302,
+  profils: 723,
+  positions: 32575,
+  reperes: 119349,
+  projections: 804,
+  articulations: 1206,
+  replis: 0,
+  octets: 6684672
+}

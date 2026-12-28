@@ -1,0 +1,19 @@
+Sens uniques, virages, distances nulles, refus hors graphe validés
+CAR RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 78
+CAR RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=true, avoidFast=false), contrôles cumulés 107
+CAR RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=false, avoidFast=true), contrôles cumulés 136
+CAR RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=true, avoidFast=true), contrôles cumulés 165
+BIKE RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 223
+BIKE RouteProfile(style=LIGHT, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 252
+BIKE RouteProfile(style=CYCLE, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 281
+WALK RouteProfile(style=NORMAL, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 339
+WALK RouteProfile(style=CHAIR, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 368
+WALK RouteProfile(style=SENIOR, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 397
+WALK RouteProfile(style=CHILD, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 426
+WALK RouteProfile(style=STROLL, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 455
+WALK RouteProfile(style=SHADE, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 484
+WALK RouteProfile(style=LIGHT, avoidSteps=false, avoidTolls=false, avoidFast=false), contrôles cumulés 513
+WALK RouteProfile(style=NORMAL, avoidSteps=true, avoidTolls=false, avoidFast=false), contrôles cumulés 542
+Médianes des 435 recherches vers les 29 communes, Kotlin puis C++ (ms) [83.501366, 46.387717]
+1093 chaînes de restriction, 2124 requêtes de proximité
+2666 comparaisons, 2622 trajets identiques, 2656 calculs natifs, 1480 projections GPS identiques

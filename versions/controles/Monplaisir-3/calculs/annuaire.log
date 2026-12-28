@@ -1,0 +1,7 @@
+OK · 29 communes × 13 filtres de proximité, adresses et recherche de lieux.
+Moteur jvm, ouverture CPU 1696.392108 ms. 16073 fiches, 93432 numéros, 507 recherches et 48 touchers.
+Mesures 390 requêtes à chaud, ms. CPU médiane 3.599795, p95 22.245958, moyenne 6.147045823076922. Temps écoulé médian 6.14511, p95 102.784029
+39f68b1068d23916ba3c3cc9d425bcc30b7ed994b8107a6c90cea267298fd5af
+Moteur natif, ouverture CPU 118.409551 ms. 16073 fiches, 93432 numéros, 507 recherches et 48 touchers.
+Mesures 390 requêtes à chaud, ms. CPU médiane 1.74189, p95 29.799862, moyenne 7.834889261538459. Temps écoulé médian 1.887617, p95 101.04648
+39f68b1068d23916ba3c3cc9d425bcc30b7ed994b8107a6c90cea267298fd5af

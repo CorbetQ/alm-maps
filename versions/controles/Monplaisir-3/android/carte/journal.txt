@@ -1,0 +1,21 @@
+12-28 19:31:46.639 I/AtlasVulkan( 2336): Canal binaire installé
+12-28 19:31:51.297 I/AtlasRender( 2336): Surface 630 x 1011, couleurs 1
+12-28 19:31:53.864 I/AtlasRender( 2336): Surface 630 x 1011, couleurs 47
+12-28 19:31:53.864 I/AtlasRender( 2336): Image de carte disponible
+12-28 19:31:58.857 I/AtlasVulkan( 2336): Survol · worker autonome actif · WASM 2/2
+12-28 19:32:26.796 I/AtlasRender( 2336): Commande walk
+12-28 19:32:26.811 I/AtlasRender( 2336): Rue ouverte
+12-28 19:32:29.382 I/AtlasVulkan( 2336): Chargement de la rue · 77454092 octets
+12-28 19:32:36.730 I/AtlasVulkan( 2336): Rue reçue · 17825792 / 77454092 octets
+12-28 19:32:36.838 I/AtlasVulkan( 2336): Rue reçue · 34603008 / 77454092 octets
+12-28 19:32:36.967 I/AtlasVulkan( 2336): Rue reçue · 51380224 / 77454092 octets
+12-28 19:32:37.066 I/AtlasVulkan( 2336): Rue reçue · 68157440 / 77454092 octets
+12-28 19:32:37.204 I/AtlasVulkan( 2336): Rue reçue · 77454092 / 77454092 octets
+12-28 19:32:37.451 I/AtlasVulkan( 2336): Rue chargée sur le GPU
+12-28 19:32:37.487 I/AtlasVulkan( 2336): Calcul 8 · 4 octets · 26 ms
+12-28 19:32:37.501 I/AtlasVulkan( 2336): Image directe présentée sur la texture Android
+12-28 19:32:47.200 I/AtlasRender( 2336): Rue fermée
+12-28 19:32:50.662 I/AtlasVulkan( 2336): Calcul 6 · 7792512 octets · 136 ms
+12-28 19:33:05.679 I/AtlasVulkan( 2336): Calcul 4 · 2325960 octets · 400 ms
+12-28 19:33:25.543 I/AtlasVulkan( 2336): Calcul 3 · 8017632 octets · 188 ms
+12-28 19:33:35.677 I/AtlasVulkan( 2336): Survol · C++ local

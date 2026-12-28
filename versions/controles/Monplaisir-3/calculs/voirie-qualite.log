@@ -1,0 +1,28 @@
+{
+  communes: 29,
+  tuiles: 322,
+  pieces: 10808,
+  enveloppes: 16483,
+  raccords: 2080,
+  anneauxProteges: 2080,
+  total: {
+    sommets: 1010139,
+    jonctions: 26001,
+    courbes: 939086,
+    avant: 2321,
+    apres: 0,
+    maxAvant: 0.6025626140858328,
+    maxApres: 0.20000000000153198
+  },
+  extra: {
+    name: 'Hors limites ou non attribués',
+    code: '',
+    sommets: 4385,
+    jonctions: 54,
+    courbes: 4268,
+    avant: 2,
+    apres: 0,
+    maxAvant: 0.2022645140400047,
+    maxApres: 0.20000000000011414
+  }
+}

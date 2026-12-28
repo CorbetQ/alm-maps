@@ -1,0 +1,7 @@
+12-28 19:31:53.659 I/AtlasRender( 2370): Surface 630 x 977, couleurs 2
+12-28 19:31:57.640 I/AtlasRender( 2370): Surface 630 x 977, couleurs 67
+12-28 19:31:57.640 I/AtlasRender( 2370): Image de carte disponible
+12-28 19:32:30.545 I/AtlasRender( 2370): Commande walk
+12-28 19:32:30.563 I/AtlasRender( 2370): Rue ouverte
+12-28 19:32:42.205 I/AtlasRender( 2370): Promenade · WebGL
+12-28 19:32:50.841 I/AtlasRender( 2370): Rue fermée

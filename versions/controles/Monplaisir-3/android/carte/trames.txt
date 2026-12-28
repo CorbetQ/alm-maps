@@ -1,0 +1,21 @@
+Applications Graphics Acceleration Info:
+Uptime: 195594 Realtime: 195594
+** Graphics info for pid 2336 [fr.angersloire.carte.vulkan] **
+Stats since: 65134433716ns
+Total frames rendered: 207
+Janky frames: 207 (100.00%)
+Janky frames (legacy): 207 (100.00%)
+50th percentile: 109ms
+90th percentile: 500ms
+95th percentile: 1000ms
+99th percentile: 2050ms
+Number Missed Vsync: 109
+Number High input latency: 0
+Number Slow UI thread: 103
+Number Slow bitmap uploads: 4
+Number Slow issue draw commands: 207
+Number Frame deadline missed: 207
+Number Frame deadline missed (legacy): 207
+50th gpu percentile: 19ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
