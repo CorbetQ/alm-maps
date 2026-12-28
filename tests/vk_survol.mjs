@@ -31,6 +31,15 @@ for(const bit of [false,true]){
  assert.throws(()=>paquetSurvol({...sample[0],v:v.subarray(1)},...sample.slice(1)),RangeError)
 }
 
+// Aucun groupe ne doit être soumis quand les maillages sont vides
+// ou que tous les triangles ont été éliminés par la fenêtre de projection.
+for(const [file,mesh] of [['vide',[]],['hors-champ',tri(-55,-44,7,3,0x68a886,0)]]){
+ const mask=new Uint8Array(Math.ceil(n/8)).fill(123)
+ const sample=[{v:new Float32Array(mesh),list:[]},W,H,new Uint32Array(n).fill(0xff889911),
+  new Uint32Array(n).fill(19),new Float32Array(n).fill(2.75),0,mask]
+ writeFileSync(join(dir,file+'.model'),paquetSurvol(...sample))
+}
+
 for(const file of readdirSync(dir).filter(x=>x.endsWith('.model')).sort()){
  const src=readFileSync(join(dir,file))
  const b=src.buffer,off=src.byteOffset

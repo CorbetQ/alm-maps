@@ -82,10 +82,14 @@ export class Paysage{
     this.worker=new Worker(new URL('./relief-worker.js',import.meta.url),{type:'module'})
     this.worker.onerror=()=>this.fallback()
     this.worker.onmessage=({data})=>{
+     if(data.choix){
+      globalThis.Angers?.message?.(JSON.stringify(['rendu','Survol · '+data.choix]))
+      return
+     }
      if(data.survol){
       const worker=this.worker
-      const retour=buffer=>{if(worker===this.worker)worker.postMessage({calcul:buffer},buffer?[buffer]:[])}
-      if(!disponible()||this.map.moving||this.map.walking){retour(null);return}
+      const retour=buffer=>{if(worker===this.worker)worker.postMessage({calcul:buffer,fin:performance.timeOrigin+performance.now()},buffer?[buffer]:[])}
+      if(!disponible()||this.map.moving||document.getElementById("walk")?.open){retour(null);return}
       calcul(3,[data.survol],data.survol.byteLength,()=>worker===this.worker&&!this.map.moving)
        .then(b=>retour(b.buffer),()=>retour(null))
       return

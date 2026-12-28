@@ -1,3 +1,4 @@
+import {couvreEcran} from './plan-couvert.js'
 import {sol,feuillage,hiverPlan} from './saisons.js'
 import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
 import {protegerMarques,couvreMarque,masqueBati,placeSurAxe} from './libelles-voirie.js'
@@ -356,6 +357,17 @@ export class Atlas {
  // absorbe les petits glissements et la rotation, sans redécoder les rues.
  gesture(){
   const {w,h,s,d,c,cp,X,Y}=this
+  // Sans bord découvert, aucune sélection spatiale, peinture ou recherche
+  // de tuile basse résolution n'est nécessaire pendant le pincement.
+  const plan=this.planCache?.key?this.planCache:null
+  const old=plan?.view||(this.pitch>.005&&this.model.view)
+  if(old&&couvreEcran(this,old)){
+   c.setTransform(d,0,0,d,0,0)
+   if(this.model.movingView(this,old,plan?.image||this.model.out?.canvas)){
+    this.rendered3D=false;this.showPins(0);this.transit?.paint()
+    return
+   }
+  }
   const diameter=Math.hypot(w,h/cp),radius=diameter*.5/s
   let base=this.gestureBase
   if(!base||radius>base.radius||radius<base.radius*.4||

@@ -76,13 +76,23 @@ struct Kernel {
     bool start(const uint32_t* code, size_t length) {
         VkInstanceCreateInfo ci{};
         ci.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        VkApplicationInfo app{};
+        app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        app.pApplicationName = "Angers Loire Carte";
+        app.pEngineName = "ALC-survol";
+        app.apiVersion = VK_API_VERSION_1_0;
+        ci.pApplicationInfo = &app;
         if (vkCreateInstance(&ci, nullptr, &instance) != VK_SUCCESS) return false;
-        uint32_t count = 8, family = 0;
+        uint32_t count = 0, family = 0;
+        if (vkEnumeratePhysicalDevices(instance, &count, nullptr) < 0 || !count) return false;
+        count = std::min(count,8u);
         VkPhysicalDevice gpu[8]{};
         if (vkEnumeratePhysicalDevices(instance, &count, gpu) < 0 || !count) return false;
         for (uint32_t i = 0; i < count && !device; ++i) {
             VkQueueFamilyProperties queues[32]{};
-            uint32_t n = 32;
+            uint32_t n = 0;
+            vkGetPhysicalDeviceQueueFamilyProperties(gpu[i], &n, nullptr);
+            n = std::min(n,32u);
             vkGetPhysicalDeviceQueueFamilyProperties(gpu[i], &n, queues);
             for (family = 0; family < n; ++family) {
                 if (queues[family].queueFlags & VK_QUEUE_COMPUTE_BIT) break;
@@ -325,35 +335,74 @@ bool bins(Kernel* k, const Scene& scene, const void* src, size_t size, void* des
             for (uint32_t j=e.l+cols*y;j<e.r+cols*y;++j)
                 if (++offsets[j]>16384) return false;
     }
-    const size_t total=size+4*(count+1+refs);
+    if (!refs) {
+        std::memcpy(dest,raw+header*4,outBytes);
+        return true;
+    }
+    const size_t total=size+4*(3*count+refs);
     if (total>limit || !k->input.ensure(k->device,k->memory,total) ||
         !k->output.ensure(k->device,k->memory,outBytes)) return false;
     auto* a=static_cast<uint32_t*>(k->input.address);
-    std::memcpy(a,src,size);
-    if (scene.mask) {
-        const size_t start=12*scene.w*scene.h;
-        std::memcpy(static_cast<uint8_t*>(k->output.address)+start,raw+header*4+start,outBytes-start);
-    }
-    uint32_t cursor=data+count+1;
+    // La sortie reçoit le fond directement. Les tuiles non couvertes ne
+    // consomment ni groupe de travail ni bande passante du shader.
+    const size_t payload=header*4+outBytes;
+    std::memcpy(a,src,header*4);
+    std::memcpy(a+scene.first(),raw+payload,size-payload);
+    std::memcpy(k->output.address,raw+header*4,outBytes);
+    uint32_t cursor=data+3*count;
     for (uint32_t t=0;t<count;++t) {
-        a[data+t]=cursor;
+        a[data+2*t]=cursor;
         cursor+=offsets[t];
-        offsets[t]=a[data+t];
+        offsets[t]=a[data+2*t];
     }
-    a[data+count]=cursor;
     for (uint32_t i=0;i<scene.count;++i) {
         const auto e=extents[i];
+        if (e.l==e.r) continue;
+        // Test conservateur par demi-plans pour les longues faces étroites.
+        // La boîte de la tuile est élargie pour la tolérance barycentrique.
+        const bool prune=(e.r-e.l)*(e.b-e.t)>4;
+        double nx[3]{}, ny[3]{}, lim[3]{};
+        if (prune) {
+            float pts[9];
+            std::memcpy(pts,raw+4*(scene.first()+stride*i),sizeof(pts));
+            double x=pts[0], y=pts[1];
+            double d=(pts[3]-x)*(pts[7]-y)-(pts[4]-y)*(pts[6]-x);
+            double dir=d>0.?1.:-1.;
+            for (int j=0;j<3;j++) {
+                int q=j*3,r=(q+3)%9;
+                nx[j]=dir*(double(pts[q+1])-pts[r+1]);
+                ny[j]=dir*(double(pts[r])-pts[q]);
+                double pad=0.02+0.000002*(std::abs(pts[q])+std::abs(pts[q+1]));
+                lim[j]=nx[j]*pts[q]+ny[j]*(pts[q+1]-.92)
+                      -(std::abs(nx[j])+std::abs(ny[j]))*(3.5+pad)-std::abs(d)*.00002;
+            }
+        }
         // Les 64 Mio du paquet limitent l'indice à 20 bits. Les douze
         // autres codent la boîte exacte (4 × 3 bits) dans la tuile 8 × 8.
         for (uint32_t y=e.t; y<e.b; ++y) {
             uint32_t loY = y==e.t ? e.miny:0, hiY = y+1==e.b ? e.maxy:7;
             for (uint32_t x=e.l; x<e.r; ++x) {
+                if (prune) {
+                    const double px=x*tile+3.5, py=y*tile+3.5;
+                    if (nx[0]*px+ny[0]*py<lim[0] || nx[1]*px+ny[1]*py<lim[1] ||
+                        nx[2]*px+ny[2]*py<lim[2]) continue;
+                }
                 uint32_t loX = x==e.l ? e.minx:0, hiX = x+1==e.r ? e.maxx:7;
                 a[offsets[cols*y+x]++]=i|(loX<<20)|(loY<<23)|(hiX<<26)|(hiY<<29);
             }
         }
     }
-    return k->run(total,dest,outBytes,cols,rows,nullptr);
+    uint32_t active=0;
+    for (uint32_t t=0;t<count;++t) {
+        a[data+2*t+1]=offsets[t];
+        if (offsets[t]!=a[data+2*t]) a[data+2*count+active++]=t;
+    }
+    if (!active) {
+        std::memcpy(dest,raw+header*4,outBytes);
+        return true;
+    }
+    if (active>65535) return false;
+    return k->run(total,dest,outBytes,active,1,nullptr);
 }
 }
 

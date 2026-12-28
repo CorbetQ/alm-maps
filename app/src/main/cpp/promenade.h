@@ -11,6 +11,9 @@ void promenade_destroy(void* engine);
 // Then the two vertex arrays (9 float32 per vertex, triangles) followed by
 // six tightly packed RGBA8 textures, top row first. Dimensions 0,0 give black.
 // On a revision UINT32_MAX means reuse that buffer, or MAX,MAX that map.
+// For the static vertex block only, bit 31 marks a byte count of patches
+// (never on the initial scene). Patch: uint32 float offset, then RGB and
+// texture coordinates (6 float32) for each of the 6 vertices of one wall.
 bool promenade_scene(void* engine, const void* input, size_t bytes);
 // float32: width,height,eye.xyz,night,axis.xyzw,focal.xy,vent.xy,centre.xy,
 // placage.xy,beam.xyzw,8 lights.xyz; optional dynamic triangles. The returned

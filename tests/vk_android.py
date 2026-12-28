@@ -10,7 +10,8 @@ out.mkdir(exist_ok=True)
 pkg='fr.angersloire.carte.vulkan'
 def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=30)
 def shell(*args):return adb('shell',*args).decode().strip()
-def logs():return adb('logcat','-d','-s','AtlasVulkan:I','AtlasRender:I','AndroidRuntime:E','libc:F').decode()
+def logs():
+    return (out/'journal.txt').read_text(errors='replace')
 def snap(name):
     data=adb('exec-out','screencap','-p')
     (out/(name+'.png')).write_bytes(data)
@@ -25,6 +26,7 @@ def wait_for(text,seconds):
     start=monotonic()
     while monotonic()-start<seconds:
         if text in logs():return True
+        if monitor.poll() is not None:raise RuntimeError('Émulateur arrêté')
         sleep(2)
     return False
 def button(name):
@@ -36,8 +38,10 @@ def button(name):
             shell('input','tap',(l+r)//2,(t+b)//2)
             return True
     return False
+adb('logcat','-c')
+stream=(out/'journal.txt').open('wb')
+monitor=sp.Popen(['adb','logcat','-v','time','-s','AtlasVulkan:I','AtlasRender:I','AndroidRuntime:E','libc:F','vulkan:W','Vulkan:W','lowmemorykiller:I','lmkd:I','ActivityManager:W'],stdout=stream)
 try:
-    adb('logcat','-c')
     print([x for x in shell('pm','list','features').splitlines() if 'vulkan' in x])
     shell('am','start','-W','-n',pkg+'/fr.angersloire.carte.MainActivity')
     assert wait_for('Image de carte disponible',100), logs()
@@ -57,5 +61,6 @@ try:
         raise RuntimeError("Aucun calcul sur la passerelle binaire")
     assert re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
 finally:
-    (out/'journal.txt').write_text(logs())
-    (out/'final.png').write_bytes(adb('exec-out','screencap','-p'))
+    if monitor.poll() is None: monitor.terminate()
+    stream.close()
+    print(logs()[-3300:])

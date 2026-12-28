@@ -23,6 +23,16 @@ def scene(mesh=b'', glass=b'', maps=None):
     return struct.pack('<14I', *fields) + (mesh or b'') + (glass or b'') + b''.join(item[2] for item in maps if item)
 
 
+def revisions(mesh, *offsets):
+    raw = b''
+    for i in offsets:
+        raw += struct.pack('<I', i)
+        for j in range(6):
+            pos = (i+j*9+3)*4
+            raw += mesh[pos:pos+24]
+    return struct.pack('<14I', 0x80000000 | len(raw), *([KEEP]*13)) + raw
+
+
 def frame(width=64, height=64, extra=b'', night=0., vent=(0, 0)):
     nums = [width, height, 0, 0, 0, night, 1, 0, 1, 0, 1, 1, *vent, .5, .5, 0, 0, 0, 0, 0, 0]
     return struct.pack('<46f', *nums, *([1000.] * 24)) + extra
@@ -73,6 +83,41 @@ class TestPromenade(unittest.TestCase):
         self.assertTrue(self.upload(scene(tri((1, 1, 0), x=-2.08, u=-4., v=0.))))
         self.assertEqual(self.center(), (0, 0, 0, 0))
         self.assertEqual(self.center(vent=(.7, .65)), (255, 255, 0, 255))
+
+    def test_wall_edits_equal_full_upload(self):
+        def pixels():
+            pose = frame()
+            image = c.create_string_buffer(64*64*4)
+            self.assertTrue(self.vk.draw(self.vk.ctx, pose, len(pose), image, len(image)))
+            return image.raw
+        start = tri((1, 0, 0), x=5.)*23
+        before = start + tri((1, 0, 0))*2
+        after = start + tri((1, 1, 1), z=4.)*2
+        maps = [(0, 0, b'')] * 6
+        maps[3] = (2, 2, bytes((0, 15, 255, 255))*4)
+        self.assertTrue(self.upload(scene(before, maps=maps)))
+        red = pixels()
+        edits = revisions(after, 23*27)
+        self.assertEqual(len(edits), 56+148)
+        self.assertTrue(self.upload(edits))
+        blue = pixels()
+        self.assertNotEqual(red, blue)
+        self.assertTrue(self.upload(scene(after, maps=maps)))
+        self.assertEqual(blue, pixels())
+        self.assertTrue(self.upload(revisions(before, 23*27)))
+        self.assertEqual(red, pixels())
+
+    def test_bad_wall_offset(self):
+        mesh = tri((1, 0, 0))*2
+        self.assertTrue(self.upload(scene(mesh)))
+        edits = bytearray(revisions(mesh, 0))
+        struct.pack_into('<I', edits, 56, 27)
+        self.assertFalse(self.upload(bytes(edits)))
+
+    def test_overlapping_wall_edits(self):
+        mesh = tri((1, 0, 0))*4
+        self.assertTrue(self.upload(scene(mesh)))
+        self.assertFalse(self.upload(revisions(mesh, 0, 27)))
 
     def test_partial_before_full(self):
         self.assertFalse(self.upload(scene(None, None, [None]*6)))

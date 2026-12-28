@@ -133,6 +133,10 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                             }
                         })
                     }
+                    "rendu"->if(m.vulkan){
+                        m.gpuStatus=e.getString(1).take(100)
+                        Log.i("AtlasVulkan",m.gpuStatus)
+                    }
                     "surface"->{
                         val dimensions=a()
                         Log.i("AtlasRender","Surface ${dimensions.getInt(0)} x ${dimensions.getInt(1)}, couleurs ${dimensions.getInt(2)}")

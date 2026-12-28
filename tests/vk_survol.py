@@ -67,6 +67,8 @@ def compare(src):
         assert lib.survol_draw(*cmd), src.stem
         if i >= 0:
             times.append((perf_counter_ns()-t)/1e6)
+    if src.stem in ("vide", "hors-champ"):
+        assert dest.raw == target == model[32:32+len(target)]
     src.with_suffix(".vk").write_bytes(dest.raw)
 
     def decode(buf, suffix):

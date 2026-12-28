@@ -11,15 +11,16 @@ uvec3 rgb(uint c) { return uvec3(c & 255u,(c>>8u)&255u,(c>>16u)&255u); }
 uint packRGB(uvec3 c) { return c.r | (c.g<<8u) | (c.b<<16u); }
 
 void main(){
-    uvec2 p=gl_GlobalInvocationID.xy;
     uint W=a[1],H=a[2];
+    uint cols=(W+7u)/8u, rows=(H+7u)/8u;
+    uint tile=a[a[7]+2u*cols*rows+gl_WorkGroupID.x];
+    uvec2 p=uvec2(tile%cols,tile/cols)*8u+gl_LocalInvocationID.xy;
     if(p.x>=W || p.y>=H) return;
     uint n=W*H, k=p.y*W+p.x;
-    uint color=a[8u+k], code=a[8u+n+k];
-    float front=f(8u+2u*n+k);
+    uint color=b[k], code=b[n+k];
+    float front=uintBitsToFloat(b[2u*n+k]);
     bool hidden=false;
-    uint tile=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
-    uint first=a[7]+tile;
+    uint first=a[7]+2u*tile;
     float night=f(6u);
     uint triangles=8u+3u*n+a[5]*((n+31u)/32u);
     uint table=triangles+18u*a[3];

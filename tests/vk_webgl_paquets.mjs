@@ -43,3 +43,46 @@ assert.equal(pose[31],1000)
 scene.dynamic=new Float32Array(27).fill(3)
 assert.equal(paquetImage(scene,camera,720,450,360,0).byteLength,184+108)
 console.log('Paquets Vulkan complets et différentiels, caméra, lampes et animation vérifiés.')
+
+// Murs recalculés après l'arrêt de la caméra. Le paquet conserve les
+// positions, même si les indices commencent au milieu de la géométrie.
+const N=1800
+const positions=new Float32Array(54*N+27).map((_,i)=>i/8)
+const fonds=positions.slice()
+const indices=Array.from({length:N},(_,i)=>27+54*i)
+const justeAvant={wallVersion:7,pavingVersion:1}
+const proche={data:positions,dirtyUV:indices,wallVersion:8,pavingVersion:1,maps:[]}
+for(const i of indices){
+ for(let j=0;j<6;j++){
+  const p=i+j*9+3
+  positions.set([1,.5,.75,.25,.125,4],p)
+ }
+}
+const parts=[...morceauxScene(proche,justeAvant)]
+const size=tailleScene(proche,justeAvant)
+assert.equal(size,56+148*N)
+assert.equal(size,parts.reduce((s,p)=>s+p.byteLength,0))
+assert.equal(new Uint32Array(parts[0].buffer)[0],0x80000000+148*N)
+assert.ok(parts.length>2)
+let compte=0
+for(const piece of parts.slice(1)){
+ assert.ok(piece.byteLength<=256*1024)
+ const offsets=new Uint32Array(piece.buffer)
+ const values=new Float32Array(piece.buffer)
+ for(let p=0;p<offsets.length;){
+  const first=offsets[p++]
+  assert.equal(first,indices[compte++])
+  for(let j=0;j<6;j++){
+   fonds.set(values.subarray(p,p+6),first+9*j+3)
+   p+=6
+  }
+ }
+}
+assert.equal(compte,N)
+assert.deepEqual(fonds,positions)
+assert.equal(tailleScene({...proche,dirtyUV:[]},justeAvant),56)
+for(const bad of [[-27],[1],[54*N],[27,27],[27,54],[81,27],undefined]){
+ assert.equal(tailleScene({...proche,dirtyUV:bad},justeAvant),56+positions.byteLength)
+}
+assert.equal(tailleScene(proche,{...justeAvant,wallVersion:6}),56+positions.byteLength)
+console.log('Retouches sur 1 800 pans, contrôle de chaque flottant et repli pour une révision manquante vérifiés.')

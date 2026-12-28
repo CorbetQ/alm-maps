@@ -16,6 +16,8 @@ constexpr VkFormat COLOR = VK_FORMAT_R8G8B8A8_UNORM;
 constexpr uint32_t MAX_TEXTURE = 2048;
 constexpr uint32_t TRIANGLE = 3 * 9 * sizeof(float);
 constexpr uint32_t KEEP = UINT32_MAX;
+constexpr uint32_t PATCHES = 0x80000000u;
+constexpr uint32_t WALL_BYTES = 4 + 6*6*4;
 constexpr uint32_t MAX_FRAME_PIXELS = 2400000;
 constexpr uint32_t MAX_VERTICES_BYTES = 64u << 20;
 constexpr uint32_t MAX_DYNAMIC_BYTES = 8u << 20;
@@ -196,14 +198,24 @@ struct Renderer {
 
     bool initialize() {
         VK_INFO(VkInstanceCreateInfo, ic, INSTANCE_CREATE_INFO);
+        VkApplicationInfo app{};
+        app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        app.pApplicationName = "Angers Loire Carte";
+        app.pEngineName = "ALC-promenade";
+        app.apiVersion = VK_API_VERSION_1_0;
+        ic.pApplicationInfo = &app;
         CHECK_VK(vkCreateInstance(&ic, nullptr, &instance));
-        uint32_t n = 8;
+        uint32_t n = 0;
+        CHECK_VK(vkEnumeratePhysicalDevices(instance, &n, nullptr));
+        n=std::min(n,8u);
         VkPhysicalDevice devices[8]{};
         VkResult result = vkEnumeratePhysicalDevices(instance, &n, devices);
         if (result != VK_SUCCESS && result != VK_INCOMPLETE) return false;
         uint32_t family = 0;
         for (uint32_t i = 0; i < n && !gpu; i++) {
-            uint32_t nf = 32;
+            uint32_t nf = 0;
+            vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &nf, nullptr);
+            nf=std::min(nf,32u);
             VkQueueFamilyProperties families[32]{};
             vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &nf, families);
             for (uint32_t j = 0; j < nf; j++) {
@@ -588,11 +600,17 @@ bool Renderer::scene(const uint8_t* data, size_t bytes) {
     uint32_t header[14];
     if (!data || bytes < sizeof(header)) return false;
     std::memcpy(header, data, sizeof(header));
+    const bool patches = header[0] != KEEP && (header[0] & PATCHES);
+    if (patches) {
+        header[0] &= ~PATCHES;
+        if (!ready || !header[0] || header[0] % WALL_BYTES ||
+            header[0] / WALL_BYTES > count[0] / 6) return false;
+    }
     uint64_t expected = sizeof(header);
     for (unsigned i = 0; i < 2; i++) {
         const auto size = header[i];
         if (ready && size == KEEP) continue;
-        if ((!size && !i) || size > MAX_VERTICES_BYTES || size % TRIANGLE) return false;
+        if ((!size && !i) || size > MAX_VERTICES_BYTES || (size % TRIANGLE && !(i == 0 && patches))) return false;
         expected += size;
     }
     for (unsigned i = 0; i < 6; i++) {
@@ -603,6 +621,37 @@ bool Renderer::scene(const uint8_t* data, size_t bytes) {
     }
     if (expected != bytes) return false;
     data += sizeof(header);
+    if (patches) {
+        // The entire packet must be valid before touching the resident mesh.
+        // Each wall starts at a triangle boundary, with no overlapping edits.
+        uint32_t end = 0;
+        for (size_t pos = 0; pos < header[0]; pos += WALL_BYTES) {
+            uint32_t offset;
+            std::memcpy(&offset, data+pos, sizeof(offset));
+            if (offset % 27 || offset < end || offset > count[0]*9 - 54) return false;
+            end = offset+54;
+        }
+        auto* dst = static_cast<uint8_t*>(vertices[0].cpu);
+        for (size_t pos = 0; pos < header[0]; pos += WALL_BYTES) {
+            uint32_t offset;
+            std::memcpy(&offset, data+pos, sizeof(offset));
+            for (uint32_t j = 0; j < 6; j++) {
+                const uint32_t vertex = offset / 9 + j;
+                const auto* attributes = data + pos + 4 + j*24;
+                std::memcpy(dst + vertex*36 + 12, attributes, 24);
+                // Position never changes. Retain conservative bounds even
+                // for a synthetic patch that activates leaf animation.
+                float uv[3];
+                std::memcpy(uv, attributes+12, sizeof(uv));
+                if (uv[2] == 0.f && uv[0] < 0.f) {
+                    auto& box = frustum.boxes[vertex / Frustum::stride];
+                    box.wind = std::max(box.wind, -uv[0]);
+                }
+            }
+        }
+        data += header[0];
+        header[0] = KEEP;
+    }
     for (unsigned i = 0; i < 2; i++) {
         const auto size = header[i];
         if (size == KEEP) continue;

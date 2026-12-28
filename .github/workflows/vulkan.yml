@@ -2,7 +2,7 @@ name: Vulkan · comparaison Android
 on:
   push:
     branches: [developpement/vulkan]
-    paths: ['app/**','tests/**','outils/vulkan/**','.github/workflows/vulkan.yml']
+    paths: ['app/**','tests/vk_android.py','outils/vulkan/**','.github/workflows/vulkan.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,16 +51,18 @@ jobs:
           python3 -m pip install -q Pillow
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -feature Vulkan -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader -memory 4096 -cores 4 -feature Vulkan -noaudio -no-boot-anim -no-snapshot
           disk-size: 4096M
           script: |
+            adb shell wm size 720x1280
+            adb shell wm density 320
             adb install ALC-Vulkan-test.apk
-            python3 tests/vk_android.py
+            python3 -u tests/vk_android.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:

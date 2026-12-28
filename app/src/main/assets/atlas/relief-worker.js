@@ -2,27 +2,53 @@ import {Paysage} from './paysage.js'
 const engine=Object.assign(Object.create(Paysage.prototype),{heights:[],surfaces:{},mesh:new Map(),trees:[]})
 import {paquetSurvol,lireSurvol} from './paquet-survol.js'
 import {projeterSurvol} from './survol-raster.js'
-let retour,stop=false
+import {temoin,choisirSurvol} from './choix-survol.js'
+let retour,stop=false,essais=0,pret=false,limite=250
+function bilan(active){
+ self.postMessage({choix:active?'Vulkan':'classique'})
+}
 async function projeter(...a){
- try{
-  const request=paquetSurvol(...a)
-  const t=performance.now()
-  const b=await new Promise(resolve=>{
-   retour=resolve
-   self.postMessage({survol:request},[request.buffer])
+ if(retour){projeterSurvol(...a);return}
+ let request
+ const t=performance.now()
+ try{request=paquetSurvol(...a)}
+ catch{projeterSurvol(...a);return}
+ const debut=performance.timeOrigin+t
+ const reponse=new Promise(resolve=>{
+  retour=resolve
+  self.postMessage({survol:request},[request.buffer])
+ })
+ if(!pret){
+  // La première image n'attend ni le pilote ni la compilation des shaders.
+  // Une deuxième scène tient compte du cache chaud avant le choix final.
+  const start=performance.now()
+  projeterSurvol(...a)
+  const reference=performance.now()-start
+  const verifier=temoin(a[3],a[4],a[5],a[7])
+  reponse.then(({buffer,fin})=>{
+   if(!buffer)return
+   const conforme=verifier(buffer),natif=fin-debut
+   if(!conforme){stop=true;bilan(false);return}
+   if(++essais<2)return
+   pret=choisirSurvol(reference,natif,true)
+   limite=Math.min(250,Math.max(32,reference*1.25))
+   stop=!pret;bilan(pret)
   })
-  if(b){
-   lireSurvol(b,a[3],a[4],a[5],a[7])
-   // Une lecture coûteuse ne doit pas ralentir les vues suivantes.
-   if(performance.now()-t>250)stop=true
+  return
+ }
+ const {buffer}=await reponse
+ if(buffer){
+  try{
+   lireSurvol(buffer,a[3],a[4],a[5],a[7])
+   if(performance.now()-t>limite){stop=true;bilan(false)}
    return
-  }
- }catch{stop=true}
+  }catch{stop=true;bilan(false)}
+ }
  projeterSurvol(...a)
 }
-self.onmessage=async({data:{args,update,vulkan,calcul}})=>{
+self.onmessage=async({data:{args,update,vulkan,calcul,fin}})=>{
  if(calcul!==undefined){
-  const done=retour;retour=null;done?.(calcul);return
+  const done=retour;retour=null;done?.({buffer:calcul,fin});return
  }
  engine.projectionNative=vulkan&&!stop?projeter:null
  try{

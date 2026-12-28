@@ -4,13 +4,51 @@
 const octets = a => new Uint8Array(a.buffer,a.byteOffset,a.byteLength)
 const sortieTexture = 256 * 1024
 const REUTILISER=0xffffffff
+const RETOUCHES=0x80000000
+// Un pan comporte deux triangles de trois sommets. Pour chaque sommet,
+// seuls changent le multiplicateur RVB et les trois coordonnées de texture.
+// Les positions et les boîtes de visibilité restent sur le périphérique.
+const pan=4+6*6*4
+function sommets(scene,previous){
+ if(!previous)return scene.data.byteLength
+ if(previous.wallVersion===scene.wallVersion)return REUTILISER
+ const {dirtyUV:indices,data}=scene
+ // La liste ne couvre que le dernier changement. Après une révision
+ // sautée, renvoyer le tampon entier pour éviter toute façade périmée.
+ if(scene.wallVersion!==previous.wallVersion+1||!Array.isArray(indices)
+   ||indices.length*pan>=data.byteLength)return data.byteLength
+ let fin=0
+ for(const i of indices){
+  if(!Number.isInteger(i)||i%27||i<fin||i+54>data.length)return data.byteLength
+  fin=i+54
+ }
+ return indices.length?RETOUCHES+indices.length*pan:REUTILISER
+}
+function* retouches({data,dirtyUV}){
+ const max=Math.floor(sortieTexture/pan)
+ for(let debut=0;debut<dirtyUV.length;debut+=max){
+  const n=Math.min(max,dirtyUV.length-debut)
+  const words=new Uint32Array(n*pan/4)
+  const floats=new Float32Array(words.buffer)
+  let p=0
+  for(let j=0;j<n;j++){
+   const index=dirtyUV[debut+j]
+   words[p++]=index
+   for(let v=0;v<6;v++){
+    const i=index+v*9+3
+    for(let k=0;k<6;k++)floats[p++]=data[i+k]
+   }
+  }
+  yield octets(words)
+ }
+}
 // previous ne s’applique qu’à la même scène déjà acceptée par Vulkan.
 // Une révision conserve le verre, les trois atlas fixes et les portraits.
 function entete(scene,previous){
  const murs=!previous||scene.wallVersion!==previous.wallVersion
  const sols=!previous||scene.pavingVersion!==previous.pavingVersion
  const header = new Uint32Array(14)
- header[0] = murs ? scene.data.byteLength : REUTILISER
+ header[0] = sommets(scene,previous)
  header[1] = previous ? REUTILISER : scene.glass?.byteLength || 0
  for(let i=0;i<6;i++){
   if(previous && !(i===3&&murs || i===5&&sols)){
@@ -27,14 +65,17 @@ function entete(scene,previous){
 export function tailleScene(scene,previous=null){
  const header=entete(scene,previous)
  let total=header.byteLength
- for(let i=0;i<2;i++)if(header[i]!==REUTILISER)total+=header[i]
+ for(let i=0;i<2;i++)if(header[i]!==REUTILISER)total+=header[i]&0x7fffffff
  for(let i=2;i<14;i+=2)if(header[i]!==REUTILISER)total+=header[i]*header[i+1]*4
  return total
 }
 export function* morceauxScene(scene,previous=null){
  const header=entete(scene,previous)
  yield octets(header)
- if(header[0]!==REUTILISER)yield octets(scene.data)
+ if(header[0]!==REUTILISER){
+  if(header[0]&RETOUCHES)yield* retouches(scene)
+  else yield octets(scene.data)
+ }
  if(header[1]&&header[1]!==REUTILISER)yield octets(scene.glass)
  for(let i=0;i<6;i++){
   const image = scene.maps[i]
