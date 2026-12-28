@@ -36,6 +36,16 @@ Les six fichiers Angers-bati contiennent 165 383 enveloppes de base dans 290 tui
 
 **Dans Android**, choisir la carte détaillée avec les textures, le relief et les toits, puis zoomer. Les modèles légers, les géométries et les motifs intégrés évitent de charger les fichiers Blender sur le téléphone. Les détails dépendent du zoom, de la distance et de la capacité graphique. Le plan de secours conserve sa représentation simplifiée.
 
+## Raccords sous les clochers
+
+Un contrôle à hauteur de piéton a montré un vide entre le toit et le mur à Saint-Léger-de-Linières. Le [comparatif rue du Lavoir](../../versions/controles/Ardoisieres/Lavoir.md) montre la correction et les références utilisées.
+
+Le [test des édifices religieux](../../tests/nefs.mjs) parcourt 169 objets classés « Eglise » ou « Chapelle ». Pour les maillages sans terrasse, il repère les rives dont le point le plus bas descend sous 45 % de la hauteur BD TOPO tandis que le 70ᵉ percentile dépasse 55 %. Le seuil de hauteur est de 3 m. Ce diagnostic repère un risque graphique. Les retours au sol peuvent aussi correspondre à un corps de bâtiment réellement plus bas.
+
+Sur 89 candidats, trois possèdent déjà une façade photographique prioritaire. Pour les 86 autres, dans 27 communes, la corniche est limitée à la plus petite des deux valeurs suivantes, 66 % de la hauteur BD TOPO et 70 % du 70ᵉ percentile. Le moteur relève les points inférieurs à cette corniche dans la copie d’affichage, puis il comble les espaces entre la corniche et le toit. Sur les 7 856 arêtes de contour, le test contrôle la surface de fermeture sans reprendre les diagonales du toit. Les fenêtres en arc et le tuffeau sont des choix de représentation. Les vues rapprochées partagent cette géométrie à partir de 1,2 pixel par mètre en survol 3D et dans le rayon de détail en promenade.
+
+Pour le clocher de Saint-Léger-des-Bois, le modèle conserve le sommet de la flèche à 84,70 m IGN et le plan de la première travée. Le moteur remplace 45 altitudes de la toiture de cette travée en s’appuyant sur le profil voisin et construit la tour séparément. La géométrie supplémentaire représente 60, 92 ou 392 triangles selon le zoom. Le [test du clocher](../../tests/clochers.mjs) contrôle la pointe, l’intégrité du maillage source et les niveaux de détail. Les dimensions intermédiaires sont estimées. Cette restitution est éditable dans la scène séparée `Ardoisieres/Clocher.blend`.
+
 ## Reproduire les mesures
 
 Avec l’atlas installé, Node 24, Python 3.11 ou ultérieur et Blender 4.3 avec NumPy, à la racine du dépôt.
@@ -44,6 +54,8 @@ Avec l’atlas installé, Node 24, Python 3.11 ou ultérieur et Blender 4.3 avec
 set -eo pipefail
 mkdir -p modeles
 node tests/architecture.mjs
+node tests/nefs.mjs
+node tests/clochers.mjs
 node tests/parements.mjs
 node tests/matieres-ouvrages.mjs
 node tests/qualite-voirie.mjs modeles/voirie.csv

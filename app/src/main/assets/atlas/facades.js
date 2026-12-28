@@ -1,3 +1,5 @@
+import {nef,pignons} from './nefs.js'
+import {clocher} from './clochers.js'
 import {versants,faitages} from './versants.js'
 import {orientation} from './profil.js'
 import {tuileCanvas,couverture,parement} from './parements.js'
@@ -23,7 +25,7 @@ function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,haut
  // Les pans courants sans kit reçoivent le même enduit que le survol.
  const grain=hauteur>0&&Math.min(w/W,h/hauteur)>=2.8
  if(grain){
-  const motif=c.createPattern(tuileCanvas('enduit',body),'repeat')
+  const motif=c.createPattern(tuileCanvas(kind==='nef'?'tuffeau':'enduit',body),'repeat')
   motif.setTransform({a:1/40,d:H/(40*hauteur),f:H})
   rect(0,0,W,H,motif)
  }else rect(0,0,W,H,'#'+body.toString(16).padStart(6,'0'))
@@ -39,6 +41,37 @@ function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,haut
    rect(0,j*.5,W,.019,'#9666402b')
    for(let x=j%2*.6;x<W;x+=1.2)rect(x,j*.5,.019,.5,'#9366451b')
   }
+ }
+ // Les baies d'une nef s'étendent sur la hauteur libre, sans reproduire
+ // le rythme des étages d'un immeuble. Encadrement, lancettes et appui.
+ if(kind==='nef'){
+  const arc=(x,t,b,bas,k)=>{
+   c.fillStyle=k;c.beginPath();c.moveTo(x-b,bas);c.lineTo(x-b,t+.54)
+   c.quadraticCurveTo(x-b,t+.21,x,t)
+   c.quadraticCurveTo(x+b,t+.21,x+b,t+.54);c.lineTo(x+b,bas);c.fill()
+  }
+  rect(0,0,W,.13,'#897459');rect(0,.06,W,.05,'#fff5d5')
+  rect(0,2.77,W,.048,'#fff5d5');rect(0,2.818,W,.036,'#a9967b')
+  for(let i=0;i<n;i++){
+   const x=(i+.5)*dx,b=Math.min(.91,dx*.237)
+   const porte=door&&i===clamp(Math.floor(door.u*n),0,n-1)
+   const base=porte?H:2.41
+   arc(x,.27,b+.18,base+.058,'#ac987d')
+   arc(x,.307,b+.136,base+.035,'#fff0cc')
+   arc(x,.39,b,base,'#3b434f')
+   if(porte){
+    arc(x,.46,b-.059,base,'#714c37')
+    rect(x-.029,1,.058,H-1,'#503828')
+   }else{
+    for(const s of [-1,1]){
+     arc(x+s*b*.46,.68,b*.39,base-.077,'#446783')
+     for(let j=0;j<4;j++)rect(x+s*b*.46-.38*b,1.17+j*.31,.76*b,.023,'#24364d')
+    }
+    rect(x-.041,.72,.082,base-.72,'#e1cfaa')
+    rect(x-b-.215,base,2*b+.43,.078,'#fff2d6')
+   }
+  }
+  return
  }
  if(kind==='blank')return
  for(let j=0;j<levels;j++){
@@ -294,17 +327,19 @@ export function walls(z,earcut){
   const local=m.tones?.[id],localCol=local&&(local[0]<<16|local[1]<<8|local[2])
   const courant=!z.aerial&&!site&&!castle&&!church&&!toitPole(id)&&id!==44276833&&id!==44651248
   const modele=courant&&style.g?.kit&&m.layers.smooth&&m.layers.roofs&&versants(f,meshBrut)
-  const mesh=modele||meshBrut
+  const ground=z.level(f.X,f.Y),ref=z.aerial?(m.model.get(f.X,f.Y)||p.a||0)-ground:z.origin
+  const mesh=id===44499817&&meshBrut&&d<135?clocher(z,f,meshBrut,ground,ref):modele||meshBrut
+  const support=church&&!site&&nef(f,meshBrut)
+  let corniche
   const body=hex(items.find(i=>i['building:colour'])?.['building:colour'])||localCol||(!castle&&!church?style.wall:0)||(castle?0xdec6a6:modern?0xddd7c8:palettes[id%palettes.length])
   const roof=toitPole(id)||hex(items.find(i=>i['roof:colour'])?.['roof:colour'])||(!castle&&!church&&style.roof)||(castle?0x857669:roofColors[id%roofColors.length])
-  const ground=z.level(f.X,f.Y),h=clamp(p.frontMns||p.h||5,1.65,79),floor=ground-.24
+  const h=clamp(p.frontMns||p.h||5,1.65,79),floor=ground-.24
   let eave=id===44278282?ground+30:ground+h
   let tops
   const parc=id===44651248,theatre=id===44276833
   if(parc)eave=ground+12.6
   if(mesh&&(mesh.estime||d<135)&&!parc){
    const {v,q}=mesh
-   const ref=z.aerial?(m.model.get(f.X,f.Y)||p.a||0)-ground:z.origin
    tops=new Array(v.length/3);const l=[]
    for(let i=0;i<v.length;i+=3){
     const t=v[i+2]*.1+(mesh.estime?ground:-ref)
@@ -319,6 +354,12 @@ export function walls(z,earcut){
    const med=l[Math.floor(l.length*.4)]
    if(mesh.terrasse||med>ground+1.15&&med<ground+h+17){
     eave=modele?modele.fit.eave-ref:clamp(l[Math.floor(l.length*.18)],ground+h*.66,ground+h+2)
+    if(support){
+     corniche=ground+support.min
+     for(const pt of tops)pt[2]=Math.max(corniche,pt[2])
+     pignons(z,support,tops,corniche,body)
+     eave=corniche
+    }
     const tile=courant&&d<=45&&m.layers.textures&&matiere(z,couverture(style))
     const pose=tile&&placageToit(f,modele,mesh)
     if(modele&&d<80)faitages(z,modele,ref,roof)
@@ -355,7 +396,7 @@ export function walls(z,earcut){
    if(xy.length<3)continue
    const node=xy.map(([x,y])=>{
     let t=eave,D=2.2
-    if(tops)for(const a of tops){const d=(a[0]-x)**2+(a[1]-y)**2;if(d<D){D=d;t=clamp(a[2],floor+1.6,eave+10)}}
+    if(tops&&corniche===undefined)for(const a of tops){const d=(a[0]-x)**2+(a[1]-y)**2;if(d<D){D=d;t=clamp(a[2],floor+1.6,eave+10)}}
     if(theatre&&near(site,[x,y]))t=ground+13.45
     return [x,y,t]
    })
@@ -495,17 +536,21 @@ export function walls(z,earcut){
      }
     }
    }
+   if(corniche!==undefined){
+    wallHeight=Math.max(1.6,corniche-(a[2]+b[2])/2)
+    if(d<80)z.bar(A,B,.105,0xe3d3b1,6)
+   }
    const storeys=clamp(p.niveauxMns||p.e||Math.round(h/3.15),1,16)
    const courses=regular&&(wallHeight/storeys<2.23||wallHeight/storeys>4.65)?clamp(Math.round(wallHeight/3.15),1,16):storeys
    if(!uv&&len>1.38&&d<140){
     const n=s?nbTravees(s,len):clamp(Math.round(len/(church?4.7:modern?3.9:3.05)),1,22)
-    const levels=courses
+    const levels=corniche!==undefined?1:courses
     const key=[tech,s?.id,main,blocked,body,n,levels,id%9,door?.num,shop?.label,modern,church].join(':')
     // Quantise the base colour atlas by storey, not by each measured
     // vertex height. The projected close-up atlas still uses the full
     // visible area of the wall and keeps the original letter sizes.
     const factor=z.aerial?(d<15?24:d<34?13:7):d<24?10:d<52?8:5
-    const type=castle?'castle':church?'church':h<2.8||p.m2<12?'blank':'home'
+    const type=castle?'castle':corniche!==undefined?'nef':church?'church':h<2.8||p.m2<12?'blank':'home'
     const draw=(c,w,ht)=>{
      if(tech&&!shop){
       bardage(c,w,ht,body,tech,clamp(Math.round(len/4),1,30),main&&!blocked,len,wallHeight,z.m.layers.textures!==false)
@@ -514,7 +559,7 @@ export function walls(z,earcut){
      if(!s||shop){
       c.save()
       surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8,
-       !s&&regular&&z.m.layers.textures!==false?wallHeight:0)
+       !s&&(regular||corniche!==undefined)&&z.m.layers.textures!==false?wallHeight:0)
       c.restore()
      }
      if(s){

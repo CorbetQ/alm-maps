@@ -1,3 +1,4 @@
+import {nef} from './nefs.js'
 import {versants,faitages} from './versants.js'
 import {berges3D} from './berges.js'
 import {estDeduit} from './volumes.js'
@@ -170,7 +171,7 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
    if(!keep.has(f)){z.replace.push(id);continue}
    if(f.id===m.selected)continue
    if(!L.buildings||!z.intersects(f))continue
-   if(custom(f)||L.roofs&&m.s>=1.2&&f.p.m2>=100&&estDeduit(f.id)){
+   if(custom(f)||L.roofs&&m.s>=1.2&&(f.p.m2>=100&&estDeduit(f.id)||f.p.u==='Religieux'&&!m.model.materials?.data?.sites?.[f.id]&&nef(f,m.model.mesh.get(f.id)))){
     nearby.push(f);z.replace.push(id)
    }else if(m.s>=3&&L.textures&&f.p.m2>16)z.neighbourhood(f)
   }

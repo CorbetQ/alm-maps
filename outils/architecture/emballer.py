@@ -16,7 +16,9 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
     for file in ("variantes.blend","variantes.csv","variantes-rue.csv","variantes.md","volumes.md","volumes.csv.gz","ouvrages.md","terrain.md","terrain.json","voirie.md","comparer.html"):
         target.write(root/"docs/aquavita"/file,"AquaVita/"+file)
     target.write(src/'Versants.blend','Ardoisieres/Versants.blend')
-    for file in ('README.md','communes.csv','voirie.csv'):
+    for file in ('Clocher.blend','Lavoir.md','Lavoir-2.7.0.jpg','Lavoir-2.8.0.jpg'):
+        target.write(root/'versions/controles/Ardoisieres'/file,'Ardoisieres/'+file)
+    for file in ('README.md','communes.csv','voirie.csv','voirie.md'):
         target.write(root/'docs/ardoisieres'/file,'Ardoisieres/'+file)
     for file in ('Parements.blend','Parements.png','README.md'):
         target.write(root/'docs/ardoise'/file,'Ardoisieres/Matieres/'+file)
