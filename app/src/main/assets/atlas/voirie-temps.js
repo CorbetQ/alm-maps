@@ -20,6 +20,9 @@ const noms=new Map([
  ['Pont de Verdun',[1916,'Pont du Centre']]
 ])
 function ancienNom(nom,an,x,y){
+ // Conserver les principaux axes comme repères, sans imprimer sur
+ // les scènes anciennes certains odonymes manifestement postérieurs.
+ if(an<1950&&/François Mauriac|Jean Moulin|Charles de Gaulle|Jean Monnet|Jean Vilar|Robert Schuman|Simone Veil|Nelson Mandela|René Gasnier|Martin Luther King|Pierre Mendès|Albert Camus|Winston Churchill|François Mitterrand|Salvador Allende|Youri Gagarine|Jean XXIII|J-F Kennedy|John (F[.]? )?Kennedy/i.test(nom||''))return ''
  const v=noms.get(nom)
  if(!v||an>=v[0]||Math.abs(x)>2200||Math.abs(y)>3030)return nom
  // Ne pas renommer les autres ponts de Verdun, ni le boulevard à Avrillé.

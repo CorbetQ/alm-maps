@@ -270,7 +270,7 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  Object.assign(model,{map:m,failedTiles:new Set(),loading:0,timer:null,requested:new Set([...atlas.model.heightCache.keys(),...atlas.model.recent.keys()]),recent:new Map(atlas.model.recent),mesh:new Map(atlas.model.mesh),heightCache:new Map(atlas.model.heightCache),heights:[...atlas.model.heights],update(){}})
  m.model=model;m.streets=new Streets(m);m.streets.cells=atlas.streets.cells
  const b=R+44,rect=[x-b,y-b,x+b,y+b],pad=R+125
- model.terrain(rect);model.detail(rect);await chargerHerbe(m)
+ model.terrain(rect);model.detail(rect);await Promise.all([chargerHerbe(m),m.temps?.terres?.preparer(m)])
  let F,complete=false
  for(let j=0;j<320;j++){
   if(!keep())return

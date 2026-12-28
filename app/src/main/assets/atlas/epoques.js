@@ -1,3 +1,4 @@
+import {chargerTerres,paysageRural} from './terres.js'
 import {ilots} from './ilots-temps.js'
 import {Atlas,Trace,plane,wgs} from './atlas.js'
 import {promenade} from './marche.js'
@@ -65,7 +66,7 @@ function construireEpoque(an,lignes,anime){
  const sol=solTram(lignes)
  const maisons=an<1971?ilots.map(maison):[]
  return {
-  an,
+  an,terres:paysageRural(an),
   ajouter([x0,y0,x1,y1],F){
    for(const f of maisons){
     const [l,t,r,b]=f.b
@@ -191,7 +192,7 @@ async function charger(){
  const [territoire,plan,bati,teintes,lignes]=await Promise.all([
   ...['territoire','plan/index','bati/index','regards/tons'].map(n=>json('./data/'+n+'.json')),
   json(location.hostname==='appassets.androidplatform.net'?'./tram1900.json':'../chrono/tram1900.json'),
-  chargerMillesimes()
+  chargerMillesimes(),chargerTerres()
  ])
  ressources={territoire,plan,bati};tons=teintes;reseau=lignes
  for(const e of document.querySelectorAll('[data-i]'))

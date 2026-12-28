@@ -106,6 +106,10 @@ def controle():
         if i==2:
             clic('1950')
             photo('saint-laud-1950', 6)
+            clic('1965')
+            photo('saint-laud-1965', 6)
+            clic('2000')
+            photo('saint-laud-2000', 6)
     clic('Comparer')
     photo('16-gare', 6)
     clic('Vue simple')

@@ -11,7 +11,7 @@ const iron=0x304855,shadow=0x223342,glass=0x56808c,wood=0x834f35,brick=0xb65a40,
 const signs=[-1,1]
 const near=(z,x,y,r)=>z.aerial?z.inView(x,y,r,25):z.close(x,y,z.R+r+8)
 const ground=(z,x,y)=>z.z?z.z(x,y):z.level(x,y)
-const lod=z=>!z.aerial||z.m.s>=3?2:z.m.s>=1.15?1:0
+const lod=z=>!z.aerial||z.m?.s>=3?2:z.m?.s>=1.15?1:0
 const corners=(u,v,a,b)=>[[u-a/2,v-b/2],[u+a/2,v-b/2],[u+a/2,v+b/2],[u-a/2,v+b/2]]
 
 function repere(z,X,Y,A,H){
@@ -324,6 +324,88 @@ function gare(g,laud,apresGuerre=false){
  }
 }
 
+// Gare en service de 1956 à 2001. Sur les deux orthophotographies le
+// pavillon surélevé est aligné sur l'avenue Denis-Papin. Le retour ouest
+// et les deux abris de quai sont repérés séparément pour laisser les voies
+// et le cheminement sous les auvents libres de collision.
+function secondeGare(g,extension){
+ const {z,box,bar,p,plaque,nom,socle,toit,detail}=g
+ const beton=0xe0dac9,metal=0x697980,vitrage=0x547584
+ function corps(x,y,l,d,h,k){
+  socle(corners(x,y,l,d))
+  box(x,y,-3,l,d,h+3,k)
+  box(x,y,-.6,l+.16,d+.16,1.05,metal)
+ }
+ // Aile de service et retour, à l'ouest.
+ corps(-114.5,-1.7,57,15.2,5.1,beton)
+ toit(-114.5,-1.7,5.1,57.4,15.45,2.4,slate)
+ corps(-79.5,-6.9,13,26.8,6.6,beton)
+ const [X,Y,H]=p(-79.5,-6.9)
+ repere(z,X,Y,-97.5*rad,H).toit(0,0,6.6,27.1,13.4,2.6,slate)
+ // Ailes basses de part et d'autre du pavillon central.
+ for(const [x,l] of [[-43.25,59.5],[47.25,67.5]]){
+  corps(x,1,l,9,4.6,beton)
+  box(x,1,4.6,l+.35,9.7,.32,metal)
+  if(detail)for(const s of signs){
+   const n=Math.round(l/4.2)
+   for(let i=0;i<n;i++){
+    const u=x+l*((i+.5)/n-.5)
+    plaque(u,1+s*4.53,1.01,0,l/n-.49,2.58,i%3?vitrage:glass)
+    if(detail===2)box(u,1+s*4.57,1.02,.08,.08,2.57,beton)
+   }
+  }
+ }
+ if(extension){
+  // Les deux annexes côté ville sont visibles en 1992, absentes du
+  // cliché de la série 1965–1980. Seul le repère 2000 les affiche.
+  for(const [x,l] of [[-28.5,30],[25.5,24]]){
+   corps(x,-7.3,l,7.6,4.02,beton)
+   box(x,-7.3,4.02,l+.42,8,.27,0xd3cfc6)
+   plaque(x,-11.16,.65,0,l-.72,2.89,vitrage)
+   if(detail)for(let i=1;i<l/3;i++)box(x-l/2+i*3,-11.22,.55,.13,.14,3.35,metal)
+  }
+ }
+ corps(0,1.1,27,15.6,11.3,beton)
+ box(0,1.1,11.3,27.8,16.3,.51,metal)
+ box(0,1.1,11.81,26.9,15.45,.17,0x939fa1)
+ box(0,-8.25,3.82,27.9,4.12,.34,beton)
+ for(const s of signs){
+  const y=1.1+s*7.84
+  plaque(0,y,.43,0,24.5,9.95,vitrage)
+  for(const h of [3.62,6.82,10.36])box(0,y+s*.09,h,25,.33,.23,beton)
+  for(let i=-4;i<=4;i++)box(i*3.03,y+s*.17,.26,.21,.38,10.32,beton)
+  if(detail){
+   for(let i=-4;i<4;i++){
+    const u=(i+.5)*3.03
+    box(u,y+s*.15,.4,.11,.14,10.02,metal)
+    if(i===-1||i===0)box(u,y+s*.21,.41,2.8,.17,3.17,shadow)
+   }
+   if(s<0)for(let i=-6;i<=6;i++)plaque(-114.5+i*4.14,-9.34,.7,0,2.6,3.55,vitrage)
+   if(s<0)for(let i=-2;i<=2;i++)plaque(-79.5+i*2.35,-20.35,1,0,1.94,4.31,vitrage)
+   box(s*9.07,-9.74,-.45,.24,.31,4.27,metal)
+  }
+ }
+ nom('ANGERS • SAINT-LAUD',0,-7.14,4.48,pi,15.1,1.57)
+ if(detail){
+  const centre=p(0,-7.11,8.66)
+  const cadran=i=>p(Math.sin(i*pi/10)*1.24,-7.11,8.66+Math.cos(i*pi/10)*1.24)
+  for(let i=0;i<20;i++)z.tri(centre,cadran(i),cadran(i+1),ivory)
+  bar([0,-7.18,8.66],[-.44,-7.18,9.13],.075,iron)
+  bar([0,-7.18,8.66],[.82,-7.18,9.02],.068,iron)
+ }
+ // Abri du premier quai puis deux marquises indépendantes.
+ for(const [x,y,l,d] of [[4,7.2,154,3.6],[extension?3:-4,24.8,extension?174:159,7.8],[-36.5,39.6,94,6.8]]){
+  box(x,y,4.18,l,d,.33,extension?0xd9d8d1:zinc)
+  box(x,y,3.87,l,.34,.32,iron)
+  const count=Math.floor(l/12)
+  for(let i=0;i<=count;i++){
+   const u=x+(l-5)*(i/count-.5)
+   box(u,y,-2.5,.24,.25,6.46,metal)
+   if(detail===2)for(const s of signs)bar([u,y,3.13],[u,y+s*d*.39,4.16],.07,metal,4)
+  }
+ }
+}
+
 const sites=[
  {id:'cirque',xy:plan([-.55531,47.47411]),a:-30,r:35,fin:1962,
   empreintes:[[0,0,19],[-21,0,16,11],[23,0,20,13]],dessiner:cirque},
@@ -333,14 +415,20 @@ const sites=[
   empreintes:[[0,0,136,10],[-61,-26,16,52],[80,-15,25,45],[0,16,136,26]],dessiner:g=>gare(g,true)},
  {id:'arrivees',xy:plan([-.556748,47.464512]),a:-9,r:81,debut:1944,fin:1956,
   empreintes:[[0,0,136,10],[-1.7,-1.92,26,15]],dessiner:g=>gare(g,true,true)},
+ {id:'saint-laud-1956',xy:plan([-.556748,47.464512]),a:-7.5,r:147,debut:1956,fin:2001,
+  empreintes:[[-114.5,-1.7,57,15.2],[-79.5,-6.9,13,26.8],[-43.25,1,59.5,9],[47.25,1,67.5,9],
+   [0,1.1,27,15.6],[4,7.2,154,3.6],[-4,24.8,159,7.8],[-36.5,39.6,94,6.8]],
+  extensions:[[-28.5,-7.3,30,7.6],[25.5,-7.3,24,7.6],[3,24.8,174,7.8]],
+  dessiner:(g,an)=>secondeGare(g,an>=1992)},
  {id:'saint-serge',xy:plan([-.550684,47.477040]),a:30,r:113,fin:1944,
   empreintes:[[0,0,61,14],[-40,0,19,8],[32,-14,11,29],[0,-55,49,96]],dessiner:g=>gare(g,false)}
 ]
-function emprise(f,site){
+function emprise(f,site,an){
  const [x,y]=site.xy,u=f.X-x,v=f.Y-y
  if(Math.abs(u)>site.r||Math.abs(v)>site.r)return false
  const a=site.a*rad,X=u*Math.cos(a)+v*Math.sin(a),Y=v*Math.cos(a)-u*Math.sin(a)
- return site.empreintes.some(([x,y,l,d])=>d?Math.abs(X-x)<l/2&&Math.abs(Y-y)<d/2:Math.hypot(X-x,Y-y)<l)
+ const dedans=([x,y,l,d])=>d?Math.abs(X-x)<l/2&&Math.abs(Y-y)<d/2:Math.hypot(X-x,Y-y)<l
+ return site.empreintes.some(dedans)||an>=1992&&site.extensions?.some(dedans)
 }
 
 // Intersection des empreintes orientées avec les polygones de l’atlas z14.
@@ -349,7 +437,7 @@ function emprise(f,site){
 const recouvre=new Map([
  [44279006,[1971,0]],[44279007,[1971,1985]],[44279005,[1971,1985]],
  [44279010,[1971,2005]],
- [3324679,[1944,2001]],[21321166,[1944,2017]],[44275653,[1944,0]],
+ [3324679,[1944,2001]],[21321164,[1956,2017]],[21321166,[1944,2017]],[44275653,[1944,0]],
  [44275654,[1944,2003]],[44275655,[1944,2012]],[44278259,[1944,2017]],
  [44278833,[1944,0]],[44278839,[1944,0]],[44278837,[1944,0]],
  [44279830,[1944,1998]],[44279833,[1944,1998]],[44279847,[1944,2000]],
@@ -362,8 +450,8 @@ export function remplace(f,an){
  const dates=recouvre.get(f.id)
  if(dates&&(an<dates[0]||an<dates[1]))return true
  // Les nouveaux millésimes de l’atlas peuvent introduire d’autres identifiants.
- if(an>1970||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
- for(const s of sites)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s))return true
+ if(an>=2001||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
+ for(const s of sites)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s,an))return true
  return false
 }
 
@@ -523,7 +611,7 @@ function motrice(z,x,y,a,h,id){
 const departs={'I':[2640],'I bis':[3158],II:[21],III:[1540],IV:[367],V:[11],
  VI:[1509],T:[2740,4830,7290],É:[982,3941,6510]}
 export function motricesTemps(z,lignes,secondes=0){
- if(!lignes?.length||z.m.layers.trams===false)return
+ if(!lignes?.length||z.m?.layers?.trams===false)return
  const utilise=[]
  for(const {id,voie,l} of reseau(lignes).axes)for(const d of departs[id]||[l*.5]){
   const t=(Math.min(d,l)+secondes*3.2)%(2*l),retour=t>l,s=retour?2*l-t:t
@@ -536,21 +624,21 @@ export function motricesTemps(z,lignes,secondes=0){
 }
 
 export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
- if(!(an>=1900&&an<=1970))return
+ if(!(an>=1900&&an<2001))return
  const code=z.code,protege=z.protege
  try{
   z.code=0
-  if(z.m.layers.buildings!==false){
-   z.protege=!!z.m.layers.labels
+  if(z.m?.layers?.buildings!==false){
+   z.protege=!!z.m?.layers?.labels
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){
     const [x,y]=s.xy
     if(an<(s.debut||1900)||an>=s.fin||!near(z,x,y,s.r))continue
-    s.dessiner(repere(z,x,y,s.a*rad,z.level(x,y)))
+    s.dessiner(repere(z,x,y,s.a*rad,z.level(x,y)),an)
    }
   }
   z.protege=false
-  if(an===1900&&lignes?.length&&z.m.layers.trams!==false){
+  if(an===1900&&lignes?.length&&z.m?.layers?.trams!==false){
    voieFerree(z,lignes)
    if(mobiles)motricesTemps(z,lignes,secondes)
   }

@@ -19,7 +19,7 @@ const ralliement=[-.551815,47.471181]
 const sites=[
  ['Cirque-théâtre',[-.55531,47.47411],1962],
  ['Halles de la République',[-.55553,47.47260],1971],
- ['Saint-Laud',[-.556748,47.464512],1956],
+ ['Saint-Laud',[-.556748,47.464512],2001],
  ['Saint-Serge',[-.550684,47.477040],1944]
 ]
 const rouge=(r,g,b)=>r>110&&r>g*2&&r>b*2
@@ -64,6 +64,20 @@ assert(rue(saintLaud,1950).z.n>0&&rue(saintLaud,1950).z.n<rue(saintLaud,1900).z.
 const [gx,gy]=plane(saintLaud)
 const aile={id:1,X:gx-64,Y:gy-16}
 assert(remplace(aile,1900)&&!remplace(aile,1950))
+// Trois seuils de changement. À partir de 2001 la gare ordinaire de
+// l’atlas remplace la maquette. Les quais restent ouverts à la promenade.
+for(const [an,n] of [[1943,5],[1944,2],[1955,2],[1956,5],[1980,5],[2000,7],[2001,0]]){
+ const {z,haut}=rue(saintLaud,an)
+ assert.equal(z.empreintes.length,n,'volumes de Saint-Laud en '+an)
+ if(an>=1956&&an<2001){
+  assert(haut>11.8&&haut<12.1)
+  for(const v of [12,24.8,39.6])assert(!z.empreintes.some(ring=>inside(gx+v*.131,gy+v*.991,ring)))
+  assert.equal(rue(saintLaud,an,[],false).z.n,0)
+ }
+}
+for(const id of [3324679,21321164,21321166,44275654,44275655,44278259])
+ for(const an of [1965,1980,2000])assert(remplace({id,X:0,Y:0},an))
+assert(!remplace({id:3324679,X:gx,Y:gy},2001))
 // La cour et les quais restent praticables.
 assert(!rue([-.55676,47.46477],1900).occupe)
 assert(!rue([-.55096,47.47743],1900).occupe)
@@ -86,12 +100,12 @@ assert.equal(rue(ralliement,1900,[V],false).z.n,rue(ralliement,1900,[V,V],false)
 // Projection, création du paquet ALV1, puis lecture avec le raster de
 // référence de l'application. Les quatre sites et la motrice passent
 // dans le même canal de profondeur que les autres maquettes de la ville.
-function survol(gps,a,s,tram){
+function survol(gps,a,s,tram,an=1900){
  const [X,Y]=plane(gps),w=510,h=410,T=820,cp=.61,sp=Math.sqrt(1-cp*cp)
  const ca=Math.cos(a),sa=Math.sin(a)
  const m={ca,sa,cp,sp,s,w,h,X,Y,exaggeration:1,model:{get(){return 0}},
   layers:{buildings:!tram,trams:tram,relief:true,labels:true,textures:false},
-  temps:{detail:()=>false,construire:z=>patrimoineTemps(z,1900,lignes)}}
+  temps:{detail:()=>false,construire:z=>patrimoineTemps(z,an,lignes)}}
  const batch=construireSurvol(m,{},[],{save(){},restore(){}},w,h,T,s,
   w*.5-s*(X*ca-Y*sa),T*.5-s*(X*sa+Y*ca),null)
  assert(batch.v.length>0&&batch.v.length%18===0&&batch.v.every(Number.isFinite))
@@ -106,6 +120,7 @@ function survol(gps,a,s,tram){
 }
 for(const a of [0,.82,2.4]){
  for(const [,gps] of sites)for(const s of [.71,1.9,5])survol(gps,a,s,false)
+ for(const an of [1965,1980,2000])for(const s of [.71,1.9,5])survol(saintLaud,a,s,false,an)
  survol(ralliement,a,8,true)
 }
-console.log('Patrimoine, 4 sites, 7 périodes, 39 projections, 2 modes de visite et rails partagés vérifiés.')
+console.log('Patrimoine, 4 sites, 7 périodes, 66 projections, 2 modes de visite et rails partagés vérifiés.')

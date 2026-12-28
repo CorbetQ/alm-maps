@@ -610,6 +610,7 @@ export class Atlas {
    each(F[key],f=>{c.fill(f.path,'evenodd');if(f.p.s>6000)c.stroke(f.path)})
   }
   for(const key of Object.keys(terrain)){
+   if(key==='wood'&&this.temps?.terres)this.temps.terres(this,c)
    if(key!=='bridge'&&!(key==='square'&&F.street))area(key)
    if(!this.temps&&key==='public'&&F.highways&&this.roads.grass&&s<.48){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
   }
