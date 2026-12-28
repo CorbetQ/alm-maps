@@ -379,6 +379,8 @@ export class Atlas {
     }
    }
   if(bld)ajouterEmprises(this,rect,items,Trace)
+  // La promenade peuple F.street après le dernier gather, le survol avant.
+  if(this.temps&&!this.collecteRue)this.temps.filtrer(items,bld)
   return pending
  }
  // Le fond est indépendant des textes, épingles et rames mobiles.
@@ -565,8 +567,7 @@ export class Atlas {
   this.ground(F)
   if(this.layers.trams&&F.bati&&s>.17&&!this.layers.heights)F.bati=F.bati.filter(f=>!stationProxy(f.id)||f.id===this.selected)
   this.structures(F.bati||[])
-  survolPlan(c,this,F)
-  variantesPlan(this,this.objs)
+  if(!this.temps){survolPlan(c,this,F);variantesPlan(this,this.objs)}
   if(this.layers.trees&&s>.34&&(!this.moving||s>1.2))this.vegetation(F)
   if(this.layers.borders||s<.06){
    c.fillStyle='#f8fbf988'
@@ -607,12 +608,14 @@ export class Atlas {
   }
   for(const key of Object.keys(terrain)){
    if(key!=='bridge'&&!(key==='square'&&F.street))area(key)
-   if(key==='public'&&F.highways&&this.roads.grass&&s<.48){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
+   if(!this.temps&&key==='public'&&F.highways&&this.roads.grass&&s<.48){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
   }
-  verdure(this,c)
-  talus(this,c,F)
-  parvisAquaVita(this,F)
-  terrains(c,this)
+  if(!this.temps){
+   verdure(this,c)
+   talus(this,c,F)
+   parvisAquaVita(this,F)
+   terrains(c,this)
+  }
   let groups=[[],[]]
   if(!F.street)each(F.road,f=>{
    const k=f.p.k
@@ -651,8 +654,10 @@ export class Atlas {
    c.strokeStyle=f.p.k?'#b1b1af':'#cabec0';c.lineWidth=f.p.k?Math.max(1.35/s,2):Math.max(.95/s,1.1);c.stroke(f.path)
    if(s>.25&&f.p.k){c.setLineDash([5,6]);c.strokeStyle='#fff';c.lineWidth=Math.max(.65/s,.9);c.stroke(f.path);c.setLineDash([])}
   })
-  if(F.rail?.length)appareils(c,this)
-  parcPlan(c,this);polesPlan(c,this);abords(c,this)
+  if(!this.temps){
+   if(F.rail?.length)appareils(c,this)
+   parcPlan(c,this);polesPlan(c,this);abords(c,this)
+  }
   if(!volume){this.roads.draw(c,F,false);crue(this,c)}
   if(!this.pitch&&!this.layers.photo)this.transit?.ground()
  }

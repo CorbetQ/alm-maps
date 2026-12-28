@@ -175,7 +175,7 @@ export class Scene extends Formes {
   m.ground(this.F,true)
   if(!this.F.street)roadSkin(c,this.F,m,m.model.materials,false)
   m.roads.draw(c,this.F,true);crue(m,c)
-  traverser(c,m,this.F,layTrack)
+  if(!m.temps)traverser(c,m,this.F,layTrack)
   m.tramGround?.(m,true)
   // Contact shadows connect walls, curbs and tree trunks to the surface.
   for(const f of this.F.bati||[]){
@@ -259,6 +259,7 @@ export class Scene extends Formes {
 }
 export async function buildScene(atlas,x,y,keep=()=>true){
  const R=115,W=2048,s=W/(2*R),m=Object.create(atlas)
+ m.collecteRue=true
  Object.assign(m,{failedView:new Set(),X:x,Y:y,s,w:W,h:W,cp:1,sp:0,ca:1,sa:0,pitch:.1,angle:0,d:1,moving:false,transit:null,tramGround:atlas.transit?.sim?.rails?.length?atlas.transit.ground:null,eye:true,redraw(){},layers:{...atlas.layers,streets:true,furniture:true,contact:true,recorded:false,cutaway:false,groundPhoto:false,light:false,photo:false,bikes:false,textures:true,buildings:true,relief:true,roofs:true}})
  atlas.detail()
  await Promise.all([atlas.roads.ready,atlas.model.illustrate()])
@@ -283,13 +284,20 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  if(!complete||!m.roads.loaded||!F.highways||gaps.length){
   throw Error('SCENE_INCOMPLETE '+(gaps.join(', ')||(!complete?'délai de chargement':'ouvrages')))
  }
+ if(m.temps){
+  m.temps.filtrer(F,false);m.temps.filtrer(F,true)
+  m.tramGround=m.temps.sol
+ }
  await attendreLit(m,F)
  if(!keep())return
  const z=new Scene(m,F,R)
  m.c=canvas(W).getContext('2d',{willReadFrequently:true})
- z.base();stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);berges3D(z);architecture(z);reperes(z);accessories(z,streetObjects);walls(z,earcut)
+ z.base()
+ if(m.temps){edifices(z);m.temps.construire(z)}
+ else {stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);berges3D(z);architecture(z);reperes(z)}
+ accessories(z,streetObjects);walls(z,earcut)
  if(z.socles)z.walls.push(...z.socles)
- if(typeof dessinerRames==='function'){
+ if(!m.temps&&typeof dessinerRames==='function'){
   const cars=Object.create(z);if(z.trackLevel)cars.level=z.trackLevel;cars.va=new Float32Array(81000)
   let prev
   z.rames=trains=>{

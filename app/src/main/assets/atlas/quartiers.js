@@ -27,9 +27,17 @@ const styles=[
  ['ville',0xeee7d7,0xa59278,0x3d5768]
 ].map(([key,wall,rim,wood],i)=>({key,wall,rim,wood,i}))
 const map=n=>n<=10?n:[38,29,30].includes(n)?11:[14,15,23,25,28,32,35].includes(n)?12:[12,13,22,26,33].includes(n)?14:n%2?13:0
-export function profilLocal(f,initial=false){
+export function profilLocal(f,initial=false,an=0){
  const packed=profiles.get(f.id)||0,n=packed>>4,i=map(n)
  const style=styles[i],m=f.p
+ // Les vitrages de bureaux et les bardages des kits contemporains ne sont
+ // pas transposables à une façade d'avant-guerre. Garder l'emprise et les
+ // versants, restituer un enduit clair, une menuiserie peinte et de l’ardoise.
+ if(an&&an<1965){
+  const base=styles[[0,3,7,9,11,12].includes(i)?i:0]
+  return {n,i:styles.indexOf(base),wall:base.wall,roof:shades[1+f.id%3],
+   wood:base.wood,rim:base.rim,block:m.h>10.9||m.m2>370,modern:false}
+ }
  const block=m.h>10.9||m.m2>370,modern=m.u==='Industriel'||m.h>18.6||block&&[1,2,4,5,6,8,10,14].includes(i)
  const pallet=block&&[2,4,5,8,10].includes(i)?[0xe9e6d9,0xd3dadb,0xe9ddc9,style.wall]:[style.wall,style.wall,0xf5e2c5,0xe6d6c4,0xe6d7bd]
  const g=initial?null:lecture(f),s=g?.kit

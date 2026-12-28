@@ -133,7 +133,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
  const request=async path=>{const r=await fetch('./data/regards/'+path+'.json');if(!r.ok)throw Error(path);return r.json()}
  async function start(){
   const [a,b,list,tones]=await Promise.all([import('./scene.js'),import('./projection.js'),request('index').catch(()=>[]),request('tons').catch(()=>({}))])
-  refs=list;atlas.tones=tones
+  refs=atlas.chronologie?[]:list;atlas.tones=tones
   mods={...a,...b}
  }
  function nearby(){
@@ -184,6 +184,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
     descent.setAttribute('aria-label',descent.title)
    }
   }
+  if(mode!==2)scene.motrices?.()
   if(mode!==2&&scene.rames)scene.rames(atlas.layers.trams?atlas.transit?.trains:[])
   if(mode!==2)mods.present(display,canvas,scene,cam,w,h,moving)
   if(mode&&photo)project(photo,cam,real,w,h,mods.focal,moving)
@@ -270,6 +271,15 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   }
   motion=setInterval(()=>{
    if(!scene||busy||display?.envoi||animation||mode===2||frame||display?.soft&&performance.now()-stillAt<2500||document.hidden)return
+   if(scene.motrices&&performance.now()>=prochainVent){
+    const t=performance.now()
+    scene.motrices()
+    if(scene.dynamic.length||previous===true){
+     previous=!!scene.dynamic.length
+     stillAt=t;draw();attendreComposition(t)
+    }else prochainVent=t+750
+    return
+   }
    const set=atlas.layers.trams&&atlas.transit?.trains
    if(set&&previous!==set){
     previous=set

@@ -320,6 +320,7 @@ export function edifices(z){
  histoireBlender(z)
  const done=new Set()
  for(const q of sites)if(z.close(...q.pos,107)){
+   if(z.m.temps&&!z.m.temps.detail(z,q))continue
    if((q.type==='arc'||q.type==='pont')&&(z.deck||z.aerial))continue
    if(q.bid===17961197||q.bid===44279820&&done.has(q.bid))continue
    if(z.aerial){z.code=z.codes.get(q.bid)||0;if(q.bid&&q.bid===z.m.selected)continue}

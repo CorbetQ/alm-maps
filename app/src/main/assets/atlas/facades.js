@@ -324,7 +324,7 @@ export function walls(z,earcut){
   const castle=remparts.has(id)
   const church=p.n==='Eglise'||p.n==='Chapelle'
   const high=p.u==='Industriel'||p.u==='Agricole'||p.n==='Serre'||p.u==='Sportif'
-  const style=profilLocal(f),modern=high||style.modern
+  const style=profilLocal(f,false,m.temps?.an),modern=high&&!m.temps||style.modern
   const local=m.tones?.[id],localCol=local&&(local[0]<<16|local[1]<<8|local[2])
   const courant=!z.aerial&&!site&&!castle&&!church&&!toitPole(id)&&id!==44276833&&id!==44651248
   const modele=courant&&style.g?.kit&&m.layers.smooth&&m.layers.roofs&&versants(f,meshBrut)
@@ -428,8 +428,8 @@ export function walls(z,earcut){
     if(gap<best){best=gap;win=e;t=a/e.len}
    }
    if(win){
-    if(r.label)win.shop={...r,u:1-t}
-    if(r.num||!r.label)win.door={...r,u:1-t}
+    if(r.label&&!m.temps)win.shop={...r,u:1-t}
+    if(r.num||!r.label)win.door=m.temps?{u:1-t}:{...r,u:1-t}
    }
   }
   const monument=theatre&&frontTheatre(z,site,ground)

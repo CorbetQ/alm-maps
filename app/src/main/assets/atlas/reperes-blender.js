@@ -120,6 +120,7 @@ export function histoireBlender(z){
  for(const [k,x,y,w,d,h,a] of abords){
   if(!(k in histoire)||!z.close(x,y,150))continue
   const id=histoire[k]
+  if(z.m.temps&&!z.m.temps.detail(z,{bid:id,id:k}))continue
   if(z.aerial&&id&&z.m.selected===id)continue
   if(z.aerial)z.code=z.codes.get(id)||0
   if(id&&z.F.bati)z.F.bati=z.F.bati.filter(f=>f.id!==id)

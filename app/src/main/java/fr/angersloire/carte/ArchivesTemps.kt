@@ -91,8 +91,9 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
     val ctx=LocalContext.current
     Label("Glissez pour explorer. Pincez pour zoomer et tournez à deux doigts. Un double toucher agrandit le lieu visé.",16)
     Label("En comparaison, touchez chaque date au-dessus de la carte. Faites glisser la poignée pour déplacer la séparation. Les deux vues partagent la même caméra.",16)
+    Label("Balade ouvre la rue au centre de la carte, à la date de gauche en comparaison. Faites défiler les commandes pour retrouver les Plans IGN, puis Ville 3D pour revenir au survol.",16)
     Toggle("Repères historiques","Les pastilles brunes ouvrent les fiches. À petite échelle, les notices sont regroupées dans Archives.",marqueurs,montrerMarqueurs)
-    Toggle("Plan d’Angers de 1899","Autour de 1900, superposer les deux feuillets de Baedeker au centre-ville.",plan,montrerPlan)
+    Toggle("Plan d’Angers de 1899","Dans Plans IGN, pour 1900, superposer les deux feuillets de Baedeker au centre-ville.",plan,montrerPlan)
     for(e in series.filter{dates.visible(it.an)}){
         Frame{
             Label("${e.nom} · ${e.periode}",17,B)
@@ -121,8 +122,9 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
         }
     }
     Heading("Comment lire la 3D")
-    Label("Les volumes apparaissent dès le zoom 16. L’emprise et la hauteur sont celles du bâti actuel. La date de construction est estimée pour le groupe. Si seule une période est connue, le volume apparaît à la fin de cette période.")
-    Label("Les bâtiments sans date sont réservés au récent. Les hauteurs inconnues restent au sol. Les façades et toitures sont schématiques. Les édifices disparus sont absents du bâti actuel. Le menu Archives donne accès aux maquettes reconstituées séparément.")
+    Label("Le survol et la balade utilisent le relief, les toits et les façades de l’atlas. Une date de construction ou la fin d’une période permet de retenir les bâtiments. Sans date, on estime l’urbanisation dans un carré de 90 m.")
+    Label("Les formes actuelles, les textures et certaines rues restent approximatives pour les époques anciennes. Les Halles, le cirque-théâtre et les anciennes gares Saint-Laud et Saint-Serge ont des restitutions dédiées. Retrouvez-les dans Archives.")
+    Label("© contributeurs OpenStreetMap · ODbL. Angers Loire Métropole · Archives municipales d’Angers · IGN · ministère de la Culture.",14,c=dim)
     Label("© CSTB · BDNB 2026-02.b · IGN BD TOPO · Cerema / DGFiP · ADEME. Licence Ouverte 2.0.",14,c=dim)
     Label("© IGN · Géoplateforme · Licence Ouverte. Consulté le 28/12/2026. Les photographies peuvent être antérieures ou postérieures à l’année choisie. Les dates ont été vérifiées aux centres communaux.",14,c=dim)
     Label("Les aperçus et les volumes sont embarqués. Les images détaillées sont demandées à l’IGN pour la zone visible et conservées dans un cache local. Les liens externes nécessitent Internet.",14,c=dim)

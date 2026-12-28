@@ -30,18 +30,21 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     val app=appContext.applicationContext
     val d=LocalDensity.current.density.toDouble()
     val fonds=remember{FondsTemps(app)}
-    var cam by remember{mutableStateOf(Chambre(m.center))}
-    var dates by remember{mutableStateOf(PaireTemps())}
+    val origine=remember{if(m.app.packageName.endsWith(".temps"))Geo(47.471181,-.551815) else m.center}
+    var cam by remember{mutableStateOf(Chambre(origine,18.3,-.24,true))}
+    var documents by remember{mutableStateOf(false)}
+    var rue by remember{mutableStateOf(false)}
+    var statut by remember{mutableStateOf("Chargement 3D…")}
+    androidx.activity.compose.BackHandler(rue){rue=false}
+    var dates by remember{mutableStateOf(PaireTemps(gauche=1900))}
     var part by rememberSaveable{mutableFloatStateOf(.5f)}
     var droite by rememberSaveable{mutableStateOf(false)}
     var fiche by remember{mutableStateOf<Reperage?>(null)}
     var panneau by remember{mutableStateOf<FenetreTemps?>(null)}
-    var marqueurs by rememberSaveable{mutableStateOf(true)}
+    var marqueurs by rememberSaveable{mutableStateOf(false)}
     var plan by rememberSaveable{mutableStateOf(true)}
     var recharge by remember{mutableIntStateOf(0)}
     var taille by remember{mutableStateOf(IntSize.Zero)}
-    var volumes by remember{mutableStateOf<VolumesTemps?>(null)}
-    var indispo by remember{mutableStateOf(false)}
     var historique by remember{mutableStateOf<PlanBaedeker?>(null)}
     val archives by produceState<List<Reperage>>(emptyList()){
         value=withContext(Dispatchers.IO){lireReperes(app)}
@@ -55,7 +58,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     var animerTram by rememberSaveable{mutableStateOf(!m.quiet)}
     var ligne by rememberSaveable{mutableStateOf<String?>(null)}
     val rails=remember{Traits1900()}
-    val restitutions=remember{EdificesTemps()}
+
     val traces=remember(tram,ligne,montrerTram){
         tram.filter{montrerTram&&(ligne==null||it.id==ligne)}
     }
@@ -65,7 +68,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
         .sortedBy{distance(cam.cible,it.point)}}
     val listeG=remember(g,cam,taille,d){cam.tuiles(g,taille.width,taille.height,d)}
     val listeD=remember(r,cam,taille,dates.comparer,d){if(dates.comparer)cam.tuiles(r,taille.width,taille.height,d) else emptyList()}
-    LaunchedEffect(listeG,listeD,recharge){
+    LaunchedEffect(documents,listeG,listeD,recharge){
+        if(!documents)return@LaunchedEffect
         // Entrelacer les côtés pour que le second ne reste pas vide.
         fonds.charger(buildList{
             repeat(max(listeG.size,listeD.size)){
@@ -73,15 +77,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             }
         })
     }
-    LaunchedEffect(cam.volumes){
-        if(cam.volumes&&volumes==null){
-            val index=withContext(Dispatchers.IO){runCatching{indexBati(app)}.getOrNull()}
-            volumes=index?.let{VolumesTemps(it)}
-            indispo=index==null
-        }
-    }
-    LaunchedEffect(dates.visible(1900),plan){
-        historique=if(dates.visible(1900)&&plan)withContext(Dispatchers.IO){
+    LaunchedEffect(documents,dates.visible(1900),plan){
+        historique=if(documents&&dates.visible(1900)&&plan)withContext(Dispatchers.IO){
             runCatching{PlanBaedeker(app)}.getOrNull()
         }else null
     }
@@ -101,6 +98,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             else -> 1900
         }
         dates=dates.changer(an,false).copy(comparer=false)
+        documents=false
         cam=Chambre(site.centre,site.zoom,0.0,true)
         panneau=null
     }
@@ -116,7 +114,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     BoxWithConstraints(Modifier.fillMaxSize()){
         val compact=maxHeight<430.dp||LocalDensity.current.fontScale>1.45f
         Column(Modifier.fillMaxSize()){
-            Row(Modifier.fillMaxWidth().background(panel).padding(horizontal=5.dp),
+            if(!rue)Row(Modifier.fillMaxWidth().background(panel).padding(horizontal=5.dp),
                 verticalAlignment=Alignment.CenterVertically){
                 Tool(R.drawable.i_arrow_left,"Retour"){m.back()}
                 Label(if(compact)"Époques" else "Voyage dans le temps",18,B,mod=Modifier.weight(1f).semantics{heading()},lines=2)
@@ -125,6 +123,13 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             }
             Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xffded8c9)).clipToBounds()
                 .onSizeChanged{taille=it}){
+                if(!documents)key(recharge){
+                    AtlasTemps(m,cam,dates,part,montrerTram,ligne,animerTram&&!m.quiet,rue,{statut=it}){centre->
+                        if(centre!=null)cam=cam.copy(cible=centre)
+                        rue=false
+                    }
+                }
+                if(!rue){
                 val presentation=if(dates.comparer)"${g.nom} à gauche, ${r.nom} à droite" else g.nom
                 Canvas(Modifier.fillMaxSize().semantics{
                     contentDescription="Carte historique, $presentation"
@@ -159,11 +164,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                         val coupe=if(dates.comparer)size.width*part else size.width
                         fun cote(an:Int,debut:Float,fin:Float,cases:List<CleAncienne>){
                             c.save();c.clipRect(debut,0f,fin,size.height)
+                            if(documents){
                             fonds.dessiner(c,taille,cam,d,cases)
                             if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
-                            volumes?.dessiner(c,taille,cam,dates,an,d)
-                            restitutions.dessiner(c,taille,cam,d,an)
                             if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
+                            }
                             if(marqueurs&&cam.niveau>=14.5)for(rep in bornes){
                                 if(!rep.couvre(an))continue
                                 if(cam.volumes && cam.niveau>=17.5 && Edifice.entries.any{it.lieu==rep.nom})continue
@@ -181,20 +186,24 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                         if(dates.comparer)cote(r.an,coupe,size.width,listeD)
                     }
                 }
-                if(animerTram&&!m.quiet&&cam.niveau>=14&&traces.isNotEmpty()&&dates.visible(1900)&&panneau==null&&
+                if(documents&&animerTram&&!m.quiet&&cam.niveau>=14&&traces.isNotEmpty()&&dates.visible(1900)&&panneau==null&&
                     distance(cam.cible,Geo(47.449,-.535))<13500){
                     Motrices1900(cam,d,traces,dates,part)
                 }
                 if(dates.comparer)SeparateurTemps(part,taille.width){part=it}
                 Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                    val legende=if(urbain)"1899 · État-major" else null
-                    EtiquetteTemps(g,if(g.an==1900)legende else null,compact,dates.comparer,Modifier.weight(1f)){
+                    fun legende(an:Int)=when{
+                        documents -> if(urbain&&an==1900)"1899 · État-major" else null
+                        an==0 -> "Carte actuelle"
+                        else -> "Reconstitution"
+                    }
+                    EtiquetteTemps(g,legende(g.an),compact,dates.comparer,Modifier.weight(1f)){
                         droite=false;panneau=FenetreTemps.DATES
                     }
                     if(dates.comparer){
                         Tool(R.drawable.i_arrow_right_left,"Inverser les époques",shadow=true){dates=dates.inverser()}
-                        EtiquetteTemps(r,if(r.an==1900)legende else null,compact,true,Modifier.weight(1f)){
+                        EtiquetteTemps(r,legende(r.an),compact,true,Modifier.weight(1f)){
                             droite=true;panneau=FenetreTemps.DATES
                         }
                     }
@@ -210,31 +219,30 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){
                     val etat=fonds.etat
                     val bilan=when{
-                        cam.volumes&&indispo -> "Bâti indisponible"
-                        cam.volumes&&cam.niveau<15.5 -> "Zoomez pour le bâti"
-                        cam.volumes&&volumes==null -> "Préparation du bâti"
+                        !documents -> statut.ifEmpty{if(cam.niveau<15.5)"Zoomer pour le bâti" else "IGN · OSM · BDNB"}
                         etat.termine&&etat.charge<etat.total -> "Aperçu · Réessayer"
-                        else -> if(cam.volumes)"Volumes estimés" else "© IGN"
+                        else -> "© IGN"
                     }
                     Column(Modifier.weight(1f).wrapContentWidth(Alignment.Start).clip(medium).background(panel.copy(alpha=.96f))
-                        .clickable{if(etat.charge<etat.total)recharge++ else panneau=FenetreTemps.SOURCES}
+                        .clickable{if(!documents&&statut=="Réessayer"){statut="Chargement 3D…";recharge++}else if(documents&&etat.charge<etat.total)recharge++ else panneau=FenetreTemps.SOURCES}
                         .padding(horizontal=10.dp,vertical=6.dp)){
                         Label(bilan,13,B,lines=1)
-                        if(!etat.termine)LinearProgressIndicator(Modifier.width(90.dp),color=emerald,trackColor=soft)
+                        if(if(documents)!etat.termine else statut.startsWith("Chargement"))LinearProgressIndicator(Modifier.width(90.dp),color=emerald,trackColor=soft)
                     }
                     if(compact){
                         Tool(R.drawable.i_plus,"Zoom avant",shadow=true){bouger(z=2.0)}
                         Tool(R.drawable.i_minus,"Zoom arrière",shadow=true){bouger(z=.5)}
                     }
-                    Tool(R.drawable.i_crosshair,"Recentrer sur la carte de départ",shadow=true){cam=Chambre(m.center)}
-                    Box(Modifier.shadow(4.dp,CircleShape).background(panel,CircleShape).size(48.dp)
+                    Tool(R.drawable.i_crosshair,"Recentrer sur la carte de départ",shadow=true){cam=cam.copy(cible=origine,niveau=18.3)}
+                    if(!documents)Box(Modifier.shadow(4.dp,CircleShape).background(panel,CircleShape).size(48.dp)
                         .clickable(role=Role.Button){
-                            cam=cam.copy(volumes=!cam.volumes,niveau=if(cam.volumes)cam.niveau else max(cam.niveau,16.5))
+                            cam=cam.copy(volumes=!cam.volumes)
                         }.semantics{contentDescription=if(cam.volumes)"Passer en 2D" else "Passer en 3D"},
                         contentAlignment=Alignment.Center){Label(if(cam.volumes)"2D" else "3D",17,B,emerald)}
                 }
             }
-            Column(Modifier.fillMaxWidth().background(panel).padding(vertical=4.dp)){
+            }
+            if(!rue)Column(Modifier.fillMaxWidth().background(panel).padding(vertical=4.dp)){
                 if(!compact&&!dates.comparer){
                     val liste=rememberScrollState()
                     LaunchedEffect(g.an){liste.scrollTo((series.indexOf(g)*70*d-100*d).toInt().coerceAtLeast(0))}
@@ -254,12 +262,20 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     Token(if(dates.comparer)"Vue simple" else "Comparer",R.drawable.i_arrow_right_left,dates.comparer){
                         dates=dates.copy(comparer=!dates.comparer)
                     }
+                    if(!documents)Token(if(dates.comparer)"Balade · ${g.nom}" else "Balade",R.drawable.i_footprints){
+                        if(statut.isEmpty())rue=true
+                    }
                     if(dates.visible(1900))Token(if(montrerTram&&ligne!=null)"Tram · $ligne" else "Tram 1900",
                         R.drawable.i_train_front,montrerTram){panneau=FenetreTemps.TRAM}
                     Token(if(marqueurs&&cam.niveau<14.5)"Archives · ${bornes.size}" else "Archives",R.drawable.i_book_open){panneau=FenetreTemps.ARCHIVES}
+                    Token(if(documents)"Ville 3D" else "Plans IGN",R.drawable.i_map,documents){
+                        documents=!documents
+                        cam=cam.copy(volumes=!documents)
+                        if(!documents)statut="Chargement 3D…"
+                    }
                     Tool(R.drawable.i_map_pin,"Localiser ce point sur la carte actuelle"){m.mark(m.dropped(cam.cible))}
                     if(compact)Tool(R.drawable.i_compass,"Orienter au nord"){cam=cam.copy(angle=0.0)}
-                    Tool(R.drawable.i_refresh_cw,"Recharger les images"){recharge++}
+                    Tool(R.drawable.i_refresh_cw,"Recharger la carte"){recharge++}
                 }
             }
         }
@@ -275,7 +291,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                 FenetreTemps.DATES -> series.forEach{e->
                     val selection=e.an==if(droite)r.an else g.an
                     Item(if(selection)R.drawable.i_check else R.drawable.i_calendar_days,
-                        if(e.an==0)"Vue récente" else e.nom,if(e.an==1900)"Plan de 1899 et carte d’état-major" else e.periode){
+                        if(e.an==0)"Vue récente" else e.nom,if(documents)e.periode else if(e.an==0)"Atlas actuel" else "Reconstitution · "+e.periode){
                         dates=dates.changer(e.an,droite);panneau=null
                     }
                 }
@@ -284,8 +300,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                         montrerTram=true
                         ligne=id?.takeUnless{it=="centre"}
                         val choix=tram.filter{ligne==null||it.id==ligne}
-                        cam=if(id=="centre")Chambre(Geo(47.471181,-.551815),16.6)
-                            else cadrer1900(choix,taille.width/d,taille.height/d)
+                        cam=if(id=="centre")Chambre(Geo(47.471181,-.551815),18.3,-.24,!documents)
+                            else cadrer1900(choix,taille.width/d,taille.height/d).copy(volumes=!documents)
                         panneau=null
                     }
                 } else Label("Chargement du réseau…")

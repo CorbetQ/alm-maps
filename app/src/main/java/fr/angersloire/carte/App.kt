@@ -70,7 +70,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                     if(main){WaterBar(m);BusBar(m)}
                     Box(Modifier.weight(1f).fillMaxWidth()){
                         if(background!=null)background()
-                        else AtlasView(m,Modifier.fillMaxSize().then(if(main)Modifier else Modifier.alpha(0f).clearAndSetSemantics{}))
+                        else if(m.page!=Page.EPOQUES) AtlasView(m,Modifier.fillMaxSize().then(if(main)Modifier else Modifier.alpha(0f).clearAndSetSemantics{}))
                         if(main){
                             if(panels and ApplicationNative.OUTILS!=0) MapTools(m,focus){focus=!focus}
                         }else Box(Modifier.fillMaxSize().background(paper),contentAlignment=Alignment.TopCenter){

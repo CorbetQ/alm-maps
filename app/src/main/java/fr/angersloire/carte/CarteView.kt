@@ -265,7 +265,10 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
             else->Unit
         }}
         owner.lifecycle.addObserver(obs)
-        onDispose{owner.lifecycle.removeObserver(obs);gpu?.close();w.removeJavascriptInterface("Angers");w.destroy()}
+        onDispose{
+            if(m.page==Page.EPOQUES){m.sink=null;m.mapReady=false}
+            owner.lifecycle.removeObserver(obs);gpu?.close();w.removeJavascriptInterface("Angers");w.destroy()
+        }
     }
     key(w){
         AndroidView(factory={SurfaceAtlas(w,gpu)},modifier=modifier,update={

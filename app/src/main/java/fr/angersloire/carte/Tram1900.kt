@@ -117,7 +117,7 @@ internal class Traits1900 {
     Label("Fin 1900 · six lignes urbaines et deux suburbaines. La ligne I se divise vers la place Ney et la gare Saint-Serge.",16)
     Toggle("Afficher le réseau","Rouge pour Angers, bleu pour la banlieue. Les cercles marquent les terminus.",active,afficher)
     if(calme)Label("Motrices immobiles car la réduction des animations est activée dans les réglages.",15,c=dim)
-    else Toggle("Animer les motrices","Illustration sans horaires d’époque, visible à partir du zoom 14.",anime,animer)
+    else Toggle("Animer les motrices","En balade 3D et sur les plans. Positions fixes en survol, sans horaires d’époque.",anime,animer)
     Item(R.drawable.i_map_pin,"Tout le réseau","Cadrer les huit lignes"){choisir(null)}
     Item(R.drawable.i_landmark,"Place du Ralliement","Revenir au cœur du réseau"){choisir("centre")}
     for(l in lignes){

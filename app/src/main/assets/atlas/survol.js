@@ -126,7 +126,7 @@ class Survol extends Formes{
  // Preserve the measured roof of ordinary buildings. Append the actual
  // cornices, timber, shutters and balconies only to outward visible edges.
  neighbourhood(f){
-  const style=profilLocal(f),m=this.m,ground=this.level(f.X,f.Y),h=f.p.h
+  const style=profilLocal(f,false,this.m.temps?.an),m=this.m,ground=this.level(f.X,f.Y),h=f.p.h
   if(!h||h<3||f.p.n==='Eglise'||f.p.n==='Château')return
   this.code=this.codes.get(f.id)
   const floors=clamp(f.p.e||Math.round(h/3.15),1,16),z=ground+h
@@ -157,19 +157,24 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
  const z=new Survol(m,F,features,ctx,W,H,T,s,sx,sy,grade)
  ctx.save()
  try{
-  if(L.trams&&m.s>=.69)stations(z)
+  if(!m.temps&&L.trams&&m.s>=.69)stations(z)
   z.protege=L.buildings&&L.labels
   if(L.buildings){
-   if(m.s>=.69)gares(z)
-   if(m.s>=.82)poles(z)
+   if(!m.temps&&m.s>=.69)gares(z)
+   if(!m.temps&&m.s>=.82)poles(z)
    edifices(z)
   }
   z.code=0;z.protege=false
-  if(m.s>=.72)jardins(z)
-  z.protege=L.buildings&&L.labels
-  if(m.s>=.88)sports3D(z)
-  z.protege=false;berges3D(z)
-  z.protege=L.buildings&&L.labels;architecture(z)
+  if(m.temps){
+   z.protege=L.buildings&&L.labels
+   m.temps.construire(z)
+  }else{
+   if(m.s>=.72)jardins(z)
+   z.protege=L.buildings&&L.labels
+   if(m.s>=.88)sports3D(z)
+   z.protege=false;berges3D(z)
+   z.protege=L.buildings&&L.labels;architecture(z)
+  }
   const keep=new Set(z.F.bati)
   const nearby=[]
   for(const f of features){
@@ -186,7 +191,7 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
    // The existing aerial renderer continues to handle signs, overhead
    // lines, traffic lights, deck elevations and other shared equipment.
    z.F.street={...z.F.street,equipment:[],extra:z.F.street.extra.filter(t=>t.type!=='tree'&&t.type!=='wire'&&(L.trees||!['hedge','tree_row'].includes(t.type)))}
-   z.code=0;z.protege=false;reperes(z);streetObjects(z)
+   z.code=0;z.protege=false;if(!m.temps)reperes(z);streetObjects(z)
   }
   if(nearby.length){
    z.protege=L.buildings&&L.labels;z.F.bati=nearby

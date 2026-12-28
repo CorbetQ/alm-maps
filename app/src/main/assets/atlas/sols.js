@@ -464,7 +464,7 @@ export class Streets{
     if(r.pmr&&s>=4)wheelchair(c,r)
    }
   }
-  addDistrict(c,f,m)
+  if(!m.temps)addDistrict(c,f,m)
   pavement(c,f,s,ink)
   if(!f.surfaces.length)localDetail(c,m,'walk')
   for(const r of f.paths)border(c,r,s)
@@ -585,6 +585,7 @@ const curbCuts=[
  [[348,283],[376,302],[382,323],[358,364],[334,350],[347,326],[321,310]]
 ]
 function localDetail(c,m,which){
+ if(m.temps)return
  if(m.s<1.55||Math.abs(m.X-452)>m.w/m.s+84||Math.abs(m.Y+683)>m.h/m.s/m.cp+84)return
  c.save();c.translate(402,-723);c.scale(1/8,1/8)
  const poly=(ring,color,w,edge='#8e8d87')=>{
