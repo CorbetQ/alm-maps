@@ -24,7 +24,7 @@ def match(s,t):return [n for n in load(s) if t in n['name']]
 def controls(s):return [n for n in load(s) if n['press']]
 pages=['carte','explorer','lieu','trajet','irigo','options','favoris','calques','etapes','lecture','compact','compact-trajet','compact-options','double','double-carte','double-trajet']
 reports=['rapports','archives','rapports-double','archives-double']
-new=['flotte','suivi','calques-double','flotte-double']
+new=['architecture','flotte','suivi','calques-double','flotte-double']
 for s in pages+reports+new:
  ns=controls(s)
  fails=[n['name']+' '+str([n['w'],n['h']]) for n in ns if min(n['h'],n['w'])<48 and n['visible']]
@@ -58,8 +58,8 @@ test('Recherche','Annonce du nombre de résultats',any(n['live'] for n in load('
 test('Localisation','Suivi désactivé par défaut',match('options','Suivi GPS')[0]['switch']=='Off','Installation propre')
 for s in ('carte','compact','double-carte'):
  top=match(s,'Réglages')[0]; search=match(s,'Rechercher un lieu')[0];layers=match(s,'Couches et commandes')[0]
- bottom=max(top['y']+top['h'], search['y']+search['h'])
- test('Disposition',s+' · recherche séparée des outils',layers['y']>=bottom,'Écart de '+str(layers['y']-bottom)+' dp')
+ gap=min(top['y'],search['y'])-(layers['y']+layers['h'])
+ test('Disposition',s+' · recherche séparée des outils',gap>=0,'Écart de '+str(gap)+' dp')
 for name,t in [('flotte','Positions Irigo'),('calques','Nuit'),('calques','Météo locale'),('suivi','Arrêter le suivi du tramway')]:
  ns=match(name,t)
  test('Confluences',t,any(n['press'] and not n['disabled'] for n in ns),len(ns))

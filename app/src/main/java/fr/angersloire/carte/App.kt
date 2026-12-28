@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -48,6 +48,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                             when(m.page){
                                 Page.FIND -> Find(m)
                                 Page.EXPLORE -> Explore(m)
+                                Page.BUILDINGS -> Buildings(m)
                                 Page.PLACE -> Detail(m)
                                 Page.SAVED -> Saved(m)
                                 Page.ROUTE -> Planner(m)
@@ -68,7 +69,10 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                         }
                     }
                     if(!focus&&!m.walk&&!m.classic&&tabs.any{it.page==m.page}&&
-                        (!main||m.journey==null&&m.picking==null))Tabs(m)
+                        (!main||m.journey==null&&m.picking==null)){
+                        val search=main&&m.mapReady&&m.pin==null&&m.world.selected==null
+                        BottomBar(m,search)
+                    }
                 }
                 m.notice?.let{message->
                     val timeout=LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
@@ -85,31 +89,36 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
         }
     }
 }
-@Composable private fun Tabs(m:CarteModel){
+/** Le champ de recherche reste dans la zone du pouce. La carte et ses crédits
+ * occupent un espace distinct, même avec la police système agrandie. */
+@Composable private fun BottomBar(m:CarteModel,search:Boolean){
     fun select(page:Page){
         if(page==Page.ROUTE&&m.origin==null)m.origin=m.fix?.let{Stopover("Ma position",it.point)}
         m.page=page
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().shadow(6.dp).background(white),contentAlignment=Alignment.Center){
-        val short=maxHeight<430.dp
+    val shape=RoundedCornerShape(topStart=24.dp,topEnd=24.dp)
+    BoxWithConstraints(Modifier.fillMaxWidth().background(if(search)soft else paper)
+        .shadow(8.dp,shape).background(white,shape),contentAlignment=Alignment.Center){
+        val short=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<480
         val ratio=maxWidth.value/LocalDensity.current.fontScale
         val columns=if(ratio<245f&&!short)2 else 4
         val iconsOnly=short&&ratio<245f
         val icons=!short&&columns==4
-        Column(Modifier.widthIn(max=710.dp).fillMaxWidth().padding(vertical=if(icons)5.dp else 0.dp)){
+        Column(Modifier.widthIn(max=710.dp).fillMaxWidth().padding(horizontal=8.dp,vertical=if(short)2.dp else 7.dp)){
+            if(search&&!short){
+                SearchPill(m,true)
+                Spacer(Modifier.height(6.dp))
+            }
             for(line in tabs.chunked(columns)){
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
                     for(tab in line){
                         val selected=m.page==tab.page
                         Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium)
-                            .background(if(selected&&!icons)mist else white)
-                            .selectable(selected,role=Role.Tab){select(tab.page)}.padding(vertical=2.dp),
+                            .background(if(selected)ink else white)
+                            .selectable(selected,role=Role.Tab){select(tab.page)}.padding(vertical=if(icons)7.dp else 2.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-                            if(icons||iconsOnly)Box(Modifier.width(58.dp).height(32.dp).clip(CircleShape)
-                                .background(if(selected)mist else Color.Transparent),contentAlignment=Alignment.Center){
-                                Pic(tab.icon,22,if(selected)emerald else dim,if(iconsOnly)tab.name else null)
-                            }
-                            if(!iconsOnly)Label(tab.name,14,if(selected)B else S,if(selected)emerald else dim)
+                            if(icons||iconsOnly)Pic(tab.icon,22,if(selected)gold else dim,if(iconsOnly)tab.name else null)
+                            if(!iconsOnly)Label(tab.name,14,if(selected)B else S,if(selected)white else dim)
                         }
                     }
                 }
@@ -141,83 +150,62 @@ fun openAtlas(m:CarteModel){
         val pin=m.pin
         val picking=m.picking
         val regular=m.journey==null&&picking==null&&pin==null
-        val compact=maxHeight<365.dp
-        val landscape=compact&&maxWidth>=525.dp
         val height=maxHeight
-        val offerZoom=regular&&height>=575.dp&&maxWidth>=350.dp
-        Column(Modifier.widthIn(max=780.dp).fillMaxSize()
-            .padding(top=if(compact)4.dp else 10.dp,bottom=if(compact)6.dp else 26.dp),
-            horizontalAlignment=Alignment.CenterHorizontally){
-            if(regular && m.world.selected!=null){
-                Tracking(m,m.world.selected!!)
-            }else if(regular){
-                if(landscape){
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                        Box(Modifier.weight(1f)){SearchPill(m,true)}
-                        Box(Modifier.width(246.dp)){Shortcuts(m,true){communes=true}}
-                    }
-                }else{
-                    SearchPill(m,true)
-                    Spacer(Modifier.height(8.dp))
-                    Shortcuts(m,false){communes=true}
-                }
-            }
-            if(!regular&&(picking!=null||pin!=null)&&height>=290.dp){
-                ViewControls(m,null)
-            }
-            Box(Modifier.weight(1f).fillMaxWidth().padding(end=12.dp),contentAlignment=Alignment.BottomEnd){
-                if(offerZoom){
-                    Column(Modifier.padding(bottom=10.dp).shadow(4.dp,medium).clip(medium).background(white)){
-                        Tool(R.drawable.i_plus,"Zoom avant"){m.send("zoom",1.72)}
-                        HorizontalDivider(Modifier.width(48.dp),color=soft)
-                        Tool(R.drawable.i_minus,"Zoom arrière"){m.send("zoom",.58)}
-                    }
-                }
-            }
-            when{
-                picking!=null->PickCard(m,picking,height*.55f)
-                pin!=null&&m.journey==null->PinCard(m,pin,height*.5f)
-                !regular->ViewControls(m,null)
-                landscape->Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                    Box(Modifier.weight(1f)){ViewControls(m,toggleFocus)}
-                    Box(Modifier.width(202.dp)){MapModes(m)}
-                }
-                else->{
-                    ViewControls(m,toggleFocus)
-                    Spacer(Modifier.height(9.dp))
-                    MapModes(m)
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun Shortcuts(m:CarteModel,narrow:Boolean,chooseCity:()->Unit){
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=12.dp)){
-        val ratio=maxWidth.value/LocalDensity.current.fontScale
+        val short=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<480
+        val landscape=height<365.dp&&maxWidth>=525.dp
         val city=m.city.ifBlank{"Communes"}
-        val short=narrow||ratio<270f||maxWidth<300.dp
-        val caption=when{
-            short->""
-            city.length<=(if(ratio<310)9 else 13)->city
-            else->"Communes"
-        }
-        val cityWidth=(maxWidth-170.dp).coerceAtLeast(48.dp)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically){
-            MapChip(caption,"Choisir une commune · $city",R.drawable.i_map_pin,Modifier.widthIn(max=cityWidth),chevron=!short,click=chooseCity)
-            MapChip(if(ratio<137f)"" else "Irigo","Irigo",R.drawable.i_train_front){
-                if(m.mode!=Mode.TRANSIT){m.clearJourney();m.mode=Mode.TRANSIT}
-                if(m.origin==null)m.origin=m.fix?.let{Stopover("Ma position",it.point)}
-                m.page=Page.ROUTE
-            }
-            Spacer(Modifier.weight(1f))
-            val weather=m.world.weather?.takeIf{it.city==m.world.city&&m.world.weatherOn}
-            if(!m.basic&&weather!=null&&ratio>=370f&&!narrow&&caption.length<=9){
-                MapChip("${weather.temperature.roundToInt()}°","Météo à ${weather.city} · ${weather.label}, ${weather.temperature.roundToInt()} degrés",0){
-                    m.page=Page.LAYERS
+        val availableCityWidth=(maxWidth-180.dp).coerceAtLeast(48.dp)
+        val roomy=maxWidth.value/LocalDensity.current.fontScale
+        Column(Modifier.widthIn(max=860.dp).fillMaxSize().padding(top=if(landscape)4.dp else 12.dp,bottom=22.dp),
+            horizontalAlignment=Alignment.CenterHorizontally){
+            if(regular&&m.world.selected!=null)Tracking(m,m.world.selected!!)
+            else if(regular){
+                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),Arrangement.spacedBy(7.dp),Alignment.CenterVertically){
+                    val label=if(roomy<263||short)"" else if(city.length>12||roomy<332&&city.length>7)"Communes" else city
+                    MapChip(label,"Choisir une commune · $city",R.drawable.i_map_pin,
+                        Modifier.widthIn(max=availableCityWidth),chevron=label.isNotEmpty()){communes=true}
+                    val weather=m.world.weather?.takeIf{it.city==m.world.city&&m.world.weatherOn}
+                    if(short)Box(Modifier.weight(1f)){SearchPill(m,true)}
+                    else{
+                        if(!m.basic&&weather!=null&&roomy>=411f&&label.length<=9)
+                            MapChip("${weather.temperature.roundToInt()}°","Météo à ${weather.city} · ${weather.label}, ${weather.temperature.roundToInt()} degrés",0){m.page=Page.LAYERS}
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Rotation(m)
+                }
+            }else if((picking!=null||pin!=null)&&height>=290.dp)ViewControls(m,null)
+            if(regular){
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal=12.dp,vertical=8.dp)){
+                    val columnHeight=maxHeight
+                    val horizontal=columnHeight<164.dp
+                    val tools:@Composable ()->Unit={
+                        Tool(R.drawable.i_layers,"Couches et commandes"){m.page=Page.LAYERS}
+                        if(columnHeight>=268.dp&&maxWidth>=306.dp){
+                            HorizontalDivider(Modifier.width(32.dp),color=soft)
+                            Tool(R.drawable.i_plus,"Zoom avant"){m.send("zoom",1.72)}
+                            Tool(R.drawable.i_minus,"Zoom arrière"){m.send("zoom",.58)}
+                            HorizontalDivider(Modifier.width(32.dp),color=soft)
+                        }
+                        Perspective(m)
+                        Position(m,false)
+                    }
+                    if(horizontal){
+                        Row(Modifier.align(Alignment.BottomEnd).clip(medium).background(white)){tools()}
+                    }else Column(Modifier.align(Alignment.BottomEnd).shadow(4.dp,round).clip(round).background(white),
+                        horizontalAlignment=Alignment.CenterHorizontally){tools()}
+                    Box(Modifier.align(Alignment.BottomStart)){
+                        Tool(R.drawable.i_scan_line,"Plein écran",shadow=true,click=toggleFocus)
+                    }
+                }
+                MapModes(m)
+            }else{
+                Spacer(Modifier.weight(1f))
+                when{
+                    picking!=null->PickCard(m,picking,height*.63f)
+                    pin!=null&&m.journey==null->PinCard(m,pin,height*.56f)
+                    else->ViewControls(m,null)
                 }
             }
-            Tool(R.drawable.i_layers,"Couches et commandes",shadow=true){m.page=Page.LAYERS}
         }
     }
 }
@@ -226,13 +214,13 @@ fun openAtlas(m:CarteModel){
     filled:Boolean=false,chevron:Boolean=false,click:()->Unit){
     val fg=if(filled)white else ink
     val hasText=text.isNotEmpty()
-    val gap=if(hasText)10.dp else 0.dp
+    val gap=if(hasText)9.dp else 0.dp
     Row(mod.sizeIn(minWidth=48.dp,minHeight=48.dp).shadow(4.dp,medium).clip(medium)
-        .background(if(filled)emerald else white).clickable(role=Role.Button,onClick=click)
+        .background(if(filled)ink else white).clickable(role=Role.Button,onClick=click)
         .clearAndSetSemantics{role=Role.Button;contentDescription=description;onClick{click();true}}
         .padding(horizontal=gap,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.Center){
-        if(icon!=0)Pic(icon,21,if(filled)white else emerald)
+        if(icon!=0)Pic(icon,21,if(filled)gold else emerald)
         if(hasText){
             if(icon!=0)Spacer(Modifier.width(6.dp))
             Label(text,15,B,fg,Modifier.weight(1f,fill=false))
@@ -248,46 +236,55 @@ fun openAtlas(m:CarteModel){
             MapChip(if(ratio<143)"Relancer" else "Carte détaillée","Relancer la carte détaillée",
                 R.drawable.i_refresh_cw,Modifier.fillMaxWidth()){m.reload()}
         }else{
-            val word=ratio>=305f
-            val iconsOnly=ratio<118f
-            val showIcon=ratio>=214f||iconsOnly
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                MapChip(if(iconsOnly)"" else if(word)"Promenade" else "Balade","Promenade",if(showIcon)R.drawable.i_footprints else 0,
-                    Modifier.weight(1f),filled=true){m.openWalk(null)}
-                MapChip(if(iconsOnly)"" else if(word)"Atlas complet" else "Atlas","Atlas complet",if(showIcon)R.drawable.i_box else 0,
+            val iconsOnly=ratio<224f
+            val wide=ratio>=318f
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                MapChip(if(iconsOnly)"" else if(ratio>=367)"Promenade" else "Balade","Promenade",
+                    if(wide||iconsOnly)R.drawable.i_footprints else 0,Modifier.weight(1.22f),filled=true){m.openWalk(null)}
+                MapChip(if(iconsOnly)"" else "Atlas","Atlas complet",if(wide||iconsOnly)R.drawable.i_box else 0,
                     Modifier.weight(1f)){openAtlas(m)}
+                MapChip(if(iconsOnly)"" else "Irigo","Irigo",if(wide||iconsOnly)R.drawable.i_train_front else 0,
+                    Modifier.weight(1f)){
+                    if(m.mode!=Mode.TRANSIT){m.clearJourney();m.mode=Mode.TRANSIT}
+                    if(m.origin==null)m.origin=m.fix?.let{Stopover("Ma position",it.point)}
+                    m.page=Page.ROUTE
+                }
             }
         }
     }
 }
-
-@Composable private fun ViewControls(m:CarteModel,toggleFocus:(()->Unit)?){
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=10.dp)){
-        val tight=maxWidth<324.dp
-        val offerFocus=maxWidth>=300.dp
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.spacedBy(if(tight)3.dp else 8.dp)){
-            Row(Modifier.shadow(4.dp,medium).clip(medium).background(white),verticalAlignment=Alignment.CenterVertically){
-                Tool(R.drawable.i_rotate_ccw,"Tourner à gauche de 30 degrés"){m.follow=false;m.turn(-30.0)}
-                Compass(m)
-                Box(Modifier.graphicsLayer{scaleX=-1f}){
-                    Tool(R.drawable.i_rotate_ccw,"Tourner à droite de 30 degrés"){m.follow=false;m.turn(30.0)}
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            if(toggleFocus!=null&&offerFocus)Tool(R.drawable.i_scan_line,"Plein écran",shadow=true,click=toggleFocus)
-            val perspective=if(m.tilt)"2D" else "3D"
-            Box(Modifier.size(48.dp).shadow(4.dp,medium).clip(medium).background(white)
-                .clickable(role=Role.Button){m.send("tilt",!m.tilt)}.clearAndSetSemantics{
-                    role=Role.Button;contentDescription="Passer en $perspective"
-                    onClick{m.send("tilt",!m.tilt);true}
-                },contentAlignment=Alignment.Center){
-                Label(perspective,if(LocalDensity.current.fontScale>1.75f)13 else 17,B,emerald)
-            }
-            Tool(R.drawable.i_locate_fixed,if(m.follow)"Suspendre le centrage" else "Ma position",m.follow,true){
-                if(m.follow)m.follow=false else m.locate()
-            }
+@Composable private fun Rotation(m:CarteModel){
+    Row(Modifier.shadow(4.dp,round).clip(round).background(white),verticalAlignment=Alignment.CenterVertically){
+        Tool(R.drawable.i_rotate_ccw,"Tourner à gauche de 30 degrés"){m.follow=false;m.turn(-30.0)}
+        Compass(m)
+        Box(Modifier.graphicsLayer{scaleX=-1f}){
+            Tool(R.drawable.i_rotate_ccw,"Tourner à droite de 30 degrés"){m.follow=false;m.turn(30.0)}
         }
+    }
+}
+@Composable private fun Position(m:CarteModel,shadow:Boolean){
+    Tool(R.drawable.i_locate_fixed,if(m.follow)"Suspendre le centrage" else "Ma position",m.follow,shadow){
+        if(m.follow)m.follow=false else m.locate()
+    }
+}
+@Composable private fun Perspective(m:CarteModel){
+    val perspective=if(m.tilt)"2D" else "3D"
+    Box(Modifier.size(48.dp).clip(medium).background(white)
+        .clickable(role=Role.Button){m.send("tilt",!m.tilt)}.clearAndSetSemantics{
+            role=Role.Button;contentDescription="Passer en $perspective"
+            onClick{m.send("tilt",!m.tilt);true}
+        },contentAlignment=Alignment.Center){
+        Label(perspective,if(LocalDensity.current.fontScale>1.75f)12 else 17,B,emerald)
+    }
+}
+@Composable private fun ViewControls(m:CarteModel,toggleFocus:(()->Unit)?){
+    Row(Modifier.fillMaxWidth().padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(6.dp)){
+        Rotation(m)
+        Spacer(Modifier.weight(1f))
+        if(toggleFocus!=null)Tool(R.drawable.i_scan_line,"Plein écran",shadow=true,click=toggleFocus)
+        Perspective(m)
+        Position(m,true)
     }
 }
 

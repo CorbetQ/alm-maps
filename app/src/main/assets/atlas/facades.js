@@ -239,7 +239,7 @@ export function walls(z,earcut){
   const local=m.tones?.[id],localCol=local&&(local[0]<<16|local[1]<<8|local[2])
   const body=hex(items.find(i=>i['building:colour'])?.['building:colour'])||localCol||(!castle&&!church?style.wall:0)||(castle?0xdec6a6:modern?0xddd7c8:palettes[id%palettes.length])
   const roof=toitPole(id)||hex(items.find(i=>i['roof:colour'])?.['roof:colour'])||(!castle&&!church&&style.roof)||(castle?0x857669:roofColors[id%roofColors.length])
-  const ground=z.level(f.X,f.Y),h=clamp(p.h||5,1.65,79),floor=ground-.24
+  const ground=z.level(f.X,f.Y),h=clamp(p.frontMns||p.h||5,1.65,79),floor=ground-.24
   let eave=id===44278282?ground+30:ground+h
   let tops
   const parc=id===44651248,theatre=id===44276833
@@ -422,7 +422,7 @@ export function walls(z,earcut){
      if(l[2]>top+.001)z.tri(r,l,foot,k)
     }
    }
-   const storeys=clamp(p.e||Math.round(h/3.15),1,16)
+   const storeys=clamp(p.niveauxMns||p.e||Math.round(h/3.15),1,16)
    const courses=regular&&(wallHeight/storeys<2.23||wallHeight/storeys>4.65)?clamp(Math.round(wallHeight/3.15),1,16):storeys
    if(!uv&&len>1.38&&d<140){
     const n=s?nbTravees(s,len):clamp(Math.round(len/(church?4.7:modern?3.9:3.05)),1,22)

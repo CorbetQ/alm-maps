@@ -17,7 +17,11 @@ fun main() {
     check(all.all { catalog.byId(it.id)==it })
     val atlas = all.any { it.visit.isNotBlank() }
     if (atlas) {
-    check(all.count { it.photo.isNotEmpty() && File("app/src/main/assets/atlas",it.photo).isFile }==260)
+    check(all.count { it.photo.isNotEmpty() && File("app/src/main/assets/atlas",it.photo).isFile }==262)
+    for((q,id) in mapOf("icepark" to "v:iceparc","arborescence" to "v:eco-arborescence","metamorphose" to "arch:meta","kalougine" to "arch:kalo","les kalouguine" to "arch:kalo")){
+        val found=catalog.search(q,centre,null,1).firstOrNull()
+        check(found?.id==id && catalog.byId(id)==found){"$q → $found"}
+    }
     check(all.count { it.visit.startsWith("visite-") }==260)
     check(catalog.addressCount==93432)
     } else {

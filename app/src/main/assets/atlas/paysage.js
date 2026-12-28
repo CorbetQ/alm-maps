@@ -548,7 +548,7 @@ export class Paysage{
     continue
    }
    const sh=f.shape,hip=fit?fit.kind!=='flat':layers.roofs&&!sh.flat
-   const eaves=fit?shift+fit.eave:shift+ground+Math.max(1.7,p.h+clamp((p.a||ground)-ground,-p.h*.42,2.2))
+   const eaves=fit?shift+fit.eave:shift+ground+Math.max(1.7,(p.frontMns??p.h)+clamp((p.a||ground)-ground,-p.h*.42,2.2))
    let minY=T,maxY=0,edges=[]
    for(const ring of f.lines)for(let j=1;j<ring.length;j++){
     const a=ring[j-1],b=ring[j]
@@ -751,7 +751,7 @@ export class Paysage{
       const seed=building.id%97
       const wallColor=layers.heights?mat.level:building.id===m.selected?0x19a28c:mat.castle?0x91857b:mat.manor?0xd9ccb5:mat.church?0xdccfbb:mat.wall
       let light=(.80-dx*.127)*(.9+.1*shadeFactor)
-      const width=3.1+(seed%7)*.14,floor=(building.p.e?clamp(building.p.h/building.p.e,2.65,4.35):3.18)
+      const width=3.1+(seed%7)*.14,etages=building.p.niveauxMns||building.p.e,floor=(etages?clamp((building.p.frontMns??building.p.h)/etages,2.65,4.35):3.18)
       let along=(x/s+seed*3.13)/width,frac=along-Math.floor(along)
       let windows=m.s>1.4&&!mat.castle&&building.p.h>3.5&&frac>.27&&frac<.66&&building.p.u!=='Industriel'&&!layers.heights
       if(mat.church)windows=false

@@ -30,6 +30,7 @@ export function lecture(f){
    const type=raw.charCodeAt(pos++),front=integer(),mask=pos
    while(raw.charCodeAt(pos++)>=128){}
    const g={kit:styles[type],pan:(front>>2)-1,origine:front&3,mask,end:pos,h:integer()/10,rise:integer()/10}
+   if(f.p?.frontMns)g.h=f.p.frontMns
    memo.set(f,g)
    return g
   }
@@ -44,7 +45,7 @@ export function mitoyen(g,k){
 }
 export const nbTravees=(s,w)=>clamp(Math.round(w/s.pas),1,30)
 export const nbEtages=(p,h)=>{
- const n=p.e||Math.round(h/3.15)||1
+ const n=p.niveauxMns||p.e||Math.round(h/3.15)||1
  return clamp(h/n<2.23||h/n>4.65?Math.round(h/3.15):n,1,16)
 }
 const html=k=>'#'+k.toString(16).padStart(6,'0')

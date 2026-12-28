@@ -111,6 +111,9 @@ class Captures {
         }
         screen("carte")
         press("Explorer");settle();screen("explorer")
+        press("Architecture en 3D");settle();screen("architecture")
+        press("Voir le bâtiment en 3D");settle();check(m.page==Page.MAP)
+        press("Explorer");settle()
         press("Château d’Angers");settle();screen("lieu")
         press("Ajouter aux favoris");screen("enregistre")
         press("Trajet");screen("incomplet")

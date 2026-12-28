@@ -232,6 +232,7 @@ function entrance(z,s){
 }
 export function poles(z){
  for(const s of sites)if(z.close(s.x,s.y,119)){
+  if(s.ids[0]===19824755)continue
   if(z.aerial)z.code=z.codes.get(s.ids[0])||0
   entrance(z,s)
  }

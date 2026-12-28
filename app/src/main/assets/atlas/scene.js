@@ -1,3 +1,4 @@
+import {architecture} from './atelier.js'
 import {sports3D} from './sports.js'
 import {traverser} from './fer.js'
 import {Formes,clamp,color,unit,blank} from './formes.js'
@@ -284,7 +285,7 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  }
  const z=new Scene(m,F,R)
  m.c=canvas(W).getContext('2d',{willReadFrequently:true})
- z.base();stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);reperes(z);accessories(z,streetObjects);walls(z,earcut)
+ z.base();stations(z);gares(z);poles(z);edifices(z);jardins(z);sports3D(z);architecture(z);reperes(z);accessories(z,streetObjects);walls(z,earcut)
  if(typeof dessinerRames==='function'){
   const cars=Object.create(z);if(z.trackLevel)cars.level=z.trackLevel;cars.va=new Float32Array(81000)
   let prev

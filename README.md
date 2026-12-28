@@ -1,8 +1,16 @@
 # Angers Loire Carte
 
-[Installer Belle-Beille pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0.apk) · [Notes de version](versions/2.2.0.md) · [19 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Saint-Aubin pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.3.0/Angers-Loire-Carte-2.3.0.apk) · [Notes de version](versions/2.3.0.md) · [20 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Saint-Aubin · architecture et navigation
+
+[Rapport illustré](docs/versions/2.3.0-Saint-Aubin.pdf) · [Dix interfaces à comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.3.0/Angers-Loire-Carte-2.3.0-Interfaces.html) · [Sources et relevés](docs/saint-aubin/) · [Fichiers Blender](https://github.com/CorbetQ/alm-maps/releases/download/v2.3.0/Angers-Loire-Carte-2.3.0-Blender.zip)
+
+Dans **Explorer → Architecture en 3D**, choisissez l’IceParc, Arborescence, Métamorphose ou les Kalouguine. Touchez **Voir le bâtiment en 3D** pour cadrer le modèle. Les quatre sites figurent aussi dans la recherche et les favoris.
+
+La nouvelle interface **Rives** place la recherche et les réglages au bas de la carte en portrait. La rotation et le nord restent en haut à droite. Les neuf autres pistes de la galerie sont des propositions graphiques.
 
 ## Se repérer
 
@@ -36,9 +44,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [six rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [sept rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Belle-Beille
+## Compiler Saint-Aubin
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -62,6 +70,9 @@ node tests/rails_confluences.mjs
 node tests/mobilier.mjs
 node tests/architecture.mjs
 node tests/reperes.mjs
+node tests/tours.mjs
+node tests/glace.mjs
+node tests/controle-bati.mjs
 node tests/bellebeille.mjs
 node tests/performances_rails.mjs
 node tests/sports.mjs
@@ -70,7 +81,7 @@ node tests/tram_confluences.mjs
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 6. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.1.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 7. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.2.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

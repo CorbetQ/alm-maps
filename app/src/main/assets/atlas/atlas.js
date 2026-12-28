@@ -1,3 +1,4 @@
+import {frontMns} from './controle-mns.js'
 import {terrains} from './sports.js'
 import {planNight} from './eclairage.js'
 import {decoupe,masquerGare,appareils} from './fer.js'
@@ -255,7 +256,7 @@ export class Atlas {
   if(this.rendered3D)return this.inspect(this.model.hit(x,y))
   if(this.pitch>.005||this.layers.photo)return this.inspect(null)
   if(this.layers.buildings)for(let i=this.objs.length-1;i>=0;i--){
-   let obj=this.objs[i],h=obj.p.h*this.sp*this.s
+   let obj=this.objs[i],h=(obj.p.frontMns??obj.p.h)*this.sp*this.s
    const [px,py]=this.point(x,y+h),[ax,ay]=this.point(x,y)
    const [l,t,r,b]=obj.b
    if(Math.max(px,ax)<l||Math.min(px,ax)>r||Math.max(py,ay)<t||Math.min(py,ay)>b)continue
@@ -272,6 +273,7 @@ export class Atlas {
    const body=response.body.pipeThrough(new DecompressionStream('gzip'))
    const layers=mvt(new Uint8Array(await new Response(body).arrayBuffer()))
    const data=tileFeatures(building?layers.batiments:layers.plan,z,x,y)
+   if(building)for(const obj of data)frontMns(obj.id,obj.p)
    this.tiles.set(key,{at:performance.now(),data});this.tileVersion++
   }catch(e){
    console.warn('Tuile indisponible',key,e)
@@ -506,13 +508,13 @@ export class Atlas {
    objs.sort((a,b)=>a.order-b.order)
    c.fillStyle='rgba(55,67,71,.21)'
    for(let f of objs){
-    let h=f.p.h,x=(ca*.42+sa*.29)*h,y=(-sa*.42+ca*.29)*h
+    let h=f.p.frontMns??f.p.h,x=(ca*.42+sa*.29)*h,y=(-sa*.42+ca*.29)*h
     c.translate(x,y);c.fill(f.path,'evenodd');c.translate(-x,-y)
    }
   }
   c.lineWidth=.65/s;c.strokeStyle='#cacbc5'
   for(let f of objs){
-   const h=f.p.h,dh=h*ratio,m=layers.heights?colorH(h):null
+   const h=f.p.frontMns??f.p.h,dh=h*ratio,m=layers.heights?colorH(f.p.h):null
    const active=this.selected===f.id
    if(detail){
     for(let ring of f.lines){

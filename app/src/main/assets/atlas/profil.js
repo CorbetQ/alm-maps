@@ -65,6 +65,8 @@ function profile(f,mesh){
  consider(2,short*.5,'hip')
  // Une toiture décalée ou à étages conserve ses mesures si le profil est inadapté.
  if(best.error>max(.78,best.rise*.26)&&area>35)return null
+ // Les fronts et pentes asymétriques recalés ne doivent pas être aplanis.
+ if(mesh.recale&&best.error>.26)return null
  return best
 }
 
@@ -91,8 +93,8 @@ export function soften(mesh){
    join(q[k],q[k+1]);join(q[k+1],q[k+2]);join(q[k+2],q[k])
   }
   for(let i=0;i<n;i++)if(wt[i]>0){
-   const h=v[3*i+2]
-   heights[i]=max(h-4.5,min(h+4.5,heights[i]+sum[i]*.54/wt[i]))
+   const h=v[3*i+2],bound=mesh.recale?1:4.5
+   heights[i]=max(h-bound,min(h+bound,heights[i]+sum[i]*.54/wt[i]))
   }
  }
  softened.set(mesh,heights)

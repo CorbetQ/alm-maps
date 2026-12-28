@@ -42,7 +42,9 @@ import java.util.Locale
     val ctx=LocalContext.current
     val d=m.depart?:paris()
     Column {
-        Header("Itinéraire",{m.back()})
+        Header("Itinéraire"){
+            Tool(R.drawable.i_map,"Revenir à la carte"){m.page=Page.MAP}
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
             BoxWithConstraints(Modifier.fillMaxWidth()){
                 val ratio=maxWidth.value/androidx.compose.ui.platform.LocalDensity.current.fontScale
@@ -52,12 +54,12 @@ import java.util.Locale
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                             modes.forEach{mode->
                                 val on=m.mode==mode
-                                Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium).background(if(on)emerald else white)
+                                Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium).background(if(on)ink else white)
                                     .selectable(on,role=Role.RadioButton){
                                         if(mode!=m.mode){m.clearJourney();m.mode=mode}
                                     }.padding(vertical=10.dp,horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(6.dp)){
-                                    Pic(modeIcon(mode),23,if(on)white else ink)
+                                    Pic(modeIcon(mode),23,if(on)gold else ink)
                                     Label(mode.label,15,B,if(on)white else ink)
                                 }
                             }

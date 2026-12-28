@@ -1,3 +1,4 @@
+import {chargerControle} from './controle-mns.js'
 import {paquet} from './corrections-blender.js'
 // Table compacte commune au survol et au piéton. Un enregistrement contient
 // soit les décalages de quelques hauteurs, soit les paliers issus de Blender.
@@ -13,7 +14,7 @@ for(let k=0;k<bytes.length;){
 }
 // Compact triangular meshes, unsigned counts and signed heights, in decimetres.
 // Decoding happens one tile at a time as the camera moves.
-export function readMeshes(buffer){
+export function readMeshes(buffer,controle=null){
  const reader=new DataView(buffer)
  let pos=0
  const u32=()=>{pos+=4;return reader.getUint32(pos-4,true)}
@@ -54,14 +55,17 @@ export function readMeshes(buffer){
     if(q[j]>=nv)throw Error('Sommet absent')
    }
   }
-  tile.set(id,{v,q,floor,peak:peak/10,regional:true,terrasse:n>0})
+  const mesh={v,q,floor,peak:peak/10,regional:true,terrasse:n>0}
+  controle?.(id,mesh)
+  tile.set(id,mesh)
  }
  if(pos!==buffer.byteLength||tile.size!==n)throw Error('Tuile incohérente')
  return tile
 }
 
 export async function fetchMeshes(key){
+ const controle=chargerControle()
  const r=await fetch('./data/mns/'+key+'.bin')
  if(!r.ok)throw Error(key)
- return readMeshes(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ return readMeshes(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),await controle)
 }

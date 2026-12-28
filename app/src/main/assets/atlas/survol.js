@@ -1,3 +1,4 @@
+import {architecture} from './atelier.js'
 import {sports3D} from './sports.js'
 import {reliefs,nbEtages} from './architecture.js'
 // The same physical objects as the walk, projected into the orthographic
@@ -52,6 +53,7 @@ class Survol extends Formes{
   this.page=new Decals(m);this.crowns=[]
   this.F={...F,bati:features,street:F.street&&{...F.street}}
   this.codes=new Map(features.map((f,i)=>[f.id,i+1]))
+  this.selection=this.codes.get(m.selected)
   this.code=0;this.replace=[];this.v=new Float32Array(stride*4096);this.n=0
   this.W=W;this.H=H;this.T=T;this.s=s
   this.ca=m.ca*s;this.sa=m.sa*s;this.cp=m.cp;this.proj=m.sp*s
@@ -96,6 +98,11 @@ class Survol extends Formes{
   out[j+3]=u;out[j+4]=v;out[j+5]=m
   out[j+6]=p;out[j+7]=q;out[j+8]=n
   out[j+9]=typeof k==='number'?k:(octet(k[0])<<16|octet(k[1])<<8|octet(k[2]))
+  if(this.selection&&this.code===this.selection){
+   // La sélection garde les reliefs et les percements du modèle.
+   const c=out[j+9]
+   out[j+9]=((c&0xfefefe)>>>1)+0x136e5a
+  }
   out[j+10]=this.code||0
   if(t<0)out[j+11]=t
   if(t===2&&a){
@@ -148,12 +155,13 @@ export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
   z.code=0
   if(m.s>=.72)jardins(z)
   if(m.s>=.88)sports3D(z)
+  architecture(z)
   const keep=new Set(z.F.bati)
   const nearby=[]
   for(const f of features){
    const id=z.codes.get(f.id)
-   if(f.id===m.selected)continue
    if(!keep.has(f)){z.replace.push(id);continue}
+   if(f.id===m.selected)continue
    if(!L.buildings||!z.intersects(f))continue
    if(custom(f)){
     nearby.push(f);z.replace.push(id)

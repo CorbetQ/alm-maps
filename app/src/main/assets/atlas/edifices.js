@@ -318,7 +318,7 @@ export function edifices(z){
  const done=new Set()
  for(const q of sites)if(z.close(...q.pos,107)){
    if((q.type==='arc'||q.type==='pont')&&(z.deck||z.aerial))continue
-   if(q.bid===44279820&&done.has(q.bid))continue
+   if(q.bid===17961197||q.bid===44279820&&done.has(q.bid))continue
    if(z.aerial){z.code=z.codes.get(q.bid)||0;if(q.bid&&q.bid===z.m.selected)continue}
    done.add(q.bid);details(z,q)
  }

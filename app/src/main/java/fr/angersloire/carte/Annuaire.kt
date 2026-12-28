@@ -90,7 +90,9 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
 @Composable fun Saved(m:CarteModel){
     val places=remember(m.directory,m.saved){m.savedPlaces()}
     Column {
-        Header("Favoris")
+        Header("Favoris"){
+            Tool(R.drawable.i_search,"Rechercher un lieu"){m.search()}
+        }
         LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             if(m.directory==null)item{LoadingIndex(m)}
             else if(places.isEmpty())item{
@@ -100,7 +102,10 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
                     Action("Explorer les lieux",R.drawable.i_compass){m.page=Page.EXPLORE}
                 }
             }
-            items(places,key={it.id}){p->PlaceRow(p,m){m.details(p)}}
+            if(places.isNotEmpty())item{
+                Label(if(places.size==1)"1 lieu enregistré" else "${places.size} lieux enregistrés",16,S,dim)
+            }
+            items(places.sortedBy{distance(m.around,it.point)},key={it.id}){p->PlaceRow(p,m){m.details(p)}}
         }
     }
 }
@@ -118,6 +123,18 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=32.dp)){
         item{Header("Explorer"){Tool(R.drawable.i_settings_2,"Réglages"){m.page=Page.SETTINGS}}}
         item{SearchPill(m);Spacer(Modifier.height(9.dp));Groups(null,true){m.search(cat=it)}}
+        item{
+            Row(Modifier.fillMaxWidth().padding(16.dp,6.dp).clip(round).background(ink)
+                .clickable(role=Role.Button){m.page=Page.BUILDINGS}.padding(16.dp),
+                horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically){
+                Pic(R.drawable.i_building_2,28,gold)
+                Column(Modifier.weight(1f)){
+                    Label("Architecture en 3D",19,B,white)
+                    Label("IceParc, Arborescence et deux autres sites",14,c=mist)
+                }
+                Pic(R.drawable.i_arrow_right,22,white)
+            }
+        }
         item{Box(Modifier.padding(16.dp,4.dp)){
             Item(R.drawable.i_accessibility,"Lieux avec accès renseigné","Entrée, rampe, sanitaires…"){m.search();m.query="accessibilité"}
         }}
@@ -250,6 +267,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
             Label(metres(distance(m.around,p.point))+" à vol d’oiseau "+(if(m.fix==null)"du centre de la carte" else "de ma position"),14,c=dim)
             ActionPair({mod->Action("Carte",R.drawable.i_map,mod,false){m.mark(p)}},
                 {mod->Action("Trajet",R.drawable.i_route,mod){m.plan(p)}})
+            architecture.find{it.id==p.id}?.let{SeeSite(m,it)}
             if(!m.basic&&p.visit.isNotBlank())Item(R.drawable.i_footprints,"Visiter en 3D","Vue à hauteur de piéton"){m.openWalk(p)}
             if(p.info.isNotBlank())SelectionContainer{Label(p.info,16,c=ink)}
             if(p.category !in setOf("Adresses","Repère")){

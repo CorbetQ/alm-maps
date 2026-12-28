@@ -49,9 +49,20 @@ class Places(input: InputStream) {
             }
             val dictionary = strings
             fun text() = dictionary[data.readInt()]
-            nameKeys = Array(n) { "" }
-            areas = Array(n) { "" }
-            aliases = Array(n) { "" }
+            val additions = listOf(
+                Place("arch:meta","Métamorphose",Geo(47.4792878,-.5478239),"Patrimoine","Saint-Serge, Angers",
+                    info="À côté de la patinoire, plusieurs ailes entourent un passage et des terrasses plantées.",
+                    website="https://hamonic-masson.com/projet/metamorphose/",photo="apercus/aubin-meta2.webp",
+                    source="Hamonic + Masson · IGN BD TOPO · Vue illustrée"),
+                Place("arch:kalo","Les Kalouguine",Geo(47.4871999,-.5196508),"Patrimoine","Monplaisir, Angers",
+                    info="Résidence de neuf immeubles aux façades sculptées. Les vues de la carte se découvrent depuis l’espace public.",
+                    website="https://pop.culture.gouv.fr/notice/merimee/IA49006319",photo="apercus/aubin-kalo.webp",
+                    source="Inventaire général, IA49006319 · IGN BD TOPO · Vue illustrée")
+            ).filter { _ -> dictionary.contains("v:iceparc") }
+            val total = n + additions.size
+            nameKeys = Array(total) { "" }
+            areas = Array(total) { "" }
+            aliases = Array(total) { "" }
             val keys = HashMap<String, Int>(n * 4 / 3)
             val records = ArrayList<Place>(n)
             repeat(n) { row ->
@@ -64,6 +75,16 @@ class Places(input: InputStream) {
                 areas[row] = text()
                 aliases[row] = text()
             }
+            // Ajouter après les rues pour ne décaler aucun index BAN.
+            for (p in additions) {
+                val row = records.size
+                require(keys.put(p.id,row) == null)
+                records.add(p)
+                nameKeys[row] = normalize(p.name)
+                areas[row] = normalize(p.address)
+                aliases[row] = if (p.id == "arch:kalo") "kalougine kamougine kalouguine residence" else "metamorphose"
+            }
+            keys["v:iceparc"]?.let { aliases[it] += " icepark ice parc patinoire" }
             all = records
             byKey = keys
             cityCenters = records.filter { it.id.startsWith("c:") }.associateBy { nameKeys[keys.getValue(it.id)] }

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.*
 
 data class Palette(val ink:Long,val dim:Long,val main:Long,val paper:Long,val accent:Long,val chip:Long,val warn:Long)
-val regular=Palette(0xFF102E35,0xFF476067,0xFF006457,0xFFF4F7F5,0xFFD8F4E9,0xFFE6EFEC,0xFF96371E)
+val regular=Palette(0xFF102F3D,0xFF425B65,0xFF006259,0xFFF5F6F2,0xFFD6F3E9,0xFFE7EEEC,0xFFA13520)
 val strong=Palette(0xFF000000,0xFF152024,0xFF003B34,0xFFFFFFFF,0xFFC0F8DC,0xFFE4EFEA,0xFF701B07)
 val LocalPalette=staticCompositionLocalOf{regular}
 val ink:Color @Composable get()=Color(LocalPalette.current.ink)
@@ -35,8 +35,9 @@ val mist:Color @Composable get()=Color(LocalPalette.current.accent)
 val soft:Color @Composable get()=Color(LocalPalette.current.chip)
 val rust:Color @Composable get()=Color(LocalPalette.current.warn)
 val white=Color.White
+val gold=Color(0xFFFFCF78)
 val round=RoundedCornerShape(22.dp)
-val medium=RoundedCornerShape(16.dp)
+val medium=RoundedCornerShape(15.dp)
 val B=FontWeight.Bold
 val S=FontWeight.SemiBold
 fun categoryIcon(c:String)=when(c){
@@ -130,7 +131,9 @@ fun modeIcon(k:Mode)=when(k){
     val narrow=LocalDensity.current.fontScale>1.45f
     Row(mod.fillMaxWidth().heightIn(min=52.dp).clip(medium).background(white).clickable(role=Role.Button,onClick=click)
         .padding(14.dp),Arrangement.spacedBy(13.dp),Alignment.CenterVertically){
-        Pic(icon,23,emerald)
+        Box(Modifier.size(38.dp).clip(CircleShape).background(mist),contentAlignment=Alignment.Center){
+            Pic(icon,20,emerald)
+        }
         Column(Modifier.weight(1f)){Label(title,16,S);if(sub.isNotEmpty())Label(sub,14,c=dim)}
         if(!narrow)Pic(R.drawable.i_chevron_right,18,dim)
     }
@@ -140,7 +143,10 @@ fun modeIcon(k:Mode)=when(k){
     Row(Modifier.fillMaxWidth().padding(horizontal=if(back==null)18.dp else 8.dp,vertical=if(compact)2.dp else 8.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         if(back!=null)Tool(R.drawable.i_arrow_left,"Retour"){back()}
-        Label(title,if(compact)19 else if(back==null)28 else 23,B,ink,Modifier.weight(1f).semantics{heading()})
+        Column(Modifier.weight(1f)){
+            if(!compact&&back==null)Label("ANGERS LOIRE CARTE",12,B,emerald)
+            Label(title,if(compact)19 else if(back==null)30 else 24,B,ink,Modifier.semantics{heading()})
+        }
         action?.invoke()
     }
 }
@@ -186,24 +192,20 @@ internal fun loadPhoto(ctx:Context,path:String):ImageBitmap?{
     }
 }
 @Composable fun SearchPill(m:CarteModel,settings:Boolean=false){
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=12.dp)){
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=if(settings)5.dp else 16.dp)){
         val ratio=maxWidth.value/LocalDensity.current.fontScale
-        val short=ratio<240f
-        Row(Modifier.fillMaxWidth().shadow(6.dp,round).background(white,round).padding(end=4.dp),
-            verticalAlignment=Alignment.CenterVertically){
-            Row(Modifier.weight(1f).heightIn(min=54.dp).clip(round).clickable(role=Role.Button){m.search()}
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            Row(Modifier.weight(1f).heightIn(min=54.dp).clip(round).background(if(settings)soft else white)
+                .clickable(role=Role.Button){m.search()}
                 .clearAndSetSemantics{
                     role=Role.Button;contentDescription="Rechercher un lieu"
                     onClick{m.search();true}
-                }
-                .padding(start=13.dp,end=5.dp,top=6.dp,bottom=6.dp),
+                }.padding(horizontal=14.dp,vertical=5.dp),
                 horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-                if(settings&&ratio>=320)Image(painterResource(R.drawable.logo),null,Modifier.size(36.dp))
-                else Pic(R.drawable.i_search,22,emerald)
-                Label(when{ratio<140->"Lieu";short->"Chercher";settings->"Rechercher un lieu";else->"Nom, adresse, activité…"},
-                    16,S,dim,Modifier.weight(1f))
-                if(settings&&ratio>=320)Pic(R.drawable.i_search,22,emerald)
-                if(!settings)Pic(R.drawable.i_arrow_right,22,emerald)
+                Pic(R.drawable.i_search,23,emerald)
+                if(ratio>=122)Label(when{ratio<184->"Lieu";ratio<271->"Chercher";settings->"Rechercher un lieu";else->"Nom, adresse, activité…"},
+                    16,S,ink,Modifier.weight(1f))
+                if(!settings&&ratio>275)Pic(R.drawable.i_arrow_right,22,emerald)
             }
             if(settings)Tool(R.drawable.i_sliders_horizontal,"Réglages"){m.page=Page.SETTINGS}
         }

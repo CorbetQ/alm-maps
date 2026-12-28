@@ -11,6 +11,8 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
         f=src/name
         assert f.stat().st_size==length and length>1000000
         target.write(f,name)
+    for file in ("monuments.blend","tours.md","glace.md","controle/README.md","controle/inventaire.csv.gz","controle/bilan.json"):
+        target.write(root/"docs/saint-aubin"/file,"Saint-Aubin/"+file)
     target.write(src/'bilan.json','bilan.json')
     target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
     for file in ('Facades.blend','pans.json','toits.json','README.md','comparateur.html'):
