@@ -55,12 +55,12 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_5
-          disable-animations: true
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader -memory 4096 -cores 4 -feature Vulkan -noaudio -no-boot-anim -no-snapshot
           disk-size: 4096M
           script: |
-            adb shell wm size 630x1120
-            adb shell wm density 280
+            adb shell wm size 630x1220
+            adb shell wm density 240
             adb install ALC-Vulkan-test.apk
             adb shell dumpsys webviewupdate | head -15
             sleep 35
