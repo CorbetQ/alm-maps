@@ -45,11 +45,15 @@ export function verifierImage(pixels){
  if(n*17*4<pixels.length*.1||haut-bas<45)throw Error('Image vide ou uniforme')
 }
 
-// Une seule préférence locale pour les prochaines promenades. Les autres
+// Deux profils de promenade, mesurés de jour et de nuit. Les autres
 // couches ont des coûts distincts et gardent leur propre choix de moteur.
 const cle='alm.promenade.alpha03'
 export function moteurMesure(scenes){
- if(scenes?.length!==2||scenes.some(s=>!s.comparable||s.webgl.msaa!==4||s.vulkan.msaa!==4))return null
+ if(scenes?.length!==2)return null
+ return comparerMoteurs(scenes)
+}
+function comparerMoteurs(scenes){
+ if(scenes.some(s=>!s.comparable||s.webgl.msaa!==4||s.vulkan.msaa!==4))return null
  if(scenes.some(s=>s.qualite.mae_rgb>1||s.qualite.ecart_sup_12_pct>2))return 'WebGL'
  const direct=scenes.map(s=>s.vulkan.direct)
  if(direct.some(Boolean)&&!direct.every(d=>d?.par_pose?.length===5&&
@@ -63,14 +67,24 @@ export function moteurMesure(scenes){
 export function retenirMoteur(scenes){
  try{
   const moteur=moteurMesure(scenes)
-  if(moteur)localStorage.setItem(cle,JSON.stringify({moteur,version:navigator.userAgent}))
+  const choix={}
+  if(scenes?.length===2)for(const s of scenes){
+   const d=s.vulkan?.direct
+   if(!s.comparable||!d||!['iceparc','ralliement'].includes(s.id))continue
+   const profil=s.id==='iceparc'?'jour':'nuit'
+   // Si les deux mesures se contredisent, privilégier la stabilité des trames.
+   choix[profil]=comparerMoteurs([s])||
+    (d.p95_ms>1.15*s.webgl.p95_ms?'WebGL':null)
+  }
+  if(moteur||choix.jour||choix.nuit)localStorage.setItem(cle,JSON.stringify({moteur,...choix,version:navigator.userAgent}))
   else localStorage.removeItem(cle)
   return moteur
  }catch{return null}
 }
-export function preferenceWebGL(){
+export function preferenceWebGL(nuit){
  try{
   const vue=JSON.parse(localStorage.getItem(cle))
-  return vue?.moteur==='WebGL'&&vue.version===navigator.userAgent
+  const profil=nuit==null?null:nuit>.65?'nuit':'jour'
+  return (vue?.[profil]||vue?.moteur)==='WebGL'&&vue.version===navigator.userAgent
  }catch{return false}
 }

@@ -1,6 +1,28 @@
 import {passagesMaine} from './passages-maine.js'
 import {traversees} from './carrefours-ponts.js'
 
+// Une seule ligne et une seule série d'emprises à la fois. Aucun tableau
+// de la mémoire WebAssembly ne sort de ce module. Les textes passent par
+// le moteur de polices du système, identique avec les deux méthodes.
+let moteur,axe,sortie,rectangles,verifier,derniereSerie
+const preparees=new WeakSet()
+export async function preparerLibelles(bytes){
+ try{
+  if(!bytes)bytes=await (await fetch(new URL('./libelles.wasm',import.meta.url))).arrayBuffer()
+  const {instance}=await WebAssembly.instantiate(bytes,{env:{
+   distance:Math.hypot,angle:Math.atan2,libre:(x,y,r,a,b)=>+!!verifier(x,y,r,a,b)
+  }})
+  const e=instance.exports,buf=e.memory.buffer
+  axe=new Float64Array(buf,e.axe(),8192*3)
+  sortie=new Float64Array(buf,e.sortie(),4)
+  rectangles=new Float64Array(buf,e.marques(),2048*4)
+  derniereSerie=undefined
+  moteur=e
+  return true
+ }catch{return false}
+}
+if(typeof document!=='undefined')preparerLibelles()
+
 // Conserver seulement les rectangles utiles pour la caméra de la tuile en cache.
 // Leur projection en pixels est identique à celle du tracé de la rue.
 export function protegerMarques(m,f){
@@ -22,6 +44,7 @@ export function protegerMarques(m,f){
  for(const q of f.paints||[])if(['arrow','speed','crosswalk','chevron'].includes(q.type))reserve(q.xy,.22)
  for(const q of passagesMaine)reserve(q.xy,1.5)
  for(const [,a,b,w] of traversees)reserve([a,b],w/2)
+ preparees.add(zones)
  return zones
 }
 
@@ -29,6 +52,13 @@ export function protegerMarques(m,f){
 export function couvreMarque(zones,x,y,angle,len,h){
  const u=Math.cos(angle),v=Math.sin(angle),a=Math.abs(u),b=Math.abs(v)
  const l=len/2+3,t=h/2+3
+ if(moteur&&zones.length<=2048&&preparees.has(zones)){
+  if(derniereSerie!==zones){
+   for(let i=0;i<zones.length;i++)rectangles.set(zones[i],i*4)
+   derniereSerie=zones
+  }
+  return !!moteur.couvre(zones.length,x,y,u,v,l,t)
+ }
  for(const [cx,cy,w,r] of zones){
   const dx=x-cx,dy=y-cy
   if(Math.abs(dx)>=w+a*l+b*t||Math.abs(dy)>=r+b*l+a*t)continue
@@ -77,6 +107,24 @@ export function masqueBati(m){
 export function placeSurAxe(m,lines,len,size,libre){
  const {w,h}=m,r=len/2
  let best,score=Infinity
+ if(moteur&&!verifier&&len>0&&size>0&&w<=65536&&h<=65536&&lines.every(line=>line.length<=8192)){
+  verifier=libre
+  try{
+   for(const line of lines){
+    if(line.length<2)continue
+    let pos=0
+    for(const p of line){
+     const q=m.screen(p.x,p.y)
+     axe[pos]=q[0];axe[pos+1]=q[1];pos+=3
+    }
+    if(moteur.placer(line.length,w,h,len,size,score)){
+     best=[sortie[0],sortie[1],sortie[2]]
+     score=sortie[3]
+    }
+   }
+   return best
+  }finally{verifier=undefined}
+ }
  for(const line of lines){
   if(line.length<2)continue
   const points=[],d=[]

@@ -247,6 +247,67 @@ private fun mvtLayer(message: MvtReader, output: MutableList<Objet>, budget: Mvt
  * point, ligne ou anneau, avec répétition du premier sommet pour les anneaux.
  */
 fun decodeTile(bytes: ByteArray): List<Objet> {
+    if (bytes.size !in 2..16*1024*1024) return emptyList()
+    if (TuileNative.disponible) {
+        try {
+            return TuileNative.lire(bytes)
+        } catch (_: UnsatisfiedLinkError) {
+            TuileNative.disponible = false
+        }
+    }
+    return decodeTileJvm(bytes)
+}
+
+/**
+ * Un seul passage JNI par tuile. Le C++ décompresse le flux et restitue
+ * dictionnaire, attributs et géométrie à plat. Les tableaux appartiennent
+ * à la JVM et les objets de dessin conservent uniquement les données utiles.
+ */
+internal object TuileNative {
+    @Volatile var disponible = try {
+        System.loadLibrary("services")
+        true
+    } catch (_: LinkageError) { false } catch (_: SecurityException) { false }
+    private external fun decoder(bytes: ByteArray): Array<Any>?
+
+    fun lire(bytes: ByteArray): List<Objet> {
+        val data = decoder(bytes) ?: return emptyList()
+        val text = data[0] as ByteArray
+        val index = data[1] as IntArray
+        val coordinates = data[2] as FloatArray
+        var i = 0
+        var start = 0
+        val words = Array(index[i++]) {
+            when (val len = index[i++]) {
+                // Noms encodés en nombres MVT. Garder la représentation
+                // canonique Java même sur une ABI avec une autre libc.
+                -1 -> Float.fromBits(index[i++]).toString()
+                -2 -> {
+                    val low = index[i++].toLong() and 0xffffffffL
+                    Double.fromBits(low or (index[i++].toLong() shl 32)).toString()
+                }
+                else -> String(text, start, len, Charsets.UTF_8).also { start += len }
+            }
+        }
+        var vertex = 0
+        return List(index[i++]) {
+            val layer = words[index[i++]]
+            val kind = words[index[i++]]
+            val name = words[index[i++]]
+            val height = Float.fromBits(index[i++])
+            val bridge = index[i++]
+            val tunnel = index[i++]
+            val parts = List(index[i++]) {
+                val end = vertex + index[i++]
+                coordinates.copyOfRange(vertex, end).also { vertex = end }
+            }
+            Objet(layer, kind, name, height, bridge, tunnel, parts)
+        }
+    }
+}
+
+/** Repli si l’ABI n’embarque pas la bibliothèque, référence pour les tests. */
+internal fun decodeTileJvm(bytes: ByteArray): List<Objet> {
     val limit = 16 * 1024 * 1024
     if (bytes.size !in 2..limit) return emptyList()
     val output = ArrayList<Objet>()

@@ -10,6 +10,7 @@ android {
         applicationId "fr.angersloire.carte"
         if (project.hasProperty("vulkanLab")) applicationId "fr.angersloire.carte.vulkan"
         manifestPlaceholders = [titreCarte: project.hasProperty("vulkanLab") ? "ALC · Vulkan" : "Angers Loire Carte"]
+        buildConfigField 'boolean', 'CAPTURES', project.hasProperty('captures').toString()
         minSdk 26
         targetSdk 35
         versionCode = (project.findProperty("numero") ?: "15").toInteger()
@@ -21,7 +22,10 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     if (project.hasProperty("servicesHost")) {
-        testOptions.unitTests.all { systemProperty 'java.library.path', project.property('servicesHost') }
+        testOptions.unitTests.all {
+            systemProperty 'java.library.path', project.property('servicesHost')
+            systemProperty 'alm.services', 'true'
+        }
     }
     buildFeatures { compose true; buildConfig true }
     androidResources { noCompress += ['mbtiles','bin','webp','gz','woff2','jpg','png'] }
@@ -81,4 +85,19 @@ if (captures) {
         }
     }
     dependencies { testImplementation 'org.robolectric:robolectric:4.14.1' }
+}
+
+// La logique d'application est native, même si le rendu Vulkan est désactivé.
+// Une compilation Android ne doit jamais produire un APK sans ses quatre ABI.
+if (!captures) {
+    def services = tasks.register('compileServices', Exec) {
+        workingDir rootProject.projectDir
+        commandLine 'bash','outils/vulkan/services.sh'
+        inputs.file rootProject.file('outils/vulkan/services.sh')
+        inputs.files fileTree('src/main/cpp') { include '*.cpp', '*.h' }
+        outputs.files(['x86','x86_64','arm64-v8a','armeabi-v7a'].collect {
+            project.file("src/main/jniLibs/$it/libservices.so")
+        })
+    }
+    tasks.named('preBuild').configure { dependsOn services }
 }

@@ -1,4 +1,4 @@
-import {ombresRapides,profondeurRapide} from './finition.js'
+import {ombresRapides,profondeurRapide,lumiereRapide} from './finition.js'
 import {chaineNative} from './chaine-native.js'
 import {terrainRendu} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
@@ -649,7 +649,7 @@ export class Paysage{
      a[j+1]=(v[j]*ssa+v[j+1]*sca)*.1+sy
      a[j+2]=(adjusted?adjusted[j/3]:v[j+2])*.1+shift+(mesh.estime?ground:0)
     }
-    const light=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&m.s>.8?roofLight(a,q,s):null
+    const light=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&m.s>.8?(lumiereRapide(a,q,s)||roofLight(a,q,s)):null
     for(let j=0;j<q.length;j+=3){
      const j1=q[j]*3,j2=q[j+1]*3,j3=q[j+2]*3
      if(m.cut&&Math.min(a[j1+1],a[j2+1],a[j3+1])>m.cut)continue
@@ -1043,7 +1043,7 @@ export class Paysage{
 // Gouraud interpolation on measured roof meshes only. Local slopes share
 // horizontal units with the rendered grid. Never move a vertex or blend
 // the adjoining walls into the slope.
-function roofLight(a,q,s){
+export function roofLight(a,q,s){
  const sums=new Float32Array(a.length)
  for(let k=0;k<q.length;k+=3){
   const A=3*q[k],B=3*q[k+1],C=3*q[k+2]

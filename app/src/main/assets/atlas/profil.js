@@ -1,3 +1,4 @@
+import {profilRapide,lisserRapide} from './finition.js'
 // Les profils sont uniquement destinés au rendu stylisé. Le relevé reste intact.
 const cache=new WeakMap()
 let samples=new Float64Array(2048)
@@ -6,15 +7,17 @@ const excluded=new Set(['Château','Eglise','Chapelle','Tour, donjon','Moulin à
 export function profil(f,mesh){
  if(!mesh||mesh.terrasse||!f.shape||!f.lines||f.lines.length!==1)return null
  if(cache.has(mesh))return cache.get(mesh)
- const fit=profile(f,mesh)
+ const fit=calculProfil(f,mesh)
  cache.set(mesh,fit)
  return fit
 }
-function profile(f,mesh){
+export function calculProfil(f,mesh,rapide=profilRapide){
  const {a,b,l,r,t,d}=f.shape,p=f.p,{q,v}=mesh
  const w=r-l,h=d-t,short=min(w,h),area=w*h
  if(!Number.isFinite(area)||short<.8||p.u==='Religieux'||excluded.has(p.n)||!q.length)return null
  if(p.m2>30&&p.m2<area*.78)return null
+ const direct=rapide?.(f,mesh)
+ if(direct!==undefined)return direct
  // Trois points intérieurs par triangle, pondérés par sa surface horizontale.
  // Évite de favoriser les bords et les zones très subdivisées.
  if(samples.length<q.length*5)samples=new Float64Array(q.length*6)
@@ -76,6 +79,11 @@ const softened=new WeakMap()
 export function soften(mesh){
  if(mesh.terrasse)return null
  if(softened.has(mesh))return softened.get(mesh)
+ const heights=lisserRapide(mesh)||lisserReference(mesh)
+ softened.set(mesh,heights)
+ return heights
+}
+export function lisserReference(mesh){
  const {v,q}=mesh,n=v.length/3,heights=new Float32Array(n)
  const sum=new Float32Array(n),wt=new Float32Array(n)
  for(let i=0;i<n;i++)heights[i]=v[3*i+2]
@@ -97,7 +105,6 @@ export function soften(mesh){
    heights[i]=max(h-bound,min(h+bound,heights[i]+sum[i]*.54/wt[i]))
   }
  }
- softened.set(mesh,heights)
  return heights
 }
 

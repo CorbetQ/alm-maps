@@ -27,7 +27,6 @@ jobs:
       - name: Quatre architectures Android, pont binaire et moteur de secours
         run: |
           bash outils/vulkan/compiler.sh
-          bash outils/vulkan/services.sh
           bash outils/vulkan/services.sh --host "$RUNNER_TEMP/almhost"
           bash outils/lac/compiler.sh
           bash outils/installer_atlas.sh
@@ -35,6 +34,9 @@ jobs:
           node tests/vk_terrain.mjs
           node tests/vk_survol_local.mjs
           node tests/vk_finition.mjs
+          node tests/vk_libelles.mjs
+          node tests/libelles-voirie.mjs
+          node tests/vk_toits_worker.mjs
           node tests/vk_carte.mjs
           node tests/vk_labo.mjs
           node tests/vk_webgl_paquets.mjs

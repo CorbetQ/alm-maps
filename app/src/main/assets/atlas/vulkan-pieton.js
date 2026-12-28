@@ -18,7 +18,8 @@ export function marcheNative(el,classique){
  const ctx=el.getContext('2d')
  if(!ctx)throw Error('Surface indisponible')
  let next,uploaded,fallback,surface,working=false,closed=false,slow=0
- let direct=location.origin==='https://appassets.androidplatform.net'
+ let retry=0
+ const direct=location.origin==='https://appassets.androidplatform.net'
  const visible=ok=>document.documentElement.classList.toggle('rue-directe',ok)
  function secours(){
   visible(false)
@@ -45,7 +46,7 @@ export function marcheNative(el,classique){
   if(next?.scene===scene&&next.version===version&&next.w===w&&next.h===h){job=next;next=null}
   const camera=paquetImage(scene,job.cam,w,h,job.f)
   const t=performance.now()
-  if(direct){
+  if(direct&&t>=retry){
    try{
     const ack=await calcul(8,[camera],camera.length,valid)
     if(ack.length!==4||new DataView(ack.buffer,ack.byteOffset).getUint32(0,true)!==8)throw Error('Surface indisponible')
@@ -53,7 +54,7 @@ export function marcheNative(el,classique){
     return
    }catch{
     if(!valid())return
-    direct=false
+    retry=performance.now()+1500
     visible(false)
    }
   }

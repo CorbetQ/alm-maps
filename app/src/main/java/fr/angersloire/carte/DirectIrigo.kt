@@ -7,6 +7,7 @@ import java.nio.ByteOrder
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.zip.GZIPInputStream
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
 internal data class Course(val ligne:String,val id:String){
@@ -23,6 +24,59 @@ internal fun fraisIrigo(stamp:Long,now:Long)=stamp>0 && stamp in now-90..now+30
 
 /** Petit décodeur borné du format public GTFS Realtime. Les messages inconnus restent opaques. */
 internal object DirectIrigo {
+    private val charge by lazy { runCatching { System.loadLibrary("services") }.isSuccess }
+    private val compteur = AtomicInteger()
+    internal val lecturesNatives get() = compteur.get()
+    private external fun extraire(data: ByteArray, now: Long, tag: Int): IntArray?
+
+    // Les indices pointent dans le flux de cet appel. Le décodage de texte
+    // suit exactement les règles UTF-8 d'Android, y compris les contrôles.
+    private fun texte(data: ByteArray, ref: Int): String =
+        String(data, ref ushr 8, ref and 255, Charsets.UTF_8).filter { !it.isISOControl() }
+
+    private fun lire(data: ByteArray, now: Long, tag: Int): IntArray? {
+        require(data.size in 1..1_048_576)
+        if (!charge) return null
+        val packet = try { extraire(data, now, tag) } catch (_: LinkageError) { null } ?: return null
+        compteur.incrementAndGet()
+        require(packet.isNotEmpty()) { "Flux GTFS-RT invalide ou périmé" }
+        return packet
+    }
+
+    fun positions(data: ByteArray, now: Long): List<Vehicule> {
+        val p = lire(data, now, 4) ?: return positionsKotlin(data, now)
+        val out = LinkedHashMap<String, Vehicule>()
+        for (i in 1 until p.size step 8) {
+            val line = texte(data, p[i])
+            val trip = texte(data, p[i+1])
+            val id = texte(data, p[i+2])
+            val time = now + p[i+4]
+            if (id.isBlank() || line.isBlank() || trip.isBlank() || (out[id]?.heure ?: 0L) >= time) continue
+            val point = Geo(Float.fromBits(p[i+5]).toDouble(), Float.fromBits(p[i+6]).toDouble())
+            out[id] = Vehicule(id, Course(line, trip), point, time, texte(data, p[i+3]), p[i+7] != 0)
+        }
+        return out.values.toList()
+    }
+
+    fun passages(data: ByteArray, now: Long): Arrivees {
+        val p = lire(data, now, 3) ?: return passagesKotlin(data, now)
+        val out = LinkedHashMap<Course, List<Passage>>()
+        var i = 1
+        while (i < p.size) {
+            val line = texte(data, p[i++])
+            val trip = texte(data, p[i++])
+            val rows = ArrayList<Passage>()
+            repeat(p[i++]) {
+                val code = texte(data, p[i++])
+                val order = p[i++]
+                val time = now + p[i++]
+                if (code.isNotBlank()) rows.add(Passage(code, order, time))
+            }
+            if (line.isNotBlank() && trip.isNotBlank() && rows.isNotEmpty()) out[Course(line, trip)] = rows
+        }
+        return Arrivees(now + p[0], out)
+    }
+
     private class Field(val id:Int,val n:Long=0,val data:ByteBuffer?=null)
     private fun ByteBuffer.varint():Long{
         var v=0L
@@ -82,7 +136,7 @@ internal object DirectIrigo {
         }
         return stamp
     }
-    fun positions(data:ByteArray,now:Long):List<Vehicule>{
+    internal fun positionsKotlin(data:ByteArray,now:Long):List<Vehicule>{
         val out=mutableMapOf<String,Vehicule>()
         feed(data,now,4){row->
             val course=row.course()?:return@feed
@@ -95,7 +149,7 @@ internal object DirectIrigo {
         }
         return out.values.toList()
     }
-    fun passages(data:ByteArray,now:Long):Arrivees{
+    internal fun passagesKotlin(data:ByteArray,now:Long):Arrivees{
         val out=mutableMapOf<Course,List<Passage>>()
         val stamp=feed(data,now,3){row->
             val course=row.course()?:return@feed

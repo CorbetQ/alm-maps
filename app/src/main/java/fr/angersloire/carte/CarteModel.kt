@@ -198,26 +198,24 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         gps()
     }
     fun reload(){prefs.edit().putBoolean("planSimple",false).apply();basic=false;mapReady=false;mapFailed=false;walk=false;classic=false;mapVersion++}
+    fun retour():Int {
+        val flags=(if(world.selected!=null)1 else 0) or (if(walk)2 else 0) or
+            (if(classic)4 else 0) or (if(picking!=null)8 else 0) or (if(guiding)16 else 0) or
+            (if(journey!=null)32 else 0) or (if(pin!=null)64 else 0)
+        return ApplicationNative.retour(page.ordinal,fromPlace.ordinal,from.ordinal,
+            world.tramFrom.ordinal,hydro.from.ordinal,flags)
+    }
     fun back(){
-        when {
-            page!=Page.MAP -> page=when(page){
-                Page.PLACE->fromPlace
-                Page.ANJOU,Page.AGENDA,Page.EPOQUES,Page.INTERIEUR,Page.BUILDINGS->Page.EXPLORE
-                Page.PACKS->Page.SETTINGS
-                Page.FIND->from
-                Page.DATA, Page.REPORTS->Page.SETTINGS
-                Page.TRAMWAY->world.tramFrom
-                Page.HYDRO->hydro.from
-                Page.STEPS->Page.MAP
-                else->Page.MAP
-            }
-            world.selected!=null->world.track(null)
-            walk ->send("back")
-            classic ->{send("classic",false);classic=false;settings()}
-            picking!=null ->{picking=null;page=Page.ROUTE}
-            guiding ->stopGuidance()
-            journey!=null ->{clearJourney();page=Page.ROUTE}
-            pin!=null ->clearPin()
+        when(val action=retour()){
+            ApplicationNative.TRACK->world.track(null)
+            ApplicationNative.WALK->send("back")
+            ApplicationNative.CLASSIC->{send("classic",false);classic=false;settings()}
+            ApplicationNative.PICK->{picking=null;page=Page.ROUTE}
+            ApplicationNative.STOP->stopGuidance()
+            ApplicationNative.CLEAR->{clearJourney();page=Page.ROUTE}
+            ApplicationNative.PIN->clearPin()
+            ApplicationNative.NONE->Unit
+            else->page=Page.entries[action]
         }
     }
     fun search(kind:Target=Target.DETAIL,cat:String?=null){
@@ -253,8 +251,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun tapped(pt:Geo,title:String?){
         if(guiding||journey!=null||classic||!pt.inRegion())return
         if(picking!=null){station(Stopover(title?:coordinates(pt),pt),picking!!);return}
-        val match=directory?.all?.asSequence()?.filter{if(title!=null)it.name==title else it.category!="Adresses"}?.minByOrNull{distance(pt,it.point)}
-        pin=match?.takeIf{distance(it.point,pt)<if(title!=null)460.0 else (22/scale).coerceIn(8.0,45.0)}?:dropped(pt)
+        pin=directory?.at(pt,title,scale)?:dropped(pt)
         send("goal",pin?.point?.pair())
     }
     fun plan(p:Place){
@@ -273,26 +270,30 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         follow=true
         if(!locationOn)askLocation() else {gps();if(fix==null)notice="Recherche du signal GPS en cours"}
     }
+    private fun reception(f:Fix,now:Long)=ApplicationNative.reception(now-f.timeMs,
+        f.accuracy,progress?.gap?:-1.0,guiding,mode==Mode.TRANSIT)
     fun gps(){
         fix?.let{f->
-            val snap=progress?.takeIf{guiding&&mode!=Mode.TRANSIT&&it.gap<=min(17.0,max(6.0,f.accuracy))&&f.accuracy<30}
-            send("gps",navigationPayload(f,snap,progress,journey,mode,follow,guiding,instantMs()))
+            val now=instantMs()
+            val snap=progress?.takeIf{(reception(f,now) and 2)!=0}
+            send("gps",navigationPayload(f,snap,progress,journey,mode,follow,guiding,now))
         }
     }
     fun location(f:Fix){
-        if(instantMs()-f.timeMs>20000||f.accuracy<=0||f.accuracy>2000)return
         val old=fix
-        if(old!=null && (f.timeMs<=old.timeMs|| f.timeMs-old.timeMs<7000 && f.accuracy>max(25.0,old.accuracy*2)))return
+        val op=ApplicationNative.position(instantMs(),f.timeMs,f.point.lat,f.point.lon,f.accuracy,
+            old?.timeMs?:-1L,old?.accuracy?:0.0,requestingStart)
+        if(op==ApplicationNative.REJECT)return
         locating=false
-        if(!f.point.inRegion()){if(follow)notice="Position hors de la zone d’Angers";follow=false;return}
+        if(op==ApplicationNative.OUTSIDE){if(follow)notice="Position hors de la zone d’Angers";follow=false;return}
         fix=f
-        if(requestingStart&&f.accuracy<=40){requestingStart=false;startGuidance();return}
+        if(op==ApplicationNative.START){requestingStart=false;startGuidance();return}
         if(guiding)advance(f)
         gps()
     }
     fun startGuidance(){
         val f=fix
-        if(f==null||instantMs()-f.timeMs>15000||f.accuracy>40){
+        if(f==null||(reception(f,instantMs()) and 1)==0){
             requestingStart=true;locate();notice="Guidage en attente d’une position à moins de 40 m de précision";return
         }
         origin=Stopover("Ma position",f.point);depart=null
@@ -307,18 +308,23 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         val prog=nav.locate(f)
         progress=prog
         val reroute=nav.needsReroute(f,prog,mode)
-        if(f.accuracy>40)return
-        if(prog.remaining<15 && prog.gap<17 && f.accuracy<25){
-            notice=arrivalMessage(f,destination?.point);if(speech)say(notice!!);stopGuidance();return
+        val now=instantMs()
+        val action=ApplicationNative.guidage(f.accuracy,prog.remaining,prog.gap,prog.nextMeters,
+            mode==Mode.CAR,reroute,pending,now-lastRecalc,speech)
+        when(action){
+            ApplicationNative.ARRIVAL->{
+                notice=arrivalMessage(f,destination?.point);if(speech)say(notice!!);stopGuidance()
+            }
+            ApplicationNative.REPLAN->{
+                lastRecalc=now;notice="Hors du tracé, nouveau calcul";origin=Stopover("Ma position",f.point)
+                calculate(true)
+            }
+            ApplicationNative.SAY,ApplicationNative.SAY_NEAR->{
+                val step=journey?.steps?.getOrNull(prog.step)?:return
+                val token="${prog.step}-${action==ApplicationNative.SAY_NEAR}"
+                if(token!=announced){announced=token;say(spokenPrompt(step,prog))}
+            }
         }
-        if(!pending && reroute && instantMs()-lastRecalc>18000){
-            lastRecalc=instantMs();notice="Hors du tracé, nouveau calcul";origin=Stopover("Ma position",f.point)
-            calculate(true);return
-        }
-        val step=journey?.steps?.getOrNull(prog.step)?:return
-        val close=prog.nextMeters<(if(mode==Mode.CAR) 100 else 32)
-        val token="${prog.step}-$close"
-        if(speech&&token!=announced&&prog.gap<35){announced=token;say(spokenPrompt(step,prog))}
     }
     fun clearJourney(){
         calculator?.cancel();pending=false;error=null;stopGuidance()

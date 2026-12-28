@@ -29,11 +29,6 @@ internal val stations=listOf(
     Station("M530001010","Montjean","Loire"),
     Station("M612001010","Ancenis","Loire")
 ).associateBy{it.id}
-internal const val MINUTE=60000L
-internal data class Level(val stamp:Long,val mm:Int,val hour:Int?,val curve:List<Int?>,val hub:Boolean=false){
-    fun recent(now:Long)=now-stamp in -2*MINUTE..90*MINUTE
-}
-internal data class Stage(val id:Int,val group:String,val limits:Map<String,Int>)
 internal fun metres(mm:Int)=String.format(Locale.FRANCE,"%.2f m",mm/1000.0)
 internal fun waterTime(stamp:Long):String=Instant.ofEpochMilli(stamp).atZone(ZoneId.of("Europe/Paris")).format(DateTimeFormatter.ofPattern("dd/MM · HH:mm"))
 internal fun stages(a:JSONArray)=List(a.length()){i->
@@ -64,16 +59,6 @@ internal fun readGauge(s:JSONObject,id:String,now:Long):Level?{
         if(h.isFinite()&&h in -10.0..30.0)values[t]=(1000*h).roundToInt()
     }
     return makeLevel(values,false)
-}
-private fun makeLevel(values:java.util.SortedMap<Long,Int>,hub:Boolean):Level?{
-    if(values.isEmpty())return null
-    val last=values.lastKey()
-    val mm=values.getValue(last)
-    val curve=List(25){i->
-        val stamp=last-(24-i)*60*MINUTE
-        values.keys.minByOrNull{abs(it-stamp)}?.takeIf{abs(it-stamp)<=20*MINUTE}?.let{values[it]}
-    }
-    return Level(last,mm,curve[23]?.let{mm-it},curve,hub)
 }
 // En production le chemin sans /index.php renvoie une redirection HTTP 302.
 // Utiliser directement la cible officielle et ne pas suivre de redirection arbitraire.
@@ -229,9 +214,9 @@ internal class Hydro(private val m:CarteModel){
         val result=withContext(Dispatchers.Default){
             runCatching{
                 val polygones=ids.flatMap{id->m.app.assets.open("atlas/crues/$id.bin").use(::lireZones)}
-                val croise=route!=null&&polygones.any{it.croise(route.points)}
-                val concernes=places.filter{p->polygones.any{it.contient(p.point)}}.map{it.name}
-                Exposition(croise,concernes)
+                val atteints = expositionCrue(polygones, route?.points.orEmpty(), places.map { it.point })
+                val concernes = places.filterIndexed { i, _ -> atteints[i+1] }.map { it.name }
+                Exposition(atteints[0], concernes)
             }.getOrDefault(Exposition(false,emptyList(),true))
         }
         exposition=result

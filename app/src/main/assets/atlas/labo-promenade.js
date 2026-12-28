@@ -214,6 +214,7 @@ async function lancerMoteur(nom,scene,site,poses,vue){
    try{
     const mesures=[],paires=[]
     let froid=0
+    const avance=compteur
     for(let i=-chauffe-1;i<N;i++){
      await pause()
      const pose=poses[i===-chauffe-1?0:i<0?i+chauffe:i]
@@ -225,6 +226,7 @@ async function lancerMoteur(nom,scene,site,poses,vue){
      if(i===-chauffe-1)froid=ms
      if(i<0)continue
      mesures.push(ms)
+     $('progress').value=avance+mesures.length
      if(controles.includes(i)){
       const raw=await calcul(9,[new Uint8Array(4)],4,actif)
       verifierImage(raw)
@@ -240,7 +242,7 @@ async function lancerMoteur(nom,scene,site,poses,vue){
     vivant()
     sortie.direct={erreur:'Présentation ou lecture de contrôle indisponible'}
     vue.note.textContent+=' · direct indisponible'
-   }
+   }finally{compteur+=N;$('progress').value=compteur}
   }
   return {sortie,captures}
  }finally{await fermer()}
@@ -288,6 +290,7 @@ async function comparerLieu(m,site){
 async function executer(){
  let carte
  try{
+  if(location.origin==='https://appassets.androidplatform.net')$('progress').max=6*N
   if(!disponible())throw Error('Activez le laboratoire Vulkan et vérifiez la compatibilité de WebView.')
   await pause()
   carte=await preparer()
@@ -310,8 +313,8 @@ async function executer(){
   carte?.model?.worker?.terminate()
   $('stop').hidden=true
   $('mode').textContent=rapport.etat==='termine'?
-   'Le rapport compare le temps de calcul et la lecture des pixels. Il ne mesure pas directement la cadence de l’écran.':'Vous pouvez revenir aux réglages.'
-  if(rapport.preference)$('mode').textContent=rapport.preference+' retenu pour les prochaines promenades. Relancez le test pour réévaluer ce choix.'
+   'Choix local selon la scène de jour ou de nuit. Le temps direct va jusqu’à la mise à jour de la texture Android.':'Vous pouvez revenir aux réglages.'
+
   send('bancResultat',rapport)
  }
 }

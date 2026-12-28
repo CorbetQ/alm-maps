@@ -33,6 +33,12 @@ class Places(input: InputStream) {
     val all get() = index.all
     val addressCount get() = index.addressCount
     fun byId(id: String) = index.byId(id)
+    fun at(point:Geo,title:String?,scale:Double):Place? {
+        if(index is AnnuaireNatif)return index.at(point,title,scale)
+        return all.asSequence().filter{if(title!=null)it.name==title else it.category!="Adresses"}
+            .minByOrNull{distance(point,it.point)}
+            ?.takeIf{distance(it.point,point)<if(title!=null)460.0 else (22/scale).coerceIn(8.0,45.0)}
+    }
     fun search(query: String, near: Geo, category: String? = null, limit: Int = 30): List<Place> {
         if (limit <= 0) return emptyList()
         // La normalisation Unicode du système est identique sur les deux moteurs.
@@ -55,6 +61,9 @@ private interface Catalogue {
  */
 private class AnnuaireNatif(bytes: ByteArray) : Catalogue {
     private external fun ouvrir(bytes: ByteArray): ByteBuffer
+    private external fun pointer(index:ByteBuffer,lat:Double,lon:Double,title:String?,scale:Double):Int
+    fun at(point:Geo,title:String?,scale:Double):Place? =
+        all.getOrNull(pointer(index,point.lat,point.lon,title,scale))
     private external fun identifier(index: ByteBuffer, id: String): Int
     private external fun chercher(index: ByteBuffer, mots: String, lat: Double, lon: Double,
                                  categorie: String?, limite: Int): IntArray
@@ -69,26 +78,27 @@ private class AnnuaireNatif(bytes: ByteArray) : Catalogue {
         // Le contrat binaire natif est décrit par Header, Row et House dans places.cpp.
         val entries = index.getInt(4)
         val start = index.getInt(28)
-        val d = index.duplicate().order(ByteOrder.nativeOrder())
-        d.position(start)
-        val temp = ByteArray(65535)
-        dictionary = Array(entries) {
-            val off = d.int
-            val len = d.int
-            index.position(off)
-            index.get(temp, 0, len)
-            String(temp, 0, len, Charsets.UTF_8)
+        // Lectures groupées. Les buffers temporaires ne sont pas conservés
+        // par les fiches et ne sont jamais modifiés par une recherche.
+        val base = start + entries * 8
+        val offsets = IntArray(entries * 2)
+        index.position(start)
+        index.asIntBuffer().get(offsets)
+        val utf8 = ByteArray(index.capacity()-base)
+        index.position(base)
+        index.get(utf8)
+        dictionary = Array(entries) { i ->
+            String(utf8,offsets[i*2]-base,offsets[i*2+1],Charsets.UTF_8)
         }
+        val fields = IntArray(count * 17)
+        index.position(32)
+        index.asIntBuffer().get(fields)
         index.position(0)
-        d.position(32)
-        fun text() = dictionary[d.int]
-        all = List(count) {
-            val id = text()
-            val point = Geo(d.int / 1e7, d.int / 1e7)
-            val item = Place(id, text(), point, text(), text(), text(), text(), text(),
-                text(), text(), text(), text(), text())
-            d.position(d.position() + 12) // libellés de recherche déjà indexés
-            item
+        all = List(count) { i ->
+            val startRow = i * 17
+            fun text(k:Int) = dictionary[fields[startRow+k]]
+            Place(text(0),text(3),Geo(fields[startRow+1]/1e7,fields[startRow+2]/1e7),
+                text(4),text(5),text(6),text(7),text(8),text(9),text(10),text(11),text(12),text(13))
         }
     }
 

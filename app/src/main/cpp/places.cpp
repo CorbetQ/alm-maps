@@ -480,3 +480,27 @@ Java_fr_angersloire_carte_AnnuaireNatif_chercher(JNIEnv *env,jobject,jobject ind
         return answer;
     } catch (...) { error(env); return nullptr; }
 }
+
+// Un clic s'effectue à l'échelle de quelques mètres. Le rectangle conservateur
+// écarte les lieux lointains avant le décodage du nom et la distance exacte.
+extern "C" JNIEXPORT jint JNICALL
+Java_fr_angersloire_carte_AnnuaireNatif_pointer(JNIEnv *env,jobject,jobject index,
+        jdouble lat,jdouble lon,jstring title,jdouble scale) {
+    try {
+        Index db(env,index);
+        Utf text(env,title);
+        if (!std::isfinite(lat)||!std::isfinite(lon)||!std::isfinite(scale)||scale<=0)
+            return absent;
+        double best=title ? 460. : std::clamp(22./scale,8.,45.);
+        const auto dy=best/111195.08, dx=dy/std::max(.000001,std::cos((std::abs(lat)+dy)*.017453292519943295));
+        I result=absent;
+        for (U i=0;i<db.h->rows;++i) {
+            const auto &r=db.rows[i];
+            if (std::abs(r.lat/1e7-lat)>dy || std::abs(r.lon/1e7-lon)>dx) continue;
+            if (title ? db.get(r.name)!=text.str() : db.get(r.category)=="Adresses") continue;
+            const auto d=distance(lat,lon,r.lat,r.lon);
+            if (d<best) { result=I(i); best=d; }
+        }
+        return result;
+    } catch (...) { error(env); return absent; }
+}

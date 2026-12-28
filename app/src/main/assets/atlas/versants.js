@@ -1,6 +1,7 @@
 // Le survol évalue la couverture au pixel. En promenade on doit obtenir
 // des triangles, des rives et des pignons avec exactement les mêmes plans.
 // Les mesures (décimètres, IGN69) restent disponibles et inchangées.
+import {decoupeRapide} from './finition.js'
 import {orientation,profil} from './profil.js'
 import {color} from './formes.js'
 
@@ -10,15 +11,18 @@ export function versants(f,mesh){
  if(memo.has(mesh))return memo.get(mesh)
  const shape=f.shape||orientation(f)
  const fit=profil({shape,p:f.p,lines:f.lines},mesh)
- const result=fit&&fit.kind!=='flat'&&fit.error<=.24&&fit.rise>=.85&&fit.slope>=.16
-   ? decouper(f.lines[0],shape,fit) : null
+ let result=null
+ if(fit&&fit.kind!=='flat'&&fit.error<=.24&&fit.rise>=.85&&fit.slope>=.16){
+  result=decoupeRapide(f.lines[0],shape,fit)
+  if(result===undefined)result=decouper(f.lines[0],shape,fit)
+ }
  memo.set(mesh,result)
  return result
 }
 
 // Intersection de quatre demi-plans au maximum par pan. Les profils
 // asymétriques, cours et retours en L gardent le maillage d'origine.
-function decouper(line,shape,fit){
+export function decouper(line,shape,fit){
  const {a,b,l,r,t,d}=shape
  const ring=[]
  let surface=0,sign=0

@@ -56,7 +56,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                 BancGraphique(m,m.bancId!!)
                 return@MaterialTheme
             }
-            BackHandler(m.world.selected!=null||m.page!=Page.MAP||m.pin!=null||m.journey!=null||m.walk||m.classic||m.picking!=null){m.back()}
+            BackHandler(!BuildConfig.CAPTURES && m.retour()!=ApplicationNative.NONE){m.back()}
             var focus by remember(m.page,m.pin,m.journey,m.picking,m.mapVersion){mutableStateOf(false)}
             BackHandler(focus){focus=false}
             Box(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()){

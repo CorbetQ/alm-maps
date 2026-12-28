@@ -320,9 +320,9 @@ function soft(ctx){
 import {disponible} from './vulkan.js'
 import {preferenceWebGL} from './labo-mesures.js'
 import {marcheNative} from './vulkan-pieton.js'
-export function camera(el,force=false){
+export function camera(el,force=false,nuit=0){
  if(!force&&disponible()){
-  if(preferenceWebGL()){
+  if(preferenceWebGL(nuit)){
    const g=el.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true})
    if(g)return classique(el)
   }

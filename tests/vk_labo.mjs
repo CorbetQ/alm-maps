@@ -53,3 +53,11 @@ assert.equal(moteurMesure(direct),'Vulkan')
 direct[1].vulkan.direct.erreur='indisponible'
 direct[1].vulkan.direct={erreur:'indisponible'}
 assert.equal(moteurMesure(direct),'WebGL')
+const mixte=[scene(12,21),scene(11,18)]
+mixte[0].id='iceparc'
+mixte[1].id='ralliement'
+mixte[0].vulkan.direct={...okDirect,erreur:undefined}
+mixte[1].vulkan.direct={...okDirect,erreur:undefined,p50_ms:18,p95_ms:25}
+assert.equal(retenirMoteur(mixte),null)
+assert.equal(preferenceWebGL(0),false)
+assert.equal(preferenceWebGL(1),true)

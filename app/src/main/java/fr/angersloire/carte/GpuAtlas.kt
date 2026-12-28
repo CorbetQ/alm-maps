@@ -25,6 +25,8 @@ internal class GpuAtlas private constructor(
     private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "Carte-Vulkan") }
     private var handle = 0L // accès sur le seul thread Vulkan
     private var closed = false
+    private var disposed = false
+    private val deferred=mutableListOf<()->Unit>()
     private var busy = false
     private val measured = mutableSetOf<Int>()
 
@@ -33,7 +35,10 @@ internal class GpuAtlas private constructor(
     private var target:Surface?=null // thread de rendu
 
     fun replace(surface:Surface?,after:()->Unit={}){
-        if(closed){after();return}
+        if(closed){
+            if(disposed)after() else deferred.add(after)
+            return
+        }
         executor.execute {
             try{
                 target=surface
@@ -137,7 +142,14 @@ internal class GpuAtlas private constructor(
         if (closed) return
         closed = true
         runCatching { WebViewCompat.removeWebMessageListener(view, "AtlasGPU") }
-        executor.execute { if (handle != 0L) dispose(handle) }
+        executor.execute {
+            try{if (handle != 0L) dispose(handle)}
+            finally{ui.post{
+                disposed=true
+                deferred.forEach{it()}
+                deferred.clear()
+            }}
+        }
         executor.shutdown()
     }
 

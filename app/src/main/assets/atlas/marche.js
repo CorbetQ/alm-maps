@@ -211,7 +211,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   try{
    await(loading??=start())
    if(!keep())return
-   if(!display)try{display=mods.camera(canvas)}catch{
+   if(!display)try{display=mods.camera(canvas,false,atlas.sky?.night||0)}catch{
     const other=canvas.cloneNode(false);canvas.replaceWith(other);canvas=other;display=mods.camera(other,true)
    }
    const next=await mods.buildScene(atlas,target.x,target.y,keep)

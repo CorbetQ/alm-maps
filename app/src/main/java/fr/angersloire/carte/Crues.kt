@@ -3,8 +3,34 @@ package fr.angersloire.carte
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPInputStream
 import kotlin.math.*
+
+internal const val MINUTE=60000L
+internal data class Level(val stamp:Long,val mm:Int,val hour:Int?,val curve:List<Int?>,val hub:Boolean=false){
+    fun recent(now:Long)=now-stamp in -2*MINUTE..90*MINUTE
+}
+internal data class Stage(val id:Int,val group:String,val limits:Map<String,Int>)
+
+internal fun makeLevel(values:java.util.SortedMap<Long,Int>,hub:Boolean,natif:Boolean=true):Level?{
+    if(values.isEmpty())return null
+    val last=values.lastKey()
+    val mm=values.getValue(last)
+    val native = if (natif && CruesNatives.charge && values.size <= 100_000) {
+        try {
+            CruesNatives.courbe(values.keys.toLongArray(), values.values.toIntArray())
+                ?.takeIf { it.size == 25 }?.also { CruesNatives.courbes.incrementAndGet() }
+        } catch (_: LinkageError) { null } catch (_: OutOfMemoryError) { null }
+    } else null
+    val curve = native?.map { it.takeUnless { mm -> mm == Int.MIN_VALUE } } ?: List(25){i->
+        val stamp=last-(24-i)*60*MINUTE
+        values.keys.minByOrNull{abs(it-stamp)}?.takeIf{abs(it-stamp)<=20*MINUTE}?.let{values[it]}
+    }
+    return Level(last,mm,curve[23]?.let{mm-it},curve,hub)
+}
 
 internal data class Echeance(val date:Long,val bas:Int,val central:Int,val haut:Int)
 internal data class Prevision(val edition:Long,val valeurs:List<Echeance>){
@@ -56,7 +82,7 @@ private data class XY(val x:Double,val y:Double){
 }
 
 /** Test pair-impair comme le dessin, y compris les îlots. Intersection en plan uniquement. */
-internal class ZoneCrue(private val anneaux:List<DoubleArray>){
+internal class ZoneCrue(internal val anneaux:List<DoubleArray>){
     private val x1=anneaux.minOf{a->a.indices.step(2).minOf{a[it]}}
     private val x2=anneaux.maxOf{a->a.indices.step(2).maxOf{a[it]}}
     private val y1=anneaux.minOf{a->(1 until a.size step 2).minOf{a[it]}}
@@ -116,3 +142,50 @@ internal fun lireZones(src:InputStream):List<ZoneCrue>{
     }
 }
 internal data class Exposition(val route:Boolean,val favoris:List<String>,val erreur:Boolean=false)
+
+internal object CruesNatives {
+    val charge by lazy { runCatching { System.loadLibrary("services") }.isSuccess }
+    val zones = AtomicInteger()
+    val courbes = AtomicInteger()
+    external fun tester(geometrie: ByteBuffer): BooleanArray?
+    external fun courbe(dates: LongArray, niveaux: IntArray): IntArray?
+}
+
+// Un seul passage JNI pour tous les polygones, le parcours et les favoris.
+// Projeter les points une seule fois garantit la même convention que la carte.
+// Le premier résultat concerne la route, les suivants les lieux dans l'ordre.
+internal fun expositionCrue(zones: List<ZoneCrue>, route: List<Geo>, favoris: List<Geo>,
+                            natif: Boolean = true): BooleanArray {
+    if (natif && CruesNatives.charge) {
+        val mots = 3L + route.size * 2L + favoris.size * 2L +
+            zones.sumOf { zone -> 1L + zone.anneaux.sumOf { 1L + it.size } }
+        if (mots <= 4_000_000L) try {
+            val tampon = ByteBuffer.allocateDirect(mots.toInt() * 8).order(ByteOrder.nativeOrder())
+            val p = tampon.asDoubleBuffer()
+            p.put(zones.size.toDouble()).put(route.size.toDouble()).put(favoris.size.toDouble())
+            for (zone in zones) {
+                p.put(zone.anneaux.size.toDouble())
+                for (a in zone.anneaux) {
+                    require(a.size >= 6 && a.size % 2 == 0)
+                    p.put((a.size / 2).toDouble()).put(a)
+                }
+            }
+            for (liste in listOf(route, favoris)) for (pt in liste) {
+                val xy = XY(pt)
+                p.put(xy.x).put(xy.y)
+            }
+            val result = CruesNatives.tester(tampon)
+            if (result != null && result.size == favoris.size + 1) {
+                CruesNatives.zones.incrementAndGet()
+                return result
+            }
+        } catch (_: LinkageError) {
+            // Les anciennes versions de la bibliothèque gardent le calcul JVM.
+        } catch (_: OutOfMemoryError) {
+            // Ne pas exiger une copie contiguë sur un téléphone peu doté.
+        }
+    }
+    return BooleanArray(favoris.size + 1) { i ->
+        if (i == 0) zones.any { it.croise(route) } else zones.any { it.contient(favoris[i-1]) }
+    }
+}
