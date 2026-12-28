@@ -21,3 +21,23 @@ html,body,main,dialog#walk[open] {height:var(--atlas-height,100vh)!important}
 body.natif #canvas,body.natif #markers,body.natif #mobile-track {
  height:var(--atlas-height,100vh)!important
 }
+
+/* Le thème concerne les commandes. Le moteur d’ambiance éclaire le terrain. */
+body.theme-sombre{
+  color-scheme:dark;--ink:#f2f7fc;--sub:#b4c7d7;--line:#345064;--brand:#70e1c5;--mint:#123f40;
+  --surface:#122635;--fond:#091520;--shadow:0 3px 14px #0005;
+  background:var(--fond);color:var(--ink)
+}
+body.theme-sombre :is(#panel,#panel header,#panel footer,.float,.pop,#credits,#scale,.pin-label,
+  dialog,.query,input,select,.card,.place,.actions,#filters button,#walk button,#walk select,.switch button){
+  background-color:var(--surface);color:var(--ink);border-color:var(--line)
+}
+body.theme-sombre :is(.visites,.query:focus-within,.float button:hover,#panel button:hover,.place:hover){
+  background-color:var(--mint);color:var(--brand)
+}
+body.theme-sombre :is(button[aria-pressed=true],.switch button.active,#filters button.active,.primary,button.primary){
+  background-color:var(--brand);color:#052522
+}
+body.theme-sombre input::placeholder{color:var(--sub)}
+body.theme-sombre #credits,body.theme-sombre #scale{color:var(--ink);background:#091520ec;text-shadow:none}
+body.theme-sombre :focus-visible{outline:3px solid #ffc878;outline-offset:2px}

@@ -58,7 +58,7 @@ private fun visit(m:CarteModel,site:PerspectiveSite,scale:Double){
             if(index==null)item{LoadingIndex(m)}
             else items(architecture,key={it.id}){site->
                 val p=index.byId(site.id)?:return@items
-                Column(Modifier.fillMaxWidth().clip(round).background(white)){
+                Column(Modifier.fillMaxWidth().clip(round).background(panel)){
                     Photo(p.copy(photo="apercus/aubin-${site.image}.webp"),Modifier.fillMaxWidth().aspectRatio(1.7f))
                     Column(Modifier.padding(16.dp),Arrangement.spacedBy(9.dp)){
                         Label(site.district,14,B,emerald)

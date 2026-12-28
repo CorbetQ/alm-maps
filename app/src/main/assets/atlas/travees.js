@@ -8,6 +8,7 @@ import {color,clamp} from './formes.js'
 const steel=0x465864,rim=0xdce3da,concrete=0xc4bda9,stone=0xe6d7b8,shadow=0x61717a
 const lerp=(a,b,t)=>a+(b-a)*t
 const xyz=(p,d=0,h=0,l=0)=>[p.x-p.v*d+p.u*(l+d*p.k),p.y+p.u*d+p.v*(l+d*p.k),p.z+h]
+import {pieceLibre,zebrasPonts} from './carrefours-ponts.js'
 function tween(a,b,t){
  const q={}
  for(const k of ['x','y','u','v','w','z','s','f','k'])q[k]=lerp(a[k],b[k],t)
@@ -121,7 +122,7 @@ export function travees(z){
   }
   for(let i=1;i<line.length;i++){
    const a=line[i-1],b=line[i]
-   if(b.s-a.s<.001||!z.close(a.x,a.y,z.R+54)&&!z.close(b.x,b.y,z.R+54))continue
+   if(b.s-a.s<.001||!pieceLibre(r,a,b)||!z.close(a.x,a.y,z.R+54)&&!z.close(b.x,b.y,z.R+54))continue
    index(sectors,a,b,r)
    pieces.push([a,b])
   }
@@ -206,6 +207,7 @@ export function travees(z){
  }
  for(const row of rows)if(row.r.kind!=='deck'&&!passerelleDelibes(row.r))pavement(z,row)
  finitions(rows,'rue',(...args)=>z.quad(...args))
+ if(!z.m.layers.recorded)zebrasPonts(rows,(...args)=>z.quad(...args))
  if(z.close(1386,-2341,225)){
   divider(z,rows,565956786,565956785,true)
   divider(z,rows,565956787,565956789,false)

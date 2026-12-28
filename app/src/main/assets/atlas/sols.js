@@ -4,6 +4,7 @@ import {implantations} from './tram-implantations.js'
 import {nouveauxSupports} from './tram-releves.js'
 import {nouvellesLampes} from './lampes-releves.js'
 import {riveMaine} from './quai.js'
+import {feuPont,dejaSurPont} from './carrefours-ponts.js'
 import {bikeSlots} from './profil-voirie.js'
 import {drapeAsphalt} from './chaussees.js'
 import {drawBlocks,floorKind,layCourse} from './parvis.js'
@@ -382,14 +383,14 @@ export class Streets{
   this.trim(this.cells,26)
   if(absent||this.pending||!rows.size)return null
   const f={extra:[],surfaces:[],medians:[],equipment:[],sidewalks:[],paints:[],roads:[],parking:[],stripes:[],paths:[],plazas:[],paved:[],cross:[],signs:[],refuges:[],cycles:[],images:[],photos:[],all:[]}
-  const paint=[]
+  const paint=[],ponts=new Map()
   for(const v of rows.values()){
-   if(v.id==='w733654337'){f.extra.push(...riveMaine(v));continue}
+   if(v.id==='w733654337'||v.id==='w733654816'){f.extra.push(...riveMaine(v));continue}
    if(v.kind==='detail'){f.extra.push(v);continue}
    if(v.kind==='asphalte'){f.surfaces.push(v);continue}
    if(v.kind==='terrePlein'){f.medians.push(v);continue}
    if(v.equipment){
-    if(keepObject(v,L,m.s))f.equipment.push(v)
+    if(keepObject(v,L,m.s))f.equipment.push(v.kind==='pedLight'?feuPont(v):v)
     continue
    }
    if(v.kind==='apronWalk'){f.sidewalks.push(v);continue}
@@ -398,6 +399,7 @@ export class Streets{
    if(v.kind==='paint'){if(m.s>=1.8)paint.push(v);continue}
    if(v.kind==='bikeway'){if(L.bikes)f.cycles.push(v);continue}
    if(v.motor){
+    if(v.kind==='bridge'&&dejaSurPont(ponts,v))continue
     f.all.push(v)
     if(v.kind!=='bridge'&&(!v.underground||v.kind==='tunnel'||v.underground==='building_passage'||L.cutaway))f.roads.push(v)
     continue

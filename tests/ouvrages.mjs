@@ -50,7 +50,7 @@ assert.equal(retours,203)
 for(const mode of ['survol','plan','rue']){
  faces=0
  finitions(items,mode,face)
- assert.equal(faces,mode==='plan'?8268:27648)
+ assert.equal(faces,mode==='plan'?8186:27449)
  console.log(mode,faces)
 }
 const exemple={kind:'bridge',one:true,k:8,w:9.5,n:2,xy:[[0,0],[100,0]]}

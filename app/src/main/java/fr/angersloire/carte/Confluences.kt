@@ -141,7 +141,7 @@ internal class Confluences(val m:CarteModel){
     }
     fun ambiance(){
         val v=weather?.takeIf{weatherOn&&it.city==city}
-        m.send("ambiance",listOf(light,v?.code?:0,v?.rain?:0,v?.wind?:0,v?.clouds?:0))
+        m.send("ambiance",listOf(if(m.dark&&light=="auto")"night" else light,v?.code?:0,v?.rain?:0,v?.wind?:0,v?.clouds?:0))
     }
     suspend fun updateWeather(name:String,force:Boolean){
         val pos=withContext(Dispatchers.IO){townCenters[name]}?:return
@@ -215,7 +215,7 @@ internal class Confluences(val m:CarteModel){
                 }
             }
         }
-        Label("En mode auto, la lumière suit le soleil à Angers, même hors connexion.",15,c=dim)
+        Label(if(m.dark)"En mode auto, le thème sombre active la nuit sur la carte. Choisissez Jour pour retrouver la lumière du jour." else "En mode auto, la lumière suit le soleil à Angers, même hors connexion.",15,c=dim)
         Toggle("Météo locale","Open-Meteo reçoit le centre de la commune. La position GPS reste sur ce téléphone.",f.weatherOn){
             f.weatherOn=it;m.prefs.edit().putBoolean("localWeather",it).apply()
         }

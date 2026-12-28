@@ -1,8 +1,14 @@
 # Angers Loire Carte
 
-[Installer Grand-Maine pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.5.0/Angers-Loire-Carte-2.5.0.apk) · [Notes de version](versions/2.5.0.md) · [22 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Maine pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0.apk) · [Notes de version](versions/2.6.0.md) · [23 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Maine · les voies sur berge et les 29 communes
+
+[Rapport illustré](docs/versions/2.6.0-Maine.pdf) · [Comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0-Comparateur.html) · [Audit du réseau](docs/maine/README.md)
+
+Sur la carte, ouvrez **Réglages** à droite de la recherche. Choisissez **Système**, **Clair** ou **Sombre**. Dans **Couches et commandes**, **Jour** et **Nuit** restent prioritaires sur le réglage automatique de la carte. Pour examiner les raccordements, comparez le giratoire Jean-Moulin, le quai Félix-Faure et le pont de la Basse-Chaîne aux mêmes points de vue dans les deux versions.
 
 ## Grand-Maine · des rues aux passages souterrains
 
@@ -64,9 +70,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [neuf rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [dix rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Grand-Maine
+## Compiler Maine
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -101,7 +107,7 @@ node tests/tram_confluences.mjs
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 9. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.4.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 10. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.5.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

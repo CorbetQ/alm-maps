@@ -3,7 +3,7 @@ package fr.angersloire.carte
 import android.content.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -13,14 +13,14 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 
 @Composable fun Toggle(label:String,desc:String,on:Boolean,change:(Boolean)->Unit){
-    Row(Modifier.fillMaxWidth().clip(medium).background(white).heightIn(min=58.dp)
+    Row(Modifier.fillMaxWidth().clip(medium).background(panel).heightIn(min=58.dp)
         .toggleable(value=on,role=Role.Switch,onValueChange=change).padding(14.dp),
         Arrangement.spacedBy(10.dp),Alignment.CenterVertically){
         Column(Modifier.weight(1f),Arrangement.spacedBy(4.dp)){
             Label(label,16,B)
             if(desc.isNotBlank())Label(desc,14,c=dim)
         }
-        Switch(on,null,colors=SwitchDefaults.colors(checkedTrackColor=emerald,checkedThumbColor=white,
+        Switch(on,null,colors=SwitchDefaults.colors(checkedTrackColor=emerald,checkedThumbColor=onAccent,
             uncheckedBorderColor=dim,uncheckedThumbColor=dim,uncheckedTrackColor=soft))
     }
 }
@@ -83,6 +83,34 @@ import androidx.compose.ui.unit.*
         Action("Afficher la carte",R.drawable.i_map,Modifier.fillMaxWidth()){m.back()}
     }
 }
+@Composable private fun AppearancePicker(m:CarteModel){
+    Column(Modifier.fillMaxWidth().clip(round).background(panel).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Label("Apparence",18,B,mod=Modifier.semantics{heading()})
+        BoxWithConstraints(Modifier.fillMaxWidth()){
+            val space=maxWidth.value/androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val stack=space<246f
+            Column(Modifier.fillMaxWidth().selectableGroup(),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                Appearance.entries.chunked(if(stack)1 else 3).forEach{modes->
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        for(mode in modes){
+                            val active=mode==m.appearance
+                            val fg=if(active)onAccent else ink
+                            Row(Modifier.weight(1f).heightIn(min=50.dp).clip(medium).background(if(active)emerald else soft)
+                                .selectable(active,role=Role.RadioButton){m.chooseAppearance(mode)}.padding(4.dp),
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
+                                if(active&&(stack||space>=308)){
+                                    Pic(R.drawable.i_check,16,fg)
+                                    Spacer(Modifier.width(3.dp))
+                                }
+                                Label(mode.title,15,if(active)B else S,fg)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable fun Settings(m:CarteModel){
     val ctx=LocalContext.current
     Section("Réglages",m){
@@ -90,6 +118,7 @@ import androidx.compose.ui.unit.*
             Image(androidx.compose.ui.res.painterResource(R.drawable.logo),null,Modifier.size(54.dp))
             Column{Label("Angers Loire Carte",20,B);Label(BuildConfig.VERSION_TITLE+" · "+BuildConfig.VERSION_NAME,14,c=dim)}
         }
+        AppearancePicker(m)
         Item(R.drawable.i_book_open,"Rapports de version","Consulter ou télécharger les PDF hors ligne"){m.page=Page.REPORTS}
         Heading("Lecture et guidage")
         Toggle("Fort contraste",if(m.basic)"Renforcer les textes" else "Renforcer les textes et la carte",m.high){m.high=it;m.settings()}

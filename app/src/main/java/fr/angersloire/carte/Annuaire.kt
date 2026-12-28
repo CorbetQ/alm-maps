@@ -97,7 +97,10 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
             if(m.directory==null)item{LoadingIndex(m)}
             else if(places.isEmpty())item{
                 Frame{
-                    Pic(R.drawable.i_bookmark,34,emerald);Heading("Retrouvez vos lieux")
+                    Box(Modifier.size(64.dp).clip(round).background(mist),contentAlignment=Alignment.Center){
+                        Pic(R.drawable.i_bookmark,30,emerald)
+                    }
+                    Heading("Vos lieux à portée de main")
                     Label("Sur une fiche, touchez le marque-page. Vos favoris restent sur cet appareil.",c=dim)
                     Action("Explorer les lieux",R.drawable.i_compass){m.page=Page.EXPLORE}
                 }
@@ -124,15 +127,15 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
         item{Header("Explorer"){Tool(R.drawable.i_settings_2,"Réglages"){m.page=Page.SETTINGS}}}
         item{SearchPill(m);Spacer(Modifier.height(9.dp));Groups(null,true){m.search(cat=it)}}
         item{
-            Row(Modifier.fillMaxWidth().padding(16.dp,6.dp).clip(round).background(ink)
+            Row(Modifier.fillMaxWidth().padding(16.dp,6.dp).clip(round).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(banner,androidx.compose.ui.graphics.Color(0xFF07564E))))
                 .clickable(role=Role.Button){m.page=Page.BUILDINGS}.padding(16.dp),
                 horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically){
                 Pic(R.drawable.i_building_2,28,gold)
                 Column(Modifier.weight(1f)){
-                    Label("Architecture en 3D",19,B,white)
-                    Label("IceParc, Arborescence et deux autres sites",14,c=mist)
+                    Label("Architecture en 3D",19,B,androidx.compose.ui.graphics.Color.White)
+                    Label("IceParc, Arborescence et deux autres sites",14,c=androidx.compose.ui.graphics.Color(0xFFC6F8EB))
                 }
-                Pic(R.drawable.i_arrow_right,22,white)
+                Pic(R.drawable.i_arrow_right,22,androidx.compose.ui.graphics.Color.White)
             }
         }
         item{Box(Modifier.padding(16.dp,4.dp)){
@@ -142,7 +145,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
         if(featured.isNotEmpty())item{
             LazyRow(contentPadding=PaddingValues(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
                 items(featured,key={it.id}){p->
-                    Column(Modifier.width(262.dp).clip(round).background(white).clickable(role=Role.Button){m.details(p)}){
+                    Column(Modifier.width(262.dp).clip(round).background(panel).clickable(role=Role.Button){m.details(p)}){
                         Photo(p,Modifier.fillMaxWidth().height(143.dp))
                         Column(Modifier.padding(14.dp),Arrangement.spacedBy(4.dp)){
                             Label(p.category+"  ·  "+metres(distance(around,p.point)),14,B,emerald)
@@ -190,7 +193,10 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
         Row(Modifier.fillMaxWidth().padding(10.dp,10.dp,12.dp,0.dp),Arrangement.spacedBy(8.dp),Alignment.CenterVertically){
             Tool(R.drawable.i_arrow_left,"Retour"){m.back()}
             OutlinedTextField(m.query,{m.query=it.take(150)},Modifier.weight(1f).focusRequester(focus),
-                singleLine=true,label={Text(title)},shape=medium,
+                singleLine=true,label={Text(title)},shape=round,
+                leadingIcon={Pic(R.drawable.i_search,22,emerald)},
+                colors=OutlinedTextFieldDefaults.colors(focusedContainerColor=panel,unfocusedContainerColor=panel,
+                    unfocusedBorderColor=soft,focusedBorderColor=emerald),
                 keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
                 keyboardActions=KeyboardActions(onSearch={keyboard?.hide()}),
                 trailingIcon={if(q.isNotEmpty())Tool(R.drawable.i_x,"Effacer la recherche"){m.query=""}})
@@ -248,7 +254,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
     val saved=p.id in m.saved
     Column {
         val compact=LocalDensity.current.fontScale>1.3f || LocalConfiguration.current.screenWidthDp<350
-        Header(if(compact)"Fiche" else p.category,{m.back()}){
+        Header("Lieu",{m.back()}){
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 Tool(R.drawable.i_share_2,"Partager le lieu"){
                     val uri="https://www.openstreetmap.org/?mlat=${p.point.lat}&mlon=${p.point.lon}#map=18/${p.point.lat}/${p.point.lon}"
@@ -260,8 +266,12 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
             }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),Arrangement.spacedBy(14.dp)){
-            if(p.photo.isNotEmpty())Photo(p,Modifier.fillMaxWidth().height(192.dp))
-            if(compact)Label(p.category,15,S,emerald)
+            if(p.photo.isNotEmpty())Photo(p,Modifier.fillMaxWidth().height(if(compact)132.dp else 184.dp))
+            Row(Modifier.clip(medium).background(mist).padding(horizontal=10.dp,vertical=5.dp),
+                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                Pic(categoryIcon(p.category),17,emerald)
+                Label(p.category,14,S,emerald)
+            }
             Label(p.name,if(compact)22 else 26,B,mod=Modifier.semantics{heading()})
             if(p.address.isNotBlank())SelectionContainer{Label(p.address,16,S,dim)}
             Label(metres(distance(m.around,p.point))+" à vol d’oiseau "+(if(m.fix==null)"du centre de la carte" else "de ma position"),14,c=dim)

@@ -23,8 +23,11 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.*
 
-data class Palette(val ink:Long,val dim:Long,val main:Long,val paper:Long,val accent:Long,val chip:Long,val warn:Long)
-val regular=Palette(0xFF102F3D,0xFF425B65,0xFF006259,0xFFF5F6F2,0xFFD6F3E9,0xFFE7EEEC,0xFFA13520)
+data class Palette(val ink:Long,val dim:Long,val main:Long,val paper:Long,val accent:Long,val chip:Long,val warn:Long,val surface:Long=0xFFFFFFFF,val night:Boolean=false)
+enum class Appearance(val title:String){SYSTEM("Système"),LIGHT("Clair"),DARK("Sombre")}
+val regular=Palette(0xFF112D41,0xFF485F72,0xFF006658,0xFFF0F4F7,0xFFD4F5EB,0xFFE5EDF2,0xFFA53419)
+val midnight=Palette(0xFFF2F7FC,0xFFB4C7D7,0xFF70E1C5,0xFF091520,0xFF123F40,0xFF243C4D,0xFFFFAB8A,0xFF122635,true)
+val midnightStrong=Palette(0xFFFFFFFF,0xFFE7F3FF,0xFF92FFDD,0xFF000000,0xFF0B3434,0xFF1E3441,0xFFFFCAAD,0xFF08131C,true)
 val strong=Palette(0xFF000000,0xFF152024,0xFF003B34,0xFFFFFFFF,0xFFC0F8DC,0xFFE4EFEA,0xFF701B07)
 val LocalPalette=staticCompositionLocalOf{regular}
 val ink:Color @Composable get()=Color(LocalPalette.current.ink)
@@ -34,7 +37,9 @@ val paper:Color @Composable get()=Color(LocalPalette.current.paper)
 val mist:Color @Composable get()=Color(LocalPalette.current.accent)
 val soft:Color @Composable get()=Color(LocalPalette.current.chip)
 val rust:Color @Composable get()=Color(LocalPalette.current.warn)
-val white=Color.White
+val panel:Color @Composable get()=Color(LocalPalette.current.surface)
+val onAccent:Color @Composable get()=if(LocalPalette.current.night)Color(0xFF052522) else Color.White
+val banner=Color(0xFF103448)
 val gold=Color(0xFFFFCF78)
 val round=RoundedCornerShape(22.dp)
 val medium=RoundedCornerShape(15.dp)
@@ -55,7 +60,12 @@ fun categoryIcon(c:String)=when(c){
     "Adresses"->R.drawable.i_map_pin_house
     else->R.drawable.i_map_pin
 }
-fun hue(c:String)=Color(when(c){
+@Composable fun hue(c:String)=Color(if(LocalPalette.current.night)when(c){
+    "Restaurants","Patrimoine"->0xFFFFB68B
+    "Cafés","Culture"->0xFFDDACFF
+    "Commerces","Transports"->0xFFA5CDFF
+    else->0xFF83E6CB
+} else when(c){
     "Restaurants","Patrimoine"->0xFFA94119
     "Cafés","Culture"->0xFF713991
     "Commerces","Transports"->0xFF18509C
@@ -77,17 +87,17 @@ fun modeIcon(k:Mode)=when(k){
     Label(text,21,B,ink,modifier.semantics{heading()})
 }
 @Composable fun Tool(id:Int,label:String,active:Boolean=false,shadow:Boolean=false,click:()->Unit){
-    val shape=if(shadow)medium else CircleShape
+    val shape=CircleShape
     Box(Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp).then(if(shadow)Modifier.shadow(5.dp,shape) else Modifier)
-        .clip(shape).background(if(active)emerald else white).clickable(role=Role.Button,onClick=click)
+        .clip(shape).background(if(active)emerald else panel).clickable(role=Role.Button,onClick=click)
         .semantics{contentDescription=label},contentAlignment=Alignment.Center){
-        Pic(id,23,if(active)white else ink)
+        Pic(id,23,if(active)onAccent else ink)
     }
 }
 @Composable fun Action(label:String,icon:Int,mod:Modifier=Modifier,primary:Boolean=true,enabled:Boolean=true,click:()->Unit){
-    val fg=if(!enabled) dim else if(primary)white else emerald
+    val fg=if(!enabled) dim else if(primary)onAccent else emerald
     val bg=if(!enabled) soft else if(primary) emerald else mist
-    Row(mod.defaultMinSize(minHeight=52.dp,minWidth=52.dp).clip(medium).background(bg)
+    Row(mod.defaultMinSize(minHeight=52.dp,minWidth=52.dp).clip(round).background(bg)
         .clickable(enabled=enabled,role=Role.Button,onClick=click).padding(horizontal=14.dp,vertical=12.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
         Pic(icon,21,fg);Spacer(Modifier.width(9.dp));Label(label,16,B,fg,Modifier.weight(1f,fill=false))
@@ -95,11 +105,11 @@ fun modeIcon(k:Mode)=when(k){
 }
 @Composable fun Token(name:String,icon:Int,on:Boolean=false,raised:Boolean=false,tint:Color=emerald,click:()->Unit){
     Row(Modifier.heightIn(min=48.dp).then(if(raised)Modifier.shadow(3.dp,CircleShape) else Modifier)
-        .clip(CircleShape).background(if(on)emerald else white)
+        .clip(CircleShape).background(if(on)emerald else panel)
         .then(if(!on)Modifier.border(1.dp,soft,CircleShape) else Modifier)
         .clickable(role=Role.Button,onClick=click).semantics{selected=on}.padding(horizontal=if(raised)12.dp else 15.dp,vertical=9.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        Pic(icon,19,if(on)white else tint);Label(name,15,S,if(on)white else ink)
+        Pic(icon,19,if(on)onAccent else tint);Label(name,15,S,if(on)onAccent else ink)
     }
 }
 @Composable fun Groups(active:String?,floating:Boolean=false,choose:(String?)->Unit){
@@ -125,13 +135,13 @@ fun modeIcon(k:Mode)=when(k){
 }
 
 @Composable fun Frame(mod:Modifier=Modifier,inner:@Composable ColumnScope.()->Unit){
-    Column(mod.fillMaxWidth().clip(round).background(white).border(1.dp,soft,round).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=inner)
+    Column(mod.fillMaxWidth().clip(round).background(panel).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=inner)
 }
 @Composable fun Item(icon:Int,title:String,sub:String="",mod:Modifier=Modifier,click:()->Unit){
     val narrow=LocalDensity.current.fontScale>1.45f
-    Row(mod.fillMaxWidth().heightIn(min=52.dp).clip(medium).background(white).clickable(role=Role.Button,onClick=click)
+    Row(mod.fillMaxWidth().heightIn(min=52.dp).clip(medium).background(panel).clickable(role=Role.Button,onClick=click)
         .padding(14.dp),Arrangement.spacedBy(13.dp),Alignment.CenterVertically){
-        Box(Modifier.size(38.dp).clip(CircleShape).background(mist),contentAlignment=Alignment.Center){
+        Box(Modifier.size(40.dp).clip(medium).background(mist),contentAlignment=Alignment.Center){
             Pic(icon,20,emerald)
         }
         Column(Modifier.weight(1f)){Label(title,16,S);if(sub.isNotEmpty())Label(sub,14,c=dim)}
@@ -144,8 +154,11 @@ fun modeIcon(k:Mode)=when(k){
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         if(back!=null)Tool(R.drawable.i_arrow_left,"Retour"){back()}
         Column(Modifier.weight(1f)){
-            if(!compact&&back==null)Label("ANGERS LOIRE CARTE",12,B,emerald)
-            Label(title,if(compact)19 else if(back==null)30 else 24,B,ink,Modifier.semantics{heading()})
+            if(!compact&&back==null)Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                Box(Modifier.size(16.dp,4.dp).clip(CircleShape).background(emerald))
+                Label("Angers Loire Carte",13,S,emerald)
+            }
+            Label(title,if(compact)19 else if(back==null)31 else 24,B,ink,Modifier.semantics{heading()})
         }
         action?.invoke()
     }
@@ -180,34 +193,38 @@ internal fun loadPhoto(ctx:Context,path:String):ImageBitmap?{
 }
 @Composable fun PlaceRow(p:Place,m:CarteModel,click:()->Unit){
     val compact=LocalDensity.current.fontScale>1.3f || LocalConfiguration.current.screenWidthDp<350
-    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clip(medium).background(white).clickable(role=Role.Button,onClick=click)
+    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clip(medium).background(panel).clickable(role=Role.Button,onClick=click)
         .padding(12.dp),Arrangement.spacedBy(13.dp),Alignment.CenterVertically){
         if(!compact)Photo(p,Modifier.size(58.dp))
         Column(Modifier.weight(1f),Arrangement.spacedBy(3.dp)){
             Label(p.name,17,B)
-            Label(p.category+"  ·  "+metres(distance(m.around,p.point)),14,S,emerald)
+            Label(p.category+"  ·  "+metres(distance(m.around,p.point)),14,S,hue(p.category))
             if(p.address.isNotBlank()&&p.address!=p.name)Label(p.address,14,c=dim)
         }
         Pic(R.drawable.i_chevron_right,19,dim)
     }
 }
 @Composable fun SearchPill(m:CarteModel,settings:Boolean=false){
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=if(settings)5.dp else 16.dp)){
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal=if(settings)0.dp else 16.dp)){
         val ratio=maxWidth.value/LocalDensity.current.fontScale
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-            Row(Modifier.weight(1f).heightIn(min=54.dp).clip(round).background(if(settings)soft else white)
+        Row(Modifier.fillMaxWidth().then(if(settings)Modifier.shadow(6.dp,CircleShape) else Modifier)
+            .clip(CircleShape).background(panel).padding(end=6.dp),verticalAlignment=Alignment.CenterVertically){
+            Row(Modifier.weight(1f).heightIn(min=56.dp).clip(CircleShape)
                 .clickable(role=Role.Button){m.search()}
                 .clearAndSetSemantics{
                     role=Role.Button;contentDescription="Rechercher un lieu"
                     onClick{m.search();true}
                 }.padding(horizontal=14.dp,vertical=5.dp),
                 horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-                Pic(R.drawable.i_search,23,emerald)
+                Pic(R.drawable.i_search,24,emerald)
                 if(ratio>=122)Label(when{ratio<184->"Lieu";ratio<271->"Chercher";settings->"Rechercher un lieu";else->"Nom, adresse, activité…"},
                     16,S,ink,Modifier.weight(1f))
                 if(!settings&&ratio>275)Pic(R.drawable.i_arrow_right,22,emerald)
             }
-            if(settings)Tool(R.drawable.i_sliders_horizontal,"Réglages"){m.page=Page.SETTINGS}
+            if(settings){
+                VerticalDivider(Modifier.height(24.dp),color=soft,thickness=2.dp)
+                Tool(R.drawable.i_settings_2,"Réglages"){m.page=Page.SETTINGS}
+            }
         }
     }
 }

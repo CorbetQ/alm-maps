@@ -1,5 +1,5 @@
 import {auNordEst,bretelle,auLayon,voieInsertion,saintSylvain} from './grand-maine.js'
-import {corridors} from './corridors.js'
+import {corridors,rapide,sections} from './corridors.js'
 import {couleurPont,profilUtile,masqueAcces,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
 import {famille,commun} from './profils-tunnels.js'
 import {pertuis,auDroitDuDepot} from './pertuis.js'
@@ -345,7 +345,7 @@ function surface(c,items,s,deck,col,ink,moving,custom=false){
   c.globalAlpha=1
  }
  c.lineCap='butt'
- if(!custom)for(const a of items)paintMarks(c,a,s)
+ if(!custom)for(const a of items)if(deck||s<=.66||!rapide(a.r)||!sections(a.r))paintMarks(c,a,s)
 }
 // The same endpoint normals, oblique deck edges and approach widths
 // as the meshes. Work in metres so a rotated or scaled plan stays joined.
@@ -356,6 +356,7 @@ function encrer(c){
   c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.lineTo(D[0],D[1]);c.closePath();c.fill()
  }
 }
+import {pieceLibre,zebrasPonts} from './carrefours-ponts.js'
 function bridgePlan(c,model,s,deck,bridge=false){
  if(!model||s<.5)return
  c.save()
@@ -364,10 +365,18 @@ function bridgePlan(c,model,s,deck,bridge=false){
   const p=profilUtile(r)
   if(p.length<2)continue
   const left=p.map(q=>rive(q,-q.w)),right=p.map(q=>rive(q,q.w))
-  c.beginPath();c.moveTo(left[0][0],left[0][1])
-  for(const [x,y]of left)c.lineTo(x,y)
-  for(let i=right.length-1;i>=0;i--)c.lineTo(right[i][0],right[i][1])
-  c.closePath()
+  c.beginPath()
+  for(let i=1;i<p.length;){
+   const start=i-1
+   while(i<p.length&&pieceLibre(r,p[i-1],p[i]))i++
+   if(i>start+1){
+    c.moveTo(left[start][0],left[start][1])
+    for(let j=start+1;j<i;j++)c.lineTo(left[j][0],left[j][1])
+    for(let j=i-1;j>=start;j--)c.lineTo(right[j][0],right[j][1])
+    c.closePath()
+   }
+   i++
+  }
   c.fillStyle=deck?(r.k>=7?'#89959b':'#dbd6c9'):teinte(couleurPont(r))
   c.fill()
   if(deck||bridge&&!r.shared){
@@ -376,7 +385,7 @@ function bridgePlan(c,model,s,deck,bridge=false){
     if(bridge&&(bord===left?r.edgeL:r.edgeR)===false)continue
     c.beginPath()
     for(let i=1;i<bord.length;i++){
-     if(!riveLibre(r,bord===left?-1:1,(p[i-1].l+p[i].l)*.5))continue
+     if(!pieceLibre(r,p[i-1],p[i])||!riveLibre(r,bord===left?-1:1,(p[i-1].l+p[i].l)*.5))continue
      const [a,b]=bord[i-1],[x,y]=bord[i];c.moveTo(a,b);c.lineTo(x,y)
     }
     c.stroke()
@@ -404,6 +413,7 @@ function jointsPlan(c,model,s,options){
   else if(r.rail==='tram'){if(!options.tramDetails)paintMarks(c,linework(r),s)}
   else if(!options.recorded)for(let i=1;i<line.length;i++)marquesPont(r,line[i-1],line[i],s,emit)
  }
+ if(!options.recorded)zebrasPonts(items,emit)
 }
 export function drawRoads(c,lines,s,volume,options={}){
  if(!lines||!(s>0))return
@@ -447,7 +457,7 @@ export function drawRoads(c,lines,s,volume,options={}){
     stroke(c,a.path,a.width+1.29,'#e1d8c6')
    }
   }
-  drawAsphalt(c,options.street,s,ink,surfaceRoads)
+  drawAsphalt(c,options.street,s,ink,surfaceRoads,!cut&&!options.recorded)
   const rail=surfaceRoads.filter(a=>a.r.rail)
   if(rail.length)surface(c,rail,s,false,col,ink,false,true)
  }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street)

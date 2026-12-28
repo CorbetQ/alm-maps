@@ -49,6 +49,13 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var directory by mutableStateOf<Places?>(null)
     var directoryError by mutableStateOf(false)
     var saved by mutableStateOf(prefs.getStringSet("saved",prefs.getStringSet("favoris",emptySet())).orEmpty().toSet())
+    var appearance by mutableStateOf(Appearance.entries.find{it.name==prefs.getString("appearance",null)}?:Appearance.SYSTEM)
+        private set
+    var dark by mutableStateOf(false)
+    fun chooseAppearance(mode:Appearance){
+        appearance=mode
+        prefs.edit().putString("appearance",mode.name).apply()
+    }
     var high by mutableStateOf(prefs.getBoolean("high",prefs.getBoolean("contraste",false)))
     var big by mutableStateOf(prefs.getBoolean("big",prefs.getBoolean("grand",false)))
     var quiet by mutableStateOf(prefs.getBoolean("quiet",false))
@@ -119,7 +126,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         val e=prefs.edit().putBoolean("high",high).putBoolean("big",big).putBoolean("quiet",quiet).putBoolean("speech",speech)
         layers.forEach{(k,v)->e.putBoolean(k,v)}
         e.apply()
-        send("settings",listOf(quiet,high,layers))
+        send("settings",listOf(quiet,high,layers,dark))
     }
     fun send(op:String,arg:Any?=null){
         if(world.selected!=null && (op in listOf("view","walk","classic","route") || op=="gps"&&follow)) world.track(null)

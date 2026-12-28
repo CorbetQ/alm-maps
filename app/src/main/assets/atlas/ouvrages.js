@@ -1,6 +1,7 @@
 import {encadrement,gabarit,famille,commun} from './galeries.js'
 import {profilUtile,appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol,rampePlane} from './raccords-ouvrages.js'
 import {passerelleDelibes} from './parcs-releves.js'
+import {pieceLibre,zebrasPonts} from './carrefours-ponts.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages d'art. The terrain is a height field, but a viaduct is not.
 // First grade the road bed into that field. Then project the independent
@@ -120,7 +121,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   const pieces=[]
   for(let i=1;i<line.length;i++){
    const a=line[i-1],b=line[i]
-   if(b.l-a.l>.01&&bounds(a,b))pieces.push([a,b])
+   if(b.l-a.l>.01&&bounds(a,b)&&pieceLibre(r,a,b))pieces.push([a,b])
   }
   if(!pieces.length)continue
   items.push({r,line,pieces,len})
@@ -574,6 +575,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    }
   }
   if(medium)finitions(items,'survol',quad)
+  if(medium&&!m.layers.recorded)zebrasPonts(items,quad)
   for(const draw of dividers)draw?.()
  }
  return {shadow,paint,clear}

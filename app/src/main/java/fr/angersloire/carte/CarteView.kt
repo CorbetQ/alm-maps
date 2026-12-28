@@ -273,6 +273,7 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
         },{m.follow=false}).also{plan=it}
     }, update={v->
         v.importantForAccessibility=if(m.page==Page.MAP)View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        v.dark=m.dark
         v.sync(m.pin?.point?:m.destination?.point?.takeIf{m.journey!=null},m.fix,m.journey,m.tilt,m.follow,m.camera)
     })
 }

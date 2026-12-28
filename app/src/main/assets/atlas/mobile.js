@@ -156,7 +156,7 @@ export function mobile(map,places,plane,wgs,inspect) {
        if(!v){map.transit?.close();inspect(null);document.querySelectorAll('dialog[open]').forEach(x=>x.close())}
        map.redraw();break
      case 'settings':
-       map.reduceMotion=v[0];body.classList.toggle('lisible',v[1])
+       map.reduceMotion=v[0];body.classList.toggle('lisible',v[1]);body.classList.toggle('theme-sombre',!!v[3])
        Object.assign(map.layers,v[2]);map.redraw();document.dispatchEvent(new Event('atlas-effects'));break
    }
  }

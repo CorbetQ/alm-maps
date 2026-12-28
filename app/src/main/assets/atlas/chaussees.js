@@ -1,3 +1,4 @@
+import {rapide,sections} from './corridors.js'
 import {floorKind,drawBlocks,layCourse} from './parvis.js'
 // Tangent fillets and roundabout surfaces. Coordinates are atlas metres.
 // One non-zero path preserves enclosed refuges, medians and covered entrances.
@@ -148,7 +149,7 @@ export function drapeAsphalt(c,f,grade){
  for(const r of f.medians||[])center(c,r,0,tone(14))
  c.restore()
 }
-function surface(c,p,s,ink,items){
+function surface(c,p,s,ink,items,couloirs){
  c.save();c.lineCap='butt';c.fillStyle='#9aa8b0';c.fill(p,'nonzero')
  c.clip(p,'nonzero')
  const exceptions=[]
@@ -161,7 +162,7 @@ function surface(c,p,s,ink,items){
   }
   // Un même enrobé se prolonge à travers les changements de classement.
   // Seules les chaussées rapides conservent leur teinte cartographique.
-  if(a.k>=7)line(c,a.path,a.w+.1,a.k===8?'#63768a':'#72879a')
+  if(a.k>=7&&!(couloirs&&rapide(a.r)&&sections(a.r)))line(c,a.path,a.w+.1,a.k===8?'#63768a':'#72879a')
  }
  if(ink&&s>1.8){
   const tile=ink('enrobe')
@@ -217,10 +218,10 @@ function curb(c,edge,s){
   c.setLineDash([.027,1.04]);line(c,edge,.49,'rgba(83,89,87,.43)');c.setLineDash([])
  }
 }
-export function drawAsphalt(c,f,s,ink,items){
+export function drawAsphalt(c,f,s,ink,items,couloirs=false){
  const p=asphaltPath(f.surfaces)
  c.save();c.lineCap='butt';c.lineJoin='round'
- surface(c,p,s,ink,items)
+ surface(c,p,s,ink,items,couloirs)
  c.save();c.clip(p,'nonzero')
  const anciens=[],nouveaux=[]
  for(const r of f.surfaces)if(r.appui)(r.raccord?nouveaux:anciens).push(r)
@@ -237,7 +238,7 @@ export function drawAsphalt(c,f,s,ink,items){
  // Les retouches des traversées antérieures peuvent se chevaucher.
  // Leur remplissage commun conserve les revêtements spéciaux.
  if(anciens.length){
-  surface(c,asphaltPath(anciens),s,ink,items)
+  surface(c,asphaltPath(anciens),s,ink,items,couloirs)
   for(const r of anciens)if(r.lisiere?.length)curb(c,exposed(r),s)
  }
  c.restore()

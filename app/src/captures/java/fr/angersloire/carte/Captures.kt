@@ -33,7 +33,7 @@ import org.robolectric.annotation.*
 @Config(sdk=[35], qualifiers="fr-w390dp-h844dp-port-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Captures {
-    val directory=File("../verification")
+    val directory=File(System.getenv("ALC_CAPTURES")?:"../verification").apply { mkdirs() }
     private fun waitUi(ms:Long=450){
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     }
@@ -47,7 +47,7 @@ class Captures {
         val host=controller.get()
         val m=CarteModel(host.application)
         val root=host.window.decorView
-        val image=BitmapFactory.decodeFile(File(directory,"accueil-390.png").path).asImageBitmap()
+        val image=BitmapFactory.decodeFile(File("../verification/accueil-390.png").path).asImageBitmap()
         m.mapReady=true
         var narrow by mutableStateOf(false)
         var zoom by mutableStateOf(1f)
@@ -64,6 +64,7 @@ class Captures {
         val owner=find(root)!!.semanticsOwner
         fun tree(n:SemanticsNode):List<SemanticsNode> = listOf(n)+n.children.flatMap(::tree)
         fun press(key:String,afterClick:()->Unit={}){
+            root.draw(Canvas(Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888)));waitUi(220)
             val node=tree(owner.rootSemanticsNode).firstOrNull{n->
                 n.config.contains(SemanticsActions.OnClick) && (n.config.getOrNull(SemanticsProperties.Text)?.any{it.text==key}==true ||
                 n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(key)==true)
@@ -110,6 +111,12 @@ class Captures {
             File(directory,"ui-$name.json").writeText(rows.toString(1))
         }
         screen("carte")
+        press("Réglages");settle();screen("options-clair");press("Sombre");settle();check(m.dark&&m.prefs.getString("appearance",null)=="DARK")
+        screen("sombre-options");press("Retour");screen("sombre-carte")
+        press("Explorer");screen("sombre-explorer");press("Trajet");screen("sombre-trajet")
+        press("Favoris");screen("sombre-favoris");press("Carte");settle();press("Réglages");settle();screen("theme-retour")
+        press("Clair");settle();check(!m.dark);press("Système");settle();check(m.appearance==Appearance.SYSTEM)
+        press("Retour")
         press("Explorer");settle();screen("explorer")
         press("Architecture en 3D");settle();screen("architecture")
         press("Voir le bâtiment en 3D");settle();check(m.page==Page.MAP);screen("retour-architecture")

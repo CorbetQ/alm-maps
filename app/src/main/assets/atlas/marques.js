@@ -86,12 +86,20 @@ function geometry(r){
 }
 function parts(r,ns,off,gap,extra,fn){
  let along=0
+ // Longueur réelle de la ligne parallèle. L'espace réservé pour une
+ // traversée n'enlève aucune distance à la cadence des tirets qui suivent.
+ const dOffset=[0]
+ for(let j=1;j<ns.length;j++){
+  const a=ns[j-1],b=ns[j]
+  dOffset.push(dOffset[j-1]+Math.hypot(b.x-a.x+off*(b.nx-a.nx),b.y-a.y+off*(b.ny-a.ny)))
+ }
  const intervals=ns.filter(t=>t.split&&gap(t)).map(q=>[q.d-gap(q),q.d+gap(q)]).concat(extra).sort((a,b)=>a[0]-b[0])
  intervals.push([ns.at(-1).d,Infinity])
  let i=1
  for(const [b,z]of intervals){
   if(b-along>.35){
    const path=[]
+   let depart=0
    for(;i<ns.length;i++){
     const a=ns[i-1],q=ns[i]
     if(a.d>=b)break
@@ -99,11 +107,12 @@ function parts(r,ns,off,gap,extra,fn){
     for(const d of [Math.max(a.d,along),Math.min(q.d,b)]){
      if(path.length&&d===a.d)continue
      const f=(d-a.d)/(q.d-a.d)
+     if(!path.length)depart=dOffset[i-1]+(dOffset[i]-dOffset[i-1])*f
      path.push([a.x+(q.x-a.x)*f+off*(a.nx+(q.nx-a.nx)*f),a.y+(q.y-a.y)*f+off*(a.ny+(q.ny-a.ny)*f)])
     }
     if(q.d>=b)break
    }
-   if(path.length>1)fn(path,along)
+   if(path.length>1)fn(path,depart)
   }
   along=Math.max(z,along)
  }
@@ -188,12 +197,7 @@ function channels(c,r,g,s,turns,close){
   parts(r,ns,off,gap,occupied(off,weight>.55,phase),(p,d)=>{
    const l=p.slice(1).reduce((n,q,i)=>n+distance(q,p[i]),0)
    if(l<(weight>.55?3:phase.length?1.42:.75))return
-   if(phase.length){
-    const cycle=phase[0]+phase[1]
-    if(d%cycle<phase[0]&&phase[0]-d%cycle<.75)d+=.82
-    const end=(l+d)%cycle
-    if(end<.6)d+=.6-end
-   }
+   if(phase.length)d%=phase[0]+phase[1]
    run(c,p,weight,col,phase,d)
   })
  }

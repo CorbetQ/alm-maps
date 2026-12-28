@@ -1,10 +1,11 @@
 // Les trois moteurs partagent les mêmes profils XY. Les altitudes viennent de
 // la caméra active (relief, coupe ou promenade) et ne sont jamais mises en cache.
 import {famille,commun,gabarit} from './profils-tunnels.js'
+import {emprisePont,conflitsPonts,librePont,enJonction,sansCoins} from './carrefours-ponts.js'
 const liens=new WeakMap(),lignes=new WeakMap()
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const idPoint=p=>p[0]+';'+p[1]
-export const bitumePont=r=>r.k===8?0x63768a:r.k===7?0x72879a:0x9aa8b0
+export const bitumePont=r=>r.id===629275883||r.id===629275881?0x9aa8b0:r.k===8?0x63768a:r.k===7?0x72879a:0x9aa8b0
 export const couleurPont=r=>r.rail==='rail'?0x92867c:r.rail?0xb6b8aa:r.k>=3?bitumePont(r):r.k===0?0xe4d9c6:0xd7d2c7
 const acces=r=>r.kind==='apron'
 const fin=(r,i)=>i===r.xy.length-1
@@ -160,12 +161,13 @@ export function preparerOuvrages(rows){
  }
  if(rows.some(r=>routier(r)&&!r.longAcces&&r.to))partagerAcces(rows)
  verifierPiles(rows,dalles)
+ conflitsPonts(rows,profilUtile)
  return audit
 }
 export const liaison=r=>liens.get(r)
 export function riveLibre(r,d,s){
  const liste=liens.get(r)?.coupes[d>0?1:0]
- return !liste?.some(([a,b])=>s>=a&&s<=b)
+ return librePont(r,d,s)&&!liste?.some(([a,b])=>s>=a&&s<=b)
 }
 // La ligne d’arrêt d’urgence et les séparateurs sont construits sur les mêmes
 // bords que le revêtement. Les tirets traversent le joint sans repartir à zéro.
@@ -178,7 +180,7 @@ export function marquesPont(r,a,b,echelle,emit,hauteur=.064,sombre=false){
  const signe=acces(r)&&r.back?-1:1,origine=acces(r)&&!r.back?r.span||0:0
  for(let j=0;j<=n;j++){
   const bau=large&&j===ext,bord=j===0||j===n
-  if(bord&&r.k<5&&!sombre)continue
+  if(enJonction(r,a,b,j,bord)||bord&&r.k<5&&!sombre)continue
   if(r.retrait!=null&&S>=r.retrait)continue
   if(!bord&&r.voiesSol<n&&j>=r.voiesSol&&S>(r.longAcces||0)*.62)continue
   const fin=r.retrait==null?1:clamp((r.retrait-S)/ds,0,1)
@@ -335,9 +337,11 @@ export function finitions(items,mode,emit){
   if(!options)continue
   if(r.kind==='deck')terrePlein(r,groupes.get(r.id),mode,emit)
   for(const meta of options.ailes){
+   if(r.masquePont?.[1].length)continue
    const deck=index.get(meta.d)
    if(deck)aile(meta,line,deck,mode,emit)
   }
+  if(sansCoins(r))continue
   for(const {i,a,b}of options.coins){
    const p=line[i],z=p.z+(r.rail?.082:.024)
    const A=[a[0],a[1],z],B=[b[0],b[1],z],O=[p.x,p.y,z]
@@ -465,7 +469,7 @@ export function partagerAcces(rows){
 export function profilUtile(r,line=profilPlan(r),altitude=(z=>z)){
  if(r.doublon)return []
  const m=r.jointAcces
- if(!m)return line
+ if(!m)return emprisePont(r,line)
  const courte=line.filter(p=>l(p)<m.s-.001),k=Math.max(0,courte.length-1)
  const a=line[k],b=line[k+1],f=b?clamp((m.s-l(a))/(l(b)-l(a)||1),0,1):0
  const p={...a}

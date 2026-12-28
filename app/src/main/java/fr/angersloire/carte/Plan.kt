@@ -23,7 +23,9 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
     private var following=false
     private var command:Camera?=null
     private val io=Executors.newSingleThreadExecutor()
-    private data class Key(val level:Int,val x:Int,val y:Int,val tilt:Boolean)
+    var dark=false
+        set(value){if(value!=field){field=value;invalidate()}}
+    private data class Key(val level:Int,val x:Int,val y:Int,val tilt:Boolean,val night:Boolean)
     private val cache=object:LruCache<Key,Bitmap>(40*1024){override fun sizeOf(key:Key,value:Bitmap)=value.byteCount/1024}
     private val pending=mutableSetOf<Key>()
     @Volatile private var wanted=emptySet<Key>()
@@ -128,7 +130,7 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         invalidate()
     }
     override fun onDraw(canvas:Canvas){
-        canvas.drawColor(0xFFE6EEDB.toInt())
+        canvas.drawColor(if(dark)0xFF14262B.toInt() else 0xFFE6EEDB.toInt())
         val level=zoom.toInt().coerceIn(10,16)
         val n=1 shl level
         val size=(unit/n).toFloat()
@@ -143,7 +145,7 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         canvas.rotate(north)
         canvas.scale(1f,tiltFactor)
         for(i in floor(cx-rx).toInt()..floor(cx+rx).toInt())for(j in floor(cy-ry).toInt()..floor(cy+ry).toInt()){
-            val k=Key(level,i,j,tilted)
+            val k=Key(level,i,j,tilted,dark)
             keys.add(k)
             val left=((i-cx)*size).toFloat()
             val top=((j-cy)*size).toFloat()
@@ -180,7 +182,7 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         val size=768
         val b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888)
         val c=Canvas(b)
-        c.drawColor(0xFFE6EEDB.toInt())
+        c.drawColor(if(k.night)0xFF14262B.toInt() else 0xFFE6EEDB.toInt())
         c.scale(size/512f,size/512f)
         val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
         val path=Path()
@@ -196,7 +198,26 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
             }
         }
         fun paint(color:Int,w:Float=0f) {
-            p.color=color or -0x1000000
+            p.color=(if(!k.night)color else when(color){
+                0x9CC988->0x143B34
+                0xBCE5A1->0x1B483E
+                0x82CBDF->0x104362
+                0xF5E7D1->0x394857
+                0xF0EBC8->0x253936
+                0xEFEDE5->0x192A38
+                0xD6DBD9->0x344452
+                0x858E8B,0xC6C9C0->0x172734
+                0x9D64A8->0xD8A5E7
+                0x677985->0x90AABC
+                0x47AB94->0x61C5A3
+                0xE2B78F->0x7B7069
+                0xFFDA91->0xD7AC6D
+                0xFFFFFF->0x637D94
+                0xE9BC7D->0x967B60
+                0xB4C9CA->0x415D71
+                0xEDDAC5->0x4C5865
+                else->0x354353
+            }) or -0x1000000
             p.style=if(w>0)Paint.Style.STROKE else Paint.Style.FILL
             p.strokeWidth=w
             c.drawPath(path,p)
@@ -259,8 +280,8 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         p.style=Paint.Style.FILL
         for(o in objects)if(o.layer=="arbres")for(a in o.parts){
             if(a.size<2)continue
-            p.color=0xFF62A466.toInt();c.drawCircle(a[0]*512,a[1]*512,4.2f,p)
-            p.color=0xFF96D286.toInt();c.drawCircle(a[0]*512-.7f,a[1]*512-1,3.55f,p)
+            p.color=if(k.night)0xFF1E5747.toInt() else 0xFF62A466.toInt();c.drawCircle(a[0]*512,a[1]*512,4.2f,p)
+            p.color=if(k.night)0xFF347661.toInt() else 0xFF96D286.toInt();c.drawCircle(a[0]*512-.7f,a[1]*512-1,3.55f,p)
         }
         val occupied=mutableListOf<RectF>()
         val used=hashSetOf<String>()
@@ -277,9 +298,9 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
             if(r.left<0||r.right>512||r.top<0||r.bottom>512||occupied.any{RectF.intersects(r,it)})return
             used.add(name);occupied.add(r)
             c.save();c.translate(x,y);c.rotate(angle)
-            p.strokeWidth=3.4f;p.style=Paint.Style.STROKE;p.color=Color.WHITE
+            p.strokeWidth=3.4f;p.style=Paint.Style.STROKE;p.color=if(k.night)0xFF0C1925.toInt() else Color.WHITE
             c.drawText(name,0f,4f,p)
-            p.style=Paint.Style.FILL;p.color=color or -0x1000000
+            p.style=Paint.Style.FILL;p.color=if(k.night)0xFFF2F7FC.toInt() else (color or -0x1000000)
             c.drawText(name,0f,4f,p)
             c.restore()
         }

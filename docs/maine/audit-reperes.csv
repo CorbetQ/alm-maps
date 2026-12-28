@@ -1,0 +1,143 @@
+﻿motif;uid;autre_uid;commune;type;nom;largeur_m;lon;lat;x;y;longueur_m;lien_osm;controle;ecart_m_ou_osm
+arête répétée;21650;21649;Loire-Authion;tertiary;D 82;6.1;-0.3120455;47.5051822;18282.16;-3917.77;1.919;https://www.openstreetmap.org/way/1000866801;axes identiques;
+arête répétée;21650;21649;Loire-Authion;tertiary;D 82;6.1;-0.3120227;47.5051898;18283.88;-3918.62;1.919;https://www.openstreetmap.org/way/1000866801;axes identiques;
+arête répétée;21650;21649;Loire-Authion;tertiary;D 82;6.1;-0.3119997;47.5051974;18285.61;-3919.48;1.928;https://www.openstreetmap.org/way/1000866801;axes identiques;
+arête répétée;21650;21649;Loire-Authion;tertiary;D 82;6.1;-0.3119768;47.5052051;18287.33;-3920.32;1.919;https://www.openstreetmap.org/way/1000866801;axes identiques;
+bouts proches;28873;33349;Saint-Martin-du-Fouilloux;service;;4.0;-0.7012583;47.4281514;-11005.84;4656.71;1.2;https://www.openstreetmap.org/way/1418849256;enrobé continu;0.0
+bouts proches;6398;33315;Saint-Martin-du-Fouilloux;unclassified;Chemin des Burlières;3.5;-0.7165434;47.4239223;-12156.03;5127.1;0.709;https://www.openstreetmap.org/way/164569916;enrobé continu;0.0
+bouts proches;14373;14374;Angers;service;;3.25;-0.5481802;47.471624;513.18;-180.78;1.431;https://www.openstreetmap.org/way/626128506;enrobé continu;0.0
+bouts proches;1155;11128;Soulaines-sur-Aubance;secondary;D 130;5.5;-0.5385906;47.3457129;1234.8;13819.26;0.919;https://www.openstreetmap.org/way/28511986;enrobé continu;0.0
+bouts proches;8869;8870;Soulaines-sur-Aubance;unclassified;;4.0;-0.5428792;47.3362622;912.08;14868.73;0.236;https://www.openstreetmap.org/way/271795268;enrobé continu;0.0
+bouts proches;7248;23694;Loire-Authion;unclassified;Route des Bruères;4.0;-0.3025227;47.5093715;18998.75;-4384.46;1.316;https://www.openstreetmap.org/way/186523927;enrobé continu;0.0
+bouts proches;32868;32871;Loire-Authion;tertiary;D 192;6.1;-0.3102699;47.5256266;18415.78;-6195.6;0.67;https://www.openstreetmap.org/way/1565334028;enrobé continu;0.0
+bouts proches;32869;32870;Loire-Authion;tertiary;D 192;6.1;-0.3098579;47.525218;18446.78;-6150.08;0.149;https://www.openstreetmap.org/way/1565334028;enrobé continu;0.0
+bouts proches;6513;13033;Mûrs-Erigné;residential;Chemin de la Chassée;4.0;-0.5191522;47.3997927;2697.52;7810.22;0.446;https://www.openstreetmap.org/way/166279673;enrobé continu;0.0
+bouts proches;12435;25926;Soulaines-sur-Aubance;tertiary;D 127;5.5;-0.5097168;47.3842538;3407.53;9537.45;0.715;https://www.openstreetmap.org/way/546811752;enrobé continu;0.0
+bouts proches;8088;8089;Soulaines-sur-Aubance;tertiary;D 127;5.5;-0.5045382;47.3777038;3797.22;10265.36;0.192;https://www.openstreetmap.org/way/205759788;enrobé continu;0.0
+bouts proches;8735;8736;Briollay;unclassified;Route des Fondereaux;4.0;-0.4725781;47.5896185;6202.19;-13331.06;0.181;https://www.openstreetmap.org/way/263338241;enrobé continu;0.0
+bouts proches;715;22353;Loire-Authion;service;;3.25;-0.4313271;47.4219786;9306.3;5343.28;1.452;https://www.openstreetmap.org/way/26648031;enrobé continu;0.0
+bouts proches;15601;15602;Rives-du-Loir-en-Anjou;service;;3.25;-0.4015436;47.5548704;11547.49;-9455.37;0.784;https://www.openstreetmap.org/way/672034240;enrobé continu;0.0
+bouts proches;18194;7973;Rives-du-Loir-en-Anjou;service;Chemin des Corbeaux;3.25;-0.400612;47.5524389;11617.59;-9184.27;0.539;https://www.openstreetmap.org/way/782648630;enrobé continu;0.0
+bouts proches;11462;11463;Loire-Authion;service;;3.25;-0.3673292;47.5220824;14122.1;-5800.66;0.641;https://www.openstreetmap.org/way/472337976;enrobé continu;0.0
+à examiner;4303;;Angers;secondary;;7.0;-0.5681994;47.4775084;-993.25;-835.89;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.027
+à examiner;4303;;Angers;secondary;;7.0;-0.5681972;47.4774966;-993.08;-834.58;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.086
+à examiner;4303;;Angers;secondary;;7.0;-0.5681942;47.4774898;-992.85;-833.83;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.098
+à examiner;4303;;Angers;secondary;;7.0;-0.5681912;47.4774831;-992.63;-833.07;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.15
+à examiner;4303;;Angers;secondary;;7.0;-0.5681883;47.4774763;-992.41;-832.32;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.229
+à examiner;4303;;Angers;secondary;;7.0;-0.5681786;47.4774642;-991.68;-830.97;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.273
+à examiner;4303;;Angers;secondary;;7.0;-0.5681706;47.4774575;-991.08;-830.23;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.229
+à examiner;4303;;Angers;secondary;;7.0;-0.5681627;47.4774509;-990.48;-829.48;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.248
+à examiner;4303;;Angers;secondary;;7.0;-0.5681547;47.4774442;-989.88;-828.74;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.326
+à examiner;4303;;Angers;secondary;;7.0;-0.5681467;47.4774375;-989.28;-828.0;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.517
+à examiner;4303;;Angers;secondary;;7.0;-0.5681294;47.4774282;-987.98;-826.96;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.622
+à examiner;4303;;Angers;secondary;;7.0;-0.5681191;47.4774249;-987.2;-826.59;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.585
+à examiner;4303;;Angers;secondary;;7.0;-0.5681087;47.4774216;-986.42;-826.22;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.632
+à examiner;4303;;Angers;secondary;;7.0;-0.5680983;47.4774182;-985.64;-825.85;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.716
+à examiner;4303;;Angers;secondary;;7.0;-0.568088;47.4774149;-984.86;-825.48;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.828
+à examiner;4303;;Angers;secondary;;7.0;-0.5680682;47.4774115;-983.38;-825.11;0.0;https://www.openstreetmap.org/way/120705519;giratoire;0.221
+à examiner;4309;;Angers;secondary;;7.0;-0.5679185;47.4774525;-972.11;-829.66;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.454
+à examiner;4309;;Angers;secondary;;7.0;-0.5679117;47.4774585;-971.6;-830.34;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.945
+à examiner;4309;;Angers;secondary;;7.0;-0.5679048;47.4774645;-971.08;-831.01;0.0;https://www.openstreetmap.org/way/120705568;giratoire;1.118
+à examiner;4309;;Angers;secondary;;7.0;-0.5678958;47.477477;-970.4;-832.39;0.0;https://www.openstreetmap.org/way/120705568;giratoire;1.06
+à examiner;4309;;Angers;secondary;;7.0;-0.5678926;47.4774849;-970.16;-833.28;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.956
+à examiner;4309;;Angers;secondary;;7.0;-0.5678894;47.4774929;-969.92;-834.17;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.914
+à examiner;4309;;Angers;secondary;;7.0;-0.5678861;47.4775009;-969.67;-835.05;0.0;https://www.openstreetmap.org/way/120705568;giratoire;1.0
+à examiner;4309;;Angers;secondary;;7.0;-0.5678841;47.4775136;-969.52;-836.47;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.926
+à examiner;4309;;Angers;secondary;;7.0;-0.5678849;47.4775207;-969.58;-837.26;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.262
+à examiner;4309;;Angers;secondary;;7.0;-0.5679734;47.4776131;-976.24;-847.54;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.122
+à examiner;4309;;Angers;secondary;;7.0;-0.5679902;47.4776171;-977.5;-848.0;0.0;https://www.openstreetmap.org/way/120705568;giratoire;0.014
+à examiner;15859;;Angers;secondary;;5.5;-0.5644291;47.4801359;-709.54;-1128.43;0.0;https://www.openstreetmap.org/way/691069583;giratoire;0.297
+à examiner;15859;;Angers;secondary;;5.5;-0.5644374;47.4801381;-710.16;-1128.68;0.0;https://www.openstreetmap.org/way/691069583;giratoire;0.473
+à examiner;15859;;Angers;secondary;;5.5;-0.5644456;47.4801404;-710.78;-1128.93;0.0;https://www.openstreetmap.org/way/691069583;giratoire;0.061
+à examiner;13847;;Angers;tertiary;Route de Bouchemaine;3.5;-0.567897;47.4542134;-970.49;1757.09;0.0;https://www.openstreetmap.org/way/618995283;rive;0.011
+à examiner;25110;;Angers;residential;Square Dumont d'Urville;4.0;-0.5588714;47.4434466;-291.32;2955.17;0.0;https://www.openstreetmap.org/way/1272161369;rive;0.01
+à examiner;39;;Angers;residential;;4.0;-0.5774299;47.4836227;-1687.84;-1516.67;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.04
+à examiner;39;;Angers;residential;;4.0;-0.5774254;47.4836138;-1687.5;-1515.68;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.07
+à examiner;39;;Angers;residential;;4.0;-0.5774207;47.4836061;-1687.14;-1514.82;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.084
+à examiner;39;;Angers;residential;;4.0;-0.5774145;47.4835976;-1686.67;-1513.88;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.101
+à examiner;39;;Angers;residential;;4.0;-0.5774083;47.4835904;-1686.21;-1513.07;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.137
+à examiner;39;;Angers;residential;;4.0;-0.5774004;47.4835825;-1685.62;-1512.19;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.154
+à examiner;39;;Angers;residential;;4.0;-0.5773928;47.4835759;-1685.05;-1511.45;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.154
+à examiner;39;;Angers;residential;;4.0;-0.5773837;47.4835688;-1684.35;-1510.67;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.167
+à examiner;39;;Angers;residential;;4.0;-0.577375;47.4835629;-1683.7;-1510.01;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.195
+à examiner;39;;Angers;residential;;4.0;-0.5773645;47.4835567;-1682.92;-1509.31;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.193
+à examiner;39;;Angers;residential;;4.0;-0.5772234;47.4835257;-1672.3;-1505.87;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.17
+à examiner;39;;Angers;residential;;4.0;-0.577212;47.4835263;-1671.44;-1505.94;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.19
+à examiner;39;;Angers;residential;;4.0;-0.577199;47.4835276;-1670.46;-1506.08;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.152
+à examiner;39;;Angers;residential;;4.0;-0.5771878;47.4835292;-1669.62;-1506.26;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.133
+à examiner;39;;Angers;residential;;4.0;-0.5771755;47.4835315;-1668.69;-1506.52;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.098
+à examiner;39;;Angers;residential;;4.0;-0.5771646;47.4835339;-1667.87;-1506.79;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.091
+à examiner;39;;Angers;residential;;4.0;-0.5771525;47.4835373;-1666.96;-1507.16;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.077
+à examiner;39;;Angers;residential;;4.0;-0.5771422;47.4835406;-1666.18;-1507.53;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.053
+à examiner;39;;Angers;residential;;4.0;-0.5771309;47.4835449;-1665.33;-1508.01;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.02
+à examiner;39;;Angers;residential;;4.0;-0.5771212;47.483549;-1664.61;-1508.47;0.0;https://www.openstreetmap.org/way/4622719;giratoire;0.003
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5838003;47.4847031;-2167.2;-1636.97;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.018
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5837883;47.4847045;-2166.3;-1637.13;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.033
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5837732;47.4847071;-2165.16;-1637.41;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.055
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5837616;47.4847097;-2164.29;-1637.7;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.058
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5837474;47.4847136;-2163.22;-1638.15;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.059
+à examiner;7481;;Avrillé;tertiary;;7.0;-0.5837366;47.4847173;-2162.41;-1638.55;0.0;https://www.openstreetmap.org/way/190611198;giratoire;0.073
+à examiner;27544;;Avrillé;residential;Avenue René Leriche;4.0;-0.5863528;47.4939022;-2359.28;-2661.39;0.0;https://www.openstreetmap.org/way/1341257467;rive;0.492
+à examiner;27889;;Avrillé;residential;Avenue du Maréchal Leclerc;4.0;-0.5860098;47.4941062;-2333.47;-2684.11;0.0;https://www.openstreetmap.org/way/1360568072;rive;0.303
+à examiner;27889;;Avrillé;residential;Avenue du Maréchal Leclerc;4.0;-0.5860167;47.4941043;-2333.98;-2683.89;0.0;https://www.openstreetmap.org/way/1360568072;rive;0.073
+à examiner;27890;;Avrillé;residential;Avenue du Maréchal Leclerc;4.0;-0.5859825;47.4940726;-2331.41;-2680.36;0.0;https://www.openstreetmap.org/way/1360568073;rive;0.049
+à examiner;27890;;Avrillé;residential;Avenue du Maréchal Leclerc;4.0;-0.585976;47.4940768;-2330.92;-2680.83;0.0;https://www.openstreetmap.org/way/1360568073;rive;0.308
+à examiner;1529;;Angers;residential;Rue de la Côte de Bellevue;3.5;-0.5974136;47.460895;-3191.59;1013.48;0.0;https://www.openstreetmap.org/way/41131278;rive;0.009
+à examiner;16088;;Angers;residential;Rue de la Picotière;4.0;-0.594279;47.4667546;-2955.72;361.26;0.0;https://www.openstreetmap.org/way/707113121;rive;0.064
+à examiner;24062;;Angers;residential;Rue de la Côte de Bellevue;3.45;-0.5974184;47.4608602;-3191.95;1017.35;0.0;https://www.openstreetmap.org/way/1211246241;rive;0.116
+à examiner;24062;;Angers;residential;Rue de la Côte de Bellevue;3.45;-0.5974055;47.4608593;-3190.99;1017.44;0.0;https://www.openstreetmap.org/way/1211246241;rive;0.12
+à examiner;3008;;Mûrs-Erigné;tertiary;Levée Ligérienne;6.1;-0.5881348;47.4106868;-2493.37;6598.99;0.0;https://www.openstreetmap.org/way/81056149;rive;0.246
+à examiner;3008;;Mûrs-Erigné;tertiary;Levée Ligérienne;6.1;-0.5881476;47.4106876;-2494.33;6598.9;0.0;https://www.openstreetmap.org/way/81056149;rive;0.258
+à examiner;3008;;Mûrs-Erigné;tertiary;Levée Ligérienne;6.1;-0.5881604;47.4106884;-2495.3;6598.81;0.0;https://www.openstreetmap.org/way/81056149;rive;0.27
+à examiner;3008;;Mûrs-Erigné;tertiary;Levée Ligérienne;6.1;-0.5881732;47.4106892;-2496.26;6598.73;0.0;https://www.openstreetmap.org/way/81056149;rive;0.272
+à examiner;3008;;Mûrs-Erigné;tertiary;Levée Ligérienne;6.1;-0.588186;47.41069;-2497.23;6598.64;0.0;https://www.openstreetmap.org/way/81056149;rive;0.284
+à examiner;7019;;Avrillé;residential;;3.5;-0.5994048;47.512981;-3341.43;-4786.58;0.0;https://www.openstreetmap.org/way/175896289;giratoire;0.054
+à examiner;7019;;Avrillé;residential;;3.5;-0.5994052;47.5129739;-3341.46;-4785.79;0.0;https://www.openstreetmap.org/way/175896289;giratoire;0.131
+à examiner;13107;;Beaucouzé;unclassified;;3.5;-0.6242133;47.4877873;-5208.25;-1980.41;0.0;https://www.openstreetmap.org/way/564027454;rive;0.072
+à examiner;9838;;Montreuil-Juigné;tertiary;Route de Laval;6.0;-0.6320242;47.53454;-5796.02;-7188.98;0.0;https://www.openstreetmap.org/way/336059716;giratoire;0.037
+à examiner;25474;;Longuenée-en-Anjou;tertiary;D 104;3.0;-0.6800826;47.5599138;-9412.38;-10017.74;0.0;https://www.openstreetmap.org/way/1298209395;rive;0.011
+à examiner;25475;;Longuenée-en-Anjou;tertiary;D 104;3.0;-0.6800423;47.5598845;-9409.35;-10014.47;0.0;https://www.openstreetmap.org/way/1298209396;rive;0.056
+à examiner;25475;;Longuenée-en-Anjou;tertiary;D 104;3.0;-0.6800293;47.5598854;-9408.37;-10014.57;0.0;https://www.openstreetmap.org/way/1298209396;rive;0.015
+hors profil;4550;;Saint-Léger-de-Linières;motorway_link;;4.2;-0.6767867;47.4665319;-9164.36;386.05;0.0;https://www.openstreetmap.org/way/133183079;autre profil;623158799
+hors profil;14044;;Saint-Léger-de-Linières;motorway_link;;4.2;-0.6767859;47.4665331;-9164.31;385.92;0.0;https://www.openstreetmap.org/way/623158799;autre profil;133183079
+à examiner;1382;;Saint-Clément-de-la-Place;tertiary;Rue du Moulin de la Croix;3.0;-0.7445152;47.529777;-14260.89;-6658.13;0.0;https://www.openstreetmap.org/way/31774090;rive;0.262
+à examiner;13331;;Saint-Clément-de-la-Place;tertiary;Rue du Moulin de la Croix;3.0;-0.7445159;47.5297989;-14260.94;-6660.58;0.0;https://www.openstreetmap.org/way/582152549;rive;0.239
+à examiner;13331;;Saint-Clément-de-la-Place;tertiary;Rue du Moulin de la Croix;3.0;-0.7445287;47.5297992;-14261.9;-6660.6;0.0;https://www.openstreetmap.org/way/582152549;rive;0.105
+hors profil;12237;;Angers;motorway_link;;10.9;-0.5425829;47.4904797;934.38;-2280.24;0.0;https://www.openstreetmap.org/way/533262561;autre profil;23578173
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277874;47.5300283;2047.73;-6686.14;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.267
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277784;47.5300341;2048.41;-6686.79;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.747
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277694;47.53004;2049.09;-6687.44;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.748
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277604;47.5300458;2049.76;-6688.09;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.804
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277496;47.5300551;2050.58;-6689.13;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.786
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277433;47.5300624;2051.05;-6689.94;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.684
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277371;47.5300697;2051.52;-6690.76;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.643
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277308;47.530077;2051.99;-6691.57;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.647
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277246;47.5300843;2052.46;-6692.39;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.687
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277181;47.5300953;2052.95;-6693.61;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.648
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277151;47.5301035;2053.17;-6694.52;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.543
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277121;47.5301117;2053.4;-6695.43;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.511
+à examiner;2118;;Écouflant;residential;Place Rivière;5.5;-0.5277091;47.5301199;2053.62;-6696.34;0.0;https://www.openstreetmap.org/way/47389706;giratoire;0.349
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5281357;47.5300556;2021.52;-6689.19;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.016
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5281275;47.5300497;2022.14;-6688.52;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.011
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5281192;47.5300437;2022.76;-6687.85;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.006
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5281109;47.5300377;2023.39;-6687.19;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.056
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5281026;47.5300317;2024.01;-6686.52;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.139
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280943;47.5300257;2024.63;-6685.85;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.293
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.52808;47.5300184;2025.71;-6685.03;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.354
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280693;47.5300145;2026.52;-6684.6;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.29
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280586;47.5300107;2027.32;-6684.17;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.301
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280479;47.5300068;2028.13;-6683.75;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.324
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280372;47.530003;2028.94;-6683.32;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.409
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280264;47.5299991;2029.74;-6682.89;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.543
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5280094;47.5299953;2031.02;-6682.46;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.591
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5279974;47.529994;2031.92;-6682.32;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.537
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5279855;47.5299927;2032.82;-6682.17;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.529
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5279735;47.5299914;2033.72;-6682.03;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.549
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5279616;47.5299901;2034.62;-6681.89;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.629
+à examiner;14284;;Écouflant;residential;Place Rivière;5.5;-0.5279496;47.5299889;2035.52;-6681.74;0.0;https://www.openstreetmap.org/way/625637161;giratoire;0.745
+à examiner;4226;;Angers;residential;Rue de l'Arno;4.0;-0.5315622;47.4519347;1763.68;2010.67;0.0;https://www.openstreetmap.org/way/120221812;rive;0.012
+à examiner;4226;;Angers;residential;Rue de l'Arno;4.0;-0.5315674;47.451932;1763.29;2010.97;0.0;https://www.openstreetmap.org/way/120221812;rive;0.094
+à examiner;23047;;Les Ponts-de-Cé;residential;Rue Paul Gauguin;5.8;-0.5292425;47.427952;1938.24;4678.89;0.0;https://www.openstreetmap.org/way/1136733691;rive;0.231
+à examiner;23049;;Les Ponts-de-Cé;residential;Rue Paul Gauguin;5.8;-0.5292491;47.427957;1937.74;4678.34;0.0;https://www.openstreetmap.org/way/1136733693;rive;0.53
+à examiner;29896;;Trélazé;secondary;D 117;3.5;-0.4973956;47.4533939;4334.69;1848.29;0.0;https://www.openstreetmap.org/way/1442163537;rive;0.031
+à examiner;29896;;Trélazé;secondary;D 117;3.5;-0.4974089;47.4533979;4333.69;1847.85;0.0;https://www.openstreetmap.org/way/1442163537;rive;0.106

@@ -54,28 +54,31 @@ import java.util.Locale
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                             modes.forEach{mode->
                                 val on=m.mode==mode
-                                Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium).background(if(on)ink else white)
+                                Column(Modifier.weight(1f).heightIn(min=48.dp).clip(medium).background(if(on)emerald else panel)
                                     .selectable(on,role=Role.RadioButton){
                                         if(mode!=m.mode){m.clearJourney();m.mode=mode}
                                     }.padding(vertical=10.dp,horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.spacedBy(6.dp)){
-                                    Pic(modeIcon(mode),23,if(on)gold else ink)
-                                    Label(mode.label,15,B,if(on)white else ink)
+                                    Pic(modeIcon(mode),23,if(on)onAccent else dim)
+                                    Label(mode.label,15,B,if(on)onAccent else ink)
                                 }
                             }
                         }
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(round).background(white)){
-                Item(R.drawable.i_locate_fixed,"Départ",m.origin?.name?:"Choisir le point de départ"){m.search(Target.ORIGIN)}
-                Row(Modifier.fillMaxWidth().padding(horizontal=14.dp),Arrangement.spacedBy(9.dp),Alignment.CenterVertically){
-                    HorizontalDivider(Modifier.weight(1f),color=soft)
+            Row(Modifier.fillMaxWidth().clip(round).background(panel).padding(end=8.dp),
+                verticalAlignment=Alignment.CenterVertically){
+                Column(Modifier.weight(1f)){
+                    Item(R.drawable.i_locate_fixed,"Départ",m.origin?.name?:"Choisir le point de départ"){m.search(Target.ORIGIN)}
+                    HorizontalDivider(Modifier.padding(start=68.dp),color=soft)
+                    Item(R.drawable.i_flag,"Arrivée",m.destination?.name?:"Choisir une destination"){m.search(Target.DESTINATION)}
+                }
+                Box(Modifier.clip(round).background(mist).size(52.dp),contentAlignment=Alignment.Center){
                     Tool(R.drawable.i_arrow_up_down,"Inverser le trajet"){
                         m.clearJourney();val old=m.origin;m.origin=m.destination;m.destination=old
                     }
                 }
-                Item(R.drawable.i_map_pin,"Arrivée",m.destination?.name?:"Choisir une destination"){m.search(Target.DESTINATION)}
             }
             if(m.mode==Mode.TRANSIT){
                 TramItem(m)
@@ -143,7 +146,7 @@ import java.util.Locale
             delay((measured+15_000L-instantMs()).coerceAtLeast(0L));stale=true
         }
     }
-    Column(Modifier.fillMaxWidth().shadow(6.dp,round).background(white,round)
+    Column(Modifier.fillMaxWidth().shadow(6.dp,round).background(panel,round)
         .verticalScroll(rememberScrollState()).padding(14.dp),Arrangement.spacedBy(9.dp)){
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
             Pic(modeIcon(m.mode),25,emerald)
@@ -196,7 +199,7 @@ import java.util.Locale
                 if(!j?.note.isNullOrBlank())Label(j!!.note,15,c=dim)
             }
             if(j!=null)itemsIndexed(j.steps){idx,step->
-                Row(Modifier.fillMaxWidth().clip(medium).background(if(idx==m.progress?.step)mist else white)
+                Row(Modifier.fillMaxWidth().clip(medium).background(if(idx==m.progress?.step)mist else panel)
                     .semantics(mergeDescendants=true){if(idx==m.progress?.step)stateDescription="Étape en cours"}
                     .padding(15.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     Label((idx+1).toString().padStart(2,'0'),16,B,emerald)
