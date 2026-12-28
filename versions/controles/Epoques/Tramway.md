@@ -1,6 +1,8 @@
 # Le tramway angevin à la fin de 1900
 
-Dans **Au fil du temps**, choisir **1900**. Le bouton **Tram 1900** ouvre la liste des lignes et deux raccourcis vers l’ensemble du réseau et la place du Ralliement. Le bouton garde le code de la ligne quand elle est isolée. On peut masquer les chemins de fer, arrêter les motrices ou comparer le tracé à la voirie actuelle. Seule la moitié 1900 porte le réseau.
+Dans **Au fil du temps**, choisir **1900**. Le bouton **Tram 1900** ouvre la liste des lignes et deux raccourcis vers l’ensemble du réseau et la place du Ralliement. Le bouton garde le code de la ligne quand elle est isolée. La commande permet de masquer le réseau. En comparaison, seule la partie datée de 1900 le montre.
+
+En vue rapprochée, les voies, les poteaux, les fils et les motrices sont modélisés en 3D. Les motrices sont fixes en survol. En balade, elles peuvent rouler si les animations sont activées. Leur placement et leurs déplacements servent à illustrer les itinéraires. Les horaires de 1900 restent inconnus.
 
 Le parcours de la ligne V change en juillet. L’ancien trajet cesse le 6 novembre. La carte retient la situation après ce changement et avant les remaniements de 1906. La [chronique de Sylvain Bertoldi publiée par les Archives municipales d’Angers](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html) décrit les itinéraires et les prolongements. Les points sont reconstruits d’après les noms de rues, le plan Baedeker de 1899, les photographies IGN de 1949 et les axes actuels. Pour la Basse-Chaîne, le franchissement retenu est en amont du pont des années 1960.
 

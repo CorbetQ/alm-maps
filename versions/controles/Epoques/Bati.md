@@ -1,5 +1,7 @@
 # Le bâti dans Voyage dans le temps
 
+> Ce document décrit le référentiel utilisé pour estimer les âges. Les bâtiments affichés viennent de l’atlas 3D. Voir [le rapprochement des empreintes](Appariement.md) et [le décompte par commune](README.md#couverture).
+
 Les volumes indiquent quels bâtiments encore debout aujourd’hui remontent vraisemblablement à l’époque choisie. Leurs contours et hauteurs proviennent d’observations contemporaines. Un édifice démoli peut donc rester visible sur un plan ancien sans avoir de volume, et une aile récente peut partager la date du groupe auquel elle appartient. La couche ne permet pas de mesurer la densité totale du bâti à une date passée.
 
 ## Données et traitement

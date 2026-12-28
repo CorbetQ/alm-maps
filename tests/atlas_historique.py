@@ -25,8 +25,9 @@ class Assets(SimpleHTTPRequestHandler):
         pass
 
 
-def controles(browser, url, sortie, communes):
-    page = browser.new_page(viewport={'width': 560, 'height': 520}, device_scale_factor=1)
+def controles(browser, url, sortie, communes, serie):
+    viewport = {'width': 420, 'height': 390} if serie else {'width': 560, 'height': 520}
+    page = browser.new_page(viewport=viewport, device_scale_factor=1)
     erreurs, mesures = [], []
     page.on('pageerror', lambda e: erreurs.append(str(e)))
     page.on('console', lambda m: erreurs.append(m.text) if m.type == 'error' else None)
@@ -69,9 +70,27 @@ def controles(browser, url, sortie, communes):
             assert f'{round(part*100)}%' in etats[1]['decoupe'], etats
         assert not erreurs, erreurs
         mesures.append(dict(capture=nom, **commande, vues=etats))
-        page.screenshot(path=sortie/(nom+'.png'), timeout=60000)
+        if serie:
+            page.screenshot(path=sortie/(nom+'.jpg'), quality=92, timeout=60000)
+        else:
+            page.screenshot(path=sortie/(nom+'.png'), timeout=60000)
         print(nom, [(m['an'], m['objets'], m['triangles']) for m in etats], flush=True)
         return etats[0]
+
+    if serie:
+        villes = TERRITOIRE['cities']
+        assert len(villes) == 29
+        for i, ville in enumerate(villes):
+            fichier = sortie/(ville['code']+'.json')
+            if fichier.exists():
+                continue
+            if i % 4 == 0 or not mesures:
+                ouvrir()
+            for an in ANNEES:
+                vue(f"{ville['code']}-{an}", ville['center'], an=an, zoom=16.95)
+            fichier.write_text(json.dumps(mesures[-len(ANNEES):], indent=2)+'\n')
+        page.close()
+        return
 
     ouvrir()
     vue('ancien-avrille', TERRITOIRE['cities'][1]['center'], zoom=17)
@@ -85,9 +104,9 @@ def controles(browser, url, sortie, communes):
     vue('inverse', HALLES, zoom=18.4, an=0, autre=1900, part=.31)
     vue('quais', [-.55531, 47.47411], zoom=17.55)
     vue('saint-serge', [-.550684, 47.477040], zoom=17.8)
-    for an in [1900, 1950, 1965, 1980, 2000, 2010]:
+    for an in ANNEES:
         gare = vue('saint-laud-'+str(an), GARE, an=an, zoom=17.7)
-        if an<=2000:
+        if 1900 <= an <= 2000:
             assert gare['triangles']>0
     vue('ralliement', RALLIEMENT, angle=1.5)
     page.evaluate('v=>vision(v)', dict(lat=RALLIEMENT[1], lon=RALLIEMENT[0],
@@ -115,6 +134,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('sortie', type=Path)
     parser.add_argument('--communes', action='store_true')
+    parser.add_argument('--serie', action='store_true',
+                        help="Capturer chaque centre aux sept dates, dans un dossier vide pour un contrôle complet")
     args = parser.parse_args()
     args.sortie.mkdir(exist_ok=True, parents=True)
     with ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Assets, directory=ASSETS)) as server:
@@ -123,7 +144,7 @@ def main():
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=shutil.which('chromium'),
                                   args=['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'])
-            controles(b, url, args.sortie, args.communes)
+            controles(b, url, args.sortie, args.communes, args.serie)
             b.close()
         server.shutdown()
 
