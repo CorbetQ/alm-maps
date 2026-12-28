@@ -88,6 +88,7 @@ export function marcheNative(el,classique){
   }finally{working=false}
  }
  return {
+  get envoi(){return working&&!uploaded&&!fallback},
   get soft(){return !!fallback?.soft},
   draw(scene,cam,w,h,f){
    if(closed)return

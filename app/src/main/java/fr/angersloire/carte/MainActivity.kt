@@ -6,6 +6,7 @@ import android.location.*
 import android.os.*
 import android.speech.tts.TextToSpeech
 import android.view.WindowManager
+import android.view.KeyEvent
 import androidx.activity.*
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +30,26 @@ class MainActivity: ComponentActivity(),LocationListener {
     }
     private fun precise()=checkSelfPermission(ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
     private fun permitted()=precise()||checkSelfPermission(ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
+    // La touche Retour physique doit être acquittée sans attendre que la
+    // WebView focalisée termine sa file de commandes de rendu.
+    private var returning=false
+    override fun dispatchKeyEvent(event:KeyEvent):Boolean{
+        if(event.keyCode==KeyEvent.KEYCODE_BACK){
+            if(event.action==KeyEvent.ACTION_DOWN && event.repeatCount==0){
+                returning=vm.walk && vm.page==Page.MAP && vm.bancId==null
+            }
+            if(returning){
+                if(event.action==KeyEvent.ACTION_UP){
+                    returning=false
+                    if(!event.isCanceled)window.decorView.post{
+                        if(vm.walk && vm.page==Page.MAP)vm.back()
+                    }
+                }
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
         enableEdgeToEdge(statusBarStyle=SystemBarStyle.light(0,0),navigationBarStyle=SystemBarStyle.light(0,0))

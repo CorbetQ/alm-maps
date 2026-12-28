@@ -150,7 +150,10 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                     "hydro"->m.hydro.ack(a())
                     "fleet"->m.world.snapshot(e.getJSONObject(1))
                     "sector"->m.world.gpsCity=e.getString(1).take(100)
-                    "walk"->m.walk=e.getBoolean(1)
+                    "walk"->{
+                        m.walk=e.getBoolean(1)
+                        if(m.laboDisponible)Log.i("AtlasRender",if(m.walk)"Rue ouverte" else "Rue fermée")
+                    }
                     "center"->if(m.mapReady){
                         m.center=pt();m.tilt=a().getBoolean(2);m.city=a().getString(3)
                         m.scale=a().getDouble(4);m.angle=a().getDouble(5)
@@ -194,6 +197,7 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
     addJavascriptInterface(events,"Angers")
     addOnLayoutChangeListener { _,_,top,_,bottom,_,_,_,_->events.measured(bottom-top) }
     m.sink={op,payload->
+        if(m.laboDisponible && (op=="walk" || op=="back"))Log.i("AtlasRender","Commande $op")
         val args=JSONArray(listOf(op,payload)).toString()
         evaluateJavascript("window.carte&&window.carte(...$args)",null)
     }

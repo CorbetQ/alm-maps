@@ -162,7 +162,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   if(!dlg.open)return
   hydroTimer=setTimeout(()=>{
    if(!dlg.open)return
-   if(busy||refining){atlas.crueModifiee();return}
+   if(busy||refining||display?.envoi){atlas.crueModifiee();return}
    if(cam&&scene)go({...cam},true)
   },350)
  }
@@ -247,15 +247,25 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   closePop();if(atlas.streetCompare)endCompare();atlas.transit?.close()
   origin=[atlas.X,atlas.Y,-atlas.angle/rad]
   dlg.showModal();el('w-where').hidden=true;el('w-switch').hidden=true;choose(id)
-  let previous,prochainVent=0
+  // Au repos, une animation en attente au maximum. Le délai repart
+  // après la restitution du contrôle au compositeur, même sur un pilote lent.
+  let previous,prochainVent=0,animation=false
+  function attendreComposition(debut){
+   animation=true
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    animation=false
+    const t=performance.now()
+    prochainVent=t+Math.max(40,Math.min(1500,2*(t-debut)))
+   }))
+  }
   motion=setInterval(()=>{
-   if(!scene||busy||mode===2||frame||display?.soft&&performance.now()-stillAt<2500||document.hidden)return
+   if(!scene||busy||display?.envoi||animation||mode===2||frame||display?.soft&&performance.now()-stillAt<2500||document.hidden)return
    const set=atlas.layers.trams&&atlas.transit?.trains
    if(set&&previous!==set){
     previous=set
     if(scene.dynamic?.length||set.some(t=>t.status!=='depot'&&near(scene,t)<111)){
      if(display?.soft&&scene.dynamic?.length&&!set.some(t=>t.status!=='depot'&&near(scene,t)<111)&&set.some(t=>t.status==='depot'&&near(scene,t)<111))return
-     stillAt=performance.now();draw();return
+     stillAt=performance.now();draw();attendreComposition(stillAt);return
     }
    }
    // À l'arrêt, rejouer seulement la projection GPU, sans refaire les
@@ -266,8 +276,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
     if(t>=prochainVent){
      const w=canvas.width,h=canvas.height
      display.draw(scene,cam,w,h,mods.focal(w,h))
-     // Espacer les envois si le pilote bloque le fil principal.
-     prochainVent=t+Math.max(80,Math.min(800,5*(performance.now()-t)))
+     attendreComposition(t)
     }
    }
   },85)
@@ -279,10 +288,22 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
  function leave(){
   if(!dlg.open)return
   clearInterval(motion);sequence++;clear();busy=refining=false
-  display?.drop();display=scene=photo=reference=oldPos=null
-  canvas.width=real.width=1
+  const precedent=display
+  display=scene=photo=reference=oldPos=null
   el('w-help').hidden=true;el('w-info').setAttribute('aria-expanded','false')
   dlg.close();replace(false)
+  // Rendre le focus à la carte avant de demander au pilote WebGL de
+  // libérer les textures. Ne pas redimensionner une nouvelle visite.
+  if(precedent?.webgl){
+   const old=canvas
+   requestAnimationFrame(()=>setTimeout(()=>{
+    precedent.drop()
+    if(!dlg.open&&canvas===old)canvas.width=real.width=1
+   },0))
+  }else{
+   precedent?.drop()
+   canvas.width=real.width=1
+  }
   if(cam)atlas.fly(wgs([cam.x,cam.y]),Math.max(4,Math.min(16,atlas.s)),atlas.angle,atlas.pitch)
   cam=null;el('dans-rue').focus()
  }

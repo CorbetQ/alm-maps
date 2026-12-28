@@ -69,7 +69,10 @@ internal class GpuAtlas private constructor(
                 respond(reply,capture)
                 return@addWebMessageListener
             }
+            if(action==1&&offset==0&&model.laboDisponible)
+                Log.i("AtlasVulkan","Chargement de la rue · ${header.getInt(8)} octets")
             if(action==8&&screen?.available!=true){
+                if(measured.add(81))Log.w("AtlasVulkan","Surface directe indisponible")
                 respond(reply,null)
                 return@addWebMessageListener
             }
@@ -92,6 +95,8 @@ internal class GpuAtlas private constructor(
                         if (result == null) {
                             model.gpuStatus = "Calcul indisponible · reprise avec le rendu classique"
                             Log.w("AtlasVulkan", "Repli du calcul $action")
+                        } else if (result.isNotEmpty() && action==1 && measured.add(1)){
+                            Log.i("AtlasVulkan","Rue chargée sur le GPU")
                         } else if (result.isNotEmpty() && action in 2..8 && action!=5 && measured.add(action)) {
                             val label = when (action) {
                                 2 -> "Promenade"

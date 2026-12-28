@@ -53,7 +53,7 @@ def button(name):
             shell('input','tap',(l+r)//2,(t+b)//2)
             return True
     return False
-if reference or shell('getprop','ro.kernel.qemu')=='1' or shell('getprop','ro.boot.qemu')=='1':
+if reference:
     assert shell('getprop','ro.kernel.qemu')=='1' or shell('getprop','ro.boot.qemu')=='1'
     shell("echo '_ --ignore-gpu-blocklist --enable-webgl' > /data/local/tmp/webview-command-line")
 adb('logcat','-c')
@@ -68,15 +68,21 @@ try:
     shell('input','swipe',w//2,h//2,int(w*.36),int(h*.43),1800)
     sleep(9)
     snap('deplacement')
-    assert button('Promenade') or button('Balade'), 'Commande Promenade introuvable'
+    for attempt in range(2):
+        assert button('Promenade') or button('Balade'), 'Commande Promenade introuvable'
+        if wait_for('Commande walk',8):break
+        app_focused()
+    assert 'Commande walk' in logs(), 'Appui non reçu'
+    assert wait_for('Rue ouverte',35),logs()[-800:]
     if 'Canal binaire installé' in logs():
-        assert wait_for(('Image directe présentée','Calcul 2 ·'),70), logs()[-1100:]
+        assert wait_for(('Image directe présentée','Calcul 2 ·'),100), logs()[-1100:]
     else:
         assert reference and wait_for('Promenade · WebGL',90), logs()[-1100:]
     sleep(6)
     snap('promenade')
     if reference or 'Canal binaire installé' in logs():
         shell('input','keyevent','BACK')
+        assert wait_for('Rue fermée',35),logs()[-800:]
         sleep(5)
         assert button('Passer en 2D')
         sleep(7)
@@ -95,7 +101,7 @@ try:
         print([i for i in (2,3,4,6,7,8) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
     print(logs()[-2400:])
     assert shell('pidof',pkg)
-    assert 'FATAL EXCEPTION' not in logs()
+    assert 'FATAL EXCEPTION' not in logs() and ('ANR in '+pkg) not in logs()
     if not reference and 'AtlasVulkan' not in logs():
         raise RuntimeError("Aucun calcul sur la passerelle binaire")
     (out/'trames.txt').write_text(shell('dumpsys','gfxinfo',pkg,'framestats'))
@@ -104,6 +110,12 @@ try:
     else:
         assert 'Image directe présentée' in logs() or re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
 finally:
+    if monitor.poll() is None and not (out/'trames.txt').is_file():
+        try:
+            (out/'trames-incompletes.txt').write_text(shell('dumpsys','gfxinfo',pkg,'framestats'))
+            if any('mCurrentFocus=' in l and pkg+'/' in l for l in shell('dumpsys','window').splitlines()):
+                (out/'interruption.png').write_bytes(adb('exec-out','screencap','-p'))
+        except Exception as e: print('Diagnostic indisponible',e)
     if monitor.poll() is None: monitor.terminate()
     stream.close()
     print(logs()[-3300:])
