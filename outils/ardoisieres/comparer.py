@@ -54,7 +54,7 @@ def assemble(base, partial, cache):
         communes = {c['insee']:c for c in csv.DictReader(f,delimiter=';')}
     assert len(views)==36 and len(communes)==29 and set(list(views)[:29])==communes.keys()
     font = encode((ASSETS/'fonts/sans.woff2').read_bytes())
-    licence = (ASSETS/'fonts/OFL.txt').read_text()
+    licence = '\n'.join(line.rstrip() for line in (ASSETS/'fonts/OFL.txt').read_text().split('\n'))
     logo = (ASSETS/'logo.svg').read_text()
     source = (HERE/'comparer.html.in').read_text()
     source = source.replace('@@FONT@@',font).replace('@@LICENCE@@',licence).replace('@@LOGO@@',logo)

@@ -260,6 +260,7 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
+          cp docs/ardoisieres/comparer.html "fichiers/$BASE-Comparateur.html"
           cp docs/versions/2.8.0-Les-Ardoisieres.pdf "fichiers/$BASE-Rapport.pdf"
           gh release upload "$TAG" fichiers/* --clobber
           gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.8.0.md

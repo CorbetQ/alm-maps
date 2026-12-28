@@ -59,3 +59,9 @@ done
 Les [36 cadrages](../../outils/ardoisieres/cadrages.json) sont enregistrés pour comparer le plan et le survol dans Chromium avec Playwright. Exécuter `python3 tests/ardoisieres.py apres`. Pour le témoin, passer `avant --scripts dossier` où le dossier contient les modules JavaScript de l’atlas 2.7.0. Les vues des communes utilisent une rue ou place par commune. Elles permettent d’examiner l’apparence, sans établir la conformité photographique de toutes les rues. Les seuils de la norme contrôlent le modèle, sans garantie de précision cadastrale.
 
 Cartographie Angers Loire Métropole, © contributeurs OpenStreetMap (ODbL), IGN BD TOPO, LiDAR HD et BD ORTHO (Licence Ouverte). Sources des eaux EC JRC/Google. Voir les [attributions des façades](../architecture/styles.md) et les documents des modèles de référence.
+
+## Comparateur autonome
+
+[Télécharger le comparateur](https://github.com/CorbetQ/alm-maps/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0-Comparateur.html) et l’ouvrir dans un navigateur. Les 36 paires de vues sont intégrées dans le document. Sur téléphone, choisir une commune et déplacer la séparation. Au clavier, utiliser les flèches sur le curseur. Le zoom agrandit les deux versions ensemble. Les raccourcis Avant et Après permettent de comparer sans geste de glissement.
+
+Pour le reconstruire, placer les dossiers de captures `avant` et `apres` dans le même répertoire. Avec ImageMagick 7 et WebP, exécuter `python3 outils/ardoisieres/comparer.py chemin_du_repertoire`. Le script `outils/ardoisieres/verifier_comparateur.py` accepte le chemin du fichier HTML obtenu et contrôle son fonctionnement hors connexion dans Chromium avec Playwright.
