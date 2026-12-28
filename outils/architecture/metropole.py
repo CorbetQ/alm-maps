@@ -10,6 +10,8 @@ from mathutils.geometry import tessellate_polygon
 from mathutils import Vector
 out=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 data=Path(__file__).resolve().parents[2]/'app/src/main/assets/atlas/data'
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'bellebeille'))
+from lecture import correction
 def tile(file):
     raw=gzip.open(file,'rb').read()
     (n,)=struct.unpack_from('<I',raw)
@@ -17,7 +19,7 @@ def tile(file):
     for _ in range(n):
         i,x,y,g,nv,nf=struct.unpack_from('<Iii h HH',raw,offset)
         offset+=18
-        yield i, (x,y,g,nv,nf,raw[offset:offset+6*(nv+nf)])
+        yield i, correction(i,(x,y,g,nv,nf,raw[offset:offset+6*(nv+nf)]))
         offset+=6*(nv+nf)
     assert len(raw)==offset
 

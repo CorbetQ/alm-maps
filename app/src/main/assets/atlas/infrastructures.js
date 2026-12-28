@@ -4,7 +4,7 @@ import {drawRoads} from './voirie.js'
 // A failed or unsupported decompression leaves the vector tile roads available.
 export class Roads {
  constructor(m){
-  this.m=m;this.rail=[];this.tram=[];this.index=new Map()
+  this.m=m;this.tram=[];this.index=new Map();this.tracks=new Map()
   if(!m.light)this.init()
  }
  init(){
@@ -45,7 +45,20 @@ export class Roads {
      if(!this.index.has(tile))this.index.set(tile,[])
      this.index.get(tile).push(r)
     }
-   if(r.rail==='tram'&&r.z)this.tram.push(r);if(r.rail&&r.z)this.rail.push(r)
+   if(r.rail==='tram'&&r.z)this.tram.push(r)
+   // Une recherche de hauteur ne retient que les segments à moins de 4 m.
+   // Les cellules de 64 m se recouvrent de 4 m pour ne manquer aucun bord.
+   // Conserver l’ordre du fichier départage les distances égales comme avant.
+   if(r.rail&&r.z)for(let k=1;k<r.xy.length;k++){
+    const [x,y]=r.xy[k-1],[u,v]=r.xy[k]
+    const segment={r,k,x,y,dx:u-x,dy:v-y}
+    for(let i=Math.floor((Math.min(x,u)-4)/64);i<=Math.floor((Math.max(x,u)+4)/64);i++)
+     for(let j=Math.floor((Math.min(y,v)-4)/64);j<=Math.floor((Math.max(y,v)+4)/64);j++){
+      const key=i*65536+j
+      if(!this.tracks.has(key))this.tracks.set(key,[])
+      this.tracks.get(key).push(segment)
+     }
+   }
   }
   this.loaded=true;this.m.tileVersion++;this.m.redraw()
  }
@@ -71,8 +84,10 @@ export class Roads {
  // vertical datum as the bridge renderer, fading to the track at either end.
  track(x,y,all=false){
   let best=16,value,weight
-  for(const r of (all?this.rail:this.tram))for(let j=1;j<r.xy.length;j++){
-   const [a,b]=r.xy[j-1],[u,v]=r.xy[j],dx=u-a,dy=v-b
+  const close=this.tracks.get(Math.floor(x/64)*65536+Math.floor(y/64))
+  if(!close)return null
+  for(const {r,k:j,x:a,y:b,dx,dy} of close){
+   if(!all&&r.rail!=='tram')continue
    const f=((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),t=Math.max(0,Math.min(1,f))
    const d=(x-a-dx*t)**2+(y-b-dy*t)**2
    if(d<best){

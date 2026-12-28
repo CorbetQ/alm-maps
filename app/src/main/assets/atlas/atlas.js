@@ -1,8 +1,10 @@
+import {terrains} from './sports.js'
 import {planNight} from './eclairage.js'
 import {decoupe,masquerGare,appareils} from './fer.js'
 import {survolPlan} from './survol-plan.js'
 import {stationProxy} from './stations.js'
-import {polesPlan} from './poles.js'
+import {polesPlan,toitPole} from './poles.js'
+import {construireSurvol} from './survol.js'
 import {parcPlan} from './jardins.js'
 import {abords} from './edifices.js'
 import {verdure} from './verdure.js'
@@ -48,7 +50,11 @@ function tileFeatures(layer,z,x,y) {
  const list=[]
  for(let i=0;i<layer.length;i++){
   const item=layer.feature(i),lines=item.loadGeometry(),unit=size/item.extent,p=item.properties
-  for(const line of lines)for(const pt of line){pt.x=pt.x*unit+left;pt.y=pt.y*unit+top}
+  let l=Infinity,t=Infinity,r=-Infinity,d=-Infinity
+  for(const line of lines)for(const pt of line){
+   pt.x=pt.x*unit+left;pt.y=pt.y*unit+top
+   l=Math.min(l,pt.x);t=Math.min(t,pt.y);r=Math.max(r,pt.x);d=Math.max(d,pt.y)
+  }
   if(p.c==='rail'&&p.k&&z===14&&lines.length===1){
    const parts=decoupe(z,x,y,i,0,lines[0])
    if(parts){
@@ -59,11 +65,28 @@ function tileFeatures(layer,z,x,y) {
     continue
    }
   }
-  const b=boxOf(lines),X=(b[0]+b[2])/2,Y=(b[1]+b[3])/2
+  const b=[l,t,r,d],X=(l+r)/2,Y=(t+d)/2
   const obj=new Trace(p,lines,b,X,Y,item.id||i,item.type)
   list.push(obj)
  }
  return list
+}
+// Lors d’un glissement ou d’un changement de cap on retrouve souvent
+// les mêmes objets. Conserver une sélection un peu plus large par tuile,
+// puis refaire le test précis à chaque image. L’ordre de dessin est inchangé.
+function candidates(tile,l,t,r,b){
+ if(tile.data.length<240)return tile.data
+ const q=tile.area
+ if(q&&l>=q.l&&t>=q.t&&r<=q.r&&b<=q.b)return q.items
+ const pad=Math.max(42,Math.min(192,(r-l+b-t)*.09))
+ l-=pad;t-=pad;r+=pad;b+=pad
+ const items=[]
+ for(const f of tile.data){
+  const v=f.b
+  if(v[2]>=l&&v[0]<=r&&v[3]>=t&&v[1]<=b)items.push(f)
+ }
+ tile.area={l,t,r,b,items}
+ return items
 }
 function inside(x,y,rings){
  let yes=false
@@ -83,7 +106,7 @@ export class Atlas {
   for(let city of this.cities){city.geo=projectBorder(city.border);city.box=boxOf(city.geo);city.path=linesToPath(city.geo,true)}
   this.edge=linesToPath(projectBorder(data.territoire.border),true)
   this.plan=new Set(data.plan);this.bati=new Set(data.bati);this.objs=[]
-  this.model=new Paysage(this);this.streets=new Streets(this);this.roads=new Roads(this);this.resize();this.reset(true)
+  this.model=new Paysage(this,construireSurvol,toitPole);this.streets=new Streets(this);this.roads=new Roads(this);this.resize();this.reset(true)
   new ResizeObserver(()=>this.resize()).observe(el)
   this.events()
  }
@@ -115,7 +138,12 @@ export class Atlas {
  }
  screen(x,y,z=0){
   let dx=x-this.X,dy=y-this.Y
-  if(this.sp>.005&&this.layers.relief)z+=(this.model.get(x,y)-this.model.get(this.X,this.Y))*this.exaggeration
+  if(this.sp>.005&&this.layers.relief){
+   const ref=this.origin
+   if(!ref||ref.x!==this.X||ref.y!==this.Y||ref.grids!==this.model.heights)
+    this.origin={x:this.X,y:this.Y,grids:this.model.heights,z:this.model.get(this.X,this.Y)}
+   z+=(this.model.get(x,y)-this.origin.z)*this.exaggeration
+  }
   return [this.w/2+(dx*this.ca-dy*this.sa)*this.s,this.h/2+((dx*this.sa+dy*this.ca)*this.cp-z*this.sp)*this.s]
  }
  point(x,y){
@@ -259,6 +287,7 @@ export class Atlas {
   let size=U/2**z,pad=bld?.15*size+120:0,dx=U/2+cx,dy=U/2+cy
   const [l,t,r,b]=rect
   let pending=0
+  const w=this.w/(2*this.s)+74,h=this.h/(2*this.s*this.cp)+230
   for(let x=Math.floor((l+dx-pad)/size);x<=Math.floor((r+dx+pad)/size);x++)
    for(let y=Math.floor((t+dy-pad)/size);y<=Math.floor((b+dy+pad)/size);y++){
     const name=bld?x+'/'+y:z+'/'+x+'/'+y
@@ -269,11 +298,11 @@ export class Atlas {
     if(!tile){if(!this.moving||pending<6)this.request(key,z,x,y,bld);pending++;continue}
     if(tile.pending){pending++;continue}
     tile.at=performance.now()
-    for(const f of tile.data){
-     let [x1,y1,x2,y2]=f.b
+    for(const f of candidates(tile,l,t,r,b)){
+     const bounds=f.b,x1=bounds[0],y1=bounds[1],x2=bounds[2],y2=bounds[3]
      if(x2<l||x1>r||y2<t||y1>b)continue
      let X=f.X-this.X,Y=f.Y-this.Y
-     if((x2-x1+y2-y1)<80&&(Math.abs(X*this.ca-Y*this.sa)>this.w/(2*this.s)+74||Math.abs(X*this.sa+Y*this.ca)>this.h/(2*this.s*this.cp)+230))continue
+     if((x2-x1+y2-y1)<80&&(Math.abs(X*this.ca-Y*this.sa)>w||Math.abs(X*this.sa+Y*this.ca)>h))continue
      let key=bld?'bati':f.p.c
      ;(items[key]??=[]).push(f)
     }
@@ -285,8 +314,8 @@ export class Atlas {
   this.basis()
   const {w,h,s,d,c,ca,sa,cp}=this
   const [left,bottom,right,top]=this.bounds
-  this.X=clamp(this.X,plane([left,bottom])[0],plane([right,top])[0])
-  this.Y=clamp(this.Y,plane([right,top])[1],plane([left,bottom])[1])
+  const [x0,y1]=plane([left,bottom]),[x1,y0]=plane([right,top])
+  this.X=clamp(this.X,x0,x1);this.Y=clamp(this.Y,y0,y1)
   const fit=this.fitFrame
   if(fit&&fit.id===this.anim&&this.moving){
    const dx=fit.X-this.X,dy=fit.Y-this.Y
@@ -298,6 +327,22 @@ export class Atlas {
    return
   }
   this.fitFrame=null
+  // Une seule image 2D opaque, à la résolution de l’écran, avant les noms,
+  // les épingles et les rames. Jamais de rééchantillonnage pendant un geste.
+  const cacheable=!this.moving&&!this.pitch&&!this.layers.photo&&!this.layers.groundPhoto&&
+   !this.layers.light&&!this.model.loading&&!this.roads.pending&&this.el.width*this.el.height<=2400000
+  const key=cacheable&&[w,h,d,this.X,this.Y,s,this.angle,this.exaggeration,this.selected,this.wall,
+   this.tileVersion,this.model.revision,this.sky?.night,!!this.transit,...Object.values(this.layers)].join('/')
+  if(key&&this.planCache?.key===key&&!this.streets.absent.length){
+   c.setTransform(1,0,0,1,0,0);c.drawImage(this.planCache.image,0,0)
+   c.setTransform(d,0,0,d,0,0)
+   this.rendered3D=false
+   this.objs=this.planCache.objs
+   this.overlays(this.planCache.F,0)
+   return
+  }
+  if(this.planCache){this.planCache.key=null;this.planCache.F=this.planCache.objs=null}
+  if(!cacheable&&!this.moving)this.planCache=null
   // Réutiliser la dernière projection pendant le geste. Préparer le détail
   // au relâchement. Le plan de fond simplifié remplit les bords découverts.
   const prev=this.model.view
@@ -381,6 +426,18 @@ export class Atlas {
   }
   c.restore()
   planNight(this,F)
+  if(key&&!pending&&!this.streets.pending&&!this.streets.absent.length&&!this.model.loading){
+   let image=this.planCache?.image
+   if(!image||image.width!==this.el.width||image.height!==this.el.height){
+    image=document.createElement('canvas');image.width=this.el.width;image.height=this.el.height
+   }
+   image.getContext('2d',{alpha:false}).drawImage(this.el,0,0)
+   const {place,river,landmark,road,stop}=F
+   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop}}
+  }
+  this.overlays(F,pending)
+ }
+ overlays(F,pending){
   let boxes=this.showPins(pending)
   this.transit?.reserve?.(boxes)
   if(!this.streetCompare&&this.layers.labels)this.labels(F,boxes)
@@ -398,6 +455,7 @@ export class Atlas {
    if(key==='public'&&F.highways&&this.roads.grass){c.fillStyle='#b4d88e';c.fill(this.roads.grass,'evenodd')}
   }
   verdure(this,c)
+  terrains(c,this)
   c.strokeStyle=F.highways?'#69bfdc':'#7cc4db'
   each(F.river,f=>{c.lineWidth=f.p.k?Math.max(1.6/s,3):Math.max(.7/s,1.4);c.stroke(f.path)})
   let groups=[[],[]]
@@ -528,13 +586,19 @@ export class Atlas {
    let text=water?name:name.replace(/^Boulevard /,'Bd ').replace(/^Avenue /,'Av. ').replace(/^Promenade /,'Prom. ')
    for(const line of f.lines){
     const len=text.length*size*.51
-    let best=null,score=0,points=line.map(a=>this.screen(a.x,a.y))
+    if(line.length<2)continue
+    let best=null,score=0,points=[],lengths=[]
+    for(let i=0;i<line.length;i++){
+     const a=line[i],pt=this.screen(a.x,a.y)
+     points.push(pt)
+     if(i)lengths.push(Math.hypot(pt[0]-points[i-1][0],pt[1]-points[i-1][1]))
+    }
     for(let i=0;i<points.length-1;i++){
      let [x,y]=points[i],dist=0
      for(let j=i+1;j<points.length;j++){
       let [ex,ey]=points[j],px=(x+ex)/2,py=(y+ey)/2
-      let long=Math.hypot(ex-x,ey-y)
-      dist+=Math.hypot(ex-points[j-1][0],ey-points[j-1][1])
+      let long=j===i+1?lengths[i]:Math.hypot(ex-x,ey-y)
+      dist+=lengths[j-1]
       if(long<.92*dist||dist>len*4+960)break
       if(long<len||px<30||px>w-30||py<50||py>h-38)continue
       let pointsScore=Math.min(long,len*1.5)/(1+Math.hypot(px-w/2,py-h/2)/w*3)

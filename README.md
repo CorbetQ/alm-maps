@@ -1,6 +1,6 @@
 # Angers Loire Carte
 
-[Installer Maison d’Adam pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.1.0/Angers-Loire-Carte-2.1.0.apk) · [Notes de version](versions/2.1.0.md) · [18 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Belle-Beille pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0.apk) · [Notes de version](versions/2.2.0.md) · [19 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
@@ -16,9 +16,15 @@ Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus
 - Quand la météo locale est activée, l’application interroge [Open-Meteo](https://open-meteo.com/) pour le centre de la commune du GPS ou, à défaut, de la carte. La position GPS précise reste sur l’appareil. Les conditions sont des estimations actualisées toutes les quinze minutes au premier plan. La dernière estimation reste utilisable pendant au plus 90 minutes. Données météo sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Dans **Irigo → Suivre une rame**, sélectionnez une ligne puis une fiche. Les relevés Irigo de moins de 90 secondes proviennent du flux GTFS-RT. En l’absence de relevés ou si vous les désactivez, la carte signale le passage à la simulation GTFS. Le suivi s’interrompt lors d’un changement de source. Les plafonds simulés dépendent des courbes et des indications disponibles sur 16 tracés OSM. Les consignes internes d’Irigo restent inconnues. Voir la [méthode et ses limites](app/src/main/assets/atlas/tram/confluences.md) et les [relevés du mobilier](docs/mobilier.md).
 
+## Belle-Beille · bâtiments et terrains de sport
+
+[Rapport illustré](docs/versions/2.2.0-Belle-Beille.pdf) · [Comparateur hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0-Comparateur.html) · [Scènes Blender](https://github.com/CorbetQ/alm-maps/releases/download/v2.2.0/Angers-Loire-Carte-2.2.0-Blender.zip)
+
+Cherchez **Bauné** et tournez autour de la mairie pour voir son horloge. Au **stade Raymond-Kopa**, inclinez la carte au-dessus des gradins. Au **lac de Maine**, rapprochez-vous de la piste. Les [mesures de toiture et les façades](docs/bellebeille/README.md), les [références des 26 lieux](docs/observations/README.md), l’[inventaire sportif](docs/sports/README.md) et les [essais de performance](docs/performances/README.md) détaillent le travail et ses limites.
+
 ## Maison d’Adam · architecture et tramway
 
-Les [50 styles](docs/architecture/styles.md) sont inspirés de photos de rue d’Angers Loire Métropole. Le type d’un bâtiment ordinaire est estimé par analogie. Ouvrez **Atlas complet** et touchez un bâtiment pour le consulter. Consultez la [méthode Blender](docs/architecture/README.md), les [relevés des trois lignes](docs/troncons) et les [sites détaillés](docs/reperes). Le [carnet en PDF](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) rassemble les 243 fiches illustrées et leurs sources.
+Les [50 styles](docs/architecture/styles.md) sont inspirés de photos de rue d’Angers Loire Métropole. Le type d’un bâtiment ordinaire est estimé par analogie. Ouvrez **Atlas complet** et touchez un bâtiment pour le consulter. Consultez la [méthode Blender](docs/architecture/README.md), les [relevés des trois lignes](docs/troncons) et les [sites détaillés](docs/reperes). Le [carnet en PDF](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.2.0-reperes.pdf) rassemble les 243 fiches illustrées et leurs sources.
 
 ## Couverture et limites
 
@@ -28,9 +34,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [cinq rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.1.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [six rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Maison d’Adam
+## Compiler Belle-Beille
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -54,12 +60,15 @@ node tests/rails_confluences.mjs
 node tests/mobilier.mjs
 node tests/architecture.mjs
 node tests/reperes.mjs
+node tests/bellebeille.mjs
+node tests/performances_rails.mjs
+node tests/sports.mjs
 node tests/tram_confluences.mjs
 ./gradlew -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 5. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.0.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 6. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.1.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

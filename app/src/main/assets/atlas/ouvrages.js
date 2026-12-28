@@ -1,3 +1,4 @@
+import {passerelleDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages d'art. The terrain is a height field, but a viaduct is not.
 // First grade the road bed into that field. Then project the independent
@@ -107,6 +108,8 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
  works.sort((a,b)=>priority(a)-priority(b))
  for(const r of works){
   if(r.xy.length<2||r.kind==='wall'&&!medium)continue
+  // En survol détaillé, le palier et les deux volées forment un seul ouvrage.
+  if(passerelleDelibes(r)&&m.s>=.72&&sp>=.005&&!layers.heights&&!layers.photo&&!layers.light&&!cut&&!layers.groundPhoto&&!layers.recorded)continue
 
   const line=station(r,get,exag,ref),len=line.at(-1).l
   if(len<.2)continue

@@ -4,7 +4,7 @@ let samples=new Float64Array(2048)
 const abs=Math.abs,min=Math.min,max=Math.max
 const excluded=new Set(['Château','Eglise','Chapelle','Tour, donjon','Moulin à vent','Fort, blockhaus, casemate','Arc de triomphe','Tribune'])
 export function profil(f,mesh){
- if(!mesh||!f.shape||!f.lines||f.lines.length!==1)return null
+ if(!mesh||mesh.terrasse||!f.shape||!f.lines||f.lines.length!==1)return null
  if(cache.has(mesh))return cache.get(mesh)
  const fit=profile(f,mesh)
  cache.set(mesh,fit)
@@ -72,6 +72,7 @@ function profile(f,mesh){
 // reduce noise within the same roof face, with a bound on each displacement.
 const softened=new WeakMap()
 export function soften(mesh){
+ if(mesh.terrasse)return null
  if(softened.has(mesh))return softened.get(mesh)
  const {v,q}=mesh,n=v.length/3,heights=new Float32Array(n)
  const sum=new Float32Array(n),wt=new Float32Array(n)

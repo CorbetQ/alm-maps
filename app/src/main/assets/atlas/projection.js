@@ -87,7 +87,14 @@ function gpu(g){
  g.linkProgram(pr)
  if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr))
  g.useProgram(pr);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)
- const buf=g.createBuffer(),glass=g.createBuffer(),actors=g.createBuffer(),loc=k=>g.getUniformLocation(pr,k)
+ const buf=g.createBuffer(),glass=g.createBuffer(),actors=g.createBuffer()
+ // Le programme ne change pas pendant la visite. Ne pas interroger le
+ // pilote pour chaque uniforme, texture ou image.
+ const uniforms=new Map()
+ const loc=k=>{
+  if(!uniforms.has(k))uniforms.set(k,g.getUniformLocation(pr,k))
+  return uniforms.get(k)
+ }
  const attributes=[]
  for(const [i,name]of ['p','c','uv'].entries()){
   const a=g.getAttribLocation(pr,name);g.enableVertexAttribArray(a);attributes.push(a)
@@ -98,6 +105,8 @@ function gpu(g){
  }
  bind(buf)
  const ex=g.getExtension('EXT_texture_filter_anisotropic')
+ const aniso=ex?Math.min(8,g.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0
+ const distances=new Float64Array(8),lamps=new Float32Array(24)
  const textures=['ground','walls','pavement','detail','portrait','closeup'].map((k,i)=>{g.uniform1i(loc(k),i);return g.createTexture()})
  let prev,revision,wallsAt,pavingAt
  return {draw(scene,cam,w,h,f){
@@ -128,7 +137,7 @@ function gpu(g){
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR)
     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,a)
     if(pow)g.generateMipmap(g.TEXTURE_2D)
-    if(ex)g.texParameterf(g.TEXTURE_2D,ex.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,g.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+    if(ex)g.texParameterf(g.TEXTURE_2D,ex.TEXTURE_MAX_ANISOTROPY_EXT,aniso)
    }
    if(prev!==scene&&scene.glass?.length){
     g.bindBuffer(g.ARRAY_BUFFER,glass)
@@ -140,10 +149,18 @@ function gpu(g){
   const night=scene.m.sky?.night||0
   g.uniform1f(loc('night'),night)
   if(night){
-   const near=(scene.lamps||[]).map(([x,y,z])=>[x-scene.x,y-scene.y,z,(x-cam.x)**2+(y-cam.y)**2]).sort((a,b)=>a[3]-b[3])
-   const list=new Float32Array(24).fill(1000)
-   for(let i=0;i<Math.min(8,near.length);i++)list.set(near[i].slice(0,3),3*i)
-   g.uniform3fv(loc('lamps[0]'),list)
+   // Les huit plus proches. Une égalité conserve l’ordre de la scène.
+   lamps.fill(1000);distances.fill(Infinity)
+   for(const [x,y,z] of scene.lamps||[]){
+    const d=(x-cam.x)**2+(y-cam.y)**2
+    if(d>=distances[7])continue
+    let i=7
+    while(i&&d<distances[i-1]){distances[i]=distances[i-1];i--}
+    distances[i]=d
+    if(i<7)lamps.copyWithin(3*i+3,3*i,21)
+    lamps[i*3]=x-scene.x;lamps[i*3+1]=y-scene.y;lamps[i*3+2]=z
+   }
+   g.uniform3fv(loc('lamps[0]'),lamps)
    g.uniform4fv(loc('beam'),scene.beam||[0,0,0,0])
   }
   g.uniform2f(loc('centre'),scene.innerUV[0],scene.innerUV[1])
@@ -164,11 +181,14 @@ function gpu(g){
  },drop(){g.deleteBuffer(glass);g.deleteBuffer(actors);g.deleteBuffer(buf);for(let t of textures)g.deleteTexture(t);g.deleteProgram(pr);prev=null}}
 }
 function soft(ctx){
- let old,skins,revision,wallsAt,pavingAt
- return {soft:true,drop(){old=null;skins=null},draw(scene,cam,W,H,F){
+ let old,skins,revision,wallsAt,pavingAt,out,zbuf
+ return {soft:true,drop(){old=null;skins=null;out=null;zbuf=null},draw(scene,cam,W,H,F){
   const a=scene.data,co=Math.cos(cam.a),si=Math.sin(cam.a),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch)
   const dx=scene.x-cam.x,dy=scene.y-cam.y,near=.09
-  const out=ctx.createImageData(W,H),pix=out.data,zbuf=new Float32Array(W*H)
+  if(!out||out.width!==W||out.height!==H){
+   out=ctx.createImageData(W,H);zbuf=new Float32Array(W*H)
+  }else{out.data.fill(0);zbuf.fill(0)}
+  const pix=out.data
   if(old!==scene||revision!==scene.revision){
    skins=scene.maps.map((c,i)=>old===scene&&!(i===3&&wallsAt!==scene.wallVersion||i===5&&pavingAt!==scene.pavingVersion)?skins[i]:({w:c.width,h:c.height,data:c.getContext('2d').getImageData(0,0,c.width,c.height).data}));old=scene;revision=scene.revision;wallsAt=scene.wallVersion;pavingAt=scene.pavingVersion
   }
@@ -237,9 +257,9 @@ function soft(ctx){
     const p=points[j];p[0]=co*x+si*y;p[1]=cp*z-sp*d;p[2]=d*cp+z*sp
     if(p[2]<near)clip=true
     mask&=(p[2]<near?1:0)|(p[0]*F<-p[2]*W/2?2:0)|(p[0]*F>p[2]*W/2?4:0)|(p[1]*F<-p[2]*H/2?8:0)|(p[1]*F>p[2]*H/2?16:0)
-    for(let m=3;m<8;m++)p[m]=a[k+m]
    }
    if(mask)continue
+   for(let j=0,k=i;j<3;j++,k+=9)for(let m=3;m<8;m++)points[j][m]=a[k+m]
    if(!clip)tri(points[0],points[1],points[2],a[i+8])
    else{
     const poly=[]

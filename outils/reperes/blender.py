@@ -371,6 +371,9 @@ def collection(title,parent=None):
     return child
 
 
+sys.path.insert(0,str(BASE.parent/"bellebeille"))
+from lecture import correction
+
 def surfaces():
     # Même chargement des entiers en décimètres que maillages.js.
     roofs={}
@@ -384,8 +387,9 @@ def surfaces():
                 bid,x,y,z,n,m=struct.unpack_from("<IiihHH",buf,offset)
                 offset+=18
                 if str(bid) in houses:
-                    points=[((x+u)*.1,(y+v)*.1,t*.1) for u,v,t in struct.iter_unpack("<hhh",buf[offset:offset+6*n])]
-                    faces=list(struct.iter_unpack("<HHH",buf[offset+6*n:offset+6*(n+m)]))
+                    _,_,_,nv,nt,raw=correction(bid,(x,y,z,n,m,buf[offset:offset+6*(n+m)]))
+                    points=[((x+u)*.1,(y+v)*.1,t*.1) for u,v,t in struct.iter_unpack("<hhh",raw[:6*nv])]
+                    faces=list(struct.iter_unpack("<HHH",raw[6*nv:]))
                     roofs[str(bid)]=(z*.1,points,faces)
                 offset+=6*(n+m)
             assert offset==len(buf)

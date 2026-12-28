@@ -429,7 +429,7 @@ function tracks(m,sim,active,filter,volume){
   for(const line of sim.rails){
    let prev=null
    for(const pt of line){
-    if(prev&&!(m.rendered3D&&m.roads.track((prev[0]+pt[0])/2,(prev[1]+pt[1])/2)!=null)&&(visible(...prev)||visible(...pt))){paths.moveTo(...prev);paths.lineTo(...pt)}
+    if(prev&&(visible(...prev)||visible(...pt))&&!(m.rendered3D&&m.roads.track((prev[0]+pt[0])/2,(prev[1]+pt[1])/2)!=null)){paths.moveTo(...prev);paths.lineTo(...pt)}
     prev=pt
    }
   }

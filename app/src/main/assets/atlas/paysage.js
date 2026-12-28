@@ -1,6 +1,5 @@
-import {construireSurvol,projeterSurvol,ombresSurvol} from './survol.js'
+import {projeterSurvol,ombresSurvol} from './survol-raster.js'
 import {profilLocal,toonRoofs} from './quartiers.js'
-import {toitPole} from './poles.js'
 import {illuminate,points as lampPoints} from './eclairage.js'
 import {furnish} from './mobilier.js'
 import {roadworks} from './ouvrages.js'
@@ -71,7 +70,10 @@ function prepare(f){
   manor:p.n==='Château',church:p.n==='Eglise'||p.n==='Chapelle'}
 }
 export class Paysage{
- constructor(map){
+ constructor(map,construireSurvol,toitPole){
+  // La géométrie des sites est construite dans la page. Le worker ne charge
+  // que le raster et reçoit la teinte des bâtiments avec les coordonnées.
+  this.construireSurvol=construireSurvol;this.toitPole=toitPole
   this.map=map;this.revision=0;this.loading=0;this.heights=[];this.surfaces={}
   this.catalogue=[];this.recent=new Map();this.discard=[];this.heightCache=new Map();this.heightKeys=new Set()
   this.requested=new Set();this.mesh=new Map();this.trees=[];this.photoIndex=null;this.photos=new Map()
@@ -297,7 +299,7 @@ export class Paysage{
  }
  draw(F,rect,pending){
   const m=this.map
-  this.terrain(rect)
+  if(this.bounds!==rect)this.terrain(rect)
   this.detail(rect)
   if(m.layers.photo&&!this.photoIndex)this.load('orthophoto-index',async()=>{this.photoIndex=new Set(await json('ortho/index'))})
   const photos=this.imagery(rect)
@@ -387,7 +389,7 @@ export class Paysage{
   })
   const grade=m.streets.heights(F.street,W,T,sca,ssa,sx,sy)
   let detail
-  try{detail=construireSurvol(m,F,features,bg,W,H,T,s,sx,sy,grade)}
+  try{detail=this.construireSurvol(m,F,features,bg,W,H,T,s,sx,sy,grade)}
   finally{bg.restore()}
   this.detailStats={triangles:detail?detail.v.length/18:0,buildings:detail?.replace.length||0,images:detail?.list.length||0}
   const pixels=bg.getImageData(0,0,W,T).data
@@ -439,7 +441,7 @@ export class Paysage{
   if(trees)this.sent.add(trees)
   const skin=this.skin&&!this.sent.has(this.skin)?{sites:this.skin.sites}:null
   if(skin)this.sent.add(this.skin)
-  const feat=features.map(({p,id,lines,X,Y})=>this.featureIds?.has(id)?id:{p,id,X,Y,lines})
+  const feat=features.map(({p,id,lines,X,Y})=>this.featureIds?.has(id)?id:{p,id,X,Y,lines,roof:this.toitPole(id)})
   this.featureIds=visible
   const ground={tree:(F.tree||[]).map(({X,Y,id})=>({X,Y,id}))}
   const transfer=grade?[src.buffer,grade.buffer]:[src.buffer]
@@ -508,7 +510,11 @@ export class Paysage{
   const special=new Set(detail?.replace)
   for(let i=0;i<feat.length;i++){
    let f=feat[i],code=i+1,p=f.p
-   if(!f.shape)prepare(f)
+   if(!f.shape){
+    prepare(f)
+    f.palette=f.material.castle?0x9b8f82:f.material.church?0x526986:
+     f.roof||this.toitPole?.(f.id)||f.style?.roof||toonRoofs[f.id%toonRoofs.length]
+   }
    f.fronts=fronts?.get(f.id)||null
    const base=get(f.X,f.Y),offset=(base-ref)*exag-base
    const ground=layers.relief?base:p.a||this.get(f.X,f.Y)
@@ -583,8 +589,8 @@ export class Paysage{
 
   // Light is illustrative. Elevation propagation produces cast shadows with a
   // short penumbra; the shadows do not model sunlight at an astronomical time.
-  const shad=new Float32Array(N)
-  if(civil)civil.shadow(shad)
+  const shad=layers.shadows&&!themed?new Float32Array(N):null
+  if(civil&&shad)civil.shadow(shad)
   const trees=[]
   if(layers.trees&&m.s>.18){
    const add=(x,y,h,r,seed)=>{
@@ -620,7 +626,7 @@ export class Paysage{
     }
    }
   }
-  const last=new Int32Array(W).fill(-1),proj=sp*s,baseY=H*.5-T*cp*.5
+  const proj=sp*s,baseY=H*.5-T*cp*.5
   const wide=clamp(Math.round(s*1.6),1,16),xo=wide*W,day=layers.shadows&&!themed
   const terrainPhoto=photo&&m.s>.018
   // Area-normalised curvature of the measured surface. The narrow line is
@@ -630,15 +636,20 @@ export class Paysage{
   const ridgeGain=layers.textures?clamp((m.s-2.8)*.16,0,1):0
   const shadow=day?(cartoon?.215:.32):0
   const front=new Float32Array(H*W)
-  // The unprojected scanline index provides an exact depth ordering at
-  // every tilt. Vertical gaps below roof edges are filled with facade samples.
-  for(let y=0,k=0;y<T;y++){
-   let yy=baseY+y*cp
-   for(let x=0;x<W;x++,k++){
-    const height=Z[k],code=id[k],py=Math.floor(yy-height*proj)
-    const prev=last[x]
-    last[x]=py
+  // Balayage du premier plan vers le fond. Le premier échantillon opaque
+  // remplace exactement le dernier du balayage inverse. Les couleurs portent
+  // toujours un alpha non nul. Les interstices restent traités séparément.
+  const projected=new Int32Array(W)
+  for(let x=0;x<W;x++)projected[x]=Math.floor(baseY+(T-1)*cp-Z[(T-1)*W+x]*proj)
+  for(let y=T-1;y>=0;y--){
+   const previousY=baseY+(y-1)*cp
+   for(let x=0,k=y*W;x<W;x++,k++){
+    const py=projected[x],prev=y?Math.floor(previousY-Z[k-W]*proj):-1
+    projected[x]=prev
     if(py<0||prev>=H&&py>=H)continue
+    const index=py*W+x,visible=py<H&&!pix[index]
+    if(!visible&&(py<=prev+1||!y))continue
+    const height=Z[k],code=id[k]
     const j=k*4,r=src[j],g=src[j+1],b=src[j+2]
     let shadeFactor=1
     if(day&&shad[k]>height+.38)shadeFactor-=shadow*clamp((shad[k]-height-.38)*.43,0,1)
@@ -657,7 +668,7 @@ export class Paysage{
      if(code&&shade[k]===254&&(!cartoon||f.material.castle))color=hex(f.material.church?0xb7ae9c:f.material.castle?0x827668:0xb8b3a9,shadeFactor*.94)
      else if(code&&!photo&&cartoon){
       const steps=f.id===44651248&&height-f.wallBase<3.1
-      const base=steps?(Math.floor((height-f.wallBase)*7)%2?0xd4c0a3:0xf7dfbf):f.material.castle?0x9b8f82:f.material.church?0x526986:toitPole(f.id)||f.style?.roof||toonRoofs[f.id%toonRoofs.length]
+      const base=steps?(Math.floor((height-f.wallBase)*7)%2?0xd4c0a3:0xf7dfbf):f.palette
       // A low-pass light field acts on colour alone. The measured heights,
       // pick buffer and contours of neighbouring objects remain untouched.
       if(layers.smooth&&!f.fit&&!f.material.castle&&k>=W&&k<N-W&&x>0&&x+1<W){
@@ -750,6 +761,7 @@ export class Paysage{
       const lightWall=cartoon?(.95+((seed%7)-3)*.016)*glow:glow
       const cream=cartoon?(building.style?.wall||0xffe6bc):wallColor
       for(let y1=Math.max(0,prev+1),p=y1*W+x;y1<limit;y1++,p+=W){
+       if(pix[p])continue
        const depth=(y1-prev)/Math.max(.001,proj),level=(highest-depth-building.wallBase)/floor
        let val=depth<.34?.54:light*(.94+.06*(y1-prev)/dh)
        let tint=cartoon&&!layers.heights&&building.id!==m.selected?cream:wallColor
@@ -787,14 +799,11 @@ export class Paysage{
        pix[p]=fill;pick[p]=prevCode;front[p]=y-1
       }
      }else{
-      let end=Math.max(0,prev+1),cc=code?pick[Math.max(0,prev)*W+x]:0
-      for(let y1=end,p=y1*W+x;y1<limit;y1++,p+=W){pix[p]=color;pick[p]=code||cc;front[p]=y}
+      const end=Math.max(0,prev+1)
+      for(let y1=end,p=y1*W+x;y1<limit;y1++,p+=W)if(!pix[p]){pix[p]=color;pick[p]=code;front[p]=y}
      }
     }
-    if(py<H){
-     const idx=py*W+x
-     pix[idx]=color;pick[idx]=code;front[idx]=y
-    }
+    if(visible){pix[index]=color;pick[index]=code;front[index]=y}
    }
   }
   if(civil)civil.paint(pix,pick,front)
@@ -838,15 +847,17 @@ export class Paysage{
    const a=seed%27
    for(let j=Math.max(0,Math.floor(center-ry));j<=Math.min(H-1,center+ry);j++){
     const yn=(j-center)/ry
+    const p8=.129*Math.cos(yn*8+seed),p13=.058*Math.sin(yn*13+seed)
+    const p9=Math.sin(yn*9-seed),p21=Math.sin(yn*21)
     for(let k=Math.max(0,Math.floor(u-R));k<=Math.min(W-1,u+R);k++){
      const ix=j*W+k
      if(front[ix]>v+R+1)continue
      const xn=(k-u)/R,dist=xn*xn+yn*yn
      if(cartoon){
-      const crown=dist+.129*Math.cos(yn*8+seed)*Math.sin(xn*7+seed)+.058*Math.sin(yn*13+seed)*Math.sin(xn*19+seed)
+      const crown=dist+p8*Math.sin(xn*7+seed)+p13*Math.sin(xn*19+seed)
       if(crown>.95)continue
       const bright=.83-dist*.55-xn*.4-yn*.55
-      const sun=.69+.49*clamp((bright+.18)*.75,0,1)+.064*Math.cos(xn*11+seed+yn*4)*Math.sin(yn*9-seed)+.043*Math.cos(xn*5+yn*13+seed)+.029*Math.cos(xn*21-yn*16+seed)*Math.sin(yn*21)
+      const sun=.69+.49*clamp((bright+.18)*.75,0,1)+.064*Math.cos(xn*11+seed+yn*4)*p9+.043*Math.cos(xn*5+yn*13+seed)+.029*Math.cos(xn*21-yn*16+seed)*p21
       const edge=R>4&&crown>.95-1.5/R
       pix[ix]=edge?rgb(47,104,89):rgb((85+a*1.6)*sun,(165+a)*sun,(89+a*.5)*sun)
       pick[ix]=0;front[ix]=v

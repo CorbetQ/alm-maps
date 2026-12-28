@@ -1,0 +1,5097 @@
+{
+ "lus": 157628,
+ "pointes": 9141,
+ "reprises": 55993,
+ "pans": 44199,
+ "avant": 126918,
+ "apres": 25792,
+ "plateaux": 565,
+ "octets": 876932,
+ "terrasses": [
+  {
+   "id": 19824561,
+   "aire": 2450.2,
+   "paliers": 2,
+   "cellules": 2444,
+   "proches": 2412,
+   "statut": "",
+   "tuile": "8159/5730"
+  },
+  {
+   "id": 20716606,
+   "aire": 994.0,
+   "paliers": 1,
+   "cellules": 994,
+   "proches": 972,
+   "statut": "",
+   "tuile": "8160/5730"
+  },
+  {
+   "id": 44499433,
+   "aire": 691.4,
+   "paliers": 2,
+   "cellules": 690,
+   "proches": 663,
+   "statut": "",
+   "tuile": "8160/5730"
+  },
+  {
+   "id": 11086733,
+   "aire": 657.1,
+   "paliers": 2,
+   "cellules": 645,
+   "proches": 609,
+   "statut": "",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 12256663,
+   "aire": 1629.5,
+   "paliers": 2,
+   "cellules": 1625,
+   "proches": 1585,
+   "statut": "",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 14404326,
+   "aire": 40542.5,
+   "paliers": 2,
+   "cellules": 40487,
+   "proches": 40103,
+   "statut": "commerce-n6820439960",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 17959602,
+   "aire": 2038.0,
+   "paliers": 2,
+   "cellules": 2034,
+   "proches": 1834,
+   "statut": "",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 17959711,
+   "aire": 6236.8,
+   "paliers": 2,
+   "cellules": 6224,
+   "proches": 5941,
+   "statut": "",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 19824522,
+   "aire": 3256.3,
+   "paliers": 2,
+   "cellules": 3251,
+   "proches": 3022,
+   "statut": "",
+   "tuile": "8160/5731"
+  },
+  {
+   "id": 44501261,
+   "aire": 738.3,
+   "paliers": 2,
+   "cellules": 694,
+   "proches": 676,
+   "statut": "",
+   "tuile": "8160/5733"
+  },
+  {
+   "id": 44144097,
+   "aire": 4081.0,
+   "paliers": 3,
+   "cellules": 4038,
+   "proches": 3937,
+   "statut": "eco-bouvet-atelier-dextrusion",
+   "tuile": "8161/5724"
+  },
+  {
+   "id": 11043868,
+   "aire": 999.7,
+   "paliers": 1,
+   "cellules": 977,
+   "proches": 966,
+   "statut": "",
+   "tuile": "8161/5725"
+  },
+  {
+   "id": 19824318,
+   "aire": 1073.0,
+   "paliers": 1,
+   "cellules": 1065,
+   "proches": 1033,
+   "statut": "",
+   "tuile": "8161/5725"
+  },
+  {
+   "id": 21067398,
+   "aire": 1340.5,
+   "paliers": 1,
+   "cellules": 1337,
+   "proches": 1305,
+   "statut": "",
+   "tuile": "8161/5725"
+  },
+  {
+   "id": 44145126,
+   "aire": 7001.8,
+   "paliers": 3,
+   "cellules": 6953,
+   "proches": 6660,
+   "statut": "",
+   "tuile": "8161/5725"
+  },
+  {
+   "id": 44145128,
+   "aire": 792.6,
+   "paliers": 1,
+   "cellules": 781,
+   "proches": 733,
+   "statut": "",
+   "tuile": "8161/5725"
+  },
+  {
+   "id": 44143331,
+   "aire": 1305.4,
+   "paliers": 2,
+   "cellules": 1293,
+   "proches": 1222,
+   "statut": "",
+   "tuile": "8161/5727"
+  },
+  {
+   "id": 11113311,
+   "aire": 1043.9,
+   "paliers": 1,
+   "cellules": 1040,
+   "proches": 996,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 19538263,
+   "aire": 649.9,
+   "paliers": 2,
+   "cellules": 655,
+   "proches": 633,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 26909047,
+   "aire": 732.3,
+   "paliers": 2,
+   "cellules": 731,
+   "proches": 706,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 44498887,
+   "aire": 1692.6,
+   "paliers": 2,
+   "cellules": 1646,
+   "proches": 1570,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 44499087,
+   "aire": 6332.8,
+   "paliers": 1,
+   "cellules": 6323,
+   "proches": 6169,
+   "statut": "commerce-w154306092",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 44500873,
+   "aire": 987.0,
+   "paliers": 2,
+   "cellules": 986,
+   "proches": 968,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 44500881,
+   "aire": 725.4,
+   "paliers": 2,
+   "cellules": 717,
+   "proches": 676,
+   "statut": "",
+   "tuile": "8161/5731"
+  },
+  {
+   "id": 19825179,
+   "aire": 2772.4,
+   "paliers": 1,
+   "cellules": 2757,
+   "proches": 2692,
+   "statut": "",
+   "tuile": "8162/5730"
+  },
+  {
+   "id": 12256669,
+   "aire": 910.6,
+   "paliers": 2,
+   "cellules": 907,
+   "proches": 879,
+   "statut": "",
+   "tuile": "8162/5731"
+  },
+  {
+   "id": 10832891,
+   "aire": 1968.4,
+   "paliers": 2,
+   "cellules": 1916,
+   "proches": 1805,
+   "statut": "",
+   "tuile": "8163/5726"
+  },
+  {
+   "id": 44601487,
+   "aire": 2156.2,
+   "paliers": 1,
+   "cellules": 2155,
+   "proches": 2047,
+   "statut": "",
+   "tuile": "8163/5726"
+  },
+  {
+   "id": 44601663,
+   "aire": 3383.0,
+   "paliers": 2,
+   "cellules": 3291,
+   "proches": 3101,
+   "statut": "",
+   "tuile": "8163/5726"
+  },
+  {
+   "id": 17959575,
+   "aire": 2364.5,
+   "paliers": 2,
+   "cellules": 2357,
+   "proches": 2276,
+   "statut": "",
+   "tuile": "8163/5727"
+  },
+  {
+   "id": 44961653,
+   "aire": 862.2,
+   "paliers": 1,
+   "cellules": 860,
+   "proches": 845,
+   "statut": "",
+   "tuile": "8163/5727"
+  },
+  {
+   "id": 44601835,
+   "aire": 892.3,
+   "paliers": 1,
+   "cellules": 876,
+   "proches": 810,
+   "statut": "",
+   "tuile": "8163/5727"
+  },
+  {
+   "id": 44601852,
+   "aire": 974.7,
+   "paliers": 1,
+   "cellules": 960,
+   "proches": 886,
+   "statut": "",
+   "tuile": "8163/5727"
+  },
+  {
+   "id": 5127074,
+   "aire": 5385.5,
+   "paliers": 2,
+   "cellules": 5363,
+   "proches": 5285,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 5127075,
+   "aire": 738.7,
+   "paliers": 2,
+   "cellules": 723,
+   "proches": 664,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 12256614,
+   "aire": 1850.4,
+   "paliers": 1,
+   "cellules": 1839,
+   "proches": 1719,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 44961579,
+   "aire": 1560.4,
+   "paliers": 1,
+   "cellules": 1558,
+   "proches": 1554,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 44961584,
+   "aire": 701.5,
+   "paliers": 1,
+   "cellules": 688,
+   "proches": 649,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 44961620,
+   "aire": 1464.5,
+   "paliers": 1,
+   "cellules": 1458,
+   "proches": 1412,
+   "statut": "",
+   "tuile": "8163/5728"
+  },
+  {
+   "id": 3743021,
+   "aire": 920.5,
+   "paliers": 2,
+   "cellules": 916,
+   "proches": 855,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 44505116,
+   "aire": 6532.0,
+   "paliers": 3,
+   "cellules": 6513,
+   "proches": 6182,
+   "statut": "commerce-w144476297",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 44505220,
+   "aire": 2217.5,
+   "paliers": 2,
+   "cellules": 2210,
+   "proches": 2192,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 44505330,
+   "aire": 1278.1,
+   "paliers": 1,
+   "cellules": 1275,
+   "proches": 1254,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 3742983,
+   "aire": 651.4,
+   "paliers": 2,
+   "cellules": 650,
+   "proches": 608,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 3743097,
+   "aire": 1016.2,
+   "paliers": 2,
+   "cellules": 1012,
+   "proches": 998,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 44504159,
+   "aire": 644.0,
+   "paliers": 1,
+   "cellules": 643,
+   "proches": 618,
+   "statut": "",
+   "tuile": "8163/5730"
+  },
+  {
+   "id": 7921033,
+   "aire": 1357.0,
+   "paliers": 1,
+   "cellules": 1349,
+   "proches": 1335,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 10832896,
+   "aire": 1494.3,
+   "paliers": 1,
+   "cellules": 1490,
+   "proches": 1468,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 10952173,
+   "aire": 1349.7,
+   "paliers": 2,
+   "cellules": 1334,
+   "proches": 1273,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44257343,
+   "aire": 649.6,
+   "paliers": 2,
+   "cellules": 647,
+   "proches": 612,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44257345,
+   "aire": 3142.8,
+   "paliers": 2,
+   "cellules": 3102,
+   "proches": 2955,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44257366,
+   "aire": 649.8,
+   "paliers": 2,
+   "cellules": 649,
+   "proches": 609,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44257381,
+   "aire": 643.7,
+   "paliers": 2,
+   "cellules": 637,
+   "proches": 604,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44498593,
+   "aire": 1334.7,
+   "paliers": 1,
+   "cellules": 1330,
+   "proches": 1304,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44498596,
+   "aire": 2191.3,
+   "paliers": 3,
+   "cellules": 2188,
+   "proches": 2122,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44498598,
+   "aire": 2016.2,
+   "paliers": 2,
+   "cellules": 2011,
+   "proches": 1930,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500296,
+   "aire": 6464.8,
+   "paliers": 2,
+   "cellules": 6395,
+   "proches": 6189,
+   "statut": "eco-msd-sante-animale",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500341,
+   "aire": 2121.6,
+   "paliers": 1,
+   "cellules": 2063,
+   "proches": 1987,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500343,
+   "aire": 2599.9,
+   "paliers": 3,
+   "cellules": 2550,
+   "proches": 2497,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500344,
+   "aire": 1585.4,
+   "paliers": 1,
+   "cellules": 1564,
+   "proches": 1510,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500362,
+   "aire": 1829.9,
+   "paliers": 1,
+   "cellules": 1805,
+   "proches": 1750,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500365,
+   "aire": 1160.9,
+   "paliers": 1,
+   "cellules": 1159,
+   "proches": 1091,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500393,
+   "aire": 1180.0,
+   "paliers": 1,
+   "cellules": 1177,
+   "proches": 1143,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500395,
+   "aire": 1857.2,
+   "paliers": 2,
+   "cellules": 1787,
+   "proches": 1671,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500397,
+   "aire": 1498.3,
+   "paliers": 1,
+   "cellules": 1444,
+   "proches": 1403,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500401,
+   "aire": 1341.8,
+   "paliers": 2,
+   "cellules": 1332,
+   "proches": 1276,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500402,
+   "aire": 3485.5,
+   "paliers": 1,
+   "cellules": 3466,
+   "proches": 3408,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500407,
+   "aire": 6474.1,
+   "paliers": 3,
+   "cellules": 6464,
+   "proches": 6008,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500426,
+   "aire": 2415.9,
+   "paliers": 2,
+   "cellules": 2388,
+   "proches": 2283,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500442,
+   "aire": 834.6,
+   "paliers": 1,
+   "cellules": 832,
+   "proches": 796,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500443,
+   "aire": 799.1,
+   "paliers": 2,
+   "cellules": 799,
+   "proches": 741,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500444,
+   "aire": 842.6,
+   "paliers": 1,
+   "cellules": 839,
+   "proches": 806,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500450,
+   "aire": 770.7,
+   "paliers": 1,
+   "cellules": 753,
+   "proches": 733,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500481,
+   "aire": 7279.3,
+   "paliers": 1,
+   "cellules": 7234,
+   "proches": 6822,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504423,
+   "aire": 1524.8,
+   "paliers": 2,
+   "cellules": 1519,
+   "proches": 1480,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504449,
+   "aire": 4996.3,
+   "paliers": 1,
+   "cellules": 4997,
+   "proches": 4797,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504450,
+   "aire": 4509.2,
+   "paliers": 3,
+   "cellules": 4497,
+   "proches": 4333,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504452,
+   "aire": 1274.1,
+   "paliers": 2,
+   "cellules": 1246,
+   "proches": 1154,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504453,
+   "aire": 1550.5,
+   "paliers": 1,
+   "cellules": 1501,
+   "proches": 1403,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504466,
+   "aire": 4589.6,
+   "paliers": 2,
+   "cellules": 4582,
+   "proches": 4544,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504467,
+   "aire": 821.8,
+   "paliers": 1,
+   "cellules": 826,
+   "proches": 785,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504470,
+   "aire": 1304.8,
+   "paliers": 2,
+   "cellules": 1302,
+   "proches": 1278,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504471,
+   "aire": 745.9,
+   "paliers": 1,
+   "cellules": 744,
+   "proches": 729,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 19825144,
+   "aire": 2021.2,
+   "paliers": 1,
+   "cellules": 2012,
+   "proches": 1977,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44500406,
+   "aire": 3609.7,
+   "paliers": 2,
+   "cellules": 3598,
+   "proches": 3484,
+   "statut": "commerce-w144475386",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505130,
+   "aire": 712.3,
+   "paliers": 2,
+   "cellules": 711,
+   "proches": 701,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505169,
+   "aire": 1037.8,
+   "paliers": 1,
+   "cellules": 1018,
+   "proches": 988,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505171,
+   "aire": 995.8,
+   "paliers": 2,
+   "cellules": 986,
+   "proches": 916,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505172,
+   "aire": 1008.4,
+   "paliers": 2,
+   "cellules": 1000,
+   "proches": 951,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505180,
+   "aire": 841.5,
+   "paliers": 1,
+   "cellules": 838,
+   "proches": 825,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44505183,
+   "aire": 845.2,
+   "paliers": 2,
+   "cellules": 850,
+   "proches": 795,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 3743022,
+   "aire": 3120.2,
+   "paliers": 4,
+   "cellules": 3120,
+   "proches": 3022,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 11113557,
+   "aire": 3734.0,
+   "paliers": 1,
+   "cellules": 3580,
+   "proches": 3437,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 20716587,
+   "aire": 1840.5,
+   "paliers": 2,
+   "cellules": 1830,
+   "proches": 1666,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44498572,
+   "aire": 1310.8,
+   "paliers": 2,
+   "cellules": 1318,
+   "proches": 1284,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44498592,
+   "aire": 1325.5,
+   "paliers": 2,
+   "cellules": 1287,
+   "proches": 1257,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504746,
+   "aire": 688.3,
+   "paliers": 1,
+   "cellules": 691,
+   "proches": 687,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504786,
+   "aire": 3410.3,
+   "paliers": 2,
+   "cellules": 3351,
+   "proches": 3271,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504791,
+   "aire": 2253.7,
+   "paliers": 3,
+   "cellules": 2247,
+   "proches": 2187,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504848,
+   "aire": 2373.1,
+   "paliers": 2,
+   "cellules": 2368,
+   "proches": 2298,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504856,
+   "aire": 2418.6,
+   "paliers": 1,
+   "cellules": 2415,
+   "proches": 2387,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504857,
+   "aire": 2302.3,
+   "paliers": 2,
+   "cellules": 2289,
+   "proches": 2181,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504859,
+   "aire": 2496.4,
+   "paliers": 1,
+   "cellules": 2493,
+   "proches": 2475,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504879,
+   "aire": 2998.1,
+   "paliers": 2,
+   "cellules": 2941,
+   "proches": 2822,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504991,
+   "aire": 672.3,
+   "paliers": 2,
+   "cellules": 665,
+   "proches": 639,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 44504996,
+   "aire": 4904.6,
+   "paliers": 2,
+   "cellules": 4862,
+   "proches": 4579,
+   "statut": "",
+   "tuile": "8163/5731"
+  },
+  {
+   "id": 19825136,
+   "aire": 1875.5,
+   "paliers": 3,
+   "cellules": 1875,
+   "proches": 1810,
+   "statut": "",
+   "tuile": "8163/5733"
+  },
+  {
+   "id": 19825168,
+   "aire": 1567.9,
+   "paliers": 1,
+   "cellules": 1567,
+   "proches": 1544,
+   "statut": "",
+   "tuile": "8163/5733"
+  },
+  {
+   "id": 44802854,
+   "aire": 757.7,
+   "paliers": 1,
+   "cellules": 751,
+   "proches": 710,
+   "statut": "",
+   "tuile": "8163/5733"
+  },
+  {
+   "id": 44802860,
+   "aire": 2369.4,
+   "paliers": 1,
+   "cellules": 2364,
+   "proches": 2347,
+   "statut": "",
+   "tuile": "8163/5733"
+  },
+  {
+   "id": 44803051,
+   "aire": 726.7,
+   "paliers": 2,
+   "cellules": 715,
+   "proches": 686,
+   "statut": "",
+   "tuile": "8163/5733"
+  },
+  {
+   "id": 44601065,
+   "aire": 914.3,
+   "paliers": 2,
+   "cellules": 886,
+   "proches": 828,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961722,
+   "aire": 2651.8,
+   "paliers": 1,
+   "cellules": 2623,
+   "proches": 2434,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961753,
+   "aire": 1145.1,
+   "paliers": 2,
+   "cellules": 1119,
+   "proches": 1094,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961766,
+   "aire": 682.7,
+   "paliers": 1,
+   "cellules": 664,
+   "proches": 641,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961767,
+   "aire": 1023.8,
+   "paliers": 2,
+   "cellules": 876,
+   "proches": 831,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961772,
+   "aire": 1449.0,
+   "paliers": 2,
+   "cellules": 1407,
+   "proches": 1349,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961804,
+   "aire": 872.4,
+   "paliers": 1,
+   "cellules": 858,
+   "proches": 815,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44961809,
+   "aire": 768.0,
+   "paliers": 1,
+   "cellules": 761,
+   "proches": 737,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 44601992,
+   "aire": 721.2,
+   "paliers": 1,
+   "cellules": 713,
+   "proches": 684,
+   "statut": "",
+   "tuile": "8164/5727"
+  },
+  {
+   "id": 5127076,
+   "aire": 1707.7,
+   "paliers": 2,
+   "cellules": 1689,
+   "proches": 1611,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 12256612,
+   "aire": 1407.7,
+   "paliers": 3,
+   "cellules": 1409,
+   "proches": 1393,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 17959608,
+   "aire": 2118.5,
+   "paliers": 2,
+   "cellules": 2111,
+   "proches": 2001,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 20719053,
+   "aire": 1230.7,
+   "paliers": 1,
+   "cellules": 1224,
+   "proches": 1204,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 20719054,
+   "aire": 1525.8,
+   "paliers": 1,
+   "cellules": 1512,
+   "proches": 1458,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 20720793,
+   "aire": 1417.4,
+   "paliers": 1,
+   "cellules": 1412,
+   "proches": 1362,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44956611,
+   "aire": 2194.6,
+   "paliers": 2,
+   "cellules": 2187,
+   "proches": 2112,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44957750,
+   "aire": 745.7,
+   "paliers": 2,
+   "cellules": 744,
+   "proches": 718,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44957754,
+   "aire": 4183.5,
+   "paliers": 3,
+   "cellules": 4162,
+   "proches": 3916,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44957893,
+   "aire": 768.3,
+   "paliers": 2,
+   "cellules": 762,
+   "proches": 731,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44961731,
+   "aire": 731.3,
+   "paliers": 1,
+   "cellules": 675,
+   "proches": 643,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44961741,
+   "aire": 909.1,
+   "paliers": 1,
+   "cellules": 905,
+   "proches": 864,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44961747,
+   "aire": 1328.9,
+   "paliers": 1,
+   "cellules": 1323,
+   "proches": 1283,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44961785,
+   "aire": 831.3,
+   "paliers": 1,
+   "cellules": 806,
+   "proches": 791,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 44961789,
+   "aire": 1347.0,
+   "paliers": 2,
+   "cellules": 1330,
+   "proches": 1301,
+   "statut": "",
+   "tuile": "8164/5728"
+  },
+  {
+   "id": 17959596,
+   "aire": 914.1,
+   "paliers": 1,
+   "cellules": 909,
+   "proches": 870,
+   "statut": "",
+   "tuile": "8164/5729"
+  },
+  {
+   "id": 44956262,
+   "aire": 846.8,
+   "paliers": 2,
+   "cellules": 840,
+   "proches": 800,
+   "statut": "",
+   "tuile": "8164/5729"
+  },
+  {
+   "id": 44956273,
+   "aire": 751.9,
+   "paliers": 1,
+   "cellules": 715,
+   "proches": 714,
+   "statut": "",
+   "tuile": "8164/5729"
+  },
+  {
+   "id": 6243379,
+   "aire": 1353.8,
+   "paliers": 3,
+   "cellules": 1325,
+   "proches": 1214,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 17959703,
+   "aire": 1356.5,
+   "paliers": 2,
+   "cellules": 1341,
+   "proches": 1286,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 21066169,
+   "aire": 664.8,
+   "paliers": 3,
+   "cellules": 660,
+   "proches": 624,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259157,
+   "aire": 1639.6,
+   "paliers": 3,
+   "cellules": 1634,
+   "proches": 1541,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259166,
+   "aire": 956.2,
+   "paliers": 1,
+   "cellules": 947,
+   "proches": 901,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259207,
+   "aire": 1514.4,
+   "paliers": 2,
+   "cellules": 1492,
+   "proches": 1405,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259278,
+   "aire": 741.5,
+   "paliers": 3,
+   "cellules": 726,
+   "proches": 658,
+   "statut": "campus-w1561096044",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259284,
+   "aire": 713.3,
+   "paliers": 2,
+   "cellules": 712,
+   "proches": 667,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259286,
+   "aire": 1773.1,
+   "paliers": 1,
+   "cellules": 1768,
+   "proches": 1671,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259313,
+   "aire": 3149.8,
+   "paliers": 4,
+   "cellules": 3004,
+   "proches": 2829,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44259321,
+   "aire": 1160.4,
+   "paliers": 2,
+   "cellules": 1139,
+   "proches": 1111,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44260055,
+   "aire": 1013.3,
+   "paliers": 1,
+   "cellules": 999,
+   "proches": 950,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44260619,
+   "aire": 661.4,
+   "paliers": 2,
+   "cellules": 659,
+   "proches": 626,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44293934,
+   "aire": 925.3,
+   "paliers": 2,
+   "cellules": 918,
+   "proches": 849,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44293938,
+   "aire": 858.1,
+   "paliers": 1,
+   "cellules": 850,
+   "proches": 837,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44293999,
+   "aire": 1161.3,
+   "paliers": 3,
+   "cellules": 1156,
+   "proches": 1090,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504516,
+   "aire": 1395.1,
+   "paliers": 2,
+   "cellules": 1380,
+   "proches": 1308,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504555,
+   "aire": 954.4,
+   "paliers": 2,
+   "cellules": 951,
+   "proches": 936,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504609,
+   "aire": 783.1,
+   "paliers": 1,
+   "cellules": 781,
+   "proches": 751,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504613,
+   "aire": 751.4,
+   "paliers": 2,
+   "cellules": 753,
+   "proches": 740,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504630,
+   "aire": 1548.4,
+   "paliers": 1,
+   "cellules": 1484,
+   "proches": 1407,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44504648,
+   "aire": 931.1,
+   "paliers": 1,
+   "cellules": 848,
+   "proches": 837,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44505118,
+   "aire": 1262.0,
+   "paliers": 2,
+   "cellules": 1063,
+   "proches": 962,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44505165,
+   "aire": 1974.0,
+   "paliers": 3,
+   "cellules": 1945,
+   "proches": 1763,
+   "statut": "",
+   "tuile": "8164/5730"
+  },
+  {
+   "id": 44257348,
+   "aire": 645.2,
+   "paliers": 2,
+   "cellules": 646,
+   "proches": 609,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259562,
+   "aire": 967.6,
+   "paliers": 1,
+   "cellules": 966,
+   "proches": 914,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259666,
+   "aire": 1183.9,
+   "paliers": 1,
+   "cellules": 1176,
+   "proches": 1130,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259675,
+   "aire": 2560.6,
+   "paliers": 2,
+   "cellules": 2557,
+   "proches": 2490,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259752,
+   "aire": 1131.8,
+   "paliers": 3,
+   "cellules": 1124,
+   "proches": 1040,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 3742990,
+   "aire": 999.6,
+   "paliers": 2,
+   "cellules": 995,
+   "proches": 933,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 16486994,
+   "aire": 889.3,
+   "paliers": 2,
+   "cellules": 879,
+   "proches": 797,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 19825213,
+   "aire": 1651.7,
+   "paliers": 3,
+   "cellules": 1644,
+   "proches": 1490,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259251,
+   "aire": 1410.3,
+   "paliers": 2,
+   "cellules": 1401,
+   "proches": 1312,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259252,
+   "aire": 1291.0,
+   "paliers": 2,
+   "cellules": 1290,
+   "proches": 1248,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259262,
+   "aire": 2375.0,
+   "paliers": 2,
+   "cellules": 2373,
+   "proches": 2251,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44259839,
+   "aire": 13543.4,
+   "paliers": 2,
+   "cellules": 13425,
+   "proches": 12246,
+   "statut": "eco-grand-maine",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 44500388,
+   "aire": 3544.7,
+   "paliers": 3,
+   "cellules": 3506,
+   "proches": 3258,
+   "statut": "",
+   "tuile": "8164/5731"
+  },
+  {
+   "id": 3743040,
+   "aire": 964.7,
+   "paliers": 2,
+   "cellules": 963,
+   "proches": 939,
+   "statut": "",
+   "tuile": "8164/5732"
+  },
+  {
+   "id": 44805272,
+   "aire": 1276.1,
+   "paliers": 1,
+   "cellules": 1270,
+   "proches": 1211,
+   "statut": "",
+   "tuile": "8164/5732"
+  },
+  {
+   "id": 44802593,
+   "aire": 1032.2,
+   "paliers": 2,
+   "cellules": 1031,
+   "proches": 1007,
+   "statut": "",
+   "tuile": "8164/5733"
+  },
+  {
+   "id": 44802655,
+   "aire": 1312.2,
+   "paliers": 3,
+   "cellules": 1311,
+   "proches": 1281,
+   "statut": "",
+   "tuile": "8164/5733"
+  },
+  {
+   "id": 44802863,
+   "aire": 1058.5,
+   "paliers": 2,
+   "cellules": 1045,
+   "proches": 1011,
+   "statut": "",
+   "tuile": "8164/5733"
+  },
+  {
+   "id": 44960591,
+   "aire": 3009.8,
+   "paliers": 2,
+   "cellules": 3002,
+   "proches": 2915,
+   "statut": "commerce-w73526781",
+   "tuile": "8165/5728"
+  },
+  {
+   "id": 44960428,
+   "aire": 710.5,
+   "paliers": 2,
+   "cellules": 705,
+   "proches": 676,
+   "statut": "",
+   "tuile": "8165/5728"
+  },
+  {
+   "id": 3742128,
+   "aire": 2787.6,
+   "paliers": 3,
+   "cellules": 2782,
+   "proches": 2663,
+   "statut": "commerce-w245195553",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 19827022,
+   "aire": 1123.7,
+   "paliers": 5,
+   "cellules": 1115,
+   "proches": 1046,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44301625,
+   "aire": 3047.1,
+   "paliers": 3,
+   "cellules": 2987,
+   "proches": 2701,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44301277,
+   "aire": 743.4,
+   "paliers": 1,
+   "cellules": 689,
+   "proches": 626,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44295013,
+   "aire": 1382.5,
+   "paliers": 3,
+   "cellules": 1289,
+   "proches": 1198,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 19827026,
+   "aire": 715.7,
+   "paliers": 3,
+   "cellules": 716,
+   "proches": 669,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44961933,
+   "aire": 3539.1,
+   "paliers": 2,
+   "cellules": 3528,
+   "proches": 3110,
+   "statut": "eco-parker-meggitt-artus",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44960333,
+   "aire": 878.7,
+   "paliers": 2,
+   "cellules": 877,
+   "proches": 791,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44960026,
+   "aire": 652.5,
+   "paliers": 2,
+   "cellules": 642,
+   "proches": 633,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 20713560,
+   "aire": 658.1,
+   "paliers": 2,
+   "cellules": 657,
+   "proches": 639,
+   "statut": "",
+   "tuile": "8165/5729"
+  },
+  {
+   "id": 44260854,
+   "aire": 882.9,
+   "paliers": 1,
+   "cellules": 870,
+   "proches": 805,
+   "statut": "",
+   "tuile": "8165/5730"
+  },
+  {
+   "id": 44261712,
+   "aire": 943.0,
+   "paliers": 1,
+   "cellules": 934,
+   "proches": 903,
+   "statut": "",
+   "tuile": "8165/5730"
+  },
+  {
+   "id": 44261873,
+   "aire": 685.0,
+   "paliers": 2,
+   "cellules": 683,
+   "proches": 628,
+   "statut": "",
+   "tuile": "8165/5730"
+  },
+  {
+   "id": 44256611,
+   "aire": 1633.9,
+   "paliers": 3,
+   "cellules": 1598,
+   "proches": 1464,
+   "statut": "",
+   "tuile": "8165/5732"
+  },
+  {
+   "id": 44807476,
+   "aire": 977.0,
+   "paliers": 1,
+   "cellules": 930,
+   "proches": 896,
+   "statut": "",
+   "tuile": "8165/5733"
+  },
+  {
+   "id": 3742100,
+   "aire": 3581.9,
+   "paliers": 5,
+   "cellules": 3563,
+   "proches": 3232,
+   "statut": "campus-w182148194",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 19827030,
+   "aire": 672.4,
+   "paliers": 1,
+   "cellules": 668,
+   "proches": 631,
+   "statut": "",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 21067059,
+   "aire": 831.0,
+   "paliers": 2,
+   "cellules": 828,
+   "proches": 792,
+   "statut": "",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 44297539,
+   "aire": 3198.1,
+   "paliers": 3,
+   "cellules": 3189,
+   "proches": 2673,
+   "statut": "campus-w216172012",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 44301592,
+   "aire": 920.5,
+   "paliers": 2,
+   "cellules": 853,
+   "proches": 812,
+   "statut": "",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 44297245,
+   "aire": 1767.6,
+   "paliers": 3,
+   "cellules": 1742,
+   "proches": 1591,
+   "statut": "",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 21320523,
+   "aire": 1623.6,
+   "paliers": 2,
+   "cellules": 1484,
+   "proches": 1337,
+   "statut": "",
+   "tuile": "8166/5729"
+  },
+  {
+   "id": 44278612,
+   "aire": 698.6,
+   "paliers": 3,
+   "cellules": 695,
+   "proches": 636,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44295895,
+   "aire": 1097.2,
+   "paliers": 3,
+   "cellules": 1086,
+   "proches": 1038,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44279488,
+   "aire": 850.5,
+   "paliers": 2,
+   "cellules": 851,
+   "proches": 781,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44279489,
+   "aire": 3074.1,
+   "paliers": 4,
+   "cellules": 3063,
+   "proches": 2885,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44297818,
+   "aire": 5162.8,
+   "paliers": 3,
+   "cellules": 5010,
+   "proches": 4432,
+   "statut": "sante-w1414716663",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 11034222,
+   "aire": 1401.8,
+   "paliers": 3,
+   "cellules": 1356,
+   "proches": 1225,
+   "statut": "eco-chu-dangers",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44297805,
+   "aire": 2672.7,
+   "paliers": 7,
+   "cellules": 2464,
+   "proches": 2159,
+   "statut": "eco-chu-dangers",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44297537,
+   "aire": 1834.4,
+   "paliers": 2,
+   "cellules": 1827,
+   "proches": 1699,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44297820,
+   "aire": 1647.0,
+   "paliers": 2,
+   "cellules": 1646,
+   "proches": 1576,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 21320916,
+   "aire": 1163.4,
+   "paliers": 1,
+   "cellules": 1063,
+   "proches": 1034,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44274849,
+   "aire": 886.8,
+   "paliers": 2,
+   "cellules": 875,
+   "proches": 811,
+   "statut": "",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 21321162,
+   "aire": 3451.7,
+   "paliers": 1,
+   "cellules": 2832,
+   "proches": 2777,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 21321166,
+   "aire": 1283.3,
+   "paliers": 1,
+   "cellules": 1283,
+   "proches": 1240,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272196,
+   "aire": 652.7,
+   "paliers": 1,
+   "cellules": 651,
+   "proches": 606,
+   "statut": "eco-cite-administrative-lafayette",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272290,
+   "aire": 750.3,
+   "paliers": 2,
+   "cellules": 751,
+   "proches": 708,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272295,
+   "aire": 731.2,
+   "paliers": 1,
+   "cellules": 731,
+   "proches": 697,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272300,
+   "aire": 692.6,
+   "paliers": 2,
+   "cellules": 695,
+   "proches": 666,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272686,
+   "aire": 1808.4,
+   "paliers": 2,
+   "cellules": 1363,
+   "proches": 1118,
+   "statut": "eco-cite-administrative-lafayette",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44272697,
+   "aire": 1992.2,
+   "paliers": 3,
+   "cellules": 1988,
+   "proches": 1913,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44275654,
+   "aire": 2046.5,
+   "paliers": 3,
+   "cellules": 2041,
+   "proches": 1856,
+   "statut": "",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44277669,
+   "aire": 3744.3,
+   "paliers": 4,
+   "cellules": 3734,
+   "proches": 3441,
+   "statut": "eco-fleur-deau",
+   "tuile": "8166/5731"
+  },
+  {
+   "id": 44263491,
+   "aire": 679.3,
+   "paliers": 2,
+   "cellules": 665,
+   "proches": 603,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263978,
+   "aire": 1378.2,
+   "paliers": 2,
+   "cellules": 1312,
+   "proches": 1224,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264004,
+   "aire": 1784.2,
+   "paliers": 2,
+   "cellules": 1785,
+   "proches": 1699,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44812858,
+   "aire": 706.2,
+   "paliers": 1,
+   "cellules": 704,
+   "proches": 673,
+   "statut": "eco-biowatts",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263234,
+   "aire": 1003.1,
+   "paliers": 2,
+   "cellules": 1003,
+   "proches": 964,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263512,
+   "aire": 661.7,
+   "paliers": 2,
+   "cellules": 648,
+   "proches": 631,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263846,
+   "aire": 895.5,
+   "paliers": 1,
+   "cellules": 892,
+   "proches": 846,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263847,
+   "aire": 1032.0,
+   "paliers": 1,
+   "cellules": 1002,
+   "proches": 931,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264168,
+   "aire": 1335.3,
+   "paliers": 1,
+   "cellules": 1338,
+   "proches": 1309,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264169,
+   "aire": 1027.8,
+   "paliers": 2,
+   "cellules": 1009,
+   "proches": 944,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264175,
+   "aire": 1157.3,
+   "paliers": 1,
+   "cellules": 1140,
+   "proches": 1123,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264205,
+   "aire": 1019.5,
+   "paliers": 2,
+   "cellules": 1004,
+   "proches": 911,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264206,
+   "aire": 10739.5,
+   "paliers": 2,
+   "cellules": 10677,
+   "proches": 9767,
+   "statut": "commerce-w126923135",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264223,
+   "aire": 715.0,
+   "paliers": 2,
+   "cellules": 714,
+   "proches": 696,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264224,
+   "aire": 868.8,
+   "paliers": 1,
+   "cellules": 864,
+   "proches": 844,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44264555,
+   "aire": 3998.2,
+   "paliers": 1,
+   "cellules": 3937,
+   "proches": 3830,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44256940,
+   "aire": 1450.1,
+   "paliers": 2,
+   "cellules": 1444,
+   "proches": 1362,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44262998,
+   "aire": 2676.3,
+   "paliers": 1,
+   "cellules": 2673,
+   "proches": 2515,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263519,
+   "aire": 2419.9,
+   "paliers": 1,
+   "cellules": 2406,
+   "proches": 2236,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263530,
+   "aire": 1138.1,
+   "paliers": 1,
+   "cellules": 1138,
+   "proches": 1068,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263562,
+   "aire": 1958.3,
+   "paliers": 1,
+   "cellules": 1955,
+   "proches": 1848,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263643,
+   "aire": 2957.5,
+   "paliers": 2,
+   "cellules": 2949,
+   "proches": 2877,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 26319,
+   "aire": 770.1,
+   "paliers": 2,
+   "cellules": 762,
+   "proches": 717,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 3742312,
+   "aire": 1181.5,
+   "paliers": 2,
+   "cellules": 1171,
+   "proches": 1123,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263286,
+   "aire": 2614.7,
+   "paliers": 1,
+   "cellules": 2608,
+   "proches": 2440,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263287,
+   "aire": 2092.2,
+   "paliers": 1,
+   "cellules": 2089,
+   "proches": 1987,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263295,
+   "aire": 2104.0,
+   "paliers": 2,
+   "cellules": 2097,
+   "proches": 2028,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263303,
+   "aire": 1614.5,
+   "paliers": 1,
+   "cellules": 1612,
+   "proches": 1546,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263381,
+   "aire": 639.4,
+   "paliers": 1,
+   "cellules": 636,
+   "proches": 602,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263539,
+   "aire": 1056.8,
+   "paliers": 1,
+   "cellules": 1058,
+   "proches": 1012,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44269096,
+   "aire": 5158.6,
+   "paliers": 3,
+   "cellules": 5143,
+   "proches": 4631,
+   "statut": "",
+   "tuile": "8166/5732"
+  },
+  {
+   "id": 44263974,
+   "aire": 2293.6,
+   "paliers": 4,
+   "cellules": 2286,
+   "proches": 2135,
+   "statut": "eco-farmea",
+   "tuile": "8166/5733"
+  },
+  {
+   "id": 44263975,
+   "aire": 3655.5,
+   "paliers": 3,
+   "cellules": 3644,
+   "proches": 3543,
+   "statut": "",
+   "tuile": "8166/5733"
+  },
+  {
+   "id": 44263979,
+   "aire": 5057.3,
+   "paliers": 2,
+   "cellules": 4697,
+   "proches": 4240,
+   "statut": "eco-farmea",
+   "tuile": "8166/5733"
+  },
+  {
+   "id": 44264003,
+   "aire": 507.9,
+   "paliers": 1,
+   "cellules": 505,
+   "proches": 458,
+   "statut": "eco-farmea",
+   "tuile": "8166/5733"
+  },
+  {
+   "id": 44808782,
+   "aire": 2111.9,
+   "paliers": 3,
+   "cellules": 2109,
+   "proches": 1955,
+   "statut": "",
+   "tuile": "8166/5733"
+  },
+  {
+   "id": 44302100,
+   "aire": 1266.3,
+   "paliers": 1,
+   "cellules": 1264,
+   "proches": 1237,
+   "statut": "",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44298227,
+   "aire": 1674.3,
+   "paliers": 2,
+   "cellules": 1661,
+   "proches": 1576,
+   "statut": "",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44298515,
+   "aire": 12125.2,
+   "paliers": 2,
+   "cellules": 11998,
+   "proches": 11320,
+   "statut": "",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44298516,
+   "aire": 22655.5,
+   "paliers": 2,
+   "cellules": 22552,
+   "proches": 21630,
+   "statut": "commerce-n2111483599",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44298858,
+   "aire": 2093.8,
+   "paliers": 2,
+   "cellules": 2072,
+   "proches": 2001,
+   "statut": "",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44298861,
+   "aire": 7633.7,
+   "paliers": 2,
+   "cellules": 7622,
+   "proches": 7492,
+   "statut": "commerce-w126914951",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44299828,
+   "aire": 951.8,
+   "paliers": 1,
+   "cellules": 947,
+   "proches": 932,
+   "statut": "",
+   "tuile": "8167/5729"
+  },
+  {
+   "id": 44299644,
+   "aire": 696.6,
+   "paliers": 1,
+   "cellules": 689,
+   "proches": 635,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44290367,
+   "aire": 734.7,
+   "paliers": 2,
+   "cellules": 715,
+   "proches": 645,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298271,
+   "aire": 640.7,
+   "paliers": 2,
+   "cellules": 640,
+   "proches": 581,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298344,
+   "aire": 830.1,
+   "paliers": 2,
+   "cellules": 772,
+   "proches": 756,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298247,
+   "aire": 1352.1,
+   "paliers": 2,
+   "cellules": 1345,
+   "proches": 1258,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298350,
+   "aire": 4008.1,
+   "paliers": 2,
+   "cellules": 3964,
+   "proches": 3843,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298400,
+   "aire": 1508.7,
+   "paliers": 1,
+   "cellules": 1499,
+   "proches": 1413,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 20714721,
+   "aire": 1748.9,
+   "paliers": 1,
+   "cellules": 1725,
+   "proches": 1653,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44297678,
+   "aire": 1615.4,
+   "paliers": 1,
+   "cellules": 1605,
+   "proches": 1542,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44298466,
+   "aire": 1748.0,
+   "paliers": 1,
+   "cellules": 1737,
+   "proches": 1722,
+   "statut": "",
+   "tuile": "8167/5730"
+  },
+  {
+   "id": 44282420,
+   "aire": 952.5,
+   "paliers": 2,
+   "cellules": 952,
+   "proches": 909,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44285668,
+   "aire": 1222.8,
+   "paliers": 1,
+   "cellules": 1169,
+   "proches": 1146,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44290930,
+   "aire": 2193.5,
+   "paliers": 2,
+   "cellules": 2154,
+   "proches": 1967,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44284929,
+   "aire": 777.8,
+   "paliers": 2,
+   "cellules": 774,
+   "proches": 751,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44284990,
+   "aire": 760.1,
+   "paliers": 2,
+   "cellules": 758,
+   "proches": 724,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44285170,
+   "aire": 974.1,
+   "paliers": 2,
+   "cellules": 975,
+   "proches": 880,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44286658,
+   "aire": 5485.2,
+   "paliers": 5,
+   "cellules": 4078,
+   "proches": 3531,
+   "statut": "eco-assurance-maladie-cpam",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44286990,
+   "aire": 972.4,
+   "paliers": 2,
+   "cellules": 969,
+   "proches": 923,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44286992,
+   "aire": 1369.3,
+   "paliers": 1,
+   "cellules": 1352,
+   "proches": 1265,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 44271749,
+   "aire": 1353.0,
+   "paliers": 3,
+   "cellules": 1345,
+   "proches": 1252,
+   "statut": "",
+   "tuile": "8167/5731"
+  },
+  {
+   "id": 17961248,
+   "aire": 854.4,
+   "paliers": 2,
+   "cellules": 853,
+   "proches": 771,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 17961296,
+   "aire": 1499.9,
+   "paliers": 2,
+   "cellules": 1480,
+   "proches": 1442,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265219,
+   "aire": 1241.7,
+   "paliers": 3,
+   "cellules": 1217,
+   "proches": 1140,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265773,
+   "aire": 863.5,
+   "paliers": 2,
+   "cellules": 861,
+   "proches": 816,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265890,
+   "aire": 1855.9,
+   "paliers": 1,
+   "cellules": 1846,
+   "proches": 1820,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265923,
+   "aire": 776.6,
+   "paliers": 2,
+   "cellules": 783,
+   "proches": 761,
+   "statut": "eco-bureaux-de-lattre",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265973,
+   "aire": 668.0,
+   "paliers": 1,
+   "cellules": 666,
+   "proches": 621,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266052,
+   "aire": 1949.2,
+   "paliers": 3,
+   "cellules": 1901,
+   "proches": 1842,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266430,
+   "aire": 2211.1,
+   "paliers": 1,
+   "cellules": 2193,
+   "proches": 2157,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266522,
+   "aire": 1272.2,
+   "paliers": 2,
+   "cellules": 1250,
+   "proches": 1209,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266586,
+   "aire": 1238.2,
+   "paliers": 2,
+   "cellules": 1235,
+   "proches": 1151,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266589,
+   "aire": 960.3,
+   "paliers": 2,
+   "cellules": 880,
+   "proches": 818,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44280928,
+   "aire": 1130.3,
+   "paliers": 1,
+   "cellules": 1127,
+   "proches": 1127,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 4717844,
+   "aire": 891.1,
+   "paliers": 1,
+   "cellules": 844,
+   "proches": 775,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 17961213,
+   "aire": 1774.4,
+   "paliers": 3,
+   "cellules": 1766,
+   "proches": 1630,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 17961260,
+   "aire": 793.1,
+   "paliers": 1,
+   "cellules": 790,
+   "proches": 753,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 17961499,
+   "aire": 1377.3,
+   "paliers": 2,
+   "cellules": 1375,
+   "proches": 1312,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 19824638,
+   "aire": 829.6,
+   "paliers": 1,
+   "cellules": 827,
+   "proches": 769,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 19824722,
+   "aire": 1776.3,
+   "paliers": 2,
+   "cellules": 1766,
+   "proches": 1701,
+   "statut": "eco-le-carre-dorgemont",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 20094335,
+   "aire": 750.9,
+   "paliers": 1,
+   "cellules": 748,
+   "proches": 685,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 21066813,
+   "aire": 829.9,
+   "paliers": 3,
+   "cellules": 829,
+   "proches": 758,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44263945,
+   "aire": 1437.8,
+   "paliers": 2,
+   "cellules": 1421,
+   "proches": 1331,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44263961,
+   "aire": 3849.1,
+   "paliers": 2,
+   "cellules": 3834,
+   "proches": 3714,
+   "statut": "eco-inter-cosmetique",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264002,
+   "aire": 1598.5,
+   "paliers": 3,
+   "cellules": 1585,
+   "proches": 1449,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264011,
+   "aire": 2090.6,
+   "paliers": 1,
+   "cellules": 2084,
+   "proches": 2069,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264666,
+   "aire": 480.0,
+   "paliers": 1,
+   "cellules": 452,
+   "proches": 436,
+   "statut": "eco-atelier-saint-laurent",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264669,
+   "aire": 1161.7,
+   "paliers": 1,
+   "cellules": 1156,
+   "proches": 1132,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265240,
+   "aire": 8441.5,
+   "paliers": 2,
+   "cellules": 8221,
+   "proches": 7389,
+   "statut": "eco-eolane",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265348,
+   "aire": 2382.9,
+   "paliers": 3,
+   "cellules": 2363,
+   "proches": 2167,
+   "statut": "sante-w564131781",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265353,
+   "aire": 800.6,
+   "paliers": 1,
+   "cellules": 811,
+   "proches": 773,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44266125,
+   "aire": 3694.9,
+   "paliers": 2,
+   "cellules": 3686,
+   "proches": 3519,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264017,
+   "aire": 455.3,
+   "paliers": 2,
+   "cellules": 455,
+   "proches": 441,
+   "statut": "eco-fiducial-informatique",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264147,
+   "aire": 1394.4,
+   "paliers": 2,
+   "cellules": 1383,
+   "proches": 1324,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264187,
+   "aire": 979.9,
+   "paliers": 2,
+   "cellules": 979,
+   "proches": 938,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44264951,
+   "aire": 1084.7,
+   "paliers": 4,
+   "cellules": 968,
+   "proches": 824,
+   "statut": "eco-fiducial-informatique",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265044,
+   "aire": 2517.8,
+   "paliers": 1,
+   "cellules": 2495,
+   "proches": 2379,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 44265221,
+   "aire": 1079.2,
+   "paliers": 2,
+   "cellules": 1076,
+   "proches": 1011,
+   "statut": "",
+   "tuile": "8167/5732"
+  },
+  {
+   "id": 10832938,
+   "aire": 1512.0,
+   "paliers": 2,
+   "cellules": 1511,
+   "proches": 1480,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 26919391,
+   "aire": 3074.2,
+   "paliers": 3,
+   "cellules": 3066,
+   "proches": 2929,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44407598,
+   "aire": 1522.7,
+   "paliers": 3,
+   "cellules": 1510,
+   "proches": 1447,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 19824983,
+   "aire": 1910.0,
+   "paliers": 1,
+   "cellules": 1908,
+   "proches": 1890,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44263959,
+   "aire": 11724.5,
+   "paliers": 5,
+   "cellules": 11480,
+   "proches": 10797,
+   "statut": "eco-inter-cosmetique",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44265226,
+   "aire": 1112.3,
+   "paliers": 2,
+   "cellules": 1095,
+   "proches": 1057,
+   "statut": "eco-inter-cosmetique",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44407697,
+   "aire": 1366.8,
+   "paliers": 1,
+   "cellules": 1305,
+   "proches": 1221,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44809543,
+   "aire": 6893.0,
+   "paliers": 2,
+   "cellules": 6888,
+   "proches": 6787,
+   "statut": "",
+   "tuile": "8167/5733"
+  },
+  {
+   "id": 44620462,
+   "aire": 3882.0,
+   "paliers": 2,
+   "cellules": 3881,
+   "proches": 3500,
+   "statut": "",
+   "tuile": "8167/5735"
+  },
+  {
+   "id": 44620630,
+   "aire": 1109.7,
+   "paliers": 1,
+   "cellules": 1106,
+   "proches": 1081,
+   "statut": "",
+   "tuile": "8167/5736"
+  },
+  {
+   "id": 44620635,
+   "aire": 1929.8,
+   "paliers": 4,
+   "cellules": 1904,
+   "proches": 1684,
+   "statut": "commerce-n8245568953",
+   "tuile": "8167/5736"
+  },
+  {
+   "id": 44620566,
+   "aire": 899.9,
+   "paliers": 2,
+   "cellules": 886,
+   "proches": 838,
+   "statut": "",
+   "tuile": "8167/5736"
+  },
+  {
+   "id": 3742303,
+   "aire": 1115.1,
+   "paliers": 1,
+   "cellules": 1111,
+   "proches": 1091,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 12258623,
+   "aire": 1660.7,
+   "paliers": 1,
+   "cellules": 1656,
+   "proches": 1614,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44932463,
+   "aire": 1136.9,
+   "paliers": 3,
+   "cellules": 1095,
+   "proches": 1031,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44932465,
+   "aire": 3207.7,
+   "paliers": 1,
+   "cellules": 3201,
+   "proches": 3070,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44934139,
+   "aire": 6212.4,
+   "paliers": 3,
+   "cellules": 6180,
+   "proches": 6051,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44934221,
+   "aire": 648.4,
+   "paliers": 1,
+   "cellules": 648,
+   "proches": 641,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 17961378,
+   "aire": 1034.2,
+   "paliers": 1,
+   "cellules": 1031,
+   "proches": 1005,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 17961453,
+   "aire": 1465.8,
+   "paliers": 3,
+   "cellules": 1464,
+   "proches": 1413,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 26910752,
+   "aire": 817.3,
+   "paliers": 1,
+   "cellules": 815,
+   "proches": 789,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44932453,
+   "aire": 771.5,
+   "paliers": 2,
+   "cellules": 767,
+   "proches": 718,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44934137,
+   "aire": 991.0,
+   "paliers": 2,
+   "cellules": 983,
+   "proches": 919,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44934141,
+   "aire": 843.2,
+   "paliers": 1,
+   "cellules": 841,
+   "proches": 833,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 44934147,
+   "aire": 1096.8,
+   "paliers": 2,
+   "cellules": 1093,
+   "proches": 1082,
+   "statut": "",
+   "tuile": "8168/5728"
+  },
+  {
+   "id": 10832976,
+   "aire": 976.0,
+   "paliers": 1,
+   "cellules": 969,
+   "proches": 902,
+   "statut": "eco-valeo-vision",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 11153368,
+   "aire": 1136.0,
+   "paliers": 1,
+   "cellules": 1135,
+   "proches": 1128,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 11153373,
+   "aire": 2130.7,
+   "paliers": 1,
+   "cellules": 2120,
+   "proches": 2074,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 17961360,
+   "aire": 4422.4,
+   "paliers": 3,
+   "cellules": 4404,
+   "proches": 4289,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 19824385,
+   "aire": 1180.7,
+   "paliers": 1,
+   "cellules": 1182,
+   "proches": 1179,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 20721659,
+   "aire": 1104.5,
+   "paliers": 1,
+   "cellules": 1068,
+   "proches": 1060,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44299031,
+   "aire": 1150.0,
+   "paliers": 2,
+   "cellules": 1146,
+   "proches": 1071,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44300164,
+   "aire": 2929.6,
+   "paliers": 3,
+   "cellules": 2912,
+   "proches": 2673,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44300258,
+   "aire": 2133.4,
+   "paliers": 1,
+   "cellules": 2133,
+   "proches": 2069,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44302126,
+   "aire": 1552.5,
+   "paliers": 1,
+   "cellules": 1532,
+   "proches": 1524,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44648351,
+   "aire": 1399.8,
+   "paliers": 3,
+   "cellules": 1368,
+   "proches": 1315,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44932910,
+   "aire": 34826.6,
+   "paliers": 1,
+   "cellules": 34749,
+   "proches": 34464,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44932911,
+   "aire": 15608.0,
+   "paliers": 2,
+   "cellules": 15568,
+   "proches": 15222,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44932920,
+   "aire": 5203.1,
+   "paliers": 1,
+   "cellules": 5181,
+   "proches": 5180,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44932921,
+   "aire": 1808.6,
+   "paliers": 1,
+   "cellules": 1805,
+   "proches": 1774,
+   "statut": "eco-scania-france",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44932979,
+   "aire": 1738.4,
+   "paliers": 1,
+   "cellules": 1725,
+   "proches": 1714,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44933816,
+   "aire": 6568.1,
+   "paliers": 2,
+   "cellules": 6411,
+   "proches": 5853,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44934014,
+   "aire": 1087.2,
+   "paliers": 2,
+   "cellules": 1083,
+   "proches": 1037,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44934066,
+   "aire": 1746.0,
+   "paliers": 2,
+   "cellules": 1742,
+   "proches": 1729,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 44934180,
+   "aire": 3293.1,
+   "paliers": 1,
+   "cellules": 3246,
+   "proches": 3117,
+   "statut": "",
+   "tuile": "8168/5729"
+  },
+  {
+   "id": 17961044,
+   "aire": 842.6,
+   "paliers": 1,
+   "cellules": 840,
+   "proches": 807,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 17961048,
+   "aire": 827.2,
+   "paliers": 1,
+   "cellules": 828,
+   "proches": 806,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 17961281,
+   "aire": 1042.7,
+   "paliers": 1,
+   "cellules": 1041,
+   "proches": 1007,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 17961295,
+   "aire": 831.8,
+   "paliers": 1,
+   "cellules": 829,
+   "proches": 804,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 19763702,
+   "aire": 818.9,
+   "paliers": 2,
+   "cellules": 815,
+   "proches": 797,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 21320833,
+   "aire": 990.6,
+   "paliers": 3,
+   "cellules": 952,
+   "proches": 897,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44292178,
+   "aire": 872.1,
+   "paliers": 1,
+   "cellules": 869,
+   "proches": 845,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44293105,
+   "aire": 2810.5,
+   "paliers": 1,
+   "cellules": 2803,
+   "proches": 2667,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44293755,
+   "aire": 738.9,
+   "paliers": 1,
+   "cellules": 707,
+   "proches": 663,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44293770,
+   "aire": 969.7,
+   "paliers": 3,
+   "cellules": 964,
+   "proches": 884,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44299289,
+   "aire": 738.4,
+   "paliers": 1,
+   "cellules": 733,
+   "proches": 695,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44299536,
+   "aire": 1213.2,
+   "paliers": 1,
+   "cellules": 1211,
+   "proches": 1174,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647875,
+   "aire": 2532.7,
+   "paliers": 2,
+   "cellules": 2450,
+   "proches": 2344,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647877,
+   "aire": 740.6,
+   "paliers": 1,
+   "cellules": 741,
+   "proches": 729,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647889,
+   "aire": 8200.9,
+   "paliers": 1,
+   "cellules": 7981,
+   "proches": 7862,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647891,
+   "aire": 1342.6,
+   "paliers": 2,
+   "cellules": 1325,
+   "proches": 1290,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647993,
+   "aire": 810.9,
+   "paliers": 2,
+   "cellules": 798,
+   "proches": 743,
+   "statut": "eco-cointreau",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44647997,
+   "aire": 33936.0,
+   "paliers": 3,
+   "cellules": 33820,
+   "proches": 30307,
+   "statut": "eco-cointreau",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44648000,
+   "aire": 987.9,
+   "paliers": 2,
+   "cellules": 983,
+   "proches": 970,
+   "statut": "eco-cointreau",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44648002,
+   "aire": 1457.0,
+   "paliers": 1,
+   "cellules": 1429,
+   "proches": 1375,
+   "statut": "eco-cointreau",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44648042,
+   "aire": 1134.2,
+   "paliers": 1,
+   "cellules": 1135,
+   "proches": 1099,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44300148,
+   "aire": 1293.0,
+   "paliers": 1,
+   "cellules": 1286,
+   "proches": 1249,
+   "statut": "",
+   "tuile": "8168/5730"
+  },
+  {
+   "id": 44290782,
+   "aire": 6435.8,
+   "paliers": 2,
+   "cellules": 6353,
+   "proches": 5984,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44291179,
+   "aire": 1565.0,
+   "paliers": 2,
+   "cellules": 1560,
+   "proches": 1505,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 12351986,
+   "aire": 1712.2,
+   "paliers": 2,
+   "cellules": 1704,
+   "proches": 1429,
+   "statut": "eco-la-galerie-espace-anjou",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44291087,
+   "aire": 3173.0,
+   "paliers": 2,
+   "cellules": 3167,
+   "proches": 2899,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44644002,
+   "aire": 1014.6,
+   "paliers": 1,
+   "cellules": 1010,
+   "proches": 971,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44644003,
+   "aire": 1511.6,
+   "paliers": 1,
+   "cellules": 1503,
+   "proches": 1406,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44644020,
+   "aire": 898.1,
+   "paliers": 1,
+   "cellules": 896,
+   "proches": 895,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44644024,
+   "aire": 824.0,
+   "paliers": 1,
+   "cellules": 797,
+   "proches": 767,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44644026,
+   "aire": 708.7,
+   "paliers": 1,
+   "cellules": 706,
+   "proches": 670,
+   "statut": "",
+   "tuile": "8168/5731"
+  },
+  {
+   "id": 44642350,
+   "aire": 1101.6,
+   "paliers": 2,
+   "cellules": 1100,
+   "proches": 1056,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 44412076,
+   "aire": 828.3,
+   "paliers": 1,
+   "cellules": 822,
+   "proches": 814,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 44642368,
+   "aire": 2292.6,
+   "paliers": 2,
+   "cellules": 2292,
+   "proches": 2241,
+   "statut": "commerce-w125991847",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 21066514,
+   "aire": 1015.9,
+   "paliers": 1,
+   "cellules": 1015,
+   "proches": 1012,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 17961176,
+   "aire": 657.6,
+   "paliers": 1,
+   "cellules": 656,
+   "proches": 635,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 44282940,
+   "aire": 3529.1,
+   "paliers": 4,
+   "cellules": 3410,
+   "proches": 3228,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 44405867,
+   "aire": 1181.6,
+   "paliers": 1,
+   "cellules": 1135,
+   "proches": 1109,
+   "statut": "",
+   "tuile": "8168/5732"
+  },
+  {
+   "id": 10963876,
+   "aire": 849.3,
+   "paliers": 1,
+   "cellules": 837,
+   "proches": 805,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44407916,
+   "aire": 810.7,
+   "paliers": 1,
+   "cellules": 811,
+   "proches": 781,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44407954,
+   "aire": 1543.3,
+   "paliers": 1,
+   "cellules": 1528,
+   "proches": 1484,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44408607,
+   "aire": 3030.2,
+   "paliers": 3,
+   "cellules": 3029,
+   "proches": 2907,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44409219,
+   "aire": 1829.7,
+   "paliers": 3,
+   "cellules": 1819,
+   "proches": 1658,
+   "statut": "commerce-w1414629971",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44409859,
+   "aire": 859.5,
+   "paliers": 1,
+   "cellules": 825,
+   "proches": 762,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 11169262,
+   "aire": 815.1,
+   "paliers": 1,
+   "cellules": 813,
+   "proches": 782,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44409556,
+   "aire": 791.5,
+   "paliers": 2,
+   "cellules": 790,
+   "proches": 736,
+   "statut": "",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44409596,
+   "aire": 372.8,
+   "paliers": 2,
+   "cellules": 372,
+   "proches": 370,
+   "statut": "eco-salle-athletis",
+   "tuile": "8168/5733"
+  },
+  {
+   "id": 44406202,
+   "aire": 1388.4,
+   "paliers": 3,
+   "cellules": 1380,
+   "proches": 1282,
+   "statut": "",
+   "tuile": "8168/5734"
+  },
+  {
+   "id": 44407165,
+   "aire": 4733.1,
+   "paliers": 3,
+   "cellules": 4735,
+   "proches": 4535,
+   "statut": "",
+   "tuile": "8168/5734"
+  },
+  {
+   "id": 44407329,
+   "aire": 815.3,
+   "paliers": 1,
+   "cellules": 804,
+   "proches": 783,
+   "statut": "",
+   "tuile": "8168/5734"
+  },
+  {
+   "id": 3742090,
+   "aire": 1541.5,
+   "paliers": 2,
+   "cellules": 1538,
+   "proches": 1465,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 3742095,
+   "aire": 975.1,
+   "paliers": 1,
+   "cellules": 971,
+   "proches": 933,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 3742160,
+   "aire": 7423.6,
+   "paliers": 2,
+   "cellules": 7414,
+   "proches": 7244,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 3742162,
+   "aire": 1446.4,
+   "paliers": 2,
+   "cellules": 1440,
+   "proches": 1431,
+   "statut": "eco-technocampus-electronique-et-iot",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 3742171,
+   "aire": 660.7,
+   "paliers": 1,
+   "cellules": 657,
+   "proches": 628,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 3742272,
+   "aire": 1805.1,
+   "paliers": 1,
+   "cellules": 1802,
+   "proches": 1783,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 5524927,
+   "aire": 2449.9,
+   "paliers": 2,
+   "cellules": 2433,
+   "proches": 2228,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11043811,
+   "aire": 741.9,
+   "paliers": 1,
+   "cellules": 724,
+   "proches": 703,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11043812,
+   "aire": 991.3,
+   "paliers": 1,
+   "cellules": 986,
+   "proches": 958,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11043819,
+   "aire": 1252.5,
+   "paliers": 2,
+   "cellules": 1224,
+   "proches": 1173,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11043820,
+   "aire": 1326.5,
+   "paliers": 2,
+   "cellules": 1256,
+   "proches": 1206,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11043834,
+   "aire": 4929.6,
+   "paliers": 2,
+   "cellules": 4813,
+   "proches": 4534,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 12258511,
+   "aire": 1047.1,
+   "paliers": 2,
+   "cellules": 1044,
+   "proches": 1002,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 19824459,
+   "aire": 1037.0,
+   "paliers": 2,
+   "cellules": 1035,
+   "proches": 1012,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930432,
+   "aire": 698.4,
+   "paliers": 2,
+   "cellules": 697,
+   "proches": 648,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930433,
+   "aire": 1641.6,
+   "paliers": 2,
+   "cellules": 1633,
+   "proches": 1583,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930496,
+   "aire": 1353.7,
+   "paliers": 2,
+   "cellules": 1348,
+   "proches": 1313,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930513,
+   "aire": 992.1,
+   "paliers": 1,
+   "cellules": 988,
+   "proches": 984,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930514,
+   "aire": 4307.5,
+   "paliers": 3,
+   "cellules": 4291,
+   "proches": 4148,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930543,
+   "aire": 1756.1,
+   "paliers": 2,
+   "cellules": 1754,
+   "proches": 1615,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932847,
+   "aire": 922.2,
+   "paliers": 1,
+   "cellules": 916,
+   "proches": 861,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932878,
+   "aire": 986.6,
+   "paliers": 1,
+   "cellules": 988,
+   "proches": 978,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932879,
+   "aire": 2302.8,
+   "paliers": 2,
+   "cellules": 2304,
+   "proches": 2199,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932883,
+   "aire": 1964.1,
+   "paliers": 2,
+   "cellules": 1971,
+   "proches": 1903,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932885,
+   "aire": 2568.8,
+   "paliers": 1,
+   "cellules": 2568,
+   "proches": 2549,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44932892,
+   "aire": 2234.7,
+   "paliers": 3,
+   "cellules": 2216,
+   "proches": 2133,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 4717874,
+   "aire": 1054.1,
+   "paliers": 2,
+   "cellules": 941,
+   "proches": 878,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 11153372,
+   "aire": 5152.4,
+   "paliers": 3,
+   "cellules": 5082,
+   "proches": 4652,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44648422,
+   "aire": 2228.3,
+   "paliers": 3,
+   "cellules": 2128,
+   "proches": 1928,
+   "statut": "sante-w527953551",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930511,
+   "aire": 1147.4,
+   "paliers": 1,
+   "cellules": 1142,
+   "proches": 1113,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44930587,
+   "aire": 2143.3,
+   "paliers": 2,
+   "cellules": 2131,
+   "proches": 2061,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44935923,
+   "aire": 1152.3,
+   "paliers": 1,
+   "cellules": 1147,
+   "proches": 1135,
+   "statut": "",
+   "tuile": "8169/5729"
+  },
+  {
+   "id": 44648271,
+   "aire": 2805.8,
+   "paliers": 2,
+   "cellules": 2794,
+   "proches": 2552,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648272,
+   "aire": 1702.6,
+   "paliers": 2,
+   "cellules": 1664,
+   "proches": 1500,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648306,
+   "aire": 32151.3,
+   "paliers": 2,
+   "cellules": 32097,
+   "proches": 31321,
+   "statut": "eco-dhl-services-logistiques",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648317,
+   "aire": 13027.0,
+   "paliers": 2,
+   "cellules": 12993,
+   "proches": 12744,
+   "statut": "eco-kolmi-hopen",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648959,
+   "aire": 2612.7,
+   "paliers": 3,
+   "cellules": 2602,
+   "proches": 2464,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648960,
+   "aire": 4960.9,
+   "paliers": 3,
+   "cellules": 4947,
+   "proches": 4578,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648980,
+   "aire": 3207.1,
+   "paliers": 2,
+   "cellules": 3200,
+   "proches": 3034,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 3742249,
+   "aire": 677.9,
+   "paliers": 1,
+   "cellules": 676,
+   "proches": 648,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 11105991,
+   "aire": 2127.3,
+   "paliers": 1,
+   "cellules": 2092,
+   "proches": 1995,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 19826851,
+   "aire": 2819.2,
+   "paliers": 2,
+   "cellules": 2828,
+   "proches": 2783,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 21066998,
+   "aire": 2426.9,
+   "paliers": 1,
+   "cellules": 2421,
+   "proches": 2406,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44646039,
+   "aire": 34655.9,
+   "paliers": 2,
+   "cellules": 34440,
+   "proches": 34014,
+   "statut": "eco-hitachi-astemo",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44646322,
+   "aire": 8969.0,
+   "paliers": 2,
+   "cellules": 8786,
+   "proches": 8373,
+   "statut": "eco-hitachi-astemo",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648246,
+   "aire": 751.9,
+   "paliers": 1,
+   "cellules": 745,
+   "proches": 705,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648278,
+   "aire": 1647.6,
+   "paliers": 1,
+   "cellules": 1642,
+   "proches": 1620,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648283,
+   "aire": 1311.5,
+   "paliers": 3,
+   "cellules": 1267,
+   "proches": 1209,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648295,
+   "aire": 661.0,
+   "paliers": 2,
+   "cellules": 661,
+   "proches": 658,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648314,
+   "aire": 1744.5,
+   "paliers": 1,
+   "cellules": 1702,
+   "proches": 1651,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648338,
+   "aire": 840.5,
+   "paliers": 2,
+   "cellules": 839,
+   "proches": 818,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648366,
+   "aire": 1083.0,
+   "paliers": 1,
+   "cellules": 1072,
+   "proches": 999,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648380,
+   "aire": 1168.0,
+   "paliers": 2,
+   "cellules": 1166,
+   "proches": 1127,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648404,
+   "aire": 893.5,
+   "paliers": 1,
+   "cellules": 883,
+   "proches": 849,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648418,
+   "aire": 1623.2,
+   "paliers": 2,
+   "cellules": 1606,
+   "proches": 1570,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44648531,
+   "aire": 1510.8,
+   "paliers": 2,
+   "cellules": 1502,
+   "proches": 1380,
+   "statut": "",
+   "tuile": "8169/5730"
+  },
+  {
+   "id": 44644788,
+   "aire": 985.2,
+   "paliers": 1,
+   "cellules": 983,
+   "proches": 966,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44644910,
+   "aire": 804.7,
+   "paliers": 1,
+   "cellules": 778,
+   "proches": 717,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 3652612,
+   "aire": 3782.6,
+   "paliers": 4,
+   "cellules": 3778,
+   "proches": 3474,
+   "statut": "commerce-n612038253",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44645109,
+   "aire": 918.0,
+   "paliers": 1,
+   "cellules": 894,
+   "proches": 844,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44645370,
+   "aire": 868.5,
+   "paliers": 1,
+   "cellules": 853,
+   "proches": 804,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44644626,
+   "aire": 752.9,
+   "paliers": 1,
+   "cellules": 745,
+   "proches": 713,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44644587,
+   "aire": 903.0,
+   "paliers": 1,
+   "cellules": 894,
+   "proches": 866,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 44644827,
+   "aire": 917.7,
+   "paliers": 1,
+   "cellules": 910,
+   "proches": 871,
+   "statut": "",
+   "tuile": "8169/5731"
+  },
+  {
+   "id": 12258633,
+   "aire": 891.2,
+   "paliers": 2,
+   "cellules": 890,
+   "proches": 861,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 12258636,
+   "aire": 809.2,
+   "paliers": 2,
+   "cellules": 806,
+   "proches": 777,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 44647101,
+   "aire": 802.7,
+   "paliers": 1,
+   "cellules": 786,
+   "proches": 778,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 44647105,
+   "aire": 1360.7,
+   "paliers": 2,
+   "cellules": 1347,
+   "proches": 1317,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 44647115,
+   "aire": 5065.2,
+   "paliers": 1,
+   "cellules": 5034,
+   "proches": 4842,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 44642630,
+   "aire": 2096.6,
+   "paliers": 2,
+   "cellules": 2025,
+   "proches": 1944,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 44641800,
+   "aire": 904.1,
+   "paliers": 2,
+   "cellules": 880,
+   "proches": 835,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 20719583,
+   "aire": 1046.3,
+   "paliers": 1,
+   "cellules": 1039,
+   "proches": 962,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 20094449,
+   "aire": 11979.5,
+   "paliers": 1,
+   "cellules": 11970,
+   "proches": 11932,
+   "statut": "",
+   "tuile": "8169/5732"
+  },
+  {
+   "id": 10963880,
+   "aire": 2273.2,
+   "paliers": 2,
+   "cellules": 2247,
+   "proches": 2127,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 12252146,
+   "aire": 1285.0,
+   "paliers": 2,
+   "cellules": 1287,
+   "proches": 1250,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 17960736,
+   "aire": 1115.7,
+   "paliers": 2,
+   "cellules": 1116,
+   "proches": 1086,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 44411102,
+   "aire": 1344.9,
+   "paliers": 1,
+   "cellules": 1346,
+   "proches": 1320,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 44410854,
+   "aire": 703.4,
+   "paliers": 1,
+   "cellules": 691,
+   "proches": 670,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 5029305,
+   "aire": 696.5,
+   "paliers": 1,
+   "cellules": 684,
+   "proches": 665,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 20716970,
+   "aire": 2302.0,
+   "paliers": 2,
+   "cellules": 2303,
+   "proches": 2248,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 21066447,
+   "aire": 980.6,
+   "paliers": 1,
+   "cellules": 841,
+   "proches": 785,
+   "statut": "",
+   "tuile": "8169/5733"
+  },
+  {
+   "id": 10833037,
+   "aire": 739.3,
+   "paliers": 2,
+   "cellules": 724,
+   "proches": 699,
+   "statut": "",
+   "tuile": "8170/5727"
+  },
+  {
+   "id": 12258507,
+   "aire": 1215.4,
+   "paliers": 2,
+   "cellules": 1207,
+   "proches": 1138,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 19824383,
+   "aire": 963.8,
+   "paliers": 1,
+   "cellules": 959,
+   "proches": 912,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 19824470,
+   "aire": 846.5,
+   "paliers": 2,
+   "cellules": 843,
+   "proches": 831,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 21066944,
+   "aire": 1658.1,
+   "paliers": 1,
+   "cellules": 1637,
+   "proches": 1601,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 21066954,
+   "aire": 5843.9,
+   "paliers": 2,
+   "cellules": 5806,
+   "proches": 5486,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929379,
+   "aire": 11679.9,
+   "paliers": 2,
+   "cellules": 11637,
+   "proches": 11471,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929380,
+   "aire": 1683.5,
+   "paliers": 2,
+   "cellules": 1678,
+   "proches": 1630,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929667,
+   "aire": 1091.1,
+   "paliers": 1,
+   "cellules": 1089,
+   "proches": 1079,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929680,
+   "aire": 799.9,
+   "paliers": 1,
+   "cellules": 790,
+   "proches": 762,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929681,
+   "aire": 7823.5,
+   "paliers": 3,
+   "cellules": 7785,
+   "proches": 6883,
+   "statut": "commerce-w85337676",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44929698,
+   "aire": 7058.8,
+   "paliers": 2,
+   "cellules": 7036,
+   "proches": 6232,
+   "statut": "commerce-n14135061558",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44932398,
+   "aire": 3843.1,
+   "paliers": 1,
+   "cellules": 3831,
+   "proches": 3745,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44935343,
+   "aire": 2951.2,
+   "paliers": 4,
+   "cellules": 2927,
+   "proches": 2823,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 44935382,
+   "aire": 2388.3,
+   "paliers": 2,
+   "cellules": 2382,
+   "proches": 2282,
+   "statut": "",
+   "tuile": "8170/5728"
+  },
+  {
+   "id": 10952143,
+   "aire": 675.9,
+   "paliers": 2,
+   "cellules": 615,
+   "proches": 557,
+   "statut": "",
+   "tuile": "8170/5731"
+  },
+  {
+   "id": 21321020,
+   "aire": 1404.3,
+   "paliers": 2,
+   "cellules": 1397,
+   "proches": 1282,
+   "statut": "",
+   "tuile": "8170/5731"
+  },
+  {
+   "id": 19826772,
+   "aire": 798.0,
+   "paliers": 1,
+   "cellules": 788,
+   "proches": 765,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 44649377,
+   "aire": 659.8,
+   "paliers": 1,
+   "cellules": 654,
+   "proches": 632,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 44649891,
+   "aire": 2484.3,
+   "paliers": 2,
+   "cellules": 2486,
+   "proches": 2436,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 44643635,
+   "aire": 59438.1,
+   "paliers": 3,
+   "cellules": 59291,
+   "proches": 58046,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 44649828,
+   "aire": 2665.2,
+   "paliers": 2,
+   "cellules": 2663,
+   "proches": 2612,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 44649863,
+   "aire": 2880.2,
+   "paliers": 2,
+   "cellules": 2877,
+   "proches": 2818,
+   "statut": "",
+   "tuile": "8170/5732"
+  },
+  {
+   "id": 17961776,
+   "aire": 1303.2,
+   "paliers": 2,
+   "cellules": 1294,
+   "proches": 1234,
+   "statut": "",
+   "tuile": "8171/5727"
+  },
+  {
+   "id": 17961839,
+   "aire": 748.4,
+   "paliers": 1,
+   "cellules": 747,
+   "proches": 741,
+   "statut": "",
+   "tuile": "8171/5727"
+  },
+  {
+   "id": 19825972,
+   "aire": 1695.1,
+   "paliers": 2,
+   "cellules": 1695,
+   "proches": 1649,
+   "statut": "",
+   "tuile": "8171/5727"
+  },
+  {
+   "id": 17961634,
+   "aire": 54468.7,
+   "paliers": 3,
+   "cellules": 54319,
+   "proches": 53360,
+   "statut": "eco-action-logistics-france",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 17961790,
+   "aire": 3276.7,
+   "paliers": 2,
+   "cellules": 3260,
+   "proches": 3169,
+   "statut": "eco-action-logistics-france",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 19825976,
+   "aire": 6627.2,
+   "paliers": 3,
+   "cellules": 6603,
+   "proches": 5971,
+   "statut": "",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 19825980,
+   "aire": 35103.9,
+   "paliers": 3,
+   "cellules": 34959,
+   "proches": 34316,
+   "statut": "",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 20037725,
+   "aire": 4427.3,
+   "paliers": 4,
+   "cellules": 4415,
+   "proches": 4185,
+   "statut": "",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 20167191,
+   "aire": 16055.1,
+   "paliers": 3,
+   "cellules": 14882,
+   "proches": 13724,
+   "statut": "",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 44935198,
+   "aire": 2542.8,
+   "paliers": 1,
+   "cellules": 2494,
+   "proches": 2455,
+   "statut": "",
+   "tuile": "8171/5728"
+  },
+  {
+   "id": 19825937,
+   "aire": 1640.9,
+   "paliers": 1,
+   "cellules": 1634,
+   "proches": 1623,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 20720596,
+   "aire": 957.9,
+   "paliers": 1,
+   "cellules": 921,
+   "proches": 871,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 20720599,
+   "aire": 1799.7,
+   "paliers": 1,
+   "cellules": 1774,
+   "proches": 1712,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592059,
+   "aire": 2377.7,
+   "paliers": 2,
+   "cellules": 2352,
+   "proches": 2271,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592134,
+   "aire": 1602.2,
+   "paliers": 2,
+   "cellules": 1587,
+   "proches": 1496,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592152,
+   "aire": 1144.5,
+   "paliers": 2,
+   "cellules": 1103,
+   "proches": 1015,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592155,
+   "aire": 884.2,
+   "paliers": 1,
+   "cellules": 868,
+   "proches": 818,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592249,
+   "aire": 934.5,
+   "paliers": 3,
+   "cellules": 908,
+   "proches": 824,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592251,
+   "aire": 1929.9,
+   "paliers": 3,
+   "cellules": 1926,
+   "proches": 1859,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44592284,
+   "aire": 1114.6,
+   "paliers": 2,
+   "cellules": 1096,
+   "proches": 1034,
+   "statut": "",
+   "tuile": "8172/5727"
+  },
+  {
+   "id": 44591985,
+   "aire": 1402.2,
+   "paliers": 1,
+   "cellules": 1387,
+   "proches": 1361,
+   "statut": "",
+   "tuile": "8172/5728"
+  },
+  {
+   "id": 44589409,
+   "aire": 990.9,
+   "paliers": 1,
+   "cellules": 945,
+   "proches": 918,
+   "statut": "",
+   "tuile": "8172/5729"
+  },
+  {
+   "id": 21067649,
+   "aire": 670.1,
+   "paliers": 2,
+   "cellules": 670,
+   "proches": 639,
+   "statut": "",
+   "tuile": "8172/5732"
+  },
+  {
+   "id": 44180104,
+   "aire": 1873.2,
+   "paliers": 3,
+   "cellules": 1870,
+   "proches": 1780,
+   "statut": "",
+   "tuile": "8172/5732"
+  },
+  {
+   "id": 44788581,
+   "aire": 1342.3,
+   "paliers": 1,
+   "cellules": 1285,
+   "proches": 1260,
+   "statut": "",
+   "tuile": "8172/5734"
+  },
+  {
+   "id": 12253939,
+   "aire": 1015.6,
+   "paliers": 2,
+   "cellules": 1017,
+   "proches": 975,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 19823574,
+   "aire": 736.7,
+   "paliers": 1,
+   "cellules": 738,
+   "proches": 736,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 44182706,
+   "aire": 1797.0,
+   "paliers": 2,
+   "cellules": 1776,
+   "proches": 1687,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 44182709,
+   "aire": 1055.1,
+   "paliers": 2,
+   "cellules": 1055,
+   "proches": 1009,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 44182756,
+   "aire": 1024.2,
+   "paliers": 2,
+   "cellules": 1021,
+   "proches": 953,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 44182807,
+   "aire": 3444.3,
+   "paliers": 3,
+   "cellules": 3436,
+   "proches": 3272,
+   "statut": "",
+   "tuile": "8173/5731"
+  },
+  {
+   "id": 44183158,
+   "aire": 1167.2,
+   "paliers": 2,
+   "cellules": 1149,
+   "proches": 1118,
+   "statut": "",
+   "tuile": "8174/5731"
+  },
+  {
+   "id": 44185240,
+   "aire": 834.2,
+   "paliers": 2,
+   "cellules": 828,
+   "proches": 804,
+   "statut": "",
+   "tuile": "8176/5730"
+  },
+  {
+   "id": 44185241,
+   "aire": 829.3,
+   "paliers": 1,
+   "cellules": 821,
+   "proches": 807,
+   "statut": "",
+   "tuile": "8176/5730"
+  },
+  {
+   "id": 44185249,
+   "aire": 738.4,
+   "paliers": 1,
+   "cellules": 730,
+   "proches": 707,
+   "statut": "",
+   "tuile": "8176/5730"
+  },
+  {
+   "id": 44186041,
+   "aire": 1263.9,
+   "paliers": 2,
+   "cellules": 1257,
+   "proches": 1233,
+   "statut": "",
+   "tuile": "8176/5730"
+  },
+  {
+   "id": 44186051,
+   "aire": 808.7,
+   "paliers": 2,
+   "cellules": 812,
+   "proches": 805,
+   "statut": "",
+   "tuile": "8176/5730"
+  },
+  {
+   "id": 44185020,
+   "aire": 791.3,
+   "paliers": 1,
+   "cellules": 790,
+   "proches": 768,
+   "statut": "",
+   "tuile": "8176/5731"
+  },
+  {
+   "id": 44613097,
+   "aire": 734.4,
+   "paliers": 1,
+   "cellules": 722,
+   "proches": 686,
+   "statut": "",
+   "tuile": "8177/5734"
+  },
+  {
+   "id": 44279820,
+   "aire": 6294.6,
+   "paliers": 8,
+   "cellules": 6270,
+   "proches": 4855,
+   "statut": "campus-n1038274604",
+   "tuile": "8166/5730"
+  },
+  {
+   "id": 44648699,
+   "aire": 9947.7,
+   "paliers": 5,
+   "cellules": 9881,
+   "proches": 7453,
+   "statut": "sante-n7798140617",
+   "tuile": "8168/5732"
+  }
+ ]
+}

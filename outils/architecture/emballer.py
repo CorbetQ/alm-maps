@@ -13,6 +13,8 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
         target.write(f,name)
     target.write(src/'bilan.json','bilan.json')
     target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
+    for file in ('Facades.blend','pans.json','toits.json','README.md','comparateur.html'):
+        target.write(root/'docs/bellebeille'/file,'Belle-Beille/'+file)
     for name in ['docs/architecture/Angers-50-styles.blend','docs/architecture/README.md','docs/architecture/comparateur.html',
                  'docs/reperes/reperes.blend','outils/architecture/styles.json']:
         target.write(root/name,Path(name).name)

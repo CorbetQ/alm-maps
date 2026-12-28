@@ -182,7 +182,7 @@ function hauteur(mesh,x,y){
   if(l>=0&&r>=0&&l+r<=1)return (v[a+2]*(1-l-r)+v[b+2]*l+v[c+2]*r)*.1
  }
 }
-export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop){
+export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null){
  if(!g.kit||len<2.48||top-base<2.18||mitoyen(g,k))return
  const s=g.kit,main=g.pan===k&&g.origine!==0
  const x=(A[0]+B[0])*.5,y=(A[1]+B[1])*.5
@@ -220,8 +220,14 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop){
   }
  }
  if(close&&dx>=2.42&&n*levels<=72)for(let j=0;j<levels;j++){
-  if(j===0)continue
-  for(let i=0;i<n;i++)poser(z,s,'baie',P,(i+.5)*dx,base+dy*j,dx/3.2,dy/3.2,true)
+  if(!j&&shop)continue
+  for(let i=0;i<n;i++){
+   // Le placage de façade est lu depuis B. Même colonne, mêmes
+   // coordonnées que la texture, y compris pour les portes décalées.
+   const part=j?'baie':choix(s,main,n,n-1-i,door?.u,shop)
+   const mid=(i+.5)*dx
+   poser(z,s,part,P,mid,base+dy*j,dx/3.2,dy/3.2,true)
+  }
  }
  if(!s.lucarnes||s.pignon||!main||dx<2.53||g.rise<1.38||!z.m.layers.roofs)return
  const mesh=z.m.model.mesh.get(f.id)

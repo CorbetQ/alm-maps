@@ -1,3 +1,4 @@
+import {entreeDediee} from './frontons.js'
 import {histoireBlender} from './reperes-blender.js'
 import {color} from './formes.js'
 import {couronnement,pignon,pignerolle,remparts,galerie,plessis} from './patrimoine.js'
@@ -50,6 +51,12 @@ function surface(c,w,h,q,n,et){
  if(!glass)for(let j=0;j<14;j++)for(const a of [0,w-9])R(a,j*h/14,9,h/14-1,'#faedd3')
  R(0,h*.94,w,h*.06,glass?'#274c58':'#958978')
 }
+export function baiesRetrait(z,id,longueur,hauteur){
+ const n=Math.max(1,Math.min(18,Math.round(longueur/3.45)))
+ const et=Math.max(1,Math.min(9,Math.round(hauteur/4.5)))
+ return z.page.piece('site'+id+'-'+n+'-'+et,Math.min(536,84*n),Math.min(312,108*et),
+  (c,w,h)=>surface(c,w,h,murs.get(id),n,et))
+}
 export function murLieu(z,f,A,B,floor,site){
  const q=murs.get(f.id)
  if(q?.type==='cathedrale'){z.quad([A[0],A[1],floor-.9],[B[0],B[1],floor-.9],B,A,0xdac6a1);return true}
@@ -88,6 +95,7 @@ export function murLieu(z,f,A,B,floor,site){
  return true
 }
 function details(z,q){
+ if(entreeDediee(q.bid))return
  const [X,Y]=q.pos,[nx,ny]=q.nv||[Math.cos(q.axis*Math.PI/180),Math.sin(q.axis*Math.PI/180)],ang=Math.atan2(-nx,ny),sol=z.level(X,Y)+(z.aerial&&q.type==='arc'?(z.m.roads.track(X,Y)||0):0)
  // Pointes mesurées du maillage LiDAR de Saint-Maurice, en mètres IGN69.
  // Distinguer les deux flèches du couronnement central pour garder l’asymétrie.

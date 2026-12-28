@@ -1,0 +1,923 @@
+{
+  "mairie-49223": {
+    "fiche": "018",
+    "nom": "Mairie de Mûrs-Erigné",
+    "commune": "Mûrs-Erigné",
+    "emprises": [
+      44620846
+    ],
+    "hauteur_premiere_emprise_m": 7.1,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Aile basse et arrondie sur le côté ouest, bandeau blanc relevé à l’extrémité, travées à montants ocre orangé et grandes baies. Inscription HÔTEL DE VILLE à gauche et devise à droite. Toit ancien à lucarnes et cheminée en arrière-plan.",
+    "reserve": "La couverture du livret comporte aussi des dessins décoratifs superposés à la photo. Les clichés de l’ancienne mairie ne concernent pas ce bâtiment.",
+    "photos": [
+      {
+        "url": "https://www.murs-erigne.fr/app/uploads/2025/10/Vignette_LivretAccueilHabitants.jpg",
+        "title": "Façade actuelle en couverture du livret d’accueil des habitants",
+        "source": "Ville de Mûrs-Érigné",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "date_publication": "2025-10-01"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-60028.85317%2C6007161.55481%2C-59585.05053%2C6007605.35745&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "d12d0b4fb3fb8572ba01f8d75545c2e4b9175cae2d1d403e709db413843cbdc3"
+    }
+  },
+  "administration-w235180324": {
+    "fiche": "035",
+    "nom": "Mairie déléguée de Bauné",
+    "commune": "Loire-Authion",
+    "emprises": [
+      44187948
+    ],
+    "hauteur_premiere_emprise_m": 3.7,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Deux niveaux visibles, trois travées principales, enduit beige rosé et encadrements blancs. Baies du rez-de-chaussée avec volets unis, porte médiane sombre, drapeaux et horloge en couronnement.",
+    "reserve": "La hauteur de l’emprise IGN ne rend pas à elle seule les deux niveaux apparents. La façade publiée est ancienne.",
+    "photos": [
+      {
+        "url": "https://www.loire-authion.fr/medias/2016/12/Mairie-Baune.jpg",
+        "title": "Mairie de Bauné sur le jardin",
+        "source": "Loire-Authion",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "date_publication": "2016-12-13"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-35699.97716%2C6023571.42365%2C-35256.17452%2C6024015.22629&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "8195f1c9fb61608a15c79ff3ee851483a4489586d4c05af1fad2cc1f4397ff22"
+    }
+  },
+  "administration-w192977824": {
+    "fiche": "041",
+    "nom": "Mairie déléguée de Pruillé",
+    "commune": "Longuenée-en-Anjou",
+    "emprises": [
+      44145511
+    ],
+    "hauteur_premiere_emprise_m": 3.7,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Aile basse crème, toiture sombre à deux pans avec petites ouvertures en rampant. Sas vitré saillant coiffé d’un petit pignon et de deux drapeaux. Portes vitrées à droite et murets bas.",
+    "reserve": "La photo de la mairie ancienne publiée sur Commons représente un autre état ou un autre édifice. Retenir la vue communale de la cour.",
+    "photos": [
+      {
+        "url": "https://www.longuenee-en-anjou.fr/medias/2018/05/mairie-pruille-c-delphine-gonidec.jpg",
+        "title": "Pruillé, façade de la mairie",
+        "source": "Longuenée-en-Anjou",
+        "author": "Delphine Gonidec",
+        "date": "2018-05-16",
+        "type": "sol",
+        "date_publication": "2018-05-25",
+        "origine_date": "EXIF DateTimeOriginal"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-74072.14443%2C6036520.87455%2C-73628.34180%2C6036964.67719&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "ed3f0040b9796e05c1772e7e2b9a381eecdb3299e67ab9a972007aa49a743c03"
+    }
+  },
+  "berthiere": {
+    "fiche": "056",
+    "nom": "Château de la Berthière",
+    "commune": "Le Plessis-Grammoire",
+    "emprises": [
+      44592132
+    ],
+    "hauteur_premiere_emprise_m": 5.7,
+    "statut": "archive",
+    "confiance": "moyenne",
+    "indices": "Corps de logis à deux niveaux en maçonnerie, grande toiture à croupes et cheminée rectangulaire. Colombier circulaire coiffé d’un cône à l’angle sud-ouest. Baies hautes et oculus visible au nord.",
+    "reserve": "Photos d’archives en noir et blanc. La teinte actuelle et les percements récents ne sont pas établis.",
+    "photos": [
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP12R055244",
+        "title": "Ensemble sud-est",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Baldet, R.",
+        "date": "1974",
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP12R055243",
+        "title": "Colombier, angle sud-ouest",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Baldet, R.",
+        "date": "1974",
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP12R055245",
+        "title": "Façade nord",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Le Pocreau",
+        "date": "1971",
+        "type": "sol"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-47682.63360%2C6026386.95197%2C-47238.83096%2C6026830.75461&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "846d101980411a547471b6bb0455ad0d06fdc728dd724f8e096883d5023afa25"
+    }
+  },
+  "chateau-perriere": {
+    "fiche": "057",
+    "nom": "Château de la Perrière",
+    "commune": "Avrillé",
+    "emprises": [
+      44958427
+    ],
+    "hauteur_premiere_emprise_m": 8.2,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Longue aile sur parc aux murs beige clair, travées à menuiseries verticales et lucarnes à frontons. Pavillons en saillie et cheminées de brique. Cour latérale à deux niveaux.",
+    "reserve": "Seules les images identifiées de la façade du parc et de la cour sont retenues. La page de l’exploitant présente également d’autres lieux.",
+    "photos": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_la_Perri%C3%A8re_-_Avrill%C3%A9_%2849%29_-_04.JPG",
+        "title": "Façade sur parc",
+        "source": "Wikimedia Commons",
+        "author": "Nono vlf",
+        "date": "2010-04-05",
+        "type": "sol"
+      },
+      {
+        "url": "https://lamaisonyounan.com/fr/la-perriere",
+        "title": "Aile sur cour, détail des fenêtres et pavillons de la façade sur parc",
+        "source": "La Maison Younan",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://lamaisonyounan.com/_next/image?url=https%3A%2F%2Fcms.lamaisonyounan.com%2Fwp-content%2Fuploads%2F2025%2F03%2Fimage00011_3_119151-170047459282312.webp&w=3840&q=75"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-64784.09488%2C6025359.34175%2C-64340.29224%2C6025803.14439&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "77b136168eb8e11a6552130aa7f3614bf9ac5f4e2fe78b3f522a8bf0b53a6291"
+    }
+  },
+  "chateau-molle": {
+    "fiche": "059",
+    "nom": "Château de la Thibaudière",
+    "commune": "Montreuil-Juigné",
+    "emprises": [
+      21319457
+    ],
+    "hauteur_premiere_emprise_m": 16.4,
+    "statut": "archive",
+    "confiance": "moyenne",
+    "indices": "Deux niveaux, tour polygonale en avant-corps et pavillon haut à toiture très pentue. Lucarnes ornées, encadrements et lignes de corniche claires.",
+    "reserve": "La silhouette du logis repose sur un cliché de 1900 à 1920. Les vues plus récentes montrent les communs et ne permettent pas d’actualiser le logis.",
+    "photos": [
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP67L05073",
+        "title": "Ensemble sur parc",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Lemaire, Gustave-William (1848-1928)",
+        "date": "1900-1920",
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP67L05065",
+        "title": "Vue éloignée sur les communs",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Lemaire, Gustave-William (1848-1928)",
+        "date": "1900-1920",
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP12R054072",
+        "title": "Bâtiment de la Cavalerie, sur cour",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Gallard, Jean-Paul",
+        "date": "1993",
+        "type": "sol"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-71187.07224%2C6030884.96568%2C-70743.26960%2C6031328.76831&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "7bfdef03473f14b4ee1b98247f602101aa95bef62f2c3153a8d5e48134b3b95c"
+    }
+  },
+  "chateau-monceaux": {
+    "fiche": "060",
+    "nom": "Château de Montriou",
+    "commune": "Feneu",
+    "emprises": [
+      44381994
+    ],
+    "hauteur_premiere_emprise_m": 11.0,
+    "statut": "exterieur",
+    "confiance": "moyenne",
+    "indices": "Logis à tourelle polygonale ponctuée de chaînes d’angle claires. Couronnement en encorbellement, toit aigu à épi et lucarnes à frontons sur le logis. La chapelle séparée présente un pignon aigu, une baie à trois lancettes et une porte décentrée.",
+    "reserve": "Les pages communales montrent un angle du logis et la chapelle. Les seules archives POP concernent la chapelle. Ne pas reporter sa baie sur le logis.",
+    "photos": [
+      {
+        "url": "https://www.feneu.fr/tourisme/patrimoine/",
+        "title": "Chapitre 4, vue du château à gauche de la chapelle",
+        "source": "Commune de Feneu",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol"
+      },
+      {
+        "url": "https://www.feneu.fr/tourisme/patrimoine/",
+        "title": "Chapitre 4, détail du couronnement et des lucarnes",
+        "source": "Commune de Feneu",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/MHR52_20264900090",
+        "title": "Chapelle, façade est",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Carcaud, Benjamin",
+        "date": "2026",
+        "type": "sol"
+      },
+      {
+        "url": "https://www.pop.culture.gouv.fr/notice/memoire/AP12R053247",
+        "title": "Chapelle, même élévation en 1960",
+        "source": "Ministère de la Culture, POP Mémoire",
+        "author": "Enguehard, H.",
+        "date": "1960",
+        "type": "sol"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-66406.23791%2C6042356.46503%2C-65962.43527%2C6042800.26767&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "b6627814008b39be842ffc7d3e51902a16c4433c3ade6dd4df42e12986588369"
+    }
+  },
+  "musee-genie": {
+    "fiche": "094",
+    "nom": "Musée du Génie",
+    "commune": "Angers",
+    "emprises": [
+      44268637
+    ],
+    "hauteur_premiere_emprise_m": 10.0,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Mur bas courbe ocre, ouvertures basses en bande, volumes hauts bleu nuit scandés de nervures claires, mur d’entrée blanc courbe avec lettrage noir. Pont métallique vert olive présenté à l’extérieur.",
+    "reserve": "L’exposition extérieure peut évoluer. Les images du musée reproduites par plusieurs offices de tourisme sont comptées une seule fois.",
+    "photos": [
+      {
+        "url": "https://www.destination-angers.com/tourisme/organiser-son-sejour/activites-a-faire-a-angers/sites-visites-angers/musee-du-genie-angers-fr-1617280/",
+        "title": "Entrée du musée, murs et drapeaux",
+        "source": "Destination Angers",
+        "author": "Musée du Génie",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://api.cloudly.space/resize/cropratio/1920/1080/75/aHR0cHM6Ly9zdGF0aWMuYXBpZGFlLXRvdXJpc21lLmNvbS9maWxlc3RvcmUvb2JqZXRzLXRvdXJpc3RpcXVlcy9pbWFnZXMvMTMwLzk5LzM1MjE4MzA2LmpwZw==/image.webp"
+      },
+      {
+        "url": "https://www.destination-angers.com/tourisme/organiser-son-sejour/activites-a-faire-a-angers/sites-visites-angers/musee-du-genie-angers-fr-1617280/",
+        "title": "Pont d’exposition et mur portant le nom du musée",
+        "source": "Destination Angers",
+        "author": "Musée du Génie",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://api.cloudly.space/resize/cropratio/1920/1080/75/aHR0cHM6Ly9zdGF0aWMuYXBpZGFlLXRvdXJpc21lLmNvbS9maWxlc3RvcmUvb2JqZXRzLXRvdXJpc3RpcXVlcy9pbWFnZXMvMTMxLzk5LzM1MjE4MzA3LmpwZw==/image.webp"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-63128.42997%2C6016800.94812%2C-62684.62733%2C6017244.75076&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "9c45608541fc8b8220410ee50966434393dd23951293a70172c5c00e0aacdf7f"
+    }
+  },
+  "parc-delibes": {
+    "fiche": "106",
+    "nom": "Parc André Délibes",
+    "commune": "Verrières-en-Anjou",
+    "emprises": [],
+    "hauteur_premiere_emprise_m": null,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Passerelle sombre à tablier bois, garde-corps à trois lisses, rives plantées de joncs et cheminement clair en courbe.",
+    "reserve": "La photo panoramique montre le parc dans son contexte. Les essences et les hauteurs de végétation ne se déduisent pas de cette vue.",
+    "photos": [
+      {
+        "url": "https://www.verrieresenanjou.fr/medias/2025/10/Parc-Andre-Delibes.jpg",
+        "title": "Passerelle sur le plan d’eau",
+        "source": "Verrières-en-Anjou",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "date_publication": "2025-10-29"
+      },
+      {
+        "url": "https://www.verrieresenanjou.fr/medias/2025/10/Vue-aerienne-Verrieres-en-Anjou-Parc-Andre-Delibes.jpg",
+        "title": "Vue panoramique du parc",
+        "source": "Verrières-en-Anjou",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "aerienne",
+        "date_publication": "2025-10-29"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-51485.85948%2C6027131.97825%2C-51042.05685%2C6027575.78089&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "69eb2ead595b8baf8454c2fe9f8255da142d8d62b16804fa51034e1b20f6390e"
+    }
+  },
+  "grelories": {
+    "fiche": "111",
+    "nom": "Parc de l’étang de Grélories",
+    "commune": "Longuenée-en-Anjou",
+    "emprises": [],
+    "hauteur_premiere_emprise_m": null,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Gazon, berges basses, haie taillée et arbre isolé près d’un banc. Table en bois et pergola de bois avec plantes grimpantes le long de la clôture végétale.",
+    "reserve": "Le mobilier et les plantations peuvent avoir changé depuis les photos publiées en 2018.",
+    "photos": [
+      {
+        "url": "https://www.longuenee-en-anjou.fr/medias/2018/05/la-membrolle-aire-pique-nique-etang-de-la-grelorie-c-nathalie-pommier-5.jpg",
+        "title": "Aire de pique-nique de la Grélorie",
+        "source": "Longuenée-en-Anjou",
+        "author": "Nathalie Pommier",
+        "date": "2018-03-13",
+        "type": "sol",
+        "date_publication": "2018-05-02",
+        "origine_date": "EXIF DateTimeOriginal"
+      },
+      {
+        "url": "https://www.longuenee-en-anjou.fr/medias/2018/05/la-membrolle-aire-pique-nique-etang-de-la-grelorie-c-nathalie-pommier-6.jpg",
+        "title": "Berges et pergola",
+        "source": "Longuenée-en-Anjou",
+        "author": "Nathalie Pommier",
+        "date": "2018-03-13",
+        "type": "sol",
+        "date_publication": "2018-05-02",
+        "origine_date": "EXIF DateTimeOriginal"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-74775.67517%2C6033819.99525%2C-74331.87253%2C6034263.79789&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "db4bcb41d7e2361909ecfe9728521beaf16e5d31b5828229feedcd33a1eb71d2"
+    }
+  },
+  "eco-bouvet-atelier-dextrusion": {
+    "fiche": "136",
+    "nom": "Bouvet · Atelier d’extrusion",
+    "commune": "Longuenée-en-Anjou",
+    "emprises": [
+      44144097
+    ],
+    "hauteur_premiere_emprise_m": 8.1,
+    "statut": "orthophoto",
+    "confiance": "faible",
+    "indices": "Deux grandes nappes rectangulaires de toiture claire séparées par une bande sombre. Aire de stockage au sud-est et voie de service sur le côté sud-ouest.",
+    "reserve": "Les photos institutionnelles montrent le siège et une autre grande usine. Les vues à plus de 360 m sont bouchées par le talus. Aucun détail de façade n’est transposé.",
+    "photos": [],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-75888.93930%2C6034429.05520%2C-75445.13666%2C6034872.85784&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "a9cc694e8fbf32f023e2af2ce051ebf15bd1cc54f1c6208b4da797ea1295e8c9"
+    },
+    "verification_sans_photo_exploitable": {
+      "title": "Photos du groupe Bouvet",
+      "url": "https://www.menuiseries-bouvet.com/page/efficience-industrielle"
+    }
+  },
+  "eco-framatome": {
+    "fiche": "143",
+    "nom": "Framatome",
+    "commune": "Montreuil-Juigné",
+    "emprises": [
+      44601797,
+      44601798,
+      44601799,
+      44601795
+    ],
+    "hauteur_premiere_emprise_m": 8.1,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Hall blanc grisé en bardage vertical avec pignon à deux pentes peu marquées. Grande porte sombre décentrée, cartouche blanc et bleu au-dessus, petit faîtage surélevé.",
+    "reserve": "Le cliché de l’exploitant documente une extrémité du hall et les annexes latérales visibles. Le linéaire complet reste non vérifié.",
+    "photos": [
+      {
+        "url": "https://www.framatome.com/fr/implantations/montreuil-juigne/",
+        "title": "Site de Montreuil-Juigné",
+        "source": "Framatome",
+        "author": "Cyrille Dupont / The Pulses",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.framatome.com/app/uploads/2021/09/montreuil-juigne.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-69352.18503%2C6028586.17156%2C-68908.38239%2C6029029.97420&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "56b810d05eefc7975bd3acf1c81e85fd665799adbf40f0c5f4ca2817a2c2373f"
+    }
+  },
+  "eco-giffard": {
+    "fiche": "144",
+    "nom": "Giffard",
+    "commune": "Avrillé",
+    "emprises": [
+      44960564,
+      44960565,
+      44960566,
+      44960563
+    ],
+    "hauteur_premiere_emprise_m": 7.5,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Logo de l’Espace Menthe-Pastille sur vitrage. Cadres métalliques vert menthe clair, bandeau et sous-face du porche assortis. Retour vitré oblique à droite, seuil en béton beige et parking en reflet.",
+    "reserve": "Le cliché confirme seulement l’entrée. Les façades turquoise de Saint-Léger concernent un autre établissement.",
+    "photos": [
+      {
+        "url": "https://mapstr.com/place/Y6qvArJkCvg",
+        "title": "Entrée de l’Espace Menthe-Pastille depuis le parvis",
+        "source": "Photographie de visiteur référencée sur Mapstr",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://lh3.googleusercontent.com/p/AF1QipOR8eLfTF53bH6ty0Es-EtNVV_1Vy00l1SCAXzo=s1600-w640"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-64561.23199%2C6024516.93038%2C-64117.42935%2C6024960.73302&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "7dc1ac9b01a6816bf9450d335eca94cce02606cfd86ddd3d92d017af6188a190"
+    }
+  },
+  "eco-giffard-sirops": {
+    "fiche": "145",
+    "nom": "Giffard Sirops",
+    "commune": "Saint-Léger-de-Linières",
+    "emprises": [
+      12256756
+    ],
+    "hauteur_premiere_emprise_m": 14.5,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Grand bandeau turquoise alternant avec des montants blancs, socle de métal gris côté jardin. Motifs de feuilles sur la peau claire ajourée et cartouche Giffard à l’angle.",
+    "reserve": "La photo officielle identifie le côté jardin à Saint-Léger-des-Bois. Ne pas répéter les motifs figuratifs sur les quatre côtés.",
+    "photos": [
+      {
+        "url": "https://www.giffard.com/fr/maison-giffard",
+        "title": "Usine de Saint-Léger-des-Bois, côté jardin",
+        "source": "Maison Giffard",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.giffard.com/img/wdi/content/instit/GIFFARD%20St%20Le%CC%81ger%20des%20Bois%20co%CC%82te%CC%81%20jardin%20hdc%402x-min.jpg"
+      },
+      {
+        "url": "https://www.anjouloireterritoire.fr/actualite/giffard-inaugure-sa-nouvelle-usine",
+        "title": "Écran de façade lors de l’inauguration",
+        "source": "Alter",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.anjouloireterritoire.fr/media/cache/fo_thumbnail_S_16-9/uploads/actualite/photo.782.jpg"
+      },
+      {
+        "url": "https://www.anjouloireterritoire.fr/actualite/la-nouvelle-unite-de-giffard-est-operationnelle",
+        "title": "Angle et pignon du site",
+        "source": "Alter",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.anjouloireterritoire.fr/media/cache/fo_thumbnail_S_16-9/uploads/actualite/photo.729.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-77661.72373%2C6018971.61641%2C-77217.92109%2C6019415.41905&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "60fa92537ce05582433472d9e93ce5d096c7d76fb0bbe0ebe322ecb21a892840"
+    }
+  },
+  "eco-hitachi-astemo": {
+    "fiche": "146",
+    "nom": "Hitachi Astemo",
+    "commune": "Saint-Barthélemy-d’Anjou",
+    "emprises": [
+      44646039,
+      44646322
+    ],
+    "hauteur_premiere_emprise_m": 7.2,
+    "statut": "distance",
+    "confiance": "moyenne",
+    "indices": "Depuis le sud, longue façade gris clair quasi aveugle, nom en caractères foncés sur panneau blanc. Pelouse, alignement d’arbres et clôture en retrait du trottoir.",
+    "reserve": "Observation à environ 190 m du centre de la fiche. La hauteur du panneau et les accès de l’autre côté du site ne sont pas mesurés.",
+    "photos": [
+      {
+        "url": "https://panoramax.xyz/#pic=7c804cf8-0322-47ee-b337-3033c8df630d",
+        "title": "Vue du hall portant le cartouche Astemo",
+        "source": "Panoramax",
+        "author": "mw014",
+        "date": "2026-07-10",
+        "type": "sol",
+        "licence": "etalab-2.0",
+        "distance_centre_m": 190,
+        "orientation_vers_centre_deg": 358
+      },
+      {
+        "url": "https://panoramax.xyz/#pic=18ddf992-c0b6-4713-8a23-9cdc8e576182",
+        "title": "Continuité du mur sud et arbres",
+        "source": "Panoramax",
+        "author": "mw014",
+        "date": "2026-07-10",
+        "type": "sol",
+        "licence": "etalab-2.0",
+        "distance_centre_m": 192,
+        "orientation_vers_centre_deg": 8
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-55851.51645%2C6019583.91612%2C-55301.20118%2C6020134.23139&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "86f14ab57225d8a4b7d8d343094fc5c921926940f762ddf877a264dc0076d790"
+    }
+  },
+  "eco-rousseau-constructeur-bois": {
+    "fiche": "151",
+    "nom": "Rousseau Constructeur bois",
+    "commune": "Longuenée-en-Anjou",
+    "emprises": [
+      44142457,
+      44142460,
+      44142515,
+      44142461,
+      44142400,
+      12257389,
+      12257384
+    ],
+    "hauteur_premiere_emprise_m": 5.5,
+    "statut": "distance",
+    "confiance": "moyenne",
+    "indices": "Halles séparées de part et d’autre de voies de desserte. Grand parc de stockage au sud. La vue oblique montre un pignon clair à deux versants peu marqués, une large baie sombre décentrée et une avancée centrale. Des éléments clairs ponctuent les toitures grises.",
+    "reserve": "La vue réduite ne permet pas de confirmer le nombre exact de baies et la hauteur des ouvertures.",
+    "photos": [
+      {
+        "url": "https://www.rousseausa.fr/entreprise/environnement",
+        "title": "Vue aérienne oblique des halles et du parc de stockage",
+        "source": "Rousseau SAS",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "aerienne",
+        "visuel": "https://www.rousseausa.fr/media/yootheme/cache/5d/vueaerienneentrepriserousseau-5ddca115.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-75361.96804%2C6030661.06724%2C-74918.16540%2C6031104.86988&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "fb6567ffc69f6d292f32a78c4df18576e855cd9172a844fd10510e9f28f06555"
+    }
+  },
+  "eco-ademe": {
+    "fiche": "156",
+    "nom": "ADEME",
+    "commune": "Angers",
+    "emprises": [
+      44257627
+    ],
+    "hauteur_premiere_emprise_m": 11.4,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Ensemble en peigne le long de la voie courbe. Le pignon de l’extension présente trois registres vitrés et un encadrement gris métallique à retour rouge vif. Les côtés portent des baies horizontales et des panneaux bronze. Une passerelle suspendue vitrée relie les corps du bâtiment.",
+    "reserve": "Le projet est daté de 2010. Certaines ailes ont pu évoluer depuis les photographies.",
+    "photos": [
+      {
+        "url": "https://www.frederic-rolland.com/projets-architecture/projet_tertiaire/siege-social-ademe-angers-2010/",
+        "title": "Pignon de l’extension et flanc à fenêtres groupées",
+        "source": "Rolland & associés",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.frederic-rolland.com/wp-content/grand-media/image/thumb/ADEME-3.png",
+        "date_publication": "2018-06-06"
+      },
+      {
+        "url": "https://www.frederic-rolland.com/projets-architecture/projet_tertiaire/siege-social-ademe-angers-2010/",
+        "title": "Passerelle vitrée entre les ailes",
+        "source": "Rolland & associés",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.frederic-rolland.com/wp-content/grand-media/image/thumb/ADEME-4.png",
+        "date_publication": "2018-06-06"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67131.39662%2C6016834.35166%2C-66687.59399%2C6017278.15430&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "e0340d39902b1028da1fe89aa4e1261e52b9b7630b7fcbeb3780d6d883cfa482"
+    }
+  },
+  "eco-atos-bull": {
+    "fiche": "159",
+    "nom": "Atos Bull",
+    "commune": "Angers",
+    "emprises": [
+      44259147
+    ],
+    "hauteur_premiere_emprise_m": 10.3,
+    "statut": "distance",
+    "confiance": "moyenne",
+    "indices": "Sur la desserte sud, totem bleu, mâts à drapeaux et volume bas clair devant des retours sombres à sheds. Le modèle de surface confirme les pans répétés de la halle.",
+    "reserve": "La photo oblique a été prise à 135 m du centre. Le totem est sur le bord gauche du champ et le site voisin est très proche. Ne pas reproduire de logotype à partir de cette seule image.",
+    "photos": [
+      {
+        "url": "https://panoramax.xyz/#pic=bea83ebf-1f82-4904-a747-a9706770b43f",
+        "title": "Vue oblique de la rue de desserte, volumes en sheds",
+        "source": "Panoramax",
+        "author": "Ltrlg",
+        "date": "2025-05-24",
+        "type": "sol",
+        "licence": "CC-BY-SA-4.0",
+        "distance_centre_m": 135,
+        "orientation_vers_centre_deg": 6,
+        "secteur": "Desserte sud. L’attribution du totem à la parcelle est probable."
+      },
+      {
+        "url": "https://panoramax.xyz/#pic=e12818e3-63de-44a5-af69-42f4cc955f54",
+        "title": "Même desserte et ligne de toiture à gauche",
+        "source": "Panoramax",
+        "author": "Ltrlg",
+        "date": "2025-05-24",
+        "type": "sol",
+        "licence": "CC-BY-SA-4.0",
+        "distance_centre_m": 158,
+        "orientation_vers_centre_deg": 16,
+        "secteur": "Desserte sud. L’attribution du totem à la parcelle est probable."
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67924.33880%2C6019129.62494%2C-67480.53616%2C6019573.42758&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "76bfccefafc970df954cc999ff21c0ceb32a32beed1818a7c77f98e3505ca1e0"
+    }
+  },
+  "eco-inovalys": {
+    "fiche": "165",
+    "nom": "Inovalys",
+    "commune": "Angers",
+    "emprises": [
+      44293956,
+      44293945
+    ],
+    "hauteur_premiere_emprise_m": 4.7,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Avant-corps de deux niveaux apparents, parement ocre jaune, vitrage toute hauteur à l’angle, bandeaux vitrés étroits et grande rive claire en surplomb.",
+    "reserve": "La vue publiée concerne le pavillon d’accueil arrondi. Elle ne documente pas toutes les ailes parallèles à l’arrière.",
+    "photos": [
+      {
+        "url": "https://www.inovalys.fr/infos-des-labos/angers",
+        "title": "Laboratoire Inovalys à Angers",
+        "source": "Inovalys",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.inovalys.fr/fileadmin/newsletter/Angers.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67616.90192%2C6021007.23556%2C-67173.09928%2C6021451.03820&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "9b33d745f25e4ad30fd355bc119015d9c2f77653e0a7667249badf557838f273"
+    }
+  },
+  "campus-w1561096044": {
+    "fiche": "185",
+    "nom": "Faculté de Lettres, Langues et Sciences Humaines",
+    "commune": "Angers",
+    "emprises": [
+      44259278
+    ],
+    "hauteur_premiere_emprise_m": 11.3,
+    "statut": "orthophoto",
+    "confiance": "faible",
+    "indices": "Pavillon compact isolé au sud du grand ensemble, couverture sombre et lanterneau rectangulaire central.",
+    "reserve": "Le hall de la fiche UFR 44259165 est sur une autre emprise. La façade du pavillon 44259278 reste à documenter.",
+    "photos": [],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67345.54619%2C6020431.01701%2C-66901.74355%2C6020874.81964&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "55c6d21d6a4a0f6ab6b2bc9849569b482027755126793412b016f5d6f323496f"
+    },
+    "verification_sans_photo_exploitable": {
+      "title": "Plan du campus de Belle-Beille",
+      "url": "https://www.univ-angers.fr/fr/acces-directs/plans/campus-belle-beille.html"
+    }
+  },
+  "sante-w388657695": {
+    "fiche": "197",
+    "nom": "Centre de Santé Mentale Angevin (CESAME)",
+    "commune": "Sainte-Gemmes-sur-Loire",
+    "emprises": [
+      44800628
+    ],
+    "hauteur_premiere_emprise_m": 6.1,
+    "statut": "orthophoto",
+    "confiance": "faible",
+    "indices": "Volume allongé est-ouest avec deux retours et un avant-corps sur la façade sud. Alignement de pavillons plus au nord.",
+    "reserve": "Le château de Sainte-Gemmes, à environ 210 m, et les vues d’archives du CESAME ne documentent pas cette emprise particulière.",
+    "photos": [],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-62973.70557%2C6010878.09125%2C-62529.90293%2C6011321.89389&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "3115f50c4cc4e922ef5cc2b4766596b20f03292b16eeb73ee16169507906a809"
+    },
+    "verification_sans_photo_exploitable": {
+      "title": "Plan du CESAME de Sainte-Gemmes-sur-Loire",
+      "url": "https://www.ch-cesame-angers.fr/sites/ch-cesame.fr/files/2026-02/2026.02.04%20Plan%20CESAME.pdf"
+    }
+  },
+  "commerce-n6820439960": {
+    "fiche": "204",
+    "nom": "Centre Logistique Leroy Merlin",
+    "commune": "Saint-Léger-de-Linières",
+    "emprises": [
+      14404326
+    ],
+    "hauteur_premiere_emprise_m": 13.8,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Entrepôt presque carré, bandes claires de couverture et rangs de lanterneaux. Bardage anthracite nervuré, fenêtres verticales étroites et numéros de quais sur panneaux vert anis. Grand vitrage en retrait entre les quais 36 et 37.",
+    "reserve": "Des camions masquent les portes sur une partie de la façade. La numérotation complète reste à vérifier.",
+    "photos": [
+      {
+        "url": "https://www.prd-fr.com/fr/prd/references/leroy-merlin-saint-leger-des-bois-49/",
+        "title": "Vue oblique de l’entrepôt et des quais à Saint-Léger-des-Bois",
+        "source": "PRD",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "aerienne",
+        "visuel": "https://www.prd-fr.com/storage/188/conversions/1280x720-leroy-merlin-saint-leger-des-bois-49170-20210426174547-full.jpg"
+      },
+      {
+        "url": "https://www.prd-fr.com/fr/prd/references/leroy-merlin-saint-leger-des-bois-49/",
+        "title": "Détail des quais et des bandeaux verts",
+        "source": "PRD",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.prd-fr.com/storage/191/conversions/1280x720-leroy-merlin-saint-leger-des-bois-49170-20210426174610-full.jpg"
+      },
+      {
+        "url": "https://www.angers-developpement.com/leroy-merlin-inaugure-sa-plate-forme-grand-ouest/",
+        "title": "Vue de l’angle de la plateforme du Grand Ouest",
+        "source": "Angers Développement",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.angers-developpement.com/wp-content/uploads/2019/03/PLATEFORMELEROY500-400x250.png"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-77490.60822%2C6018448.59500%2C-77020.17743%2C6018919.02580&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "2f9ac6db621f243e0520e7c9181871d235483a9f280bcb907d6ce4ee84761a66"
+    }
+  },
+  "commerce-n14135181652": {
+    "fiche": "208",
+    "nom": "Hyper U",
+    "commune": "Avrillé",
+    "emprises": [
+      44961745
+    ],
+    "hauteur_premiere_emprise_m": 6.2,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Entrée sous une haute verrière courbe à nervures claires, façades vitrées à montants noirs et médaillon U rouge sur la partie haute. Bornes métalliques devant le parvis.",
+    "reserve": "Le grand stationnement est au nord-est. La cote exacte du portique et son axe restent à relever.",
+    "photos": [
+      {
+        "url": "https://www.magasins-u.com/magasin/hyperu-avrille",
+        "title": "Entrée du magasin d’Avrillé",
+        "source": "Magasins U",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.magasins-u.com/magasin/hyperu-avrille.photopresentation.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67843.41878%2C6026589.48870%2C-67399.61615%2C6027033.29134&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "e6ff8f4a6b09adfcb10b51edfaa4b7d6bca914c18961b3221f8e69a79a377837"
+    }
+  },
+  "commerce-n290381515": {
+    "fiche": "215",
+    "nom": "Super U",
+    "commune": "Loire-Authion",
+    "emprises": [
+      44182193
+    ],
+    "hauteur_premiere_emprise_m": 6.8,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Haut fronton triangulaire blanc sur ossature métallique, remplissage vitré, U rouge dans l’axe et arbres du parvis à feuillage pourpre.",
+    "reserve": "Le parking principal borde le sud de l’emprise. La végétation dissimule les portes de droite.",
+    "photos": [
+      {
+        "url": "https://www.magasins-u.com/magasin/superu-andard",
+        "title": "Entrée du magasin d’Andard",
+        "source": "Magasins U",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://www.magasins-u.com/magasin/superu-andard.photopresentation.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-44188.48667%2C6016979.37157%2C-43744.68403%2C6017423.17421&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "05642e03ea389bb1861f440f591c79431d7f3801365410f7754ffe9d955a4c59"
+    }
+  },
+  "commerce-w73526781": {
+    "fiche": "228",
+    "nom": "Carrefour Market",
+    "commune": "Avrillé",
+    "emprises": [
+      44960591
+    ],
+    "hauteur_premiere_emprise_m": 6.4,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "La façade sur le parking à l’ouest et au sud-ouest comporte une entrée vitrée, deux rangées de baies et une casquette métallique fine. L’aile basse porte une enseigne en hauteur. Bornes grises et places bleues devant l’entrée.",
+    "reserve": "L’inscription sur le verre identifie Avrillé. Deux montages sont retenus, chacun comme une seule référence. Les aménagements du parking peuvent évoluer.",
+    "photos": [
+      {
+        "url": "https://fr.restaurantguru.com/Carrefour-Market-Avrille-Avrille",
+        "title": "Montage avec le côté gauche de la devanture depuis le parking",
+        "source": "Restaurant Guru",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://img02.restaurantguru.com/c3ce-Restaurant-Carrefour-Market-Avrille-image.jpg"
+      },
+      {
+        "url": "https://fr.restaurantguru.com/Carrefour-Market-Avrille-Avrille",
+        "title": "Montage montrant l’entrée et le bandeau Avrillé",
+        "source": "Restaurant Guru",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://img02.restaurantguru.com/c4ac-Carrefour-Market-Avrille-photo.jpg"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-65381.17216%2C6024554.56484%2C-64937.36952%2C6024998.36748&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "fe2e3cdb83dc85482f3fbb9a69ed354f1e7da5aa0fe7a2fa5835cee14e8bd1af"
+    }
+  },
+  "commerce-n14135181688": {
+    "fiche": "231",
+    "nom": "Électro Dépôt",
+    "commune": "Avrillé",
+    "emprises": [
+      44961894
+    ],
+    "hauteur_premiere_emprise_m": 6.2,
+    "statut": "exterieur",
+    "confiance": "haute",
+    "indices": "Bardage métallique gris bleu, cartouche jaune orangé à lettres noires sur la partie droite, ouvertures rectangulaires en bande mince et portes sombres. Passage piéton devant le pignon.",
+    "reserve": "Les façades commerciales peuvent changer. Le cliché concerne le magasin d’Avrillé et son parvis, du côté nord-ouest du bâtiment.",
+    "photos": [
+      {
+        "url": "https://www.electrodepot.fr/nos-magasins/magasin-angers",
+        "title": "Magasin Angers à Avrillé",
+        "source": "Electro Dépôt",
+        "author": "Photographe non indiqué",
+        "date": null,
+        "type": "sol",
+        "visuel": "https://magasins.electrodepot.fr/api/v1/medias/poi/one?mediaid=722d0b6e-d25e-4ab4-ab60-aa38613421ea"
+      }
+    ],
+    "orthophotographie": {
+      "source": "IGN BD ORTHO",
+      "url": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX=-67670.80914%2C6026644.20956%2C-67227.00651%2C6027088.01220&WIDTH=2000&HEIGHT=2000&STYLES=",
+      "sha256": "787acc3becec8a9d8f077908a379dee646fe564bdd50e7dc540ae9cf5c2197fa"
+    }
+  }
+}

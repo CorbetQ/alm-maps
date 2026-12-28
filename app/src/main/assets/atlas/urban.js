@@ -1,9 +1,11 @@
+import {sportActif} from './sports-sol.js'
 const map={hedge:['#5c954c',.76,'#85b656'],wall:['#736658',.36,'#e6d7bd'],city_wall:['#88745c',1,'#e1d3b9'],retaining_wall:['#807161',.43,'#e0cba6'],fence:['#647875',.14],guard_rail:['#515961',.19],railing:['#4a555f',.1],handrail:['#5e7168',.11],tree_row:['#558951',1.23,'#80ba68']}
 export function addDistrict(c,f,m){
  if(!f?.extra||m.layers.photo||m.layers.groundPhoto)return
  const s=m.s
  c.save();c.lineJoin='round';c.lineCap='round'
- for(const {type:k,xy,sport} of f.extra){
+ for(const {type:k,xy,sport,id} of f.extra){
+  if((k==='pitch'||k==='swimming_pool')&&sportActif(m,id))continue
   const [x,y]=xy[0]
   if(k==='front'||k==='tree'||k==='sign'||k==='stop'||k==='give_way')continue
   if(k==='swimming_pool'||k==='pitch'||map[k]){

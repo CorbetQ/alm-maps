@@ -33,19 +33,39 @@ export function mobile(map,places,plane,wgs,inspect) {
    c.beginPath();c.arc(...xy(p),r,0,Math.PI*2);c.fillStyle=color;c.fill()
    if(border){c.strokeStyle=outline;c.lineWidth=border;c.stroke()}
  }
+ // La route reste fixe entre deux positions GPS. Conserver un seul tracé
+ // projeté, y compris les dénivelés, et son préfixe parcouru. Une rotation,
+ // une tuile de relief ou la disponibilité des ponts invalide la projection.
+ let route
+ function projectRoute(){
+   const m=map,grids=m.model.heights
+   const key=[m.X,m.Y,m.w,m.h,m.s,m.angle,m.pitch,m.rendered3D,m.layers.relief,
+     m.exaggeration,m.roads.loaded,m.model.revision].join('/')
+   if(!route||route.line!==line||key!==route.key||grids.length!==route.grids.length||
+      grids.some((g,i)=>g!==route.grids[i])){
+     const path=new Path2D(),points=line.map(xy)
+     path.moveTo(...points[0])
+     for(let i=1;i<points.length;i++)path.lineTo(...points[i])
+     route={line,key,grids,points,path,done:new Path2D(),end:0}
+   }
+   const end=Math.min(Math.ceil(progress+1),line.length)
+   if(progress>0){
+     if(end<route.end){route.done=new Path2D();route.end=0}
+     if(!route.end){route.done.moveTo(...route.points[0]);route.end=1}
+     while(route.end<end)route.done.lineTo(...route.points[route.end++])
+   }
+   return route
+ }
  function paint(){
    if(classic)return
    if(canvas.width!==map.el.width || canvas.height!==map.el.height){canvas.width=map.el.width;canvas.height=map.el.height}
    c.setTransform(map.d,0,0,map.d,0,0);c.clearRect(0,0,map.w,map.h)
    if(line.length){
      c.lineCap=c.lineJoin='round'
-     function draw(a,b,width,tint){
-       c.beginPath()
-       for(let i=a;i<b;i++)c[i===a?'moveTo':'lineTo'](...xy(line[i]))
-       c.lineWidth=width;c.strokeStyle=tint;c.stroke()
-     }
-     draw(0,line.length,11,'#ffffff');draw(0,line.length,7,'#4050d2')
-     if(progress>0)draw(0,Math.min(progress+1,line.length),7,'#536572')
+     const {path,done}=projectRoute()
+     c.lineWidth=11;c.strokeStyle='#ffffff';c.stroke(path)
+     c.lineWidth=7;c.strokeStyle='#4050d2';c.stroke(path)
+     if(progress>0){c.strokeStyle='#536572';c.stroke(done)}
      dot(line[0],6,'#163734')
    }
    if(goal){
@@ -113,7 +133,7 @@ export function mobile(map,places,plane,wgs,inspect) {
      case 'trams':fleet(v);break
      case 'view': fit=false;map.fly(v[0],v[1],v[2],v[3],!!v[4]);break
      case 'goal': goal=v?plane(v):null;paint();break
-     case 'route': line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
+     case 'route': route=null;line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
      case 'gps':
        position=v?plane(v[0]):null
        const city=position?map.at(...position)?.name||'':''

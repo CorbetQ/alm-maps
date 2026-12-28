@@ -1,3 +1,4 @@
+import {passerelleDelibes,palierDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages en promenade. Les profils sont en mètres NGF, les sommets en
 // coordonnées locales de la scène. Deux sols indépendants au franchissement.
@@ -89,6 +90,10 @@ export function travees(z){
   if(!['bridge','deck','apron'].includes(r.kind)||!r.z||r.xy.length<2)continue
   if(!r.xy.some(([x,y])=>z.close(x,y,z.R+72)))continue
   const line=profile(r,z,ground),pieces=[]
+  if(passerelleDelibes(r)&&r.id===976307934){
+   const [a,b]=palierDelibes(z.origin)
+   index(sectors,a,b,r)
+  }
   for(let i=1;i<line.length;i++){
    const a=line[i-1],b=line[i]
    if(b.s-a.s<.001||!z.close(a.x,a.y,z.R+54)&&!z.close(b.x,b.y,z.R+54))continue
@@ -158,9 +163,9 @@ export function travees(z){
    }
    c.fill();c.restore()
   }
-  supports(z,row)
+  if(!passerelleDelibes(row.r))supports(z,row)
  }
- for(const row of rows)if(row.r.kind!=='deck')pavement(z,row)
+ for(const row of rows)if(row.r.kind!=='deck'&&!passerelleDelibes(row.r))pavement(z,row)
  if(z.close(1386,-2341,225)){
   divider(z,rows,565956786,565956785,true)
   divider(z,rows,565956787,565956789,false)

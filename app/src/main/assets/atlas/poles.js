@@ -1,3 +1,4 @@
+import {entreeDediee} from './frontons.js'
 import {commerces} from './reperes-blender.js'
 // Pôles d’activité — Angers Loire Métropole. Implantation OSM et BD TOPO,
 // teintes et volumes d’après BD ORTHO et vérifications ponctuelles Panoramax.
@@ -151,6 +152,7 @@ export function murPole(z,id,A,B,floor){
  return true
 }
 function entrance(z,s){
+ if(entreeDediee(s.ids[0]))return
  const {x,y,nx,ny,i,name,h,type,line,body}=s
  const a=Math.atan2(-nx,ny)
  const Z=z.z(x,y)

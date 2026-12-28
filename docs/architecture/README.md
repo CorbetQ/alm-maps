@@ -2,6 +2,8 @@
 
 Le [comparateur](comparateur.html) s’ouvre localement dans un navigateur. Les maquettes s’affichent hors connexion. Sélectionnez une vue pour charger la photographie auprès de Panoramax. Le fichier [styles.json](../../outils/architecture/styles.json) indique les lieux de prise de vue et les choix de modélisation.
 
+La [révision Belle-Beille](../bellebeille/README.md) fournit le nouveau bilan, les toits révisés et les façades complémentaires. Les effectifs de cette page correspondent à l’édition Maison d’Adam.
+
 ## Ouvrir les scènes
 
 Téléchargez les [fichiers Blender de la version 2.1.0](https://github.com/CorbetQ/alm-maps/releases/download/v2.1.0/Angers-Loire-Carte-2.1.0-Blender.zip). Utilisez Blender 4.3 ou ultérieur et activez les couleurs de matériau en affichage solide. Pour supprimer l’écrêtage au niveau d’une rue, réduisez la distance de fin de la vue et zoomez sur la sélection.

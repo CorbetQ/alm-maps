@@ -1,10 +1,11 @@
+import {frontons} from './frontons.js'
 import {reliefsBlender} from './reperes-blender.js'
 import {bardage,peindre,nbTravees,mitoyen,reliefs} from './architecture.js'
 import {courtine,remparts} from './patrimoine.js'
 import {frontTheatre} from './theatre.js'
 import {profilLocal,localDetail} from './quartiers.js'
 import {murPole,toitPole} from './poles.js'
-import {murLieu} from './edifices.js'
+import {murLieu,baiesRetrait} from './edifices.js'
 import {facadeMaterials,wallPixel} from './matieres.js'
 import {color,clamp} from './formes.js'
 const roofColors=[0x516789,0x435877,0x5e7593,0x637b98,0x67778e,0x586d90,0x52667c,0x768399,0x496487,0xa86345,0xc17551,0x6a7893,0x596f8f,0x6e8299]
@@ -178,6 +179,34 @@ function roofSection(mesh,tops,A,B,len,u,v,floor,eave){
  return samples
 }
 
+// Les paliers sont indépendants. Fermer uniquement les changements de niveau,
+// pas les diagonales de triangulation ni les parties communes de deux murs.
+const contourTerrasse=new WeakMap()
+function bordsTerrasse(mesh,tops){
+ let rows=contourTerrasse.get(mesh)
+ if(!rows){
+  const {q,v}=mesh,edges=new Map()
+  for(let j=0;j<q.length;j+=3)for(let k=0;k<3;k++){
+   const a=q[j+k],b=q[j+(k+1)%3]
+   const u=v[a*3]*1000000+v[a*3+1],w=v[b*3]*1000000+v[b*3+1]
+   const key=u<w?u+'/'+w:w+'/'+u
+   const other=edges.get(key)
+   if(!other)edges.set(key,[a,b,-1])
+   else if(v[a*3+2]===v[3*other[0]+2])edges.delete(key)
+   else if(v[a*3+2]>v[other[0]*3+2])edges.set(key,[a,b,other[0]])
+   else other[2]=a
+  }
+  rows=Array.from(edges.values())
+  contourTerrasse.set(mesh,rows)
+ }
+ const result=[]
+ for(const [a,b,l] of rows){
+  const A=tops[a],B=tops[b],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)
+  if(len>.01)result.push({A,B,u:dx/len,v:dy/len,len,seuil:l<0?null:tops[l][2]})
+ }
+ return result
+}
+
 export function walls(z,earcut){
  const m=z.m,lib=m.model.materials,extra=new Map()
  for(const r of z.F.street?.extra||[])if(r.type==='front'){
@@ -230,7 +259,7 @@ export function walls(z,earcut){
    }
    l.sort((a,b)=>a-b)
    const med=l[Math.floor(l.length*.4)]
-   if(med>ground+1.15&&med<ground+h+17){
+   if(mesh.terrasse||med>ground+1.15&&med<ground+h+17){
     eave=clamp(l[Math.floor(l.length*.18)],ground+h*.66,ground+h+2)
     for(let i=0;i<q.length;i+=3){
      const a=tops[q[i]],b=tops[q[i+1]],c=tops[q[i+2]]
@@ -240,7 +269,8 @@ export function walls(z,earcut){
     }
    }else tops=null
   }
-  let edgeList=[]
+  const terrace=mesh?.terrasse&&tops
+  const edgeList=terrace?bordsTerrasse(mesh,tops):[]
   // MVT orders each outer ring before its courtyards, with opposite winding.
   // Never span two disconnected buildings or fill an interior court.
   let roofNodes=[],holes=[],outerSign=0
@@ -255,7 +285,7 @@ export function walls(z,earcut){
    }
    roofNodes=[];holes=[];outerSign=0
   }
-  for(const line of f.lines){
+  if(!terrace)for(const line of f.lines){
    const xy=parc?[[6122.2,1.3],[6106.6,8.1],[6116.5,31.8],[6132.3,25.1],[6129.3,18.1],[6133.6,16.4],[6129.9,7.3],[6125.5,9.1]]:line.slice(0,-1).map(q=>[q.x,q.y])
    if(xy.length<3)continue
    const node=xy.map(([x,y])=>{
@@ -279,6 +309,7 @@ export function walls(z,earcut){
   }
   flushRoof()
   reliefsBlender(z,f,edgeList,tops,eave,ground)
+  frontons(z,id,ground)
   for(const r of items){
    const [x,y]=r.xy[0]
    let best=2,win,t
@@ -294,9 +325,18 @@ export function walls(z,earcut){
   }
   const monument=theatre&&frontTheatre(z,site,ground)
   let pan=-1
-  for(const {A:upperA,B:upperB,len,u,v,door,shop} of edgeList){
+  for(const {A:upperA,B:upperB,len,u,v,door,shop,seuil} of edgeList){
    pan++
    let A=upperA,B=upperB
+   if(seuil!=null){
+    const L=.85-.09*v+.063*u
+    // Les fenêtres d’un étage en retrait s'arrêtent à la terrasse
+    // précédente. Jamais de fondation jusqu'au sol dans une cour haute.
+    const campus=id===44279820||id===44648699
+    const uv=campus&&len>2.65&&A[2]-seuil>2.85?baiesRetrait(z,id,len,A[2]-seuil):null
+    z.quad([A[0],A[1],seuil],[B[0],B[1],seuil],B,A,color(uv?0xffffff:campus?0xb5c3c4:body,L),uv)
+    continue
+   }
    if(monument&&near(site,[(A[0]+B[0])/2,(A[1]+B[1])/2]))continue
    if(murPole(z,id,A,B,floor))continue
    if(murLieu(z,f,A,B,floor,site))continue
@@ -354,12 +394,12 @@ export function walls(z,earcut){
    let shared=false
    const regular=!site&&!castle&&!church&&!theatre&&!parc&&p.n!=='Château'&&len>1.38&&h>=2.8
    const g=!site&&!church&&!castle&&style.g,s=regular&&g?.kit,tech=g&&style.tech
-   const blocked=!!g&&mitoyen(g,pan)&&!door&&!shop
-   const main=!!g&&pan===g.pan&&g.origine!==0
+   const blocked=!terrace&&!!g&&mitoyen(g,pan)&&!door&&!shop
+   const main=!terrace&&!!g&&pan===g.pan&&g.origine!==0
    let lineBase=floor,wallHeight=h,section
    if(regular){
     const sillA=z.level(A[0],A[1]),sillB=z.level(B[0],B[1])
-    section=roofSection(mesh,tops,A,B,len,u,v,floor,eave)
+    section=terrace?[A,B]:roofSection(mesh,tops,A,B,len,u,v,floor,eave)
     let top=Infinity
     for(const point of section)top=Math.min(top,point[2])
     if(!tops)top=eave
@@ -420,7 +460,7 @@ export function walls(z,earcut){
     if(uv)uv=[uv[2],uv[1],uv[0],uv[3]]
    }
    z.quad(a,b,B,A,shared?color(body,L):uv?color(0xffffff,landmark?1:L):color(body,L),uv)
-   if(s&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop||door)
+   if(s&&!terrace&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop,door)
    else if(!tech&&!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
    if(!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
     const P=(u0,v0,t)=>[A[0]+u*u0+v*v0,A[1]+v*u0-u*v0,t]

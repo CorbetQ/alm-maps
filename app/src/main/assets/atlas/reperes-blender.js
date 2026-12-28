@@ -1,3 +1,4 @@
+import {entreeDediee} from './frontons.js'
 // Les coordonnées du MNS sont absolues. La scène de marche et le survol
 // choisissent leur propre zéro vertical. Conserver celui de facades.js.
 import {modules,batiments,abords} from './volumes-reperes.js'
@@ -59,7 +60,7 @@ const bord={
 export function reliefsBlender(z,f,edges,tops,eave,ground){
  const b=batiments[f.id]
  if(!b)return
- if(b.entree)porche(z,b,eave)
+ if(b.entree&&!entreeDediee(f.id))porche(z,b,eave)
  const scale=z.aerial?z.m.s:Infinity
  if(scale<.82)return
  if(tops&&b.marks.length){
