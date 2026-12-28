@@ -19,7 +19,7 @@ const ralliement=[-.551815,47.471181]
 const sites=[
  ['Cirque-théâtre',[-.55531,47.47411],1962],
  ['Halles de la République',[-.55553,47.47260],1971],
- ['Saint-Laud',[-.556748,47.464512],1944],
+ ['Saint-Laud',[-.556748,47.464512],1956],
  ['Saint-Serge',[-.550684,47.477040],1944]
 ]
 const rouge=(r,g,b)=>r>110&&r>g*2&&r>b*2
@@ -58,6 +58,12 @@ for(const [nom,gps,fin] of sites){
  }
  assert.equal(rue(gps,1900,[],false).z.n,0)
 }
+// Après le bombardement, seules les arrivées sont encore en service.
+const saintLaud=sites[2][1]
+assert(rue(saintLaud,1950).z.n>0&&rue(saintLaud,1950).z.n<rue(saintLaud,1900).z.n)
+const [gx,gy]=plane(saintLaud)
+const aile={id:1,X:gx-64,Y:gy-16}
+assert(remplace(aile,1900)&&!remplace(aile,1950))
 // La cour et les quais restent praticables.
 assert(!rue([-.55676,47.46477],1900).occupe)
 assert(!rue([-.55096,47.47743],1900).occupe)

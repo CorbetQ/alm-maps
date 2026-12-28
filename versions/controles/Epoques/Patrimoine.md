@@ -8,11 +8,11 @@ Les quatre édifices de 1900 et la motrice sont construits en trois dimensions d
 | --- | --- | --- | --- | --- |
 | Cirque-théâtre, place Molière | Oui | Oui | Démoli en 1962 | Absent |
 | Premières Halles de la République | Oui | Oui | Oui | Démolies en janvier 1971 |
-| Ancienne gare Saint-Laud | Oui | Bombardée en 1944 | Ancienne version absente | Ancienne version absente |
+| Ancienne gare Saint-Laud | Oui | Bâtiment des arrivées réparé | Ancienne version absente | Ancienne version absente |
 | Ancienne gare Saint-Serge | Oui | Rasée après le bombardement de 1944 | Absente | Absente |
 | Motrices électriques et ligne aérienne | Oui | Réseau fermé en 1949 | Absent | Absent |
 
-Pour les gares, seules les versions antérieures aux bombardements ont été reconstituées. Les installations provisoires de 1950 et les états intermédiaires ne sont pas restitués par ces maquettes.
+La [chronique municipale sur la première gare](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/octobre-2010-decembre-2019/la-premiere-gare/index.html) décrit le maintien du seul bâtiment des arrivées après les bombardements de 1944. La vue de 1950 conserve ce corps de 1853 et son pavillon, sans les ailes, les verrières et l’horloge de la restitution de 1900. L’état des réparations et les installations provisoires ne sont pas connus dans le détail. La nouvelle gare est inaugurée en 1956.
 
 ## Relevés et interprétation
 

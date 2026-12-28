@@ -255,7 +255,7 @@ function marquise(g,x,y,l,d,h){
   }
  }
 }
-function gare(g,laud){
+function gare(g,laud,apresGuerre=false){
  const {p,z,box,nom}=g
  // Reprendre le niveau de la façade principale pour éviter les ressauts à
  // la rencontre des ailes perpendiculaires et du corps des voyageurs.
@@ -266,6 +266,13 @@ function gare(g,laud){
  }
  if(laud){
   annex(0,0,136,10,6.65,33)
+  if(apresGuerre){
+   // La chronique « La première gare » ne décrit qu’un corps d’arrivée
+   // réparé. Ne pas réutiliser les ailes de 1895 ni les verrières complètes.
+   annex(-1.7,-1.92,26,15,10.66,6,false,true)
+   nom('ANGERS • SAINT-LAUD',-1.7,-9.69,4.45,pi,18,1.18)
+   return
+  }
   annex(-61,-25.9,52,16,6.75,12,true)
   annex(80,-15,45,25,7.23,11,true)
   annex(-1.7,-1.92,26,15,10.66,6,false,true)
@@ -324,6 +331,8 @@ const sites=[
   empreintes:[[0,0,66,20]],dessiner:halles},
  {id:'saint-laud',xy:plan([-.556748,47.464512]),a:-9,r:104,fin:1944,
   empreintes:[[0,0,136,10],[-61,-26,16,52],[80,-15,25,45],[0,16,136,26]],dessiner:g=>gare(g,true)},
+ {id:'arrivees',xy:plan([-.556748,47.464512]),a:-9,r:81,debut:1944,fin:1956,
+  empreintes:[[0,0,136,10],[-1.7,-1.92,26,15]],dessiner:g=>gare(g,true,true)},
  {id:'saint-serge',xy:plan([-.550684,47.477040]),a:30,r:113,fin:1944,
   empreintes:[[0,0,61,14],[-40,0,19,8],[32,-14,11,29],[0,-55,49,96]],dessiner:g=>gare(g,false)}
 ]
@@ -351,10 +360,10 @@ const recouvre=new Map([
 export function remplace(f,an){
  if(!an||an<1900)return false
  const dates=recouvre.get(f.id)
- if(dates)return an<dates[0]||an<dates[1]
+ if(dates&&(an<dates[0]||an<dates[1]))return true
  // Les nouveaux millésimes de l’atlas peuvent introduire d’autres identifiants.
  if(an>1970||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
- for(const s of sites)if(an<s.fin&&emprise(f,s))return true
+ for(const s of sites)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s))return true
  return false
 }
 
@@ -536,7 +545,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){
     const [x,y]=s.xy
-    if(an>=s.fin||!near(z,x,y,s.r))continue
+    if(an<(s.debut||1900)||an>=s.fin||!near(z,x,y,s.r))continue
     s.dessiner(repere(z,x,y,s.a*rad,z.level(x,y)))
    }
   }

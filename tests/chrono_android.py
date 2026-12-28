@@ -103,6 +103,9 @@ def controle():
         clic(site)
         app_screen('Passer en 2D')
         photo('maquette-'+str(i), 6)
+        if i==2:
+            clic('1950')
+            photo('saint-laud-1950', 6)
     clic('Comparer')
     photo('16-gare', 6)
     clic('Vue simple')
