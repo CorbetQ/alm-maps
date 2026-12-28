@@ -2,6 +2,8 @@
 
 [Scène Blender 4.3](reperes.blend) · [Inventaire et références par lieu](inventaire.md) · [Métadonnées des prises de vue](sources.json) · [Script Blender](../../outils/reperes/blender.py)
 
+[Ouvrir les 243 comparaisons entre le modèle et la vue IGN](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) · [Sources supplémentaires et lieux à vérifier](../../versions/controles/Photographies-2.1.0.md)
+
 La scène s’ouvre sur le Grand Théâtre et la place du Ralliement. Dans Blender, rechercher le nom d’un lieu dans l’arborescence, sélectionner un de ses objets puis appuyer sur la touche point du pavé numérique pour le cadrer. Les collections séparent les surfaces mesurées, les équipements, les espaces publics et les arbres. La bibliothèque de 28 modèles de base est masquée à l’ouverture. Les noms des établissements reprennent les données publiées lors du relevé.
 
 ## Ce qui change sur la carte

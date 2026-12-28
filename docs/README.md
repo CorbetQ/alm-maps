@@ -4,6 +4,8 @@
 
 **18 PDF · 372 pages** répartis entre les cinq versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
+Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) est une annexe en ligne de 85 pages distincte des 18 rapports embarqués. Son index permet de comparer 243 captures de la carte aux orthophotos IGN et de consulter les références photographiques.
+
 ## Sur le téléphone
 
 À partir de **Saint-Serge 1.2.0**, ouvrez **Réglages → Rapports de version**. Choisissez **Application** ou **Atlas**. La mention *Version installée* permet de repérer le rapport correspondant à votre application.

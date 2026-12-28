@@ -18,7 +18,7 @@ Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus
 
 ## Maison d’Adam · architecture et tramway
 
-Les [50 styles](docs/architecture/styles.md) sont inspirés de photos de rue d’Angers Loire Métropole. Le type d’un bâtiment ordinaire est estimé par analogie. Ouvrez **Atlas complet** et touchez un bâtiment pour le consulter. Consultez la [méthode Blender](docs/architecture/README.md), les [relevés des trois lignes](docs/troncons) et les [sites détaillés](docs/reperes).
+Les [50 styles](docs/architecture/styles.md) sont inspirés de photos de rue d’Angers Loire Métropole. Le type d’un bâtiment ordinaire est estimé par analogie. Ouvrez **Atlas complet** et touchez un bâtiment pour le consulter. Consultez la [méthode Blender](docs/architecture/README.md), les [relevés des trois lignes](docs/troncons) et les [sites détaillés](docs/reperes). Le [carnet en PDF](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Maison-d-Adam-2.1.0-reperes.pdf) rassemble les 243 fiches illustrées et leurs sources.
 
 ## Couverture et limites
 
