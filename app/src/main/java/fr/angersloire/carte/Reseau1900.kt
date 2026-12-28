@@ -41,6 +41,8 @@ internal fun lireTram1900(texte:String):List<Desserte>{
 internal fun cadrer1900(choix:List<Desserte>,largeur:Double,hauteur:Double):Chambre{
     val pts=choix.flatMap{it.points}
     val x=pts.minOf{it.x};val y=pts.minOf{it.y};val u=pts.maxOf{it.x};val v=pts.maxOf{it.y}
-    val s=min(max(100.0,largeur-96)/(u-x).coerceAtLeast(1.0),max(100.0,hauteur-180)/(v-y).coerceAtLeast(1.0))
-    return Chambre(PlanAncien((x+u)*.5,(y+v)*.5).geo(),(16+log2(s)).coerceIn(11.0,17.0))
+    val s=min(max(100.0,largeur-144)/(u-x).coerceAtLeast(1.0),max(100.0,hauteur-180)/(v-y).coerceAtLeast(1.0))
+    val zoom=(16+log2(s)).coerceIn(11.0,17.0)
+    // Décaler le cadre pour garder le terminus oriental hors des commandes de zoom.
+    return Chambre(PlanAncien((x+u)*.5+19.0/2.0.pow(zoom-16),(y+v)*.5).geo(),zoom)
 }

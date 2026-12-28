@@ -55,6 +55,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     var animerTram by rememberSaveable{mutableStateOf(!m.quiet)}
     var ligne by rememberSaveable{mutableStateOf<String?>(null)}
     val rails=remember{Traits1900()}
+    val restitutions=remember{EdificesTemps()}
     val traces=remember(tram,ligne,montrerTram){
         tram.filter{montrerTram&&(ligne==null||it.id==ligne)}
     }
@@ -88,6 +89,21 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     fun bouger(x:Double=0.0,y:Double=0.0,z:Double=1.0,rot:Double=0.0){
         cam=cam.geste(0.0,0.0,x,y,z,rot,d)
     }
+    fun deplacer(est:Double,nord:Double){
+        val pas=min(taille.width,taille.height)*.25
+        bouger(pas*(-est*cos(cam.angle)-nord*sin(cam.angle)),
+            pas*cam.pente*(-est*sin(cam.angle)+nord*cos(cam.angle)))
+    }
+    fun maquette(site:Edifice){
+        val an=when {
+            site.existe(g.an) -> g.an
+            dates.comparer&&site.existe(r.an) -> r.an
+            else -> 1900
+        }
+        dates=dates.changer(an,false).copy(comparer=false)
+        cam=Chambre(site.centre,site.zoom,0.0,true)
+        panneau=null
+    }
     fun voir(repere:Reperage){
         if(!repere.couvre(g.an)&&!(dates.comparer&&repere.couvre(r.an))){
             val an=series.firstOrNull{repere.couvre(it.an)}?.an
@@ -96,7 +112,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
         ici(repere.point,17.0);fiche=repere;panneau=FenetreTemps.FICHE
     }
     val loupe=remember{Paint(Paint.ANTI_ALIAS_FLAG)}
-    val urbain=plan&&dates.visible(1900)&&historique!=null&&distance(cam.cible,Geo(47.47134,-.55142))<1810&&cam.niveau>=13
+    val urbain=plan&&dates.visible(1900)&&(historique?.contient(cam.cible)==true || historique!=null&&distance(cam.cible,Geo(47.471181,-.551815))<1080)&&cam.niveau>=13
     BoxWithConstraints(Modifier.fillMaxSize()){
         val compact=maxHeight<430.dp||LocalDensity.current.fontScale>1.45f
         Column(Modifier.fillMaxSize()){
@@ -114,10 +130,10 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     contentDescription="Carte historique, $presentation"
                     stateDescription="Zoom ${cam.niveau.roundToInt()}. ${if(cam.volumes)"Volumes" else "Plan"}."
                     customActions=listOf(
-                        CustomAccessibilityAction("Vers le nord"){bouger(y=taille.height*.25);true},
-                        CustomAccessibilityAction("Vers le sud"){bouger(y=-taille.height*.25);true},
-                        CustomAccessibilityAction("Vers l’est"){bouger(x=-taille.width*.25);true},
-                        CustomAccessibilityAction("Vers l’ouest"){bouger(x=taille.width*.25);true},
+                        CustomAccessibilityAction("Vers le nord"){deplacer(.0,1.0);true},
+                        CustomAccessibilityAction("Vers le sud"){deplacer(.0,-1.0);true},
+                        CustomAccessibilityAction("Vers l’est"){deplacer(1.0,.0);true},
+                        CustomAccessibilityAction("Vers l’ouest"){deplacer(-1.0,.0);true},
                         CustomAccessibilityAction("Pivoter de 30 degrés"){bouger(rot=PI/6);true})
                 }.pointerInput(d){
                     detectTransformGestures{pt,pan,zoom,rotation->
@@ -128,7 +144,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     detectTapGestures(onDoubleTap={pt->
                         cam=cam.geste(pt.x-size.width*.5,pt.y-size.height*.5,0.0,0.0,2.0,0.0,d)
                     },onTap={pt->
-                        if(marqueurs){
+                        if(marqueurs&&cam.niveau>=14.5){
                             val an=if(dates.comparer&&pt.x>=part*size.width)dates.droite else dates.gauche
                             val rep=archives.asSequence().filter{it.couvre(an)}.map{
                                 val q=cam.versEcran(it.point.projeterAncien(),d)
@@ -146,9 +162,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                             fonds.dessiner(c,taille,cam,d,cases)
                             if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
                             volumes?.dessiner(c,taille,cam,dates,an,d)
+                            restitutions.dessiner(c,taille,cam,d,an)
                             if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
-                            if(marqueurs)for(rep in bornes){
+                            if(marqueurs&&cam.niveau>=14.5)for(rep in bornes){
                                 if(!rep.couvre(an))continue
+                                if(cam.volumes && cam.niveau>=17.5 && Edifice.entries.any{it.lieu==rep.nom})continue
                                 val pt=cam.versEcran(rep.point.projeterAncien(),d)
                                 val x=pt.x.toFloat()+size.width*.5f
                                 val y=pt.y.toFloat()+size.height*.5f
@@ -238,7 +256,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     }
                     if(dates.visible(1900))Token(if(montrerTram&&ligne!=null)"Tram · $ligne" else "Tram 1900",
                         R.drawable.i_train_front,montrerTram){panneau=FenetreTemps.TRAM}
-                    Token("Archives",R.drawable.i_book_open){panneau=FenetreTemps.ARCHIVES}
+                    Token(if(marqueurs&&cam.niveau<14.5)"Archives · ${bornes.size}" else "Archives",R.drawable.i_book_open){panneau=FenetreTemps.ARCHIVES}
                     Tool(R.drawable.i_map_pin,"Localiser ce point sur la carte actuelle"){m.mark(m.dropped(cam.cible))}
                     if(compact)Tool(R.drawable.i_compass,"Orienter au nord"){cam=cam.copy(angle=0.0)}
                     Tool(R.drawable.i_refresh_cw,"Recharger les images"){recharge++}
@@ -262,7 +280,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     }
                 }
                 FenetreTemps.TRAM -> if(tram.isNotEmpty()){
-                    MenuTram1900(tram,montrerTram,ligne,animerTram&&!m.quiet,{montrerTram=it},{animerTram=it}){id->
+                    MenuTram1900(tram,montrerTram,ligne,animerTram,m.quiet,{montrerTram=it},{animerTram=it}){id->
                         montrerTram=true
                         ligne=id?.takeUnless{it=="centre"}
                         val choix=tram.filter{ligne==null||it.id==ligne}
@@ -274,7 +292,15 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                 FenetreTemps.LIEUX -> LieuxTemps(m,cam.cible){ici(it)}
                 FenetreTemps.SOURCES -> SourcesTemps(cam.cible,dates,plan,{plan=it},marqueurs,{marqueurs=it})
                 FenetreTemps.ARCHIVES -> {
-                    Label("Les pastilles brunes ouvrent les notices. Choisir un autre lieu peut changer l’époque.",15,c=dim)
+                    Heading("Édifices disparus en 3D")
+                    Label("Ces maquettes s’appuient sur les photographies d’époque. Les formes et les matériaux sont interprétés.",15,c=dim)
+                    for(site in Edifice.entries){
+                        Item(R.drawable.i_box,site.lieu,"Voir en 3D · ${site.debut}–${site.fin}"){
+                            maquette(site)
+                        }
+                    }
+                    Heading("Notices des archives")
+                    Label("Les pastilles brunes apparaissent en zoomant. Choisir un autre lieu peut changer l’époque.",15,c=dim)
                     val tous=bornes+archives.filterNot{it in bornes}.sortedBy{distance(it.point,cam.cible)}
                     if(tous.isEmpty())Label("Aucune notice disponible.")
                     for(rep in tous)Item(R.drawable.i_landmark,rep.nom,
@@ -285,6 +311,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     Label("${rep.periode}",16,B,emerald)
                     Label(rep.texte)
                     Label(rep.source,14,c=dim)
+                    Edifice.entries.find{it.lieu==rep.nom}?.let{site->
+                        Action("Voir la maquette 3D",R.drawable.i_box,Modifier.fillMaxWidth()){
+                            maquette(site)
+                        }
+                    }
                     Action("Consulter la source",R.drawable.i_external_link,Modifier.fillMaxWidth()){openLink(appContext,rep.url)}
                     Action("Comparer ici",R.drawable.i_arrow_right_left,Modifier.fillMaxWidth(),false){
                         dates=dates.copy(comparer=true);panneau=null

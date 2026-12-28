@@ -51,7 +51,7 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
 @Composable internal fun PanneauTemps(titre:String,fermer:()->Unit,contenu:@Composable ColumnScope.()->Unit){
     Dialog(onDismissRequest=fermer,properties=DialogProperties(usePlatformDefaultWidth=false)){
         Column(Modifier.widthIn(max=550.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing)
-            .imePadding().padding(10.dp).clip(round).background(paper).padding(10.dp)){
+            .imePadding().padding(horizontal=10.dp,vertical=22.dp).clip(round).background(paper).padding(10.dp)){
             Row(verticalAlignment=Alignment.CenterVertically){
                 Heading(titre,Modifier.weight(1f).padding(start=8.dp))
                 Tool(R.drawable.i_x,"Fermer",click=fermer)
@@ -91,7 +91,7 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
     val ctx=LocalContext.current
     Label("Glissez pour explorer. Pincez pour zoomer et tournez à deux doigts. Un double toucher agrandit le lieu visé.",16)
     Label("En comparaison, touchez chaque date au-dessus de la carte. Faites glisser la poignée pour déplacer la séparation. Les deux vues partagent la même caméra.",16)
-    Toggle("Repères historiques","Les pastilles brunes ouvrent les fiches des archives.",marqueurs,montrerMarqueurs)
+    Toggle("Repères historiques","Les pastilles brunes ouvrent les fiches. À petite échelle, les notices sont regroupées dans Archives.",marqueurs,montrerMarqueurs)
     Toggle("Plan d’Angers de 1899","Autour de 1900, superposer les deux feuillets de Baedeker au centre-ville.",plan,montrerPlan)
     for(e in series.filter{dates.visible(it.an)}){
         Frame{
@@ -99,6 +99,7 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
             Label(e.source)
             if(e.an==1900){
                 Label("Feuilles IGN de 1838 et 1847. À Angers, le plan de 1899 est calé sur des repères communs. La bande manquante au pli conserve la carte d’état-major. Des décalages sont possibles.")
+                Label("Le réseau des tramways est présenté à la fin de 1900. Tracé indicatif d’après les Archives municipales et les axes d’aujourd’hui. © contributeurs OpenStreetMap · ODbL 1.0.")
                 Item(R.drawable.i_book_open,"Plan de Baedeker, 1899","Wagner & Debes · exemplaire de Toronto"){
                     openLink(ctx,"https://archive.org/details/northernfrance00karl/page/n358/mode/2up")
                 }
@@ -121,7 +122,7 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
     }
     Heading("Comment lire la 3D")
     Label("Les volumes apparaissent dès le zoom 16. L’emprise et la hauteur sont celles du bâti actuel. La date de construction est estimée pour le groupe. Si seule une période est connue, le volume apparaît à la fin de cette période.")
-    Label("Les bâtiments sans date sont réservés au récent. Les hauteurs inconnues restent au sol. Le modèle ne restitue ni les constructions démolies ni les transformations successives des façades et des toits.")
+    Label("Les bâtiments sans date sont réservés au récent. Les hauteurs inconnues restent au sol. Les façades et toitures sont schématiques. Les édifices disparus sont absents du bâti actuel. Le menu Archives donne accès aux maquettes reconstituées séparément.")
     Label("© CSTB · BDNB 2026-02.b · IGN BD TOPO · Cerema / DGFiP · ADEME. Licence Ouverte 2.0.",14,c=dim)
     Label("© IGN · Géoplateforme · Licence Ouverte. Consulté le 28/12/2026. Les photographies peuvent être antérieures ou postérieures à l’année choisie. Les dates ont été vérifiées aux centres communaux.",14,c=dim)
     Label("Les aperçus et les volumes sont embarqués. Les images détaillées sont demandées à l’IGN pour la zone visible et conservées dans un cache local. Les liens externes nécessitent Internet.",14,c=dim)

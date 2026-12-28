@@ -51,21 +51,21 @@
   },
   {
     "nom": "Cirque-théâtre · place Molière",
-    "lon": -0.555097,
-    "lat": 47.473881,
+    "lon": -0.55531,
+    "lat": 47.47411,
     "debut": 1866,
     "fin": 1961,
-    "texte": "Un vaste bâtiment circulaire occupe la place de 1866 à 1962. Son entrée se trouve dans l’axe de la rue Plantagenêt.",
+    "texte": "Inauguré le 10 novembre 1866, le cirque-théâtre accueille aussi des concerts et des pièces de théâtre. Son entrée fait face à la rue Plantagenêt. Pour la maquette, le diamètre de 37 m et le sommet à 21 m sont estimés d’après le cliché IGN de 1949, les photographies et la maquette municipale 4 Obj 1.",
     "source": "Archives municipales d’Angers · Le cirque-théâtre, place Molière",
     "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2018/le-cirque-theatre/index.html"
   },
   {
     "nom": "Halles de la République",
-    "lon": -0.555036,
-    "lat": 47.472485,
+    "lon": -0.55553,
+    "lat": 47.4726,
     "debut": 1870,
     "fin": 1970,
-    "texte": "Les premières halles accueillent le marché pendant un siècle. Fermées le 1ᵉʳ janvier 1971, elles sont démolies à partir du 4 janvier. Une photo postérieure peut montrer une place dégagée.",
+    "texte": "Ces halles de 66 m sur 20 m culminent à 15,70 m. Des colonnes en fonte encadrent des panneaux de brique et de verre. Elles ferment le 1ᵉʳ janvier 1971. Leur démolition commence trois jours plus tard. Le fond photographique de la série 1965 peut déjà montrer leur disparition.",
     "source": "Archives municipales d’Angers · Les premières halles de la République",
     "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/les-premieres-halles-de-la-republique-le-ventre-d-angers/index.html"
   },
@@ -348,5 +348,25 @@
     "texte": "Le musée rénové est inauguré le 17 juin 2004. Comparez la forme des bâtiments et les espaces libres de cet îlot du centre ancien avec le début du chantier.",
     "source": "Archives municipales d’Angers · Almanach, 2004–2007",
     "url": "https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2004-2007/index.html"
+  },
+  {
+    "nom": "Ancienne gare Saint-Laud",
+    "lon": -0.556748,
+    "lat": 47.464512,
+    "debut": 1853,
+    "fin": 1955,
+    "texte": "Le bâtiment des arrivées date de 1853. En 1895, le bâtiment des départs complète le parvis. Les bombardements de 1944 bouleversent cet ensemble. Seules les arrivées sont évoquées en 1950. Les hauteurs sont estimées, le plan est déduit du cliché IGN du 21 août 1923.",
+    "source": "Archives municipales d’Angers · La première gare",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/octobre-2010-decembre-2019/la-premiere-gare/index.html"
+  },
+  {
+    "nom": "Ancienne gare Saint-Serge",
+    "lon": -0.550684,
+    "lat": 47.47704,
+    "debut": 1878,
+    "fin": 1943,
+    "texte": "La gare inaugurée en 1878 fait face au parvis où aboutissent les tramways. Elle est détruite à la suite du bombardement de 1944. Le front de gare et le retour sont estimés sur le cliché IGN de 1923. La silhouette du pavillon à horloge s’inspire du cliché de la crue de 1910.",
+    "source": "Archives municipales d’Angers · Saint-Serge et son quartier",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1989-1995/saint-serge-et-son-quartier/index.html"
   }
 ]

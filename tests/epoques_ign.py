@@ -144,10 +144,14 @@ def main():
         return
     region = {(11, x, y) for x in range(1019, 1023) for y in range(714, 718)}
     tiles = region | {tile(p, 13) for p in centres}
+    tiles |= {tile(p, 15) for p in centres}
+    for point in [(-.5597, 47.47091), (-.551815, 47.471181)]:
+        z, x, y = tile(point, 15)
+        tiles |= {(z, x+i, y+j) for i in range(-1, 2) for j in range(-1, 2)}
     expected = {(year, *key) for year in LAYERS for key in tiles}
     files = {tuple(map(int, f.relative_to(HISTORY / "fonds").with_suffix("").parts)): f
              for f in (HISTORY / "fonds").rglob("*.img")}
-    assert files.keys() == expected and len(files) == 294
+    assert files.keys() == expected and len(files) == 553
     for key, path in files.items():
         validate(path.read_bytes(), key)
     print(f"{len(files)} aperçus 256 px, {sum(f.stat().st_size for f in files.values())} octets.")

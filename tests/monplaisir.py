@@ -8,6 +8,7 @@ ABI = {"armeabi-v7a": 40, "arm64-v8a": 183, "x86": 3, "x86_64": 62}
 API = {
     "carte": {"GpuAtlas": "create dispose receive window"},
     "services": {
+        "ChronoNative": "indexer projeter",
         "ApplicationNative": ("action cadrage commande disposition geste guidage panneaux "
                               "position problemeTrajet projeter reception retour rotation "
                               "toucher transition zoom"),

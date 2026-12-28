@@ -50,13 +50,27 @@ class VoyageTest {
     private fun document(nom:String)=File("src/main/assets/chrono/$nom.json").readText()
     @Test fun notices(){
         val docs=JSONArray(document("reperes"))
-        assertTrue(docs.length()>=35)
+        assertEquals(37,docs.length())
         repeat(docs.length()){i->
             val r=docs.getJSONObject(i)
             assertTrue(r.getString("url").startsWith("https://archives.angers.fr/"))
             assertTrue(Geo(r.getDouble("lat"),r.getDouble("lon")).inRegion())
             assertTrue(series.any{it.an in r.getInt("debut")..r.getInt("fin")})
         }
+    }
+
+    @Test fun disparitionDesMaquettes(){
+        val docs=JSONArray(document("reperes"))
+        assertEquals(4,Edifice.entries.size)
+        for(e in Edifice.entries){
+            val r=(0 until docs.length()).map{docs.getJSONObject(it)}.single{it.getString("nom")==e.lieu}
+            assertEquals(e.centre,Geo(r.getDouble("lat"),r.getDouble("lon")))
+            assertEquals(e.debut,r.getInt("debut"));assertEquals(e.fin,r.getInt("fin"))
+            assertTrue(e.existe(1900));assertFalse(e.existe(0))
+        }
+        assertEquals(3,Edifice.entries.count{it.existe(1950)})
+        assertEquals(listOf(Edifice.HALLES),Edifice.entries.filter{it.existe(1965)})
+        assertTrue(Edifice.entries.none{it.existe(2000)})
     }
 
     @Test fun huitLignesEtDeuxBranches(){

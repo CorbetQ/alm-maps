@@ -64,7 +64,7 @@ internal class FondsTemps(private val app:Context){
         val inconnues=liste.filter{cache.get(it)==null}
         etat=ChargeTemps(liste.size-inconnues.size,liste.size,inconnues.isEmpty())
         if(inconnues.isEmpty())return@coroutineScope
-        val parents=inconnues.flatMap{k->listOf(11,13).filter{it<=k.z}.map{k.parent(it)}}.distinct()
+        val parents=inconnues.flatMap{k->listOf(11,13,15).filter{it<=k.z}.map{k.parent(it)}}.distinct()
         // Lecture locale avant le délai anti-rebond du réseau.
         for(k in parents){
             if(cache.get(k)!=null||k in connus)continue

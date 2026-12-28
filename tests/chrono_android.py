@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import rapports_android as api
-from rapports_android import adb, tap, app_screen, snapshot, plain
+from rapports_android import adb, tap, app_screen, snapshot
 
 api.APP = 'fr.angersloire.carte.temps'
 out = Path('verification')
@@ -41,6 +41,7 @@ def controle():
     photo('03-lignes')
     clic('Tout le réseau')
     photo('04-reseau', 2)
+    app_screen('Archives · 9')
     clic('Tram 1900')
     clic('Place du Ralliement')
     photo('05-ralliement', 2)
@@ -84,6 +85,21 @@ def controle():
     clic('1965')
     clic('2000')
     photo('15-2000', 2)
+    for i, site in enumerate(['Halles de la République','Cirque-théâtre · place Molière',
+                                'Ancienne gare Saint-Laud','Ancienne gare Saint-Serge']):
+        clic('Archives')
+        clic(site)
+        app_screen('Passer en 2D')
+        photo('maquette-'+str(i), 2)
+    clic('Comparer')
+    photo('16-gare', 2)
+    clic('Vue simple')
+    clic('Tram 1900')
+    app_screen('Tramway de 1900')
+    photo('17-lignes', .25)
+    clic('I · Génie – place Ney')
+    app_screen('Tram · I')
+    photo('18-branche', 2)
     assert adb('shell', 'pidof', api.APP).strip()
     print("Navigation libre, tramway, comparaison et volumes vérifiés")
 

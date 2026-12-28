@@ -56,11 +56,13 @@ internal class Traits1900 {
             val couleur=if(l.banlieue)PETROLE else CARMIN
             point.color=couleur;c.drawCircle(x,y,5.5f*m,point)
             point.color=CREME;c.drawCircle(x,y,3.4f*m,point)
-            if(lignes.size==1 && x in 0f..zone.width.toFloat() && y in 0f..zone.height.toFloat()){
-                val nom=if(i==0)l.nom.substringBefore(" – ") else l.nom.substringAfterLast(" – ")
+            val ensemble=lignes.size>1&&cam.niveau<14.5
+            val capitale=ensemble && l.id=="IV" && i==0
+            if((lignes.size==1 || capitale || ensemble&&l.banlieue&&i==1) && x in 0f..zone.width.toFloat() && y in 0f..zone.height.toFloat()){
+                val nom=if(capitale)"Angers" else if(i==0)l.nom.substringBefore(" – ") else l.nom.substringAfterLast(" – ")
                 val w=texte.measureText(nom)+14*m
-                val left=(x-w*.5f).coerceIn(3*m,max(3*m,zone.width-w-3*m))
-                val top=if(y<100*m)y+11*m else y-34*m
+                val left=(x-w*(if(ensemble&&l.id=="T").88f else .5f)).coerceIn(3*m,max(3*m,zone.width-w-3*m))
+                val top=if(capitale)y-75*m else if(y<100*m||ensemble&&l.id=="É")y+11*m else y-34*m
                 point.color=couleur
                 c.drawRoundRect(left,top,left+w,top+22*m,7*m,7*m,point)
                 texte.color=CREME
@@ -109,12 +111,13 @@ internal class Traits1900 {
     }
 }
 
-@Composable internal fun MenuTram1900(lignes:List<Desserte>,active:Boolean,selection:String?,anime:Boolean,
+@Composable internal fun MenuTram1900(lignes:List<Desserte>,active:Boolean,selection:String?,anime:Boolean,calme:Boolean,
     afficher:(Boolean)->Unit,animer:(Boolean)->Unit,choisir:(String?)->Unit){
     val ctx=LocalContext.current
     Label("Fin 1900 · six lignes urbaines et deux suburbaines. La ligne I se divise vers la place Ney et la gare Saint-Serge.",16)
     Toggle("Afficher le réseau","Rouge pour Angers, bleu pour la banlieue. Les cercles marquent les terminus.",active,afficher)
-    Toggle("Animer les motrices","Illustration sans horaires d’époque, visible à partir du zoom 14.",anime,animer)
+    if(calme)Label("Motrices immobiles car la réduction des animations est activée dans les réglages.",15,c=dim)
+    else Toggle("Animer les motrices","Illustration sans horaires d’époque, visible à partir du zoom 14.",anime,animer)
     Item(R.drawable.i_map_pin,"Tout le réseau","Cadrer les huit lignes"){choisir(null)}
     Item(R.drawable.i_landmark,"Place du Ralliement","Revenir au cœur du réseau"){choisir("centre")}
     for(l in lignes){
