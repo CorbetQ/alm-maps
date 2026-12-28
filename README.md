@@ -8,6 +8,8 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 [Rapport illustré](docs/versions/2.7.0-Loire.pdf) · [Suivi Irigo](docs/loire/irigo.md) · [Mesures de fluidité](docs/loire/performance.md) · [Données hydrologiques](docs/loire/crues.md)
 
+[Atlas PDF des 23 scénarios de crue](versions/controles/Loire/Atlas-des-crues.pdf) · [Captures du test Android](versions/controles/Loire/Controle-Android.jpg) · [Vérifications](versions/controles/Loire/README.md)
+
 Ouvrez **Irigo** sur la carte pour choisir une rame. Déplacez le plan librement, puis appuyez sur la cible pour reprendre le suivi. L’application consulte les positions toutes les 15 secondes et signale les passages à la simulation.
 
 Dans **Couches et commandes → Rivières et crues**, consultez les relevés des dix stations et explorez les 23 scénarios de la Maine et de la Loire. Les contours indiquent des emprises potentielles. Pour les consignes de sécurité, consultez [Vigicrues](https://www.vigicrues.gouv.fr/) et les autorités locales.
