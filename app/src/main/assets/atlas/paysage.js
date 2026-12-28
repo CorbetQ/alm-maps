@@ -1,4 +1,4 @@
-import {ombresRapides,profondeurRapide,lumiereRapide,batiRapide,empriseRapide} from './finition.js'
+import {ombresRapides,profondeurRapide,lumiereRapide,batiRapide,empriseRapide,sondeRapide,contoursRapides} from './finition.js'
 import {chaineNative} from './chaine-native.js'
 import {terrainRendu} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
@@ -602,7 +602,7 @@ export class Paysage{
    const ground=layers.relief?base:p.a||this.get(f.X,f.Y)
    const shift=layers.relief?offset:-ground
    const mesh=layers.roofs&&(this.mesh.get(f.id)||volumeEstime(f))
-   const candidate=layers.roofs&&!mesh&&surfaces.find(g=>Number.isFinite(grid(g,f.X,f.Y)))
+   const candidate=layers.roofs&&!mesh&&surfaces.find(g=>Number.isFinite(sondeRapide(g,f.X,f.Y)??grid(g,f.X,f.Y)))
    f.method=mesh?(mesh.estime?'estime':mesh.regional?'regional':'lidar'):candidate?'surface':layers.roofs&&!f.shape.flat?'hip':'flat'
    f.peak=mesh?.peak||null
    f.base=ground
@@ -861,7 +861,7 @@ export class Paysage{
     // at district zoom scales to keep densely built blocks legible.
     const fade=clamp(m.s*.22,.08,.54)
     const d=s>12?2:1
-    for(let y=d;y<H-d;y++){
+    if(!contoursRapides(pix,pick,W,H,d,fade))for(let y=d;y<H-d;y++){
      for(let i=y*W+d,end=y*W+W-d;i<end;i++){
       const code=pick[i]
       if(!code)continue
@@ -1048,12 +1048,12 @@ export function renduBati(view,natif=true){
  }
 }
 
-// Les deux halles vérifiées passent toujours par leur maillage. Les points
-// de la grille MNS auxiliaire gardent l'interpolation de surface d'origine.
+// Les deux halles vérifiées passent toujours par leur maillage. Une mesure
+// MNS inutilisable conserve la couverture de remplacement du bâtiment.
 export function remplirEmprise(view,f,fit,hip,code,eaves,candidate,ground,shift,natif=true){
  const {W,T,Z,id,shade,sca,ssa,sx,sy,ca,sa,da,db}=view
  const {shape:sh,p}=f
- if(natif&&!candidate&&empriseRapide(view,f.lines,sh,fit,hip,code,eaves))return true
+ if(natif&&empriseRapide(view,f.lines,sh,fit,hip,code,eaves,candidate,ground,shift,f))return true
  let minY=T,maxY=0,edges=[]
  for(const ring of f.lines)for(let j=1;j<ring.length;j++){
   const a=ring[j-1],b=ring[j]

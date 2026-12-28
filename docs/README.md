@@ -2,7 +2,7 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**28 PDF · 520 pages** répartis entre les quinze versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**31 PDF · 537 pages** répartis entre les dix-huit versions de l’application, dont deux versions de laboratoire, et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
 En complément des versions publiées, [le rapport expérimental Monplaisir](Monplaisir-alpha02.pdf) compare WebGL et Vulkan sur deux émulateurs Android. [Mesures et protocole](../versions/controles/Monplaisir-2/).
 
@@ -33,12 +33,15 @@ Le [carnet de Maison d’Adam](https://raw.githubusercontent.com/CorbetQ/alm-map
 - **Ouvrir** confie le document au lecteur PDF du téléphone.
 - **Télécharger** enregistre une copie dans le dossier de votre choix, par exemple *Téléchargements*. Cette option reste disponible même sans lecteur PDF.
 
-Les 23 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
+Les 31 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
 
 ## Application Android
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [3.5.0 · Monplaisir](versions/3.5.0-Monplaisir.pdf) | 5 | Moteur C++, affichage Vulkan, caméra 2D et 3D, essais de performance et limites de la migration. | [Notes](../versions/3.5.0.md) |
+| [3.1.0-alpha03 · Monplaisir 03](Monplaisir-alpha03.pdf) | 6 | Version de laboratoire. Présentation directe, essais de promenade et calculs de navigation. | Laboratoire |
+| [3.1.0-alpha02 · Monplaisir 02](Monplaisir-alpha02.pdf) | 6 | Version de laboratoire. Comparaison initiale entre les moteurs WebGL et Vulkan. | Laboratoire |
 | [3.0.1 · Saint-Serge](versions/3.0.1-Saint-Serge.pdf) | 2 | Correction des vues 3D vides, rendu compatible sur le processeur et contrôle visuel des scènes. |
 | [3.0.0 · Lac de Maine](versions/3.0.0-Lac-de-Maine.pdf) | 8 | Saisons et visites 3D, vues IGN, Anjou, guidage, suivi Irigo, crues et gestion des packs communaux. |
 | [2.9.0 · Le Mail](versions/2.9.0-Le-Mail.pdf) | 34 | Façades et noms de rues en 3D. Vues avant et après dans les 29 communes, sources photographiques et limites des relevés. | [Notes](../versions/2.9.0.md) |

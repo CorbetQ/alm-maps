@@ -35,22 +35,41 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
     private val unit get()=512.0*density*2.0.pow(zoom)
     private fun x(p:Geo)=(p.lon+180)/360
     private fun y(p:Geo)=(1-asinh(tan(Math.toRadians(p.lat)))/PI)/2
-    private fun geo(x:Double,y:Double)=Geo(Math.toDegrees(atan(sinh(PI*(1-2*y)))).coerceIn(47.306,47.664),(x*360-180).coerceIn(-.84,-.205))
-    private fun at(xp:Float,yp:Float):Geo{
-        val a=Math.toRadians(north.toDouble())
-        val dx=xp-width*.5
-        val dy=yp-height*.5
-        return geo(x(center)+(dx*cos(a)+dy*sin(a))/unit,y(center)+(-dx*sin(a)+dy*cos(a))/unit/tiltFactor)
+    private val camera=DoubleArray(4)
+    private fun readCamera(){
+        camera[0]=center.lat;camera[1]=center.lon;camera[2]=zoom;camera[3]=north.toDouble()
+    }
+    private fun applyCamera(){
+        center=Geo(camera[0],camera[1]);zoom=camera[2];north=camera[3].toFloat()
     }
     private fun report(){
         move(center,unit/27088000.0,Math.toRadians(north.toDouble()))
     }
-    private fun setCenter(p:Geo){center=p;report();invalidate()}
-    private fun changeZoom(amount:Double,xp:Float,yp:Float){
-        val before=at(xp,yp)
-        zoom=(zoom+amount).coerceIn(10.3,18.55)
-        val after=at(xp,yp)
-        setCenter(geo(x(center)+x(before)-x(after),y(center)+y(before)-y(after)))
+    private fun gesture(x:Float,y:Float,nextX:Float=x,nextY:Float=y,span:Float=0f,
+                        nextSpan:Float=0f,turn:Float=0f,doubleTap:Boolean=false,select:Boolean=false){
+        readCamera()
+        if(!ApplicationNative.geste(camera,width,height,density,tiltFactor,
+            x,y,nextX,nextY,span,nextSpan,turn,doubleTap))return
+        if(select){pick(Geo(camera[0],camera[1]));return}
+        applyCamera();report();invalidate()
+    }
+
+    // Le Path et ses coordonnées locales sont conservés jusqu'au prochain
+    // changement de trajet. Aucun calcul Mercator par sommet pendant un geste.
+    private val bounds=DoubleArray(4)
+    private val routePath=Path()
+    private val screenPath=Path()
+    private val transform=Matrix()
+    private val routeUnit=16777216.0
+    private fun prepareRoute(line:Journey){
+        val p=DoubleArray(line.points.size*2)
+        line.points.forEachIndexed{i,pt->p[2*i]=pt.lat;p[2*i+1]=pt.lon}
+        ApplicationNative.projeter(p,bounds)
+        for(i in p.indices step 2){
+            val x=((p[i]-bounds[0])*routeUnit).toFloat()
+            val y=((p[i+1]-bounds[1])*routeUnit).toFloat()
+            if(i==0)routePath.moveTo(x,y) else routePath.lineTo(x,y)
+        }
     }
     private var fingers:PairGesture?=null
     private var multiTouch=false
@@ -58,14 +77,14 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
     private val gestures=GestureDetector(context,object:GestureDetector.SimpleOnGestureListener(){
         override fun onDown(e:MotionEvent)=true
         override fun onDoubleTap(e:MotionEvent):Boolean{
-            detach();changeZoom(1.0,e.x,e.y);return true
+            detach();gesture(e.x,e.y,doubleTap=true);return true
         }
         override fun onSingleTapConfirmed(e:MotionEvent):Boolean{
-            performClick();pick(at(e.x,e.y));return true
+            performClick();gesture(e.x,e.y,select=true);return true
         }
         override fun onScroll(e1:MotionEvent?,e2:MotionEvent,dx:Float,dy:Float):Boolean{
             if(!multiTouch&&e2.pointerCount==1){
-                detach();setCenter(at(width/2f+dx,height/2f+dy))
+                detach();gesture(width/2f+dx,height/2f+dy)
             }
             return true
         }
@@ -89,13 +108,8 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
             MotionEvent.ACTION_MOVE->if(event.pointerCount==2){
                 val next=pair(event)
                 fingers?.let{ prev->
-                    if(min(prev.span,next.span)>12f*density){
-                        val fixed=at(prev.x,prev.y)
-                        north=wrapDegrees(north+prev.turnTo(next))
-                        zoom=(zoom+log2(next.span.toDouble()/prev.span)).coerceIn(10.3,18.55)
-                        val shifted=at(next.x,next.y)
-                        setCenter(geo(x(center)+x(fixed)-x(shifted),y(center)+y(fixed)-y(shifted)))
-                    }
+                    if(prev.span>0f&&next.span>0f)gesture(prev.x,prev.y,next.x,next.y,
+                        prev.span,next.span,prev.turnTo(next))
                 }
                 fingers=next
             }
@@ -105,25 +119,23 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
     }
     fun close(){io.shutdownNow();cache.evictAll()}
     fun sync(dest:Geo?,f:Fix?,line:Journey?,tilt:Boolean,follow:Boolean,cmd:Camera?){
-        val fit=route!==line && line!=null
+        val changed=route!==line
         tilted=tilt;selected=dest;route=line
-        if(fit&&line.points.isNotEmpty()){
-            val minX=line.points.minOf{ x(it) };val maxX=line.points.maxOf{ x(it) }
-            val minY=line.points.minOf{ y(it) };val maxY=line.points.maxOf{ y(it) }
-            val w=max(260f,width/density-88f)
-            val h=max(180f,height/density-320f)
-            zoom=min(log2(w/(512*max(1e-8,maxX-minX))),log2(h/(512*max(1e-8,maxY-minY)))).coerceIn(10.3,17.0)
-            center=geo((minX+maxX)/2,(minY+maxY)/2+40*density/unit)
-            north=0f
+        if(changed){
+            routePath.rewind();screenPath.rewind()
+            if(line!=null&&line.points.isNotEmpty())prepareRoute(line)
         }
-        if(cmd!==command&&cmd!=null){
-            if(cmd.point!=null){center=cmd.point;zoom=cmd.zoom}
-            if(cmd.delta!=0.0)zoom=(zoom+cmd.delta).coerceIn(10.3,18.55)
-            cmd.heading?.let{north=wrapDegrees(Math.toDegrees(it).toFloat())}
-        }
-        if(follow&&f!=null&&f.point.inRegion()&&(fix!=f||!following)){
-            center=f.point;zoom=max(16.6,zoom)
-            if(tilt&&line!=null&&f.bearing!=null)north=-f.bearing.toFloat()
+        val fit=changed&&line!=null&&line.points.isNotEmpty()
+        val request=cmd?.takeIf{it!==command}
+        val gps=f?.takeIf{follow&&(fix!=it||!following)}
+        if(fit||request!=null||gps!=null){
+            readCamera()
+            ApplicationNative.cadrage(camera,width,height,density,if(fit)bounds else null,
+                request?.point?.lat?:Double.NaN,request?.point?.lon?:Double.NaN,
+                request?.zoom?:Double.NaN,request?.delta?:0.0,request?.heading?:Double.NaN,
+                gps?.point?.lat?:Double.NaN,gps?.point?.lon?:Double.NaN,
+                gps?.bearing?.takeIf{tilt&&line!=null}?:Double.NaN)
+            applyCamera()
         }
         command=cmd;following=follow;fix=f
         post{report()}
@@ -162,12 +174,14 @@ class Plan(context:Context, private val atlas:Atlas, private val pick:(Geo)->Uni
         wanted=keys
         fun xp(p:Geo)=((x(p)-x(center))*unit).toFloat()
         fun yp(p:Geo)=((y(p)-y(center))*unit).toFloat()
-        route?.let { journey->
-            val path=Path()
-            journey.points.forEachIndexed{i,p->if(i==0)path.moveTo(xp(p),yp(p))else path.lineTo(xp(p),yp(p))}
+        if(!routePath.isEmpty){
+            val scale=(unit/routeUnit).toFloat()
+            transform.setScale(scale,scale)
+            transform.postTranslate(((bounds[0]-x(center))*unit).toFloat(),((bounds[1]-y(center))*unit).toFloat())
+            routePath.transform(transform,screenPath)
             brush.style=Paint.Style.STROKE
-            brush.color=Color.WHITE;brush.strokeWidth=9*density;canvas.drawPath(path,brush)
-            brush.color=0xFF096DCD.toInt();brush.strokeWidth=5*density;canvas.drawPath(path,brush)
+            brush.color=Color.WHITE;brush.strokeWidth=9*density;canvas.drawPath(screenPath,brush)
+            brush.color=0xFF096DCD.toInt();brush.strokeWidth=5*density;canvas.drawPath(screenPath,brush)
         }
         fun marker(p:Geo,color:Int){
             brush.style=Paint.Style.FILL

@@ -6,7 +6,7 @@ export function preparerGeometrie(){
   .then(r=>r.arrayBuffer()).then(ouvrirGeometrie).catch(()=>false)
 }
 export async function ouvrirGeometrie(bytes){
- const {instance}=await WebAssembly.instantiate(bytes)
+ const {instance}=await WebAssembly.instantiate(bytes,{math:Math})
  wasm=instance.exports
  return true
 }
@@ -43,4 +43,23 @@ export function lignes(points,begin,end){
   rings.push(ring)
  }
  return rings
+}
+
+// Une croissance mémoire lors du décodage MVT invalide les anciennes vues.
+let pose
+function appliquer(m,ptr){
+ if(!ptr)return false
+ if(pose?.buffer!==wasm.memory.buffer||pose.byteOffset!==ptr)
+  pose=new Float64Array(wasm.memory.buffer,ptr,5)
+ if(!Number.isFinite(pose[0]+pose[1]+pose[2]+pose[3]+pose[4]))return false
+ m.X=pose[0];m.Y=pose[1];m.s=pose[2];m.angle=pose[3];m.pitch=pose[4]
+ return true
+}
+export function gesteNatif(m,op,x,y,u,v,rapport=1,angle=0){
+ if(!wasm?.mouvement)return false
+ return appliquer(m,wasm.mouvement(op,m.X,m.Y,m.s,m.angle,m.pitch,m.minScale,
+  x-m.w/2,y-m.h/2,u-m.w/2,v-m.h/2,rapport,angle))
+}
+export function transitionNative(m,x,y,s,a,p,X,Y,S,A,P,bas,f,loin){
+ return !!wasm?.transition&&appliquer(m,wasm.transition(x,y,s,a,p,X,Y,S,A,P,bas,f,loin))
 }

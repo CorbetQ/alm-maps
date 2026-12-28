@@ -44,7 +44,7 @@ internal fun reportIndex(json:String,length:(String)->Long):List<Report> {
     }
     require(reports.isNotEmpty()&&reports.distinctBy{it.path}.size==reports.size)
     require(reports.all{it.pages>0&&it.bytes>0&&it.title.isNotBlank()})
-    require(reports.all{it.version.matches(Regex("""(?:V[1-9][0-9]*|[0-9]+[.][0-9]+[.][0-9]+)"""))})
+    require(reports.all{it.version.matches(Regex("""(?:V[1-9][0-9]*|[0-9]+[.][0-9]+[.][0-9]+(?:-alpha[0-9]+)?)"""))})
     require(reports.all{r->r.filename.none{it=='/' || it=='\\' || it.isISOControl()}})
     require(reports.distinctBy{it.filename}.size==reports.size)
     return reports

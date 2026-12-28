@@ -225,7 +225,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
                         m.fix?.let{m.station(Stopover("Ma position",it.point),m.target)}?:m.locate()
                     }
                     Item(R.drawable.i_map_pin,"Choisir sur la carte"){
-                        m.clearJourney();m.clearPin();m.picking=m.target;m.page=Page.MAP;m.follow=false
+                        m.beginPick()
                     }
                     if(m.saved.isNotEmpty()){
                         Heading("Favoris")

@@ -100,16 +100,19 @@ export function paquetImage(scene,cam,w,h,f,t=performance.now()*.0027){
  if(scene.placage){frame[16]=scene.placage[0];frame[17]=scene.placage[1]}
  if(night){
   if(scene.beam)frame.set(scene.beam,18)
-  const lamps=frame.subarray(22,46), distances=new Float64Array(8)
-  lamps.fill(1000);distances.fill(Infinity)
-  for(const [x,y,z] of scene.lamps||[]){
-   const d=(x-cam.x)**2+(y-cam.y)**2
-   if(d>=distances[7])continue
-   let i=7
-   while(i&&d<distances[i-1]){distances[i]=distances[i-1];i--}
-   distances[i]=d
-   if(i<7)lamps.copyWithin(3*i+3,3*i,21)
-   lamps[i*3]=x-scene.x;lamps[i*3+1]=y-scene.y;lamps[i*3+2]=z
+  const lamps=frame.subarray(22,46)
+  if(!scene.lampesProches?.(cam,lamps)){
+   const distances=new Float64Array(8)
+   lamps.fill(1000);distances.fill(Infinity)
+   for(const [x,y,z] of scene.lamps||[]){
+    const d=(x-cam.x)**2+(y-cam.y)**2
+    if(d>=distances[7])continue
+    let i=7
+    while(i&&d<distances[i-1]){distances[i]=distances[i-1];i--}
+    distances[i]=d
+    if(i<7)lamps.copyWithin(3*i+3,3*i,21)
+    lamps[i*3]=x-scene.x;lamps[i*3+1]=y-scene.y;lamps[i*3+2]=z
+   }
   }
  }
  if(scene.dynamic?.length)frame.set(scene.dynamic,46)

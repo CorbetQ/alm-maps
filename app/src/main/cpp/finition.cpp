@@ -45,3 +45,38 @@ extern "C" void profondeur(const float* f,int16_t* out,int n,int t) {
         out[i]=rem==rem?int32_t(rem):0;
     }
 }
+
+// Seuls les identifiants entrent. Une liste compacte de pixels de bord
+// ressort, évitant d'envoyer puis de recopier la totalité des couleurs.
+// Halo inchangé entre deux bandes, identification sur quatre voisins.
+extern "C" int contours(const uint32_t* id,uint32_t* out,int w,int rows,int d,
+                        double fade,int first) {
+    if(first)for(int i=0;i<256;i++){
+        const double value=i*(1.-fade);
+        out[i]=0xff000000u|uint32_t(value+fade*36.);
+        out[256+i]=uint32_t(value+fade*51.)<<8;
+        out[512+i]=uint32_t(value+fade*75.)<<16;
+    }
+    const int row=d*w;
+    const auto zero=wasm_i32x4_splat(0);
+    int n=768;
+    for(int y=0;y<rows;y++){
+        int i=y*w+d,end=(y+1)*w-d;
+        for(;i+3<end;i+=4){
+            const auto code=wasm_v128_load(id+i);
+            if(!wasm_v128_any_true(code))continue;
+            const auto lr=wasm_v128_or(wasm_i32x4_ne(code,wasm_v128_load(id+i-d)),
+                                       wasm_i32x4_ne(code,wasm_v128_load(id+i+d)));
+            const auto tb=wasm_v128_or(wasm_i32x4_ne(code,wasm_v128_load(id+i-row)),
+                                       wasm_i32x4_ne(code,wasm_v128_load(id+i+row)));
+            const auto edge=wasm_v128_and(wasm_v128_or(lr,tb),wasm_i32x4_ne(code,zero));
+            unsigned bits=wasm_i32x4_bitmask(edge);
+            while(bits){out[n++]=i+__builtin_ctz(bits);bits&=bits-1;}
+        }
+        for(;i<end;++i){
+            const auto code=id[i];
+            if(code&&(id[i-d]!=code||id[i+d]!=code||id[i-row]!=code||id[i+row]!=code))out[n++]=i;
+        }
+    }
+    return n;
+}

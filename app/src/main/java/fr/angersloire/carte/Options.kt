@@ -151,7 +151,7 @@ import androidx.compose.ui.unit.*
             Action("Relancer la carte détaillée",R.drawable.i_refresh_cw,Modifier.fillMaxWidth()){m.reload();m.page=Page.MAP}
         }else{
             Item(R.drawable.i_layers,"Couches et commandes","Relief, bâtiments, rues et transports"){m.page=Page.LAYERS}
-            Toggle("Vulkan expérimental","Plan, survol et promenade. Changer de moteur recharge la carte.",m.vulkan){
+            Toggle("Accélération Vulkan","Plan, survol et promenade. En cas de problème graphique, désactivez cette option pour revenir au rendu compatible. La carte sera rechargée.",m.vulkan){
                 m.choisirVulkan(it)
             }
             if(m.vulkan && m.gpuStatus.isNotBlank())Label(m.gpuStatus,15,c=dim)

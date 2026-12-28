@@ -1,3 +1,4 @@
+import {renduLogiciel,lampesProches} from './perspective.js'
 // Perspective camera, metres east / south / up. Both rasterizers consume the
 // same triangles, UVs and vertex colours. Soft fallback needs only Canvas 2D.
 const vs=`
@@ -178,15 +179,17 @@ function gpu(g){
   g.uniform2f(loc('vent'),performance.now()*.0027,scene.forceVent?.()||0)
   if(night){
    // Les huit plus proches. Une égalité conserve l’ordre de la scène.
-   lamps.fill(1000);distances.fill(Infinity)
-   for(const [x,y,z] of scene.lamps||[]){
-    const d=(x-cam.x)**2+(y-cam.y)**2
-    if(d>=distances[7])continue
-    let i=7
-    while(i&&d<distances[i-1]){distances[i]=distances[i-1];i--}
-    distances[i]=d
-    if(i<7)lamps.copyWithin(3*i+3,3*i,21)
-    lamps[i*3]=x-scene.x;lamps[i*3+1]=y-scene.y;lamps[i*3+2]=z
+   if(!lampesProches(scene,cam,lamps)){
+    lamps.fill(1000);distances.fill(Infinity)
+    for(const [x,y,z] of scene.lamps||[]){
+     const d=(x-cam.x)**2+(y-cam.y)**2
+     if(d>=distances[7])continue
+     let i=7
+     while(i&&d<distances[i-1]){distances[i]=distances[i-1];i--}
+     distances[i]=d
+     if(i<7)lamps.copyWithin(3*i+3,3*i,21)
+     lamps[i*3]=x-scene.x;lamps[i*3+1]=y-scene.y;lamps[i*3+2]=z
+    }
    }
    g.uniform3fv(loc('lamps[0]'),lamps)
    g.uniform4fv(loc('beam'),scene.beam||[0,0,0,0])
@@ -208,15 +211,24 @@ function gpu(g){
   }
  },drop(){g.deleteBuffer(glass);g.deleteBuffer(actors);g.deleteBuffer(buf);for(let t of textures)g.deleteTexture(t);g.deleteProgram(pr);prev=null}}
 }
-function soft(ctx){
+export function soft(ctx,activer=true){
  let old,skins,revision,wallsAt,pavingAt,out,zbuf
- return {soft:true,drop(){old=null;skins=null;out=null;zbuf=null},draw(scene,cam,W,H,F){
+ let natif=renduLogiciel(),actif=false
+ return {soft:true,get wasm(){return actif},drop(){old=null;skins=null;out=null;zbuf=null;natif=renduLogiciel();actif=false},draw(scene,cam,W,H,F){
   const a=scene.data,co=Math.cos(cam.a),si=Math.sin(cam.a),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch)
   const dx=scene.x-cam.x,dy=scene.y-cam.y,near=.09
-  if(!out||out.width!==W||out.height!==H){
-   out=ctx.createImageData(W,H);zbuf=new Float32Array(W*H)
-  }else{out.data.fill(0);zbuf.fill(0)}
+  const reutilise=out&&out.width===W&&out.height===H
+  if(!reutilise){out=ctx.createImageData(W,H);zbuf=null}
   const pix=out.data
+  actif=activer&&natif(scene,cam,W,H,F,pix)
+  if(actif){
+   old=null;skins=null;zbuf=null
+   terminerImage(ctx,out,scene)
+   return
+  }
+  if(reutilise)pix.fill(0)
+  if(!zbuf)zbuf=new Float32Array(W*H)
+  else zbuf.fill(0)
   if(old!==scene||revision!==scene.revision){
    skins=scene.maps.map((c,i)=>old===scene&&!(i===3&&wallsAt!==scene.wallVersion||i===5&&pavingAt!==scene.pavingVersion)?skins[i]:({w:c.width,h:c.height,data:c.getContext('2d').getImageData(0,0,c.width,c.height).data}));old=scene;revision=scene.revision;wallsAt=scene.wallVersion;pavingAt=scene.pavingVersion
   }
@@ -306,6 +318,11 @@ function soft(ctx){
     for(let j=2;j<poly.length;j++)tri(poly[0],poly[j-1],poly[j],a[i+8])
    }
   }
+  terminerImage(ctx,out,scene)
+ }}
+}
+function terminerImage(ctx,out,scene){
+  const pix=out.data
   const night=scene.m.sky?.night||0
   if(night&&!eclairageNatif(pix,night))for(let k=0;k<pix.length;k+=4){
    const r=pix[k],g=pix[k+1],b=pix[k+2]
@@ -315,7 +332,6 @@ function soft(ctx){
    pix[k+2]=b*(1-night)+night*(lamp?163:b*.49+32)
   }
   ctx.putImageData(out,0,0)
- }}
 }
 import {eclairageNatif} from './voirie-native.js'
 import {disponible} from './vulkan.js'

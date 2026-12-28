@@ -1,3 +1,4 @@
+import {facadesProjetees,lampesProches,maillageProche} from './perspective.js'
 import {roadSkin} from './matieres.js'
 import {forceVent} from './saisons.js'
 import {crue,attendreLit} from './hydro.js'
@@ -80,30 +81,7 @@ function focus(z,eye,W,H,F,moving){
  if(old&&old.x===eye.x&&old.y===eye.y&&old.a===eye.a&&old.pitch===eye.pitch&&old.z===eye.z&&old.W===W&&old.H===H)return
  z.fineAt(eye)
  z.lastEye={...eye,W,H}
- const co=Math.cos(eye.a),si=Math.sin(eye.a),cp=Math.cos(eye.pitch),sp=Math.sin(eye.pitch)
- function view([x,y,h]){
-  x-=eye.x;y-=eye.y;h-=eye.z
-  const d=si*x-co*y
-  return [(co*x+si*y)*F,(cp*h-sp*d)*F,d*cp+h*sp]
- }
- const list=[]
- for(const wall of z.skins){
-  const {a,b,A,B,len}=wall
-  const dx=b[0]-a[0],dy=b[1]-a[1]
-  const at=clamp(((eye.x-a[0])*dx+(eye.y-a[1])*dy)/(len*len),0,1)
-  const distance=dist(a[0]+at*dx-eye.x,a[1]+at*dy-eye.y)
-  if(distance>82)continue
-  const q=[view(a),view(b),view(B),view(A)]
-  if(q.every(p=>p[2]<.09)||[1,-1].some(k=>q.every(p=>k*p[0]>p[2]*W*.55)||q.every(p=>k*p[1]>p[2]*H*.55)))continue
-  const pix=q.map(([x,y,d])=>[x/Math.max(.09,d),y/Math.max(.09,d)])
-  const side=(i,j)=>dist(pix[i][0]-pix[j][0],pix[i][1]-pix[j][1])
-  const pw=Math.max(side(0,1),side(2,3)),ph=Math.max(side(0,3),side(1,2))
-  const height=Math.max(B[2]-b[2],A[2]-a[2])
-  const quant=(a,l,cap)=>clamp(Math.ceil(Math.min(1.45*a,l*112)/32)*32,64,cap)
-  const w=quant(pw,len,1024),h=quant(ph,height,896)
-  if(wall.base&&w<=wall.base[0]&&h<=wall.base[1])continue
-  list.push({wall,distance,pw,ph,w,h})
- }
+ const list=facadesProjetees(z.skins,eye,W,H,F)??facadesClassiques(z.skins,eye,W,H,F)
  list.sort((a,b)=>a.distance-b.distance||a.wall.key.localeCompare(b.wall.key))
  const signature=list.map(r=>r.wall.i+':'+r.w+'x'+r.h).join(',')
  if(signature===z.signature)return
@@ -141,7 +119,7 @@ function focus(z,eye,W,H,F,moving){
  stats.used=page?.used||0;stats.refused=page?.refused||0
  z.dirtyUV=[...dirty].sort((a,b)=>a-b);z.wallVersion++;z.revision++
 }
-class Scene extends Formes {
+export class Scene extends Formes {
  constructor(m,F,R){
   super()
   this.x=m.X;this.y=m.Y;this.F=F;this.m=m;this.R=R;this.va=new Float32Array(810000);this.n=0;this.page=new Page();this.skins=[];this.revision=0;this.wallVersion=0;this.pavingVersion=0
@@ -250,16 +228,7 @@ class Scene extends Formes {
   this.z=(x,y)=>this.level(x,y)+this.grade(x,y)
   travees(this)
   const N=n*2,D=step/2,terrain=this.terrain||this.z
-  // Common lines at every cell edge. No T junctions along the dense patch.
-  const cuts=[]
-  for(let i=0;i<=N;i++){cuts.push(i);if(i>=72&&i<136)cuts.push(i+.5)}
-  for(let v=1;v<cuts.length;v++)for(let u=1;u<cuts.length;u++){
-   const i=cuts[u-1],j=cuts[v-1],x=X+i*D,y=Y+j*D,L=X+cuts[u]*D,T=Y+cuts[v]*D
-   if(Math.hypot(x-m.X,y-m.Y)>R*1.14)continue
-   const A=[x,y,terrain(x,y)],B=[L,y,terrain(L,y)],C=[L,T,terrain(L,T)],E=[x,T,terrain(x,T)]
-   const near=i>=72&&i<136&&j>=72&&j<136
-   this.quad(A,B,C,E,unit,[i/N,cuts[v]/N,cuts[u]/N,j/N],near?3:1)
-  }
+  if(!maillageProche(this,terrain,X,Y,D,R))maillageClassique(this,terrain,X,Y,D,R,N)
   if(this.deck)this.level=this.deck
  }
  pane(a,b,c,d,k,alpha){
@@ -275,6 +244,7 @@ class Scene extends Formes {
   this.maps=[this.ctx.canvas,this.page.c.canvas,this.nearby.canvas]
   if(this.portrait?.used){this.maps[3]=canvas(1);this.maps[4]=this.portrait.c.canvas}
   this.focus=(...args)=>focus(this,...args)
+  this.lampesProches=(cam,out)=>lampesProches(this,cam,out)
   this.zmap=null
   return this
  }
@@ -331,4 +301,46 @@ export async function buildScene(atlas,x,y,keep=()=>true){
   z.rames(atlas.transit?.trains)
  }
  return z.finish()
+}
+
+export function facadesClassiques(rows,eye,W,H,F){
+ const co=Math.cos(eye.a),si=Math.sin(eye.a),cp=Math.cos(eye.pitch),sp=Math.sin(eye.pitch)
+ function view([x,y,h]){
+  x-=eye.x;y-=eye.y;h-=eye.z
+  const d=si*x-co*y
+  return [(co*x+si*y)*F,(cp*h-sp*d)*F,d*cp+h*sp]
+ }
+ const list=[]
+ for(const wall of rows){
+  const {a,b,A,B,len}=wall
+  const dx=b[0]-a[0],dy=b[1]-a[1]
+  const at=clamp(((eye.x-a[0])*dx+(eye.y-a[1])*dy)/(len*len),0,1)
+  const distance=dist(a[0]+at*dx-eye.x,a[1]+at*dy-eye.y)
+  if(distance>82)continue
+  const q=[view(a),view(b),view(B),view(A)]
+  if(q.every(p=>p[2]<.09)||[1,-1].some(k=>q.every(p=>k*p[0]>p[2]*W*.55)||q.every(p=>k*p[1]>p[2]*H*.55)))continue
+  const pix=q.map(([x,y,d])=>[x/Math.max(.09,d),y/Math.max(.09,d)])
+  const side=(i,j)=>dist(pix[i][0]-pix[j][0],pix[i][1]-pix[j][1])
+  const pw=Math.max(side(0,1),side(2,3)),ph=Math.max(side(0,3),side(1,2))
+  const height=Math.max(B[2]-b[2],A[2]-a[2])
+  const quant=(a,l,cap)=>clamp(Math.ceil(Math.min(1.45*a,l*112)/32)*32,64,cap)
+  const w=quant(pw,len,1024),h=quant(ph,height,896)
+  if(wall.base&&w<=wall.base[0]&&h<=wall.base[1])continue
+  list.push({wall,distance,pw,ph,w,h})
+ }
+ return list
+}
+
+export function maillageClassique(scene,terrain,X,Y,D,R,N=208){
+  const m=scene.m
+  // Common lines at every cell edge. No T junctions along the dense patch.
+  const cuts=[]
+  for(let i=0;i<=N;i++){cuts.push(i);if(i>=72&&i<136)cuts.push(i+.5)}
+  for(let v=1;v<cuts.length;v++)for(let u=1;u<cuts.length;u++){
+   const i=cuts[u-1],j=cuts[v-1],x=X+i*D,y=Y+j*D,L=X+cuts[u]*D,T=Y+cuts[v]*D
+   if(Math.hypot(x-m.X,y-m.Y)>R*1.14)continue
+   const A=[x,y,terrain(x,y)],B=[L,y,terrain(L,y)],C=[L,T,terrain(L,T)],E=[x,T,terrain(x,T)]
+   const near=i>=72&&i<136&&j>=72&&j<136
+   scene.quad(A,B,C,E,unit,[i/N,cuts[v]/N,cuts[u]/N,j/N],near?3:1)
+  }
 }

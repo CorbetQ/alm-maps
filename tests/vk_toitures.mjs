@@ -30,7 +30,19 @@ for(const category of ['toits/c','mns/z'])for(const path of ls(root+'data/'+cate
  for(const [id,m] of readMeshes(load('data/'+category+'/'+path),update))centre.set(id,m)
 }
 const stats={decoupes:0,trianglesProduits:0,faitages:0,tuiles:0,toitures:0,triangles:0,profils:0,formes:{},lissages:0,normales:0,replis:0}
-const speed=[]
+const speed=[],large=[]
+// Même une toiture à la limite du paquet doit pouvoir être ajustée sans
+// étendre la mémoire. 10 922 triangles, dont certains dégénérés.
+{
+ const v=new Int32Array(8192*3),q=new Uint16Array(32766)
+ v.set([0,0,45,100,0,48,0,100,45,100,100,48])
+ const m={v,q,floor:1,peak:8.7},f={p:{h:4},shape:{a:1,b:0,l:0,r:10,t:0,d:10}}
+ q.set([0,1,2,1,2,3],q.length-6)
+ const z=profilRapide(f,m)
+ assert.ok(z)
+ assert.deepEqual(z,calculProfil(f,m,null))
+}
+
 function compareCut(f,fit,m){
  const ref=decouper(f.lines[0],f.shape,fit)
  const result=decoupeRapide(f.lines[0],f.shape,fit)
@@ -78,6 +90,7 @@ function test(f,m){
    let called=false
    const test=calculProfil(f,m,(f,m)=>{
     called=true
+    if(m.q.length>19660)large.push([f.id,m.q.length])
     const result=profilRapide(f,m)
     if(result===undefined)stats.replis++
     else stats.profils++
@@ -122,6 +135,9 @@ assert.equal(stats.toitures,157628)
 assert(stats.decoupes>1000&&stats.faitages>stats.decoupes)
 if(cutsOnly)process.exit(0)
 assert(stats.profils>50000 && stats.lissages>150000 && stats.normales>150000)
+assert.equal(stats.replis,0)
+assert.ok(large.length)
+console.log('Profils au-delà de l’ancienne limite (bâtiment, indices)',large)
 assert.deepEqual(Object.keys(stats.formes).sort(),['flat','hip','irrégulier','u','v'])
 const times=[[],[]]
 for(let i=-5;i<13;i++)for(let r=0;r<2;r++){

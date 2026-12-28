@@ -240,14 +240,12 @@ internal class Hydro(private val m:CarteModel){
     var focus by mutableStateOf<Station?>(null)
     var error by mutableStateOf(false)
     var pending by mutableStateOf(false)
-    var from=Page.LAYERS
     private var revision=0
     private var sent:List<Any>?=null
     private var attempted=0L
     private var lastRefresh=0
     val live get()=if(active)flooded(scenarios,levels,now) else emptyList()
     fun open(){
-        from=m.page
         m.page=Page.HYDRO
     }
     fun clear(){

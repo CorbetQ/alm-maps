@@ -12,8 +12,6 @@ import java.time.ZonedDateTime
 import java.io.File
 import kotlin.math.*
 
-enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY, BUILDINGS, HYDRO, ANJOU, AGENDA, EPOQUES, INTERIEUR, PACKS }
-enum class Target { DETAIL, ORIGIN, DESTINATION }
 data class Stopover(val name:String,val point:Geo)
 val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
 val layerNames=linkedMapOf("pins" to "Lieux remarquables","labels" to "Noms des rues","buildings" to "Bâtiments","roofs" to "Toitures détaillées","trees" to "Arbres","relief" to "Relief LiDAR","trams" to "Tramways","contact" to "Lignes aériennes","furniture" to "Mobilier urbain","bikes" to "Voies cyclables","photo" to "Vue aérienne IGN","cutaway" to "Coupe des tunnels")
@@ -22,10 +20,23 @@ fun instantMs()=SystemClock.elapsedRealtime()
 
 class CarteModel(val app:Application): AndroidViewModel(app) {
     val prefs=app.getSharedPreferences("preferences",Context.MODE_PRIVATE)
-    var page by mutableStateOf(Page.MAP)
-    var target by mutableStateOf(Target.DETAIL)
-    var from by mutableStateOf(Page.MAP)
-    var fromPlace by mutableStateOf(Page.MAP)
+    private var nav by mutableLongStateOf(Navigation().bits)
+    private val navigation get()=Navigation(nav)
+    private fun transition(intent:IntentCarte,arg:Int=0){nav=navigation.next(intent,arg).bits}
+    var page:Page
+        get()=navigation.page
+        set(value){transition(IntentCarte.OUVRIR,value.ordinal)}
+    val target get()=navigation.target
+    val picking get()=navigation.picking
+    var walk:Boolean
+        get()=navigation.walk
+        set(value){nav=navigation.next(IntentCarte.RUE,value).bits}
+    val classic get()=navigation.classic
+    var follow:Boolean
+        get()=navigation.follow
+        set(value){nav=navigation.next(IntentCarte.SUIVRE,value).bits}
+    fun panneaux(focus:Boolean)=ApplicationNative.panneaux(nav,basic,mapReady,focus,
+        journey!=null,pin!=null,world.selected!=null)
     var query by mutableStateOf("")
     var questionAnjou by mutableStateOf("")
     var category by mutableStateOf<String?>(null)
@@ -36,13 +47,13 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var angle by mutableDoubleStateOf(.16)
     var city by mutableStateOf("Angers")
     var tilt by mutableStateOf(true)
-    var walk by mutableStateOf(false)
-    var classic by mutableStateOf(false)
     var mapReady by mutableStateOf(false)
     var mapFailed by mutableStateOf(false)
     var basic by mutableStateOf(prefs.getBoolean("planSimple",false))
     var camera by mutableStateOf<Camera?>(null)
-    var vulkan by mutableStateOf(prefs.getBoolean("vulkan",BuildConfig.APPLICATION_ID.endsWith(".vulkan")))
+    var vulkan by mutableStateOf(prefs.getBoolean("vulkan",
+        BuildConfig.APPLICATION_ID.endsWith(".vulkan") ||
+            app.packageManager.hasSystemFeature("android.hardware.vulkan.version",0x00400000)))
     val laboDisponible = BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".vulkan")
     var bancId by mutableStateOf<String?>(null)
     fun lancerBanc(id:String?=null){
@@ -61,7 +72,6 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     }
     var mapVersion by mutableIntStateOf(0)
     var locationOn by mutableStateOf(false)
-    var follow by mutableStateOf(false)
     var fix by mutableStateOf<Fix?>(null)
     var locating by mutableStateOf(false)
     var directory by mutableStateOf<Places?>(null)
@@ -82,7 +92,6 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var notice by mutableStateOf<String?>(null)
     var origin by mutableStateOf<Stopover?>(null)
     var destination by mutableStateOf<Stopover?>(null)
-    var picking by mutableStateOf<Target?>(null)
     var mode by mutableStateOf(Mode.WALK)
     var depart by mutableStateOf<ZonedDateTime?>(null)
     var journey by mutableStateOf<Journey?>(null)
@@ -152,8 +161,11 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         send("settings",listOf(quiet,high,layers,dark))
     }
     fun send(op:String,arg:Any?=null){
-        if(world.selected!=null && (op in listOf("view","walk","classic","route") || op=="gps"&&follow)) world.track(null)
-        if(op=="north"||op=="turn")follow=false
+        if(world.selected!=null||follow){
+            val effects=ApplicationNative.commande(op,world.selected!=null,follow)
+            if(effects and ApplicationNative.ARRET_TRAM!=0)world.track(null)
+            if(effects and ApplicationNative.ARRET_GPS!=0)follow=false
+        }
         if(!basic){
             if(mapReady)sink?.invoke(op,arg)
             return
@@ -162,11 +174,11 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
             "north" -> { angle=0.0; camera=Camera(heading=angle) }
             "turn" -> {
                 val turn=(arg as Number).toDouble()
-                angle=atan2(sin(angle+turn),cos(angle+turn))
+                angle=ApplicationNative.rotation(angle,turn)
                 camera=Camera(heading=angle)
             }
             "tilt" -> tilt=arg as Boolean
-            "zoom" -> camera=Camera(delta=log2((arg as Number).toDouble()))
+            "zoom" -> camera=Camera(delta=ApplicationNative.zoom((arg as Number).toDouble(),false))
             "view" -> {
                 val args=arg as List<*>
                 val coords=args[0] as List<*>
@@ -174,7 +186,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
                 scale=(args[1] as Number).toDouble()
                 angle=(args[2] as Number).toDouble()
                 tilt=(args[3] as Number).toDouble()>.02
-                camera=Camera(point,log2(scale*27088000.0/512).coerceIn(10.3,18.55),heading=angle)
+                camera=Camera(point,ApplicationNative.zoom(scale,true),heading=angle)
             }
         }
     }
@@ -182,7 +194,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun basicMode(automatic:Boolean=false){
         if(!automatic)prefs.edit().putBoolean("planSimple",true).apply()
         if(basic)return
-        world.selected=null;basic=true;mapReady=false;mapFailed=false;walk=false;classic=false;sink=null
+        world.selected=null;basic=true;mapReady=false;mapFailed=false;transition(IntentCarte.RECHARGER);sink=null
         camera=null
         if(automatic)notice="Affichage allégé actif. Réessayez l’atlas détaillé dans les réglages."
     }
@@ -197,32 +209,36 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         journey?.let{showRoute()}
         gps()
     }
-    fun reload(){prefs.edit().putBoolean("planSimple",false).apply();basic=false;mapReady=false;mapFailed=false;walk=false;classic=false;mapVersion++}
-    fun retour():Int {
-        val flags=(if(world.selected!=null)1 else 0) or (if(walk)2 else 0) or
-            (if(classic)4 else 0) or (if(picking!=null)8 else 0) or (if(guiding)16 else 0) or
-            (if(journey!=null)32 else 0) or (if(pin!=null)64 else 0)
-        return ApplicationNative.retour(page.ordinal,fromPlace.ordinal,from.ordinal,
-            world.tramFrom.ordinal,hydro.from.ordinal,flags)
-    }
+    fun reload(){prefs.edit().putBoolean("planSimple",false).apply();basic=false;mapReady=false;mapFailed=false;transition(IntentCarte.RECHARGER);mapVersion++}
+    fun retour():Int=navigation.back(world.selected!=null,guiding,journey!=null,pin!=null)
     fun back(){
-        when(val action=retour()){
+        val action=retour()
+        when(action){
             ApplicationNative.TRACK->world.track(null)
             ApplicationNative.WALK->send("back")
-            ApplicationNative.CLASSIC->{send("classic",false);classic=false;settings()}
-            ApplicationNative.PICK->{picking=null;page=Page.ROUTE}
+            ApplicationNative.CLASSIC->send("classic",false)
             ApplicationNative.STOP->stopGuidance()
-            ApplicationNative.CLEAR->{clearJourney();page=Page.ROUTE}
+            ApplicationNative.CLEAR->clearJourney()
             ApplicationNative.PIN->clearPin()
-            ApplicationNative.NONE->Unit
-            else->page=Page.entries[action]
+            ApplicationNative.NONE->return
         }
+        // Les effets peuvent avoir modifié le suivi, appliquer le retour à l’état courant.
+        transition(IntentCarte.RETOUR,action)
+        if(action==ApplicationNative.CLASSIC)settings()
+    }
+    fun beginPick(){
+        clearJourney();clearPin()
+        transition(IntentCarte.POINTER)
+    }
+    fun fullAtlas(){
+        if(basic||!mapReady){notice="La carte détaillée n’est pas disponible";return}
+        clearPin();transition(IntentCarte.ATLAS);send("classic",true)
     }
     fun search(kind:Target=Target.DETAIL,cat:String?=null){
-        query="";category=cat;from=page;target=kind;page=Page.FIND
+        query="";category=cat;transition(IntentCarte.RECHERCHE,kind.ordinal)
     }
     fun details(p:Place){
-        selected=p;fromPlace=page;page=Page.PLACE
+        selected=p;page=Page.PLACE
     }
     fun selectedResult(p:Place){
         if(target==Target.DETAIL) details(p)
@@ -231,11 +247,11 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun station(p:Stopover,t:Target){
         clearJourney();clearPin()
         if(t==Target.ORIGIN) origin=p else destination=p
-        picking=null;page=Page.ROUTE
+        transition(IntentCarte.ETAPE)
     }
     fun clearPin(){pin=null;send("goal",null)}
     fun mark(p:Place){
-        clearJourney();pin=p;page=Page.MAP;follow=false
+        clearJourney();pin=p;transition(IntentCarte.MARQUER)
         center=p.point;scale=2.2
         send("goal",p.point.pair())
         send("view",listOf(p.point.pair(),scale,angle,if(tilt).75 else 0,false))
@@ -245,12 +261,14 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         if(!mapReady){notice="Carte en préparation";return}
         if(p!=null)mark(p)
         if(p!=null)send("view",listOf(p.point.pair(),3,0,.7,true))
-        follow=false;page=Page.MAP;send("walk",p?.visit.orEmpty())
+        transition(IntentCarte.PROMENADE);send("walk",p?.visit.orEmpty())
     }
     fun dropped(pt:Geo)=Place("@${pt.lat},${pt.lon}","Point sur la carte",pt,"Repère",coordinates(pt))
     fun tapped(pt:Geo,title:String?){
-        if(guiding||journey!=null||classic||!pt.inRegion())return
-        if(picking!=null){station(Stopover(title?:coordinates(pt),pt),picking!!);return}
+        when(ApplicationNative.toucher(nav,guiding,journey!=null,pt.lat,pt.lon)){
+            ApplicationNative.IGNORER->return
+            ApplicationNative.CHOISIR->{station(Stopover(title?:coordinates(pt),pt),requireNotNull(picking));return}
+        }
         pin=directory?.at(pt,title,scale)?:dropped(pt)
         send("goal",pin?.point?.pair())
     }
@@ -350,17 +368,18 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
             pending=false
             val j=result.getOrNull()?.takeIf{it.points.isNotEmpty()}
             if(j==null){
-                error=when{
-                    result.isFailure -> "Lecture du réseau impossible. Vérifiez l’installation."
-                    kind==Mode.TRANSIT -> "Aucune liaison trouvée à cette heure. Essayez un autre départ."
-                    profile.restricted||closures.isNotEmpty() -> "Aucun trajet compatible avec ces exclusions. Modifiez le profil ou les points."
+                error=when(ApplicationNative.problemeTrajet(result.isFailure,kind==Mode.TRANSIT,
+                    profile.restricted,closures.isNotEmpty())){
+                    1 -> "Lecture du réseau impossible. Vérifiez l’installation."
+                    2 -> "Aucune liaison trouvée à cette heure. Essayez un autre départ."
+                    3 -> "Aucun trajet compatible avec ces exclusions. Modifiez le profil ou les points."
                     else -> "Aucun chemin accessible trouvé. Rapprochez les points du réseau."
                 }
                 if(guiding){stopGuidance();clearPin()}
                 if(start){notice=error;page=Page.ROUTE}
                 return@launch
             }
-            clearPin();journey=j;page=Page.MAP;follow=start;guiding=start
+            clearPin();journey=j;nav=navigation.next(IntentCarte.TRAJET,start).bits;guiding=start
             guide=Guidance(j);progress=null;announced=""
             showRoute()
             if(start){

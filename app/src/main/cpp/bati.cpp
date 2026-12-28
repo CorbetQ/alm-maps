@@ -100,7 +100,35 @@ extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* li
     return more?capacity+1:count;
 }
 
-// Remplissage pair/impair des emprises sans échantillonnage de surface.
+namespace {
+struct Surface {
+    const int16_t* data;
+    int width,height;
+    double x,y,step;
+    bool valid() const {
+        return data && width>=2 && height>=2 && width<=81920/height &&
+               step>0. && __builtin_isfinite(step);
+    }
+    // Quatre mesures de la même dalle. Un seul retour manquant interdit
+    // l'interpolation, notamment à la lisière d'une surface mesurée.
+    double sample(double X,double Y) const {
+        const double u=(X-x)/step,v=(Y-y)/step;
+        if(!(u>=0.&&v>=0.&&u<width-1&&v<height-1))return __builtin_nan("");
+        const int i=int(u),j=int(v),k=j*width+i;
+        const double a=u-i,b=v-j;
+        const auto top=data+k,bottom=top+width;
+        if(top[0]<0||top[1]<0||bottom[0]<0||bottom[1]<0)return __builtin_nan("");
+        return .1*((top[0]*(1.-a)+top[1]*a)*(1.-b)+(bottom[0]*(1.-a)+bottom[1]*a)*b);
+    }
+};
+}
+extern "C" double sondeMns(const int16_t* data,int w,int h,double x,double y,double step,
+                           double X,double Y){
+    const Surface g{data,w,h,x,y,step};
+    return g.valid()?g.sample(X,Y):__builtin_nan("");
+}
+
+// Remplissage pair/impair avec ou sans échantillonnage de surface.
 // L'ordre des intersections préserve les cours et les anneaux disjoints.
 // Les pentes sont évaluées en coordonnées du terrain et non de la caméra.
 extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
@@ -108,7 +136,16 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
                              int width,int rows,double sca,double ssa,double sx,double sy,
                              double ca,double sa,double da,double db,double eaves,int kind,
                              double a,double b,double l,double r,double t,double d,
-                             double slope,double cap,int resume){
+                             double slope,double cap,int resume,const int16_t* data,
+                             int gw,int gh,double gx,double gy,double step,
+                             double ground,double height,double shift){
+    const Surface grid{data,gw,gh,gx,gy,step};
+    if(data&&!grid.valid())return -1;
+    const double low=ground+max(1.,height*.42),high=ground+height+min(43.,max(7.,height*1.42));
+    // 2 048 côtés × 4 doubles et 2 048 intersections au maximum. La case
+    // suivante conserve la hauteur de pointe entre deux tranches.
+    double& peak=edges[10240];
+    if(!resume)peak=-1.;
     if(rings<1||rings>256||width<1||rows<1||width>16777216/rows)return -1;
     if(!(__builtin_fabs(ca)<=1.00001&&__builtin_fabs(sa)<=1.00001&&
          __builtin_fabs(a)<=1.00001&&__builtin_fabs(b)<=1.00001))return -1;
@@ -157,7 +194,11 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
             for(int x=first;x<=int(right);x++,X+=da,Y-=db){
                 if(count==capacity){ringCursor={j,y,x,X,Y};return capacity+1;}
                 double h=eaves,lum=133.;
-                if(kind){
+                const double val=data?grid.sample(X,Y):__builtin_nan("");
+                if(data&&val>low&&val<high){
+                    h=val+shift;
+                    peak=max(peak,val);
+                }else if(kind){
                     const double u=X*a+Y*b,v=Y*a-X*b;
                     const double A=kind==3?__builtin_inf():max(0.,min(u-l,r-u));
                     const double B=kind==2?__builtin_inf():max(0.,min(v-t,d-v));

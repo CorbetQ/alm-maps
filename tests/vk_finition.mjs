@@ -2,7 +2,7 @@
 // Grilles d’ombre synthétiques, profondeurs capturées. Médianes JS et Wasm en ms, copies incluses.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {preparerFinition,ombresRapides,profondeurRapide} from '../app/src/main/assets/atlas/finition.js'
+import {preparerFinition,ombresRapides,profondeurRapide,contoursRapides} from '../app/src/main/assets/atlas/finition.js'
 const wasm=readFileSync(new URL('../app/src/main/assets/atlas/finition.wasm',import.meta.url))
 assert.equal(await preparerFinition(new Uint8Array(0)),false)
 assert.equal(profondeurRapide(new Float32Array(2),new Int16Array(2),1),false)
@@ -35,8 +35,30 @@ function compare(name,ref,accel,src,dst,reps=21){
  assert.equal(Buffer.compare(Buffer.from(A.buffer),Buffer.from(B.buffer)),0,name)
  console.log(name,median(j),median(w))
 }
+function contour(w,h,src,d,fade,reps){
+ const n=w*h
+ const pix=src?new Uint32Array(src.buffer,src.byteOffset,n):Uint32Array.from({length:n},(_,i)=>Math.imul(i,672318997))
+ const ids=src?new Uint32Array(src.buffer,src.byteOffset+n*4,n):Uint32Array.from({length:n},(_,i)=>i%87<41?i/23|0:0)
+ const original=ids.slice()
+ compare('contours '+n+' (d='+d+')',p=>{
+  for(let y=d;y<h-d;y++){
+   for(let i=y*w+d,end=y*w+w-d;i<end;i++){
+    const code=ids[i]
+    if(!code)continue
+    if(ids[i-d]!==code||ids[i+d]!==code||ids[i-d*w]!==code||ids[i+d*w]!==code){
+     const c=p[i],a=1-fade
+     p[i]=0xff000000|(((c>>16)&255)*a+fade*75)<<16|(((c>>8)&255)*a+fade*51)<<8|((c&255)*a+fade*36)
+    }
+   }
+  }
+ },p=>contoursRapides(p,ids,w,h,d,fade),pix,pix,reps)
+ assert.deepEqual(ids,original)
+}
+for(const w of [1,3,7,23,127,8192])contour(w,47,null,2,.08,1)
 function run(w,h,src){
  const n=w*h,z=Float32Array.from({length:n},(_,i)=>Math.sin(i)*43),s=Float32Array.from(z,(v,i)=>i%73?0:v+220)
+ contour(w,h,src,1,.431,15)
+ contour(w,h,src,2,.54,15)
  const drop=0.641
  compare('ombres '+n,p=>{for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k++)p[k]=Math.max(z[k],p[k]-200,y&&x?p[k-w-1]-drop:-999)},p=>ombresRapides(p,z,w,h,drop),s,s)
  const f=src?new Float32Array(src.buffer,src.byteOffset+8*n,n):z

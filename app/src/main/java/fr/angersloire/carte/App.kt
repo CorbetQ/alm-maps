@@ -59,9 +59,10 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
             BackHandler(!BuildConfig.CAPTURES && m.retour()!=ApplicationNative.NONE){m.back()}
             var focus by remember(m.page,m.pin,m.journey,m.picking,m.mapVersion){mutableStateOf(false)}
             BackHandler(focus){focus=false}
+            val panels=m.panneaux(focus)
             Box(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()){
                 Column(Modifier.fillMaxSize()) {
-                    if(m.classic&&!m.walk&&!m.basic)Row(Modifier.fillMaxWidth().padding(5.dp),verticalAlignment=Alignment.CenterVertically){
+                    if(panels and ApplicationNative.BANDEAU!=0)Row(Modifier.fillMaxWidth().padding(5.dp),verticalAlignment=Alignment.CenterVertically){
                         Tool(R.drawable.i_arrow_left,"Quitter le mode complet"){m.back()}
                         Label("Atlas complet",18,B,mod=Modifier.padding(start=10.dp))
                     }
@@ -71,7 +72,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                         if(background!=null)background()
                         else AtlasView(m,Modifier.fillMaxSize().then(if(main)Modifier else Modifier.alpha(0f).clearAndSetSemantics{}))
                         if(main){
-                            if(m.basic||!m.walk&&!m.classic) MapTools(m,focus){focus=!focus}
+                            if(panels and ApplicationNative.OUTILS!=0) MapTools(m,focus){focus=!focus}
                         }else Box(Modifier.fillMaxSize().background(paper),contentAlignment=Alignment.TopCenter){
                             Box(Modifier.widthIn(max=760.dp).fillMaxSize()){
                             when(m.page){
@@ -98,16 +99,13 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                             }
                         }
                     }
-                    if(main&&!m.walk&&!m.classic)m.journey?.let{path->
+                    if(panels and ApplicationNative.ETAPES!=0)m.journey?.let{path->
                         Box(Modifier.fillMaxWidth().heightIn(max=(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp*.42f).dp),contentAlignment=Alignment.Center){
                             Box(Modifier.widthIn(max=670.dp)){TripPanel(m,path)}
                         }
                     }
-                    if(!focus&&!m.walk&&!m.classic&&tabs.any{it.page==m.page}&&
-                        (!main||m.journey==null&&m.picking==null)){
-                        val search=main&&m.mapReady&&m.pin==null&&m.world.selected==null
-                        BottomBar(m,search)
-                    }
+                    if(panels and ApplicationNative.ONGLETS!=0)
+                        BottomBar(m,panels and ApplicationNative.MODES!=0)
                 }
                 m.notice?.let{message->
                     val timeout=LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
@@ -133,11 +131,12 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
     val shape=RoundedCornerShape(topStart=20.dp,topEnd=20.dp)
     BoxWithConstraints(Modifier.fillMaxWidth().background(paper)
         .shadow(8.dp,shape).background(panel,shape),contentAlignment=Alignment.Center){
-        val short=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<480
-        val ratio=maxWidth.value/LocalDensity.current.fontScale
-        val columns=if(ratio<245f&&!short)2 else 4
-        val iconsOnly=short&&ratio<245f
-        val icons=!short&&columns==4
+        val layout=ApplicationNative.disposition(maxWidth.value,maxHeight.value,
+            androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp,LocalDensity.current.fontScale,0)
+        val short=layout and ApplicationNative.COURT!=0
+        val columns=if(layout and ApplicationNative.DEUX_COLONNES!=0)2 else 4
+        val iconsOnly=layout and ApplicationNative.ICONES_SEULES!=0
+        val icons=layout and ApplicationNative.ICONES!=0
         Column(Modifier.widthIn(max=710.dp).fillMaxWidth().padding(horizontal=8.dp,vertical=if(short)2.dp else 6.dp)){
             if(search&&!short){
                 Box(Modifier.fillMaxWidth().padding(bottom=6.dp),contentAlignment=Alignment.Center){MapModes(m)}
@@ -166,10 +165,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
 }
 
 /** L'atlas garde la même vue et le même point de vue lors du changement de commandes. */
-fun openAtlas(m:CarteModel){
-    if(m.basic||!m.mapReady){m.notice="La carte détaillée n’est pas disponible";return}
-    m.follow=false;m.clearPin();m.classic=true;m.page=Page.MAP;m.send("classic",true)
-}
+fun openAtlas(m:CarteModel)=m.fullAtlas()
 
 @Composable private fun MapTools(m:CarteModel,focus:Boolean,toggleFocus:()->Unit){
     if(!m.mapReady){
@@ -189,24 +185,29 @@ fun openAtlas(m:CarteModel){
         val picking=m.picking
         val regular=m.journey==null&&picking==null&&pin==null
         val height=maxHeight
-        val short=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<480
-        val landscape=height<365.dp&&maxWidth>=525.dp
         val city=m.city.ifBlank{"Communes"}
+        val layout=ApplicationNative.disposition(maxWidth.value,height.value,
+            androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp,LocalDensity.current.fontScale,city.length)
+        val short=layout and ApplicationNative.COURT!=0
+        val landscape=layout and ApplicationNative.PAYSAGE!=0
         val availableCityWidth=(maxWidth-180.dp).coerceAtLeast(48.dp)
-        val roomy=maxWidth.value/LocalDensity.current.fontScale
         Column(Modifier.widthIn(max=860.dp).fillMaxSize().padding(top=if(landscape)4.dp else 12.dp,bottom=22.dp),
             horizontalAlignment=Alignment.CenterHorizontally){
             if(regular&&m.world.selected!=null)Tracking(m,m.world.selected!!)
             else if(regular){
                 if(!short)Box(Modifier.widthIn(max=620.dp).padding(horizontal=12.dp).padding(bottom=8.dp)){SearchPill(m,true)}
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),Arrangement.spacedBy(7.dp),Alignment.CenterVertically){
-                    val label=if(roomy<263||short)"" else if(city.length>12||roomy<332&&city.length>7)"Communes" else city
+                    val label=when{
+                        layout and ApplicationNative.VILLE_MASQUEE!=0 -> ""
+                        layout and ApplicationNative.VILLE_COURTE!=0 -> "Communes"
+                        else -> city
+                    }
                     MapChip(label,"Choisir une commune · $city",R.drawable.i_map_pin,
                         Modifier.widthIn(max=availableCityWidth),chevron=label.isNotEmpty()){communes=true}
                     val weather=m.world.weather?.takeIf{it.city==m.world.city&&m.world.weatherOn}
                     if(short)Box(Modifier.weight(1f)){SearchPill(m,true)}
                     else{
-                        if(!m.basic&&weather!=null&&roomy>=411f&&label.length<=9)
+                        if(!m.basic&&weather!=null&&layout and ApplicationNative.METEO!=0)
                             MapChip("${weather.temperature.roundToInt()}°","Météo à ${weather.city} · ${weather.label}, ${weather.temperature.roundToInt()} degrés",0){m.page=Page.LAYERS}
                         Spacer(Modifier.weight(1f))
                     }

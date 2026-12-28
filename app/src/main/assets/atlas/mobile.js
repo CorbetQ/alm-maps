@@ -193,7 +193,17 @@ export function mobile(map,places,plane,wgs,inspect) {
          }
        }
        paint();break
-     case 'tilt':fit=false;map.change({pitch:v?.83:0});break
+     case 'tilt':{
+       // Valider l’état de caméra immédiatement. Un zoom rapide ne doit
+       // pas redémarrer l’animation depuis une pente intermédiaire.
+       fit=false
+       const pt=wgs([map.X,map.Y])
+       map.fly(pt,map.s,map.angle,v?.83:0,true)
+       clearTimeout(timer)
+       center=[...pt,map.s,map.pitch,map.angle].join()
+       send('center',[...pt,map.pitch>.02,map.at(map.X,map.Y)?.name||'',map.s,map.angle])
+       break
+     }
      case 'zoom':fit=false;map.change({scale:map.s*v});break
      case 'turn':
        fit=false

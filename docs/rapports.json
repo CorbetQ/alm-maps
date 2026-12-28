@@ -1,4 +1,7 @@
 [
+  {"version":"3.5.0","nom":"Monplaisir","fichier":"versions/3.5.0-Monplaisir.pdf","pages":5,"resume":"Moteur C++, affichage Vulkan, caméra 2D et 3D, essais de performance et limites de la migration."},
+  {"version":"3.1.0-alpha03","nom":"Monplaisir 03","fichier":"Monplaisir-alpha03.pdf","pages":6,"resume":"Version de laboratoire. Présentation directe, essais de promenade et calculs de navigation."},
+  {"version":"3.1.0-alpha02","nom":"Monplaisir 02","fichier":"Monplaisir-alpha02.pdf","pages":6,"resume":"Version de laboratoire. Comparaison initiale entre les moteurs WebGL et Vulkan."},
   {"version":"3.0.1","nom":"Saint-Serge","fichier":"versions/3.0.1-Saint-Serge.pdf","pages":2,"resume":"Correction des vues 3D vides, rendu compatible sur le processeur et contrôle visuel des scènes."},
   {"version":"3.0.0","nom":"Lac de Maine","fichier":"versions/3.0.0-Lac-de-Maine.pdf","pages":8,"resume":"Saisons et visites 3D, vues IGN, Anjou, guidage, suivi Irigo, crues et gestion des packs communaux."},
   {"version":"2.9.0","nom":"Le Mail","fichier":"versions/2.9.0-Le-Mail.pdf","pages":34,"resume":"Façades et noms de rues en 3D. Vues avant et après dans les 29 communes, sources photographiques et limites des relevés."},

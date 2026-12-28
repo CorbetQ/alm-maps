@@ -129,7 +129,6 @@ internal class Confluences(val m:CarteModel){
     var available by mutableStateOf(false)
     var simulated by mutableStateOf(true)
     var serviceDate by mutableStateOf("")
-    var tramFrom=Page.MAP
     var forcePending=false
     val townCenters by lazy{
         val rows=m.app.assets.open("atlas/data/territoire.json").bufferedReader().use{JSONObject(it.readText())}.getJSONArray("cities")
@@ -168,7 +167,6 @@ internal class Confluences(val m:CarteModel){
     }
     fun showCars(){
         if(selected!=null) m.assistant.rame3d=true
-        tramFrom=m.page
         if(m.layers["trams"]!=true){m.layers=m.layers+("trams" to true);m.settings()}
         available=false;trains=emptyList();awaiting=false
         m.page=Page.TRAMWAY

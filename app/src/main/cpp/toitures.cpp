@@ -11,22 +11,51 @@ struct Fit {
     int kind;
     double eave,slope,rise,error;
 };
-// Trois échantillons par triangle. Colonnes u, v, distance au bord,
-// hauteur absolue et pondération par la surface projetée.
-Fit solve(const double* z,int size,double weight,int axis,double run,int kind) {
+// Trois doubles par échantillon et une surface par triangle. L'axe du toit
+// à quatre pans est le minimum des deux distances, sans perte de précision.
+// Même le maximum de 32 766 indices tient ainsi dans les 768 Kio de travail.
+// Si la dernière colonne n'y tient pas, recalculer la surface sur demande.
+struct Samples {
+    const double* vertices;
+    const uint16_t* faces;
+    double* z;
+    double* areas;
+    int length;
+
+    double area(int j) const {
+        const int A=3*faces[j],B=3*faces[j+1],C=3*faces[j+2];
+        const double* v=vertices;
+        return abs((v[B]-v[A])*(v[C+1]-v[A+1])-(v[B+1]-v[A+1])*(v[C]-v[A]))*.005;
+    }
+    template<int axis,class Function>
+    void each(Function add) const {
+        for(int j=0;j<length;j+=3){
+            const double ar=areas?areas[j/3]:area(j);
+            if(ar<.001)continue;
+            for(int k=3*j;k<3*j+9;k+=3){
+                double x;
+                if constexpr(axis==2)x=min(z[k],z[k+1]);
+                else x=z[k+axis];
+                add(x,z[k+2],ar);
+            }
+        }
+    }
+};
+
+template<int axis>
+Fit solve(const Samples& samples,double weight,double run,int kind) {
     double e=0,m=0;
     for(int pass=0;pass<2;pass++){
         double sw=0,sx=0,sy=0,sxy=0,sxx=0;
-        for(int j=0;j<size;j+=5){
-            const double x=z[j+axis],y=z[j+3];
-            const double w=z[j+4]*(pass?min(1.,.48/(abs(y-e-m*x)+1e-8)):1.);
+        samples.each<axis>([&](double x,double y,double ar){
+            const double w=ar*(pass?min(1.,.48/(abs(y-e-m*x)+1e-8)):1.);
             sw+=w;sx+=w*x;sy+=w*y;sxx+=w*x*x;sxy+=w*x*y;
-        }
+        });
         m=run?max(0.,min(min(1.45,7./run),(sw*sxy-sx*sy)/max(1e-9,sw*sxx-sx*sx))):0.;
         e=(sy-m*sx)/sw;
     }
     double loss=0;
-    for(int j=0;j<size;j+=5)loss+=z[j+4]*min(2.4,abs(z[j+3]-e-m*z[j+axis]));
+    samples.each<axis>([&](double x,double y,double ar){loss+=ar*min(2.4,abs(y-e-m*x));});
     return {kind,e,m,m*run,loss/(weight*3.)};
 }
 inline bool valid(int n,int length){
@@ -39,14 +68,15 @@ inline bool valid(int n,int length){
 extern "C" int toitProfil(const double* v,const uint16_t* q,int n,int length,double* z,
                            double a,double b,double l,double r,double t,double d,
                            double ground,double height,double peak,int calibrated) {
-    if(!valid(n,length)||length>19660)return -1;
+    if(!valid(n,length))return -1;
     const double w=r-l,h=d-t,small=min(w,h),area=w*h;
-    int pos=0;
+    Samples samples{v,q,z,3*length+length/3<=98304?z+3*length:nullptr,length};
     double weight=0;
     for(int j=0;j<length;j+=3){
         if(q[j]>=n||q[j+1]>=n||q[j+2]>=n)return -1;
         const int A=3*q[j],B=3*q[j+1],C=3*q[j+2];
-        const double ar=abs((v[B]-v[A])*(v[C+1]-v[A+1])-(v[B+1]-v[A+1])*(v[C]-v[A]))*.005;
+        const double ar=samples.area(j);
+        if(samples.areas)samples.areas[j/3]=ar;
         if(ar<.001)continue;
         weight+=ar;
         const double x0=(v[A]+v[B]+v[C])*.015,y0=(v[A+1]+v[B+1]+v[C+1])*.015;
@@ -55,24 +85,22 @@ extern "C" int toitProfil(const double* v,const uint16_t* q,int n,int length,dou
             const int off=3*q[k];
             const double x=x0+.055*v[off],y=y0+.055*v[off+1],u=a*x+b*y,s=a*y-b*x;
             const double du=max(0.,min(u-l,r-u)),dv=max(0.,min(s-t,d-s));
-            z[pos++]=du;z[pos++]=dv;z[pos++]=min(du,dv);
-            z[pos++]=h0+.055*v[off+2];z[pos++]=ar;
+            z[3*k]=du;z[3*k+1]=dv;z[3*k+2]=h0+.055*v[off+2];
         }
     }
     if(!weight||weight<area*.825||weight>area*1.08)return 0;
-    const Fit flat=solve(z,pos,weight,0,0.,1);
+    const Fit flat=solve<0>(samples,weight,0.,1);
     if(flat.eave<ground+.35||flat.eave>ground+height+max(8.,height*.8))return 0;
     Fit best=flat;
     if(flat.error>=.135&&area>=9&&small>=2.1){
-        auto consider=[&](int axis,double run,int kind){
-            const Fit f=solve(z,pos,weight,axis,run,kind);
+        auto consider=[&](const Fit& f){
             if(f.rise<.70||f.slope<.10||f.eave<ground+.55||f.eave+f.rise>peak+.85)return;
             if(f.error>flat.error-.105||f.error>flat.error*.79)return;
-            if(f.error+(kind==4?.025:0.)<best.error)best=f;
+            if(f.error+(f.kind==4?.025:0.)<best.error)best=f;
         };
-        if(w<=h*1.85)consider(0,w*.5,2);
-        if(h<=w*1.85)consider(1,h*.5,3);
-        consider(2,small*.5,4);
+        if(w<=h*1.85)consider(solve<0>(samples,weight,w*.5,2));
+        if(h<=w*1.85)consider(solve<1>(samples,weight,h*.5,3));
+        consider(solve<2>(samples,weight,small*.5,4));
         if(best.error>max(.78,best.rise*.26)&&area>35)return 0;
         if(calibrated&&best.error>.26)return 0;
     }

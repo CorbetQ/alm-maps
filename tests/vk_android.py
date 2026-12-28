@@ -53,7 +53,7 @@ def wait_for(text,seconds):
         sleep(2)
     return False
 def button(name):
-    xml=shell('uiautomator','dump','/data/local/tmp/carte.xml')
+    shell('uiautomator','dump','/data/local/tmp/carte.xml')
     tree=ET.fromstring(adb('exec-out','cat','/data/local/tmp/carte.xml'))
     for el in tree.iter('node'):
         if name in [el.get('text'),el.get('content-desc')]:
@@ -95,6 +95,7 @@ try:
         assert wait_for('Rue fermée',35),logs()[-800:]
         sleep(5)
         assert button('Passer en 2D')
+        assert wait_for('Caméra 2D',25), logs()[-1100:]
         sleep(7)
         assert button('Zoom avant')
         sleep(5)
@@ -102,6 +103,7 @@ try:
         sleep(8)
         snap('plan')
         assert button('Passer en 3D')
+        assert wait_for('Caméra 3D',25), logs()[-1100:]
         sleep(9)
         assert button('Zoom avant')
         sleep(9)
@@ -109,12 +111,29 @@ try:
         sleep(12)
         snap('survol')
         print([i for i in (2,3,4,6,7,8) if 'Calcul %d ·'%i in logs()], 'calculs Android vérifiés')
+    # Compteurs du même parcours avant le scénario indépendant de la touche Retour.
+    stats=shell('dumpsys','gfxinfo',pkg,'framestats')
+    if reference or 'Canal binaire installé' in logs():
+        assert button('Promenade') or button('Balade')
+        for _ in range(38):
+            if logs().count('Rue ouverte')>=2:break
+            sleep(1)
+        assert logs().count('Rue ouverte')>=2, logs()[-1100:]
+        sleep(15)
+        shell('input','keyevent','BACK')
+        for _ in range(35):
+            if logs().count('Rue fermée')>=2:break
+            sleep(1)
+        assert logs().count('Rue fermée')>=2,logs()[-1100:]
+        sleep(3)
+        snap('retour')
+        print('Retour matériel et bouton Carte vérifiés')
     print(logs()[-2400:])
     assert shell('pidof',pkg)
     assert 'FATAL EXCEPTION' not in logs() and ('ANR in '+pkg) not in logs()
     if not reference and 'AtlasVulkan' not in logs():
         raise RuntimeError("Aucun calcul sur la passerelle binaire")
-    (out/'trames.txt').write_text(shell('dumpsys','gfxinfo',pkg,'framestats'))
+    (out/'trames.txt').write_text(stats)
     if reference:
         assert 'Promenade · WebGL' in logs() and 'Canal binaire installé' not in logs()
     else:

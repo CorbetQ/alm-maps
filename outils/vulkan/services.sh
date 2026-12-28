@@ -2,7 +2,7 @@
 # Couche métier partagée par les cibles Android et les essais JVM sur hôte.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-src=(app/src/main/cpp/{places,routage,routage_jni,irigo,application,direct_irigo,tuile,crues}.cpp)
+src=(app/src/main/cpp/{places,routage,routage_jni,irigo,application,plan_android,direct_irigo,tuile,crues}.cpp)
 flags=(-std=c++17 -Wall -Wextra -Werror -fPIC -ffp-contract=off -fvisibility=hidden -O3 -shared)
 if [[ ${1:-} == --host ]];then
     mkdir -p "$2"

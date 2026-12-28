@@ -121,6 +121,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   }
   cam.alt=1.62;cam.pitch=-.026;delete cam.visit;draw();replace(true);view.focus()
  }
+ let depart
  let mods,loading,scene,cam,display,canvas=el('eye'),reference,photo,refs=[],mode=0,sequence=0,showTimer,frame,pointer,busy=false,origin,oldPos,refining=false
  let motion,stillAt=0
  let keys=new Set(),then=0,seen=0
@@ -218,6 +219,8 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
    if(!keep()||!next)return
    if(!update)cam={...target}
    const moved=outside(next,cam)
+   if(!update&&pick.value==='ici')depart=[cam.x,cam.y]
+   else if(!update)depart=null
    scene=next;el('w-where').hidden=false;nearby()
    const debut=performance.now()
    draw()
@@ -250,6 +253,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
  function open(id){
   if(dlg.open)return
   closePop();if(atlas.streetCompare)endCompare();atlas.transit?.close()
+  depart=null
   origin=[atlas.X,atlas.Y,-atlas.angle/rad]
   dlg.showModal();el('w-where').hidden=true;el('w-switch').hidden=true;choose(id)
   // Au repos, une animation en attente au maximum. Le délai repart
@@ -298,19 +302,26 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   display=scene=photo=reference=oldPos=null
   el('w-help').hidden=true;el('w-info').setAttribute('aria-expanded','false')
   dlg.close();replace(false)
-  // Rendre le focus à la carte avant de demander au pilote WebGL de
-  // libérer les textures. Ne pas redimensionner une nouvelle visite.
+  // Détacher la cible avant sa destruction. Une seconde ouverture peut
+  // alors choisir un autre pilote sans recycler un contexte WebGL actif.
   if(precedent?.webgl){
    const old=canvas
-   requestAnimationFrame(()=>setTimeout(()=>{
-    precedent.drop()
-    if(!dlg.open&&canvas===old)canvas.width=real.width=1
-   },0))
+   canvas=old.cloneNode(false);canvas.width=canvas.height=1
+   old.replaceWith(canvas)
+   const liberer=()=>{precedent.drop();old.width=old.height=1}
+   if(window.requestIdleCallback)requestIdleCallback(liberer,{timeout:1200})
+   else setTimeout(liberer,120)
   }else{
    precedent?.drop()
-   canvas.width=real.width=1
+   canvas.width=1
   }
-  if(cam)atlas.fly(wgs([cam.x,cam.y]),Math.max(4,Math.min(16,atlas.s)),atlas.angle,atlas.pitch)
+  real.width=1
+  // Le retour au point d’entrée conserve le cadrage de la carte. En cas
+  // de déplacement, recentrer sans déclencher un second survol animé.
+  if(cam&&(!depart||Math.hypot(cam.x-depart[0],cam.y-depart[1])>.05))
+   atlas.fly(wgs([cam.x,cam.y]),atlas.s,atlas.angle,atlas.pitch,true)
+  else atlas.redraw()
+  depart=null
   cam=null;el('dans-rue').focus()
  }
  back.onclick=leave;dlg.oncancel=e=>{e.preventDefault();leave()}

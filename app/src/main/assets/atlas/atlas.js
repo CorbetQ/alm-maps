@@ -1,4 +1,4 @@
-import {preparerGeometrie,geometries,lignes} from './geometrie.js'
+import {preparerGeometrie,geometries,lignes,gesteNatif,transitionNative} from './geometrie.js'
 import {couvreEcran} from './plan-couvert.js'
 import {sol,feuillage,hiverPlan} from './saisons.js'
 import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
@@ -205,10 +205,12 @@ export class Atlas {
   const tick=()=>{
    if(id!==this.anim)return
    let f=instant||this.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(performance.now()-start)/time)
-   let t=f*f*(3-2*f)
-   this.X=x+(tx-x)*t;this.Y=y+(ty-y)*t
-   this.s=far?(t<.5?old*(low/old)**(t*2):low*(s/low)**(t*2-1)):old*(s/old)**t
-   this.angle=f===1?ang:a+Math.atan2(Math.sin(ang-a),Math.cos(ang-a))*t;this.pitch=p+(pitch-p)*t
+   if(!transitionNative(this,x,y,old,a,p,tx,ty,s,ang,pitch,low,f,far)){
+    let t=f*f*(3-2*f)
+    this.X=x+(tx-x)*t;this.Y=y+(ty-y)*t
+    this.s=far?(t<.5?old*(low/old)**(t*2):low*(s/low)**(t*2-1)):old*(s/old)**t
+    this.angle=f===1?ang:a+Math.atan2(Math.sin(ang-a),Math.cos(ang-a))*t;this.pitch=p+(pitch-p)*t
+   }
    this.basis();this.moving=f<1;this.redraw()
    if(f<1)requestAnimationFrame(tick)
   }
@@ -216,6 +218,7 @@ export class Atlas {
  }
  change(options){this.fly(wgs([this.X,this.Y]),options.scale??this.s,options.angle??this.angle,options.pitch??this.pitch)}
  zoomAt(f,x,y){
+  if(gesteNatif(this,0,x,y,x,y,f))return
   let a=this.point(x,y)
   this.s=clamp(this.s*f,this.minScale,36)
   let b=this.point(x,y)
@@ -249,14 +252,22 @@ export class Atlas {
    const p=pointers.size===2?pinch():null
    pointers.set(e.pointerId,[x,y])
    if(p){
-    let n=pinch(),a=this.point(p[2],p[3])
+    let n=pinch()
     if(Math.min(n[0],p[0])<8)return
+    if(gesteNatif(this,0,p[2],p[3],n[2],n[3],n[0]/p[0],n[1]-p[1])){
+     this.basis();this.redraw();return
+    }
+    const a=this.point(p[2],p[3])
     const next=this.angle+n[1]-p[1]
     this.angle=Math.atan2(Math.sin(next),Math.cos(next));this.s=clamp(this.s*n[0]/Math.max(p[0],1),this.minScale,36);this.basis()
     let b=this.point(n[2],n[3]);this.X+=a[0]-b[0];this.Y+=a[1]-b[1]
    }else if(e.buttons===2||e.shiftKey){
-    if(oy!==y)this.detail();this.angle+=(x-ox)*.008;this.pitch=clamp(this.pitch+(oy-y)*.005,0,1.14);this.basis()
-   }else{
+    if(oy!==y)this.detail()
+    if(!gesteNatif(this,2,ox,oy,x,y)){
+     this.angle+=(x-ox)*.008;this.pitch=clamp(this.pitch+(oy-y)*.005,0,1.14)
+    }
+    this.basis()
+   }else if(!gesteNatif(this,1,ox,oy,x,y)){
     let b=this.point(this.w/2+ox-x,this.h/2+oy-y);[this.X,this.Y]=b
    }
    this.redraw()

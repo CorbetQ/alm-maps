@@ -13,9 +13,9 @@ android {
         buildConfigField 'boolean', 'CAPTURES', project.hasProperty('captures').toString()
         minSdk 26
         targetSdk 35
-        versionCode = (project.findProperty("numero") ?: "15").toInteger()
-        versionName = (project.findProperty("versionCarte") ?: "3.0.1")
-        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Saint-Serge")
+        versionCode = (project.findProperty("numero") ?: "19").toInteger()
+        versionName = (project.findProperty("versionCarte") ?: "3.5.0")
+        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Monplaisir")
         buildConfigField 'String','GITHUB_REPO',groovy.json.JsonOutput.toJson(project.findProperty('depot') ?: "CorbetQ/alm-maps")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

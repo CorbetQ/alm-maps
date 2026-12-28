@@ -155,7 +155,10 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                         if(m.laboDisponible)Log.i("AtlasRender",if(m.walk)"Rue ouverte" else "Rue fermée")
                     }
                     "center"->if(m.mapReady){
-                        m.center=pt();m.tilt=a().getBoolean(2);m.city=a().getString(3)
+                        val nouvellePente=a().getBoolean(2)
+                        if(m.laboDisponible&&m.tilt!=nouvellePente)
+                            Log.i("AtlasRender",if(nouvellePente)"Caméra 3D" else "Caméra 2D")
+                        m.center=pt();m.tilt=nouvellePente;m.city=a().getString(3)
                         m.scale=a().getDouble(4);m.angle=a().getDouble(5)
                     }
                     "pin","tap"->m.tapped(pt(),if(e.getString(0)=="pin")a().getString(2) else null)
@@ -197,7 +200,7 @@ private fun web(ctx:Context,m:CarteModel)=WebView(ctx).apply {
     addJavascriptInterface(events,"Angers")
     addOnLayoutChangeListener { _,_,top,_,bottom,_,_,_,_->events.measured(bottom-top) }
     m.sink={op,payload->
-        if(m.laboDisponible && (op=="walk" || op=="back"))Log.i("AtlasRender","Commande $op")
+        if(m.laboDisponible && (op=="walk" || op=="back" || op=="tilt" || op=="zoom"))Log.i("AtlasRender","Commande $op")
         val args=JSONArray(listOf(op,payload)).toString()
         evaluateJavascript("window.carte&&window.carte(...$args)",null)
     }
