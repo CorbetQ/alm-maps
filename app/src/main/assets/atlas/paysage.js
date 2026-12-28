@@ -1,3 +1,4 @@
+import {calcul,disponible,projeterCarte} from './vulkan.js'
 import {arbresProches} from './arbres-proches.js'
 import {feuillage} from './saisons.js'
 import {plaque,couverture,patiner} from './parements.js'
@@ -81,6 +82,14 @@ export class Paysage{
     this.worker=new Worker(new URL('./relief-worker.js',import.meta.url),{type:'module'})
     this.worker.onerror=()=>this.fallback()
     this.worker.onmessage=({data})=>{
+     if(data.survol){
+      const worker=this.worker
+      const retour=buffer=>{if(worker===this.worker)worker.postMessage({calcul:buffer},buffer?[buffer]:[])}
+      if(!disponible()||this.map.moving||this.map.walking){retour(null);return}
+      calcul(3,[data.survol],data.survol.byteLength,()=>worker===this.worker&&!this.map.moving)
+       .then(b=>retour(b.buffer),()=>retour(null))
+      return
+     }
      if(data.error){this.fallback();return}
      this.finish(data)
      this.map.redraw()
@@ -313,6 +322,9 @@ export class Paysage{
   c.translate(dx*m.s,dy*m.s);c.scale(m.s/old.s,m.s/old.s)
   c.rotate(-old.a);c.scale(1,1/old.cp)
   c.imageSmoothingQuality='low'
+  // La matrice native réutilise la même vue et le même découpage du plan.
+  // Le premier déplacement est immédiatement visible, même en cas de repli.
+  projeterCarte(m,old,image)
   c.drawImage(image,-old.w/2,-old.h/2,old.w,old.h)
   c.restore()
   return true
@@ -471,7 +483,7 @@ export class Paysage{
   const ground={tree:(F.tree||[]).map(({X,Y,id})=>({X,Y,id}))}
   const transfer=grade?[src.buffer,grade.buffer]:[src.buffer]
   if(detail){transfer.push(detail.v.buffer);for(const t of detail.list)transfer.push(t.data.buffer)}
-  try{this.worker.postMessage({args:{...args,feat,F:ground},update:{heights,gridKeys,surfaces,mesh,trees,skin,discard:this.discard.splice(0)}},transfer)}
+  try{this.worker.postMessage({vulkan:disponible(),args:{...args,feat,F:ground},update:{heights,gridKeys,surfaces,mesh,trees,skin,discard:this.discard.splice(0)}},transfer)}
   catch(e){console.warn('Worker indisponible',e);this.fallback()}
  }
  raster({detail,furniture,grade,fronts,works,W,H,T,s,src,sx,sy,m,photo,rect,feat,F,materials}){
@@ -844,112 +856,120 @@ export class Paysage{
   if(civil)civil.paint(pix,pick,front)
   // Un bit par pixel pour les éléments architecturaux sans fiche.
   const silhouettes=detail&&layers.labels&&layers.buildings?new Uint8Array(Math.ceil(W*H/8)):null
-  if(detail)projeterSurvol(detail,W,H,pix,pick,front,m.night,silhouettes)
-  if(cartoon&&m.s>.21&&layers.buildings&&!themed){
-   // Fine ink silhouette around distinct volumes. Suppress subpixel edges
-   // at district zoom scales to keep densely built blocks legible.
-   const fade=clamp(m.s*.22,.08,.54)
-   const d=s>12?2:1
-   for(let y=d;y<H-d;y++){
-    for(let i=y*W+d,end=y*W+W-d;i<end;i++){
-     const code=pick[i]
-     if(!code)continue
-     const edge=pick[i-d]!==code||pick[i+d]!==code||pick[i-d*W]!==code||pick[i+d*W]!==code
-     if(edge){
-      const c=pix[i],a=1-fade
-      pix[i]=rgb((c&255)*a+fade*36,((c>>8)&255)*a+fade*51,((c>>16)&255)*a+fade*75)
+  const terminer=()=>{
+   if(cartoon&&m.s>.21&&layers.buildings&&!themed){
+    // Fine ink silhouette around distinct volumes. Suppress subpixel edges
+    // at district zoom scales to keep densely built blocks legible.
+    const fade=clamp(m.s*.22,.08,.54)
+    const d=s>12?2:1
+    for(let y=d;y<H-d;y++){
+     for(let i=y*W+d,end=y*W+W-d;i<end;i++){
+      const code=pick[i]
+      if(!code)continue
+      const edge=pick[i-d]!==code||pick[i+d]!==code||pick[i-d*W]!==code||pick[i+d*W]!==code
+      if(edge){
+       const c=pix[i],a=1-fade
+       pix[i]=rgb((c&255)*a+fade*36,((c>>8)&255)*a+fade*51,((c>>16)&255)*a+fade*75)
+      }
      }
     }
    }
-  }
-  // LiDAR class 5 local maxima locate tree crowns. Their foliage is schematic.
-  trees.sort((a,b)=>a.v-b.v)
-  for(const tree of trees){
-   const {u,v,z,h,R,seed,teinte}=tree
-   const center=baseY+v*cp-(z+h*.72)*proj
-   const ry=Math.max(R*.78,R*cp+h*.19*proj)
-   if(center+ry<0||center-ry>=H)continue
-   if(cartoon&&m.s>=1.15){
-    const base=baseY+v*cp-z*proj
-    const radius=Math.min(.235*s,Math.max(1,R*.068))
-    for(let j=Math.max(0,Math.floor(center));j<=Math.min(H-1,base);j++){
-     const w=radius*(.75+.39*(j-center)/(base-center||1))
-     for(let k=Math.max(0,Math.ceil(u-w));k<=Math.min(W-1,u+w);k++){
-      const i=j*W+k
-      if(front[i]>v+1)continue
-      pix[i]=k>u?rgb(104,76,58):rgb(158,122,81);front[i]=v;pick[i]=0
+   // LiDAR class 5 local maxima locate tree crowns. Their foliage is schematic.
+   trees.sort((a,b)=>a.v-b.v)
+   for(const tree of trees){
+    const {u,v,z,h,R,seed,teinte}=tree
+    const center=baseY+v*cp-(z+h*.72)*proj
+    const ry=Math.max(R*.78,R*cp+h*.19*proj)
+    if(center+ry<0||center-ry>=H)continue
+    if(cartoon&&m.s>=1.15){
+     const base=baseY+v*cp-z*proj
+     const radius=Math.min(.235*s,Math.max(1,R*.068))
+     for(let j=Math.max(0,Math.floor(center));j<=Math.min(H-1,base);j++){
+      const w=radius*(.75+.39*(j-center)/(base-center||1))
+      for(let k=Math.max(0,Math.ceil(u-w));k<=Math.min(W-1,u+w);k++){
+       const i=j*W+k
+       if(front[i]>v+1)continue
+       pix[i]=k>u?rgb(104,76,58):rgb(158,122,81);front[i]=v;pick[i]=0
+      }
      }
     }
-   }
-   if(teinte===0){
-    // Branches projetées dans le même tampon de profondeur que les
-    // couronnes estivales. Ne jamais peindre par-dessus un mur plus proche.
-    const n=R>6?8:4
-    const trait=(x,y,X,Y)=>{
-     const N=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))))
-     for(let q=0;q<=N;q++){
-      const i=Math.round(x+(X-x)*q/N),j=Math.round(y+(Y-y)*q/N)
-      if(i<0||i>=W||j<0||j>=H)continue
-      const k=j*W+i
-      if(front[k]>v+R+1)continue
-      pix[k]=rgb(111,86,67);pick[k]=0;front[k]=v
+    if(teinte===0){
+     // Branches projetées dans le même tampon de profondeur que les
+     // couronnes estivales. Ne jamais peindre par-dessus un mur plus proche.
+     const n=R>6?8:4
+     const trait=(x,y,X,Y)=>{
+      const N=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))))
+      for(let q=0;q<=N;q++){
+       const i=Math.round(x+(X-x)*q/N),j=Math.round(y+(Y-y)*q/N)
+       if(i<0||i>=W||j<0||j>=H)continue
+       const k=j*W+i
+       if(front[k]>v+R+1)continue
+       pix[k]=rgb(111,86,67);pick[k]=0;front[k]=v
+      }
      }
+     for(let i=0;i<n;i++){
+      const a=seed+i*2.39,x=Math.cos(a)*R,y=Math.sin(a)*R*cp
+      const Y=center+h*proj*(.29-.22*i/n)
+      trait(u,Y,u+x*.89,Y+y*.89-h*proj*.36)
+      if(R>=5)trait(u+x*.445,Y+y*.445-h*proj*.18,u+x*.66-y*.28,Y+y*.66+x*.28-h*proj*.44)
+     }
+     continue
     }
-    for(let i=0;i<n;i++){
-     const a=seed+i*2.39,x=Math.cos(a)*R,y=Math.sin(a)*R*cp
-     const Y=center+h*proj*(.29-.22*i/n)
-     trait(u,Y,u+x*.89,Y+y*.89-h*proj*.36)
-     if(R>=5)trait(u+x*.445,Y+y*.445-h*proj*.18,u+x*.66-y*.28,Y+y*.66+x*.28-h*proj*.44)
-    }
-    continue
-   }
-   const a=seed%27
-   const rouge=teinte?teinte>>16:85+a*1.6,vert=teinte?(teinte>>8)&255:165+a,bleu=teinte?teinte&255:89+a*.5
-   const contour=teinte?rgb(rouge*.52,vert*.53,bleu*.58):rgb(47,104,89)
-   for(let j=Math.max(0,Math.floor(center-ry));j<=Math.min(H-1,center+ry);j++){
-    const yn=(j-center)/ry
-    const p8=.129*Math.cos(yn*8+seed),p13=.058*Math.sin(yn*13+seed)
-    const p9=Math.sin(yn*9-seed),p21=Math.sin(yn*21)
-    for(let k=Math.max(0,Math.floor(u-R));k<=Math.min(W-1,u+R);k++){
-     const ix=j*W+k
-     if(front[ix]>v+R+1)continue
-     const xn=(k-u)/R,dist=xn*xn+yn*yn
-     if(cartoon){
-      const crown=dist+p8*Math.sin(xn*7+seed)+p13*Math.sin(xn*19+seed)
-      if(crown>.95)continue
-      const bright=.83-dist*.55-xn*.4-yn*.55
-      const sun=.69+.49*clamp((bright+.18)*.75,0,1)+.064*Math.cos(xn*11+seed+yn*4)*p9+.043*Math.cos(xn*5+yn*13+seed)+.029*Math.cos(xn*21-yn*16+seed)*p21
-      const edge=R>4&&crown>.95-1.5/R
-      pix[ix]=edge?contour:rgb(rouge*sun,vert*sun,bleu*sun)
+    const a=seed%27
+    const rouge=teinte?teinte>>16:85+a*1.6,vert=teinte?(teinte>>8)&255:165+a,bleu=teinte?teinte&255:89+a*.5
+    const contour=teinte?rgb(rouge*.52,vert*.53,bleu*.58):rgb(47,104,89)
+    for(let j=Math.max(0,Math.floor(center-ry));j<=Math.min(H-1,center+ry);j++){
+     const yn=(j-center)/ry
+     const p8=.129*Math.cos(yn*8+seed),p13=.058*Math.sin(yn*13+seed)
+     const p9=Math.sin(yn*9-seed),p21=Math.sin(yn*21)
+     for(let k=Math.max(0,Math.floor(u-R));k<=Math.min(W-1,u+R);k++){
+      const ix=j*W+k
+      if(front[ix]>v+R+1)continue
+      const xn=(k-u)/R,dist=xn*xn+yn*yn
+      if(cartoon){
+       const crown=dist+p8*Math.sin(xn*7+seed)+p13*Math.sin(xn*19+seed)
+       if(crown>.95)continue
+       const bright=.83-dist*.55-xn*.4-yn*.55
+       const sun=.69+.49*clamp((bright+.18)*.75,0,1)+.064*Math.cos(xn*11+seed+yn*4)*p9+.043*Math.cos(xn*5+yn*13+seed)+.029*Math.cos(xn*21-yn*16+seed)*p21
+       const edge=R>4&&crown>.95-1.5/R
+       pix[ix]=edge?contour:rgb(rouge*sun,vert*sun,bleu*sun)
+       pick[ix]=0;front[ix]=v
+       continue
+      }
+      const noise=((Math.imul(k,630157)^Math.imul(j,719287)^seed)>>>0)%167/167
+      const clump=Math.sin((xn+.15*seed)*9)*Math.cos(yn*10+seed*.7)+Math.cos(xn*5+yn*8+seed)
+      if(dist>.79+.28*noise+.123*clump)continue
+      let vol=(1.03-dist)
+      let lit=.69+.32*vol-.19*xn-.23*yn+.30*(noise-.5)+.095*clump
+      pix[ix]=rgb((68+a*1.30)*lit,(99+a*1.5)*lit,(47+a*1.04)*lit)
       pick[ix]=0;front[ix]=v
-      continue
      }
-     const noise=((Math.imul(k,630157)^Math.imul(j,719287)^seed)>>>0)%167/167
-     const clump=Math.sin((xn+.15*seed)*9)*Math.cos(yn*10+seed*.7)+Math.cos(xn*5+yn*8+seed)
-     if(dist>.79+.28*noise+.123*clump)continue
-     let vol=(1.03-dist)
-     let lit=.69+.32*vol-.19*xn-.23*yn+.30*(noise-.5)+.095*clump
-     pix[ix]=rgb((68+a*1.30)*lit,(99+a*1.5)*lit,(47+a*1.04)*lit)
-     pick[ix]=0;front[ix]=v
     }
    }
-  }
 
-  const lights=[]
-  if(!photo)furnish({list:furniture,lights,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy})
-  // Depth buffer for the independently animated tramway layer.
-  if(m.night&&layers.furniture&&m.s>.16&&m.s<1.7){
-   lampPoints(rect,(x,y,h,led)=>{
-    const u=sca*x-ssa*y+sx,v=ssa*x+sca*y+sy
-    if(u<0||u>=W||v<0||v>=T)return
-    const Y=baseY+v*cp-proj*((get(x,y)-ref)*exag+.095)
-    if(Y>=-10&&Y-proj*h<H+10)lights.push([[u,Y-proj*h,v],[u,Y,v],h,led])
-   })
+   const lights=[]
+   if(!photo)furnish({list:furniture,lights,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick,get,exag,ref,sx,sy})
+   // Depth buffer for the independently animated tramway layer.
+   if(m.night&&layers.furniture&&m.s>.16&&m.s<1.7){
+    lampPoints(rect,(x,y,h,led)=>{
+     const u=sca*x-ssa*y+sx,v=ssa*x+sca*y+sy
+     if(u<0||u>=W||v<0||v>=T)return
+     const Y=baseY+v*cp-proj*((get(x,y)-ref)*exag+.095)
+     if(Y>=-10&&Y-proj*h<H+10)lights.push([[u,Y-proj*h,v],[u,Y,v],h,led])
+    })
+   }
+   if(m.night)illuminate({pix,pick,front,W,H,lights,s,night:m.night})
+   const depth=new Int16Array(front.length)
+   for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
+   return {pix,pick,depth,silhouettes,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}
   }
-  if(m.night)illuminate({pix,pick,front,W,H,lights,s,night:m.night})
-  const depth=new Int16Array(front.length)
-  for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
-  return {pix,pick,depth,silhouettes,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}
+  if(detail){
+   if(this.projectionNative&&detail.v.length){
+    return this.projectionNative(detail,W,H,pix,pick,front,m.night,silhouettes).then(terminer)
+   }
+   projeterSurvol(detail,W,H,pix,pick,front,m.night,silhouettes)
+  }
+  return terminer()
  }
 }
 // Gouraud interpolation on measured roof meshes only. Local slopes share

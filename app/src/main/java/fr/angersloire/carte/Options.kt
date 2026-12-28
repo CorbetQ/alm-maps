@@ -148,6 +148,10 @@ import androidx.compose.ui.unit.*
             Action("Relancer la carte détaillée",R.drawable.i_refresh_cw,Modifier.fillMaxWidth()){m.reload();m.page=Page.MAP}
         }else{
             Item(R.drawable.i_layers,"Couches et commandes","Relief, bâtiments, rues et transports"){m.page=Page.LAYERS}
+            Toggle("Vulkan expérimental","Plan, survol et promenade. Changer de moteur recharge la carte.",m.vulkan){
+                m.choisirVulkan(it)
+            }
+            if(m.vulkan && m.gpuStatus.isNotBlank())Label(m.gpuStatus,15,c=dim)
             Item(R.drawable.i_map,"Carte allégée","À privilégier en cas de lenteur. Le choix reste enregistré sur cet appareil."){
                 m.basicMode();m.page=Page.MAP
             }

@@ -1,0 +1,61 @@
+"""Essai de la version de laboratoire sur émulateur CI, sans connexion à un compte."""
+from pathlib import Path
+import subprocess as sp
+from time import sleep, monotonic
+from PIL import Image
+import xml.etree.ElementTree as ET
+import re
+out=Path('verification')
+out.mkdir(exist_ok=True)
+pkg='fr.angersloire.carte.vulkan'
+def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=30)
+def shell(*args):return adb('shell',*args).decode().strip()
+def logs():return adb('logcat','-d','-s','AtlasVulkan:I','AtlasRender:I','AndroidRuntime:E','libc:F').decode()
+def snap(name):
+    data=adb('exec-out','screencap','-p')
+    (out/(name+'.png')).write_bytes(data)
+    image=Image.open(out/(name+'.png')).convert('RGB')
+    w,h=image.size
+    thumb=image.crop((w*.1,h*.28,w*.78,h*.56)).resize((100,100))
+    hist=sorted(thumb.getcolors(10001),reverse=True)
+    print(name,len(hist),'couleurs',hist[0],flush=True)
+    assert len(hist)>50 and hist[0][0]<9500
+    return w,h
+def wait_for(text,seconds):
+    start=monotonic()
+    while monotonic()-start<seconds:
+        if text in logs():return True
+        sleep(2)
+    return False
+def button(name):
+    xml=shell('uiautomator','dump','/data/local/tmp/carte.xml')
+    tree=ET.fromstring(adb('exec-out','cat','/data/local/tmp/carte.xml'))
+    for el in tree.iter('node'):
+        if name in [el.get('text'),el.get('content-desc')]:
+            l,t,r,b=map(int,re.findall('[0-9]+',el.get('bounds')))
+            shell('input','tap',(l+r)//2,(t+b)//2)
+            return True
+    return False
+try:
+    adb('logcat','-c')
+    print([x for x in shell('pm','list','features').splitlines() if 'vulkan' in x])
+    shell('am','start','-W','-n',pkg+'/fr.angersloire.carte.MainActivity')
+    assert wait_for('Image de carte disponible',100), logs()
+    sleep(10)
+    w,h=snap('depart')
+    shell('input','swipe',w//2,h//2,int(w*.36),int(h*.43),1100)
+    sleep(9)
+    snap('deplacement')
+    if button('Promenade'):
+        wait_for('Calcul 2 ·',50)
+        sleep(4)
+        snap('promenade')
+    print(logs()[-2400:])
+    assert shell('pidof',pkg)
+    assert 'FATAL EXCEPTION' not in logs()
+    if 'AtlasVulkan' not in logs():
+        raise RuntimeError("Aucun calcul sur la passerelle binaire")
+    assert re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
+finally:
+    (out/'journal.txt').write_text(logs())
+    (out/'final.png').write_bytes(adb('exec-out','screencap','-p'))

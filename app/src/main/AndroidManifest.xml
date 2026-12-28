@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-    <application android:label="Angers Loire Carte" android:icon="@mipmap/icone"
+    <application android:label="${titreCarte}" android:icon="@mipmap/icone"
         android:theme="@style/CarteTheme" android:allowBackup="false" android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"

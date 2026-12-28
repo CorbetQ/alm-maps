@@ -8,6 +8,8 @@ android {
     buildToolsVersion "35.0.0"
     defaultConfig {
         applicationId "fr.angersloire.carte"
+        if (project.hasProperty("vulkanLab")) applicationId "fr.angersloire.carte.vulkan"
+        manifestPlaceholders = [titreCarte: project.hasProperty("vulkanLab") ? "ALC · Vulkan" : "Angers Loire Carte"]
         minSdk 26
         targetSdk 35
         versionCode = (project.findProperty("numero") ?: "15").toInteger()
@@ -41,6 +43,7 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7"
     implementation "androidx.lifecycle:lifecycle-runtime-compose:2.8.7"
     implementation "androidx.core:core-ktx:1.15.0"
+    implementation "androidx.webkit:webkit:1.12.1"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'

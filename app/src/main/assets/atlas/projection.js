@@ -317,7 +317,13 @@ function soft(ctx){
   ctx.putImageData(out,0,0)
  }}
 }
+import {disponible} from './vulkan.js'
+import {marcheNative} from './vulkan-pieton.js'
 export function camera(el,force=false){
+ if(!force&&disponible())return marcheNative(el,classique)
+ return classique(el,force)
+}
+function classique(el,force=false){
  if(!force){
   try{
    const g=el.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true})

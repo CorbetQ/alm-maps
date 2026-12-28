@@ -1,0 +1,78 @@
+#version 450
+// Une invocation possède le triplet couleur / identifiant / profondeur d'un
+// pixel. Chaque liste de tuile garde l'ordre original, même pour les vitrages.
+layout(local_size_x=8, local_size_y=8) in;
+layout(set=0, binding=0, std430) readonly buffer Input { uint a[]; };
+layout(set=0, binding=1, std430) buffer Output { uint b[]; };
+
+float f(uint i) { return uintBitsToFloat(a[i]); }
+vec2 v(uint i) { return vec2(f(i),f(i+1u)); }
+uvec3 rgb(uint c) { return uvec3(c & 255u,(c>>8u)&255u,(c>>16u)&255u); }
+uint packRGB(uvec3 c) { return c.r | (c.g<<8u) | (c.b<<16u); }
+
+void main(){
+    uvec2 p=gl_GlobalInvocationID.xy;
+    uint W=a[1],H=a[2];
+    if(p.x>=W || p.y>=H) return;
+    uint n=W*H, k=p.y*W+p.x;
+    uint color=a[8u+k], code=a[8u+n+k];
+    float front=f(8u+2u*n+k);
+    bool hidden=false;
+    uint tile=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    uint first=a[7]+tile;
+    float night=f(6u);
+    uint triangles=8u+3u*n+a[5]*((n+31u)/32u);
+    uint table=triangles+18u*a[3];
+    for(uint i=a[first];i<a[first+1u];++i) {
+        uint bin=a[i];
+        uvec2 local=gl_LocalInvocationID.xy;
+        if(local.x<((bin>>20u)&7u) || local.y<((bin>>23u)&7u) ||
+           local.x>((bin>>26u)&7u) || local.y>(bin>>29u)) continue;
+        uint j=triangles+(bin&0xfffffu)*18u;
+        vec2 o=v(j), u=v(j+3u)-o, w=v(j+6u)-o;
+        vec2 q=vec2(p)-o+vec2(0.,.92);
+        float det=u.x*w.y-u.y*w.x;
+        if(det==0.) continue;
+        vec2 uv=vec2(q.x*w.y-q.y*w.x, u.x*q.y-u.y*q.x)/det;
+        if(uv.x<-.00001 || uv.y<-.00001 || uv.x+uv.y>1.00001) continue;
+        float z=f(j+2u);
+        float depth=z+dot(uv,vec2(f(j+5u)-z,f(j+8u)-z));
+        if(depth+.012<front) continue;
+        float tag=f(j+10u), kind=f(j+11u);
+        uint id=uint(max(0.,tag));
+        uvec3 c=rgb(uint(f(j+9u))).bgr;
+        if(kind<0.) {
+            hidden=hidden||tag<0.;
+            color=0xff000000u|packRGB(uvec3(vec3(c)*(-kind)+vec3(rgb(color))*(1.+kind)));
+            continue;
+        }
+        uint alpha=0xff000000u;
+        if(kind>0.) {
+            uint ref=uint(kind);
+            uint t=table+3u*(ref-1u);
+            ivec2 size=ivec2(a[t],a[t+1u]);
+            vec2 lo=v(j+12u);
+            vec2 st=lo+uv.x*(v(j+14u)-lo)+uv.y*(v(j+16u)-lo);
+            ivec2 texel=clamp(ivec2(st*vec2(size)),ivec2(0),size-ivec2(1));
+            uint sampleRGBA=a[a[t+2u]+uint(texel.x+texel.y*size.x)];
+            if((sampleRGBA>>24u)<120u) continue;
+            c=rgb(sampleRGBA)*c/255u;
+            if(night>0. && id!=0u && c.b>c.r+22u && c.g>c.r+10u && c.r<125u && c.b>68u && c.b<182u){
+                ivec2 idx=ivec2(st*4.);
+                int pattern=idx.x+idx.y*5+int(ref)*3;
+                if(pattern<0 || (pattern%7)<4) {
+                    alpha=0xfe000000u;
+                    c=uvec3(vec3(c)+(vec3(253.,209.,117.)-vec3(c))*night);
+                }
+            }
+        }
+        color=alpha|packRGB(c);
+        hidden=hidden||tag<0.;
+        front=depth;
+        if(id!=0u || code==0u) code=id;
+    }
+    b[k]=color;
+    b[n+k]=code;
+    b[2u*n+k]=floatBitsToUint(front);
+    if(a[5]!=0u && hidden) atomicOr(b[3u*n+k/32u],1u<<(k&31u));
+}

@@ -238,6 +238,7 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
         }.getOrNull()
     }
     if(w==null){LaunchedEffect(m.mapVersion){m.basicMode(automatic=true)};return}
+    val gpu=remember(w){GpuAtlas.attach(w,m)}
     Feed(m)
     LaunchedEffect(w,m.mapReady){
         if(!m.mapReady){delay(30000);if(!m.mapReady)m.basicMode(automatic=true)}
@@ -250,7 +251,7 @@ private fun verifySurface(w:WebView,m:CarteModel,attempt:Int=0){
             else->Unit
         }}
         owner.lifecycle.addObserver(obs)
-        onDispose{owner.lifecycle.removeObserver(obs);w.removeJavascriptInterface("Angers");w.destroy()}
+        onDispose{owner.lifecycle.removeObserver(obs);gpu?.close();w.removeJavascriptInterface("Angers");w.destroy()}
     }
     key(w){
         AndroidView(factory={w},modifier=modifier,update={

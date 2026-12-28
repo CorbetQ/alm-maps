@@ -38,8 +38,8 @@ def routeurl(r):
         r.fulfill(body=p.read_text().replace('const bridge=window.Angers',
                   'window.mm=map;window.wgs=wgs;const bridge=window.Angers'), content_type='text/javascript')
     elif p.name == 'relief-worker.js':
-        r.fulfill(body=p.read_text().replace('const result=engine.raster(args)',
-                  'const t=performance.now(), result=engine.raster(args);result.ms=performance.now()-t'),
+        r.fulfill(body=p.read_text().replace('const result=await engine.raster(args)',
+                  'const t=performance.now(), result=await engine.raster(args);result.ms=performance.now()-t'),
                   content_type='text/javascript')
     else:
         r.fulfill(path=p, content_type=mimetypes.guess_type(p.name)[0] or 'application/octet-stream')

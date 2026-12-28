@@ -42,6 +42,15 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var mapFailed by mutableStateOf(false)
     var basic by mutableStateOf(prefs.getBoolean("planSimple",false))
     var camera by mutableStateOf<Camera?>(null)
+    var vulkan by mutableStateOf(prefs.getBoolean("vulkan",BuildConfig.APPLICATION_ID.endsWith(".vulkan")))
+    var gpuStatus by mutableStateOf("")
+    fun choisirVulkan(on:Boolean){
+        if(vulkan==on)return
+        vulkan=on
+        prefs.edit().putBoolean("vulkan",on).apply()
+        gpuStatus=""
+        reload()
+    }
     var mapVersion by mutableIntStateOf(0)
     var locationOn by mutableStateOf(false)
     var follow by mutableStateOf(false)

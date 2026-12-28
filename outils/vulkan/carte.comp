@@ -1,0 +1,32 @@
+#version 450
+// Reprojection du dernier plan complet. Tout en coordonnées de pixels physiques.
+// Les bords découverts restent transparents pour laisser le fond dézoommé en place.
+layout(local_size_x=8,local_size_y=8) in;
+layout(push_constant) uniform View { uvec4 dims; vec4 x; vec4 y; } v;
+layout(std430,set=0,binding=0) readonly buffer Source { uint pixel[]; } src;
+layout(std430,set=0,binding=1) writeonly buffer Output { uint pixel[]; } dst;
+vec4 sampleAt(ivec2 p) {
+ ivec2 t=clamp(p,ivec2(0),ivec2(v.dims.xy)-1);
+ return unpackUnorm4x8(src.pixel[uint(t.y)*v.dims.x+uint(t.x)]);
+}
+vec4 bilinear(vec2 p){
+ ivec2 i=ivec2(floor(p));
+ vec2 f=fract(p);
+ return mix(mix(sampleAt(i),sampleAt(i+ivec2(1,0)),f.x),
+            mix(sampleAt(i+ivec2(0,1)),sampleAt(i+ivec2(1)),f.x),f.y);
+}
+void main() {
+ uvec2 q=gl_GlobalInvocationID.xy;
+ if(any(greaterThanEqual(q,v.dims.zw)))return;
+ uint at=q.y*v.dims.z+q.x;
+ vec3 t=vec3(vec2(q)+0.5,1.0);
+ vec2 p=vec2(dot(t,v.x.xyz),dot(t,v.y.xyz));
+ if(any(lessThan(p,vec2(0)))||any(greaterThanEqual(p,vec2(v.dims.xy)))){dst.pixel[at]=0;return;}
+ p-=.5;
+ vec4 c;
+ if (max(length(v.x.xy),length(v.y.xy))>1.16){
+  vec2 a=vec2(v.x.x,v.y.x)*.25,b=vec2(v.x.y,v.y.y)*.25;
+  c=.25*(bilinear(p-a-b)+bilinear(p+a-b)+bilinear(p-a+b)+bilinear(p+a+b));
+ }else c=bilinear(p);
+ dst.pixel[at]=packUnorm4x8(c);
+}
