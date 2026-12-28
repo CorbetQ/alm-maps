@@ -35,3 +35,9 @@ La [galerie hors ligne](interfaces.html) contient dix propositions et permet de 
 | Boussole | Parcourir librement la carte |
 
 Dans l’application, les réglages de contraste, de taille de texte et de mouvement se trouvent sous la carte en portrait. Les quatre onglets Carte, Explorer, Trajet et Favoris restent accessibles depuis les écrans principaux.
+
+## Complément Blender à examiner séparément
+
+[Contrôles photographiques et 67 variantes 3D, ZIP de 11 Mo](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-complements.zip). L’archive réunit 545 extraits aériens de l’IGN et deux scènes Blender. Après extraction, ouvrez **Verifications.html**, puis choisissez **Dans le complément Blender → Comparer en 3D**. Vous pouvez faire tourner les variantes, dont les quatre îlots commerciaux de L’Atoll. Ces 41 études de toitures et 26 ouvrages supplémentaires restent à valider avant intégration à l’application.
+
+[Voir la méthode et les réserves](https://github.com/CorbetQ/alm-maps/blob/main/docs/saint-aubin/controle/verification.md)
