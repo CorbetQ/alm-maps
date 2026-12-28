@@ -1,0 +1,196 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angers Loire Carte · Les rues de l’agglomération</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto 2rem;max-width:1180px;background:#f4f6f1;color:#153a3e;font:1rem/1.45 system-ui,sans-serif}
+header,footer,main{margin:0 3.5%}header{display:flex;align-items:center;justify-content:space-between;margin-top:1.55rem}
+b{font-size:.87rem;color:#00645e;letter-spacing:.04em}
+h1,h2{color:#102f3d;line-height:1.16}h1{font-size:clamp(1.7rem,5vw,2.38rem);margin:.68rem 0}h2{font-size:clamp(1.13rem,4vw,1.52rem);margin:.37rem 0 .58rem}
+p{margin:.47rem 0 .6rem}small,footer,summary{color:#436363;font-size:.91rem}#legende{margin:.4rem 0 .8rem}
+form{display:grid;grid-template-columns:1.36fr 1fr 1fr auto;gap:.7rem;align-items:end;margin:1.42rem 0 1.14rem}
+label{display:flex;flex-direction:column;gap:.32rem;color:#285050;font-size:.86rem;font-weight:650;min-width:0}
+input,select,button,.action{font:inherit;font-size:1rem;cursor:pointer;min-width:0;min-height:45px;padding:.56rem .78rem;border:1px solid #769391;background:white;border-radius:.72rem;color:inherit}
+input{cursor:text}button,.action{font-weight:640}button:disabled{opacity:.42;cursor:default}
+a{color:#006258;text-underline-offset:.21em}.action{display:inline-flex;align-items:center;text-decoration:none;color:#006259;border-color:#207568}
+.on{background:#006b61;color:white;border-color:#006b61}
+:focus-visible{outline:4px solid #bf5904;outline-offset:3px}
+#corps{display:grid;grid-template-columns:minmax(0,39%) 1fr;gap:1.25rem}
+#fiche{min-width:0}nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.6rem}
+#liste{display:grid;gap:.35rem;max-height:635px;overflow:auto;padding-right:.3rem}
+#liste button{text-align:left;padding:.75rem;border-width:1px;border-color:#c5d5cd;font-size:1rem}
+#liste button.selected{border:2px solid #00665c;background:#ddf0e9}
+#liste small{display:block;font-weight:470;margin-top:.24rem;color:#345456}
+#carte{width:100%;position:relative;overflow:hidden;border-radius:.95rem;background:#e2ece4;aspect-ratio:1.88}
+#carte img,#carte canvas{width:100%;height:100%;position:absolute;inset:0}
+#carte img{object-fit:fill}canvas{touch-action:pan-y}
+#carte span{position:absolute;background:white;font-size:.8rem;border-radius:.5rem;padding:.23rem .54rem;top:.48rem;left:.58rem}
+#carte span+span{left:auto;right:.58rem}#outils,#liens{display:flex;gap:.4rem;flex-wrap:wrap;margin:.62rem 0}
+#outils button{font-size:.92rem}#outils button:nth-last-child(-n+2){min-width:46px}
+#type,#meta{font-weight:650;font-size:.9rem;color:#00665d}#tip{display:block}
+#nb{font-variant-numeric:tabular-nums}footer{margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid #b7cbc4}
+summary{cursor:pointer;padding:.6rem 0;font-weight:640} [hidden]{display:none!important}
+#resume{max-width:75ch}#inspect{display:none}#credits{margin-bottom:1.4rem}
+@media(max-width:770px){form{grid-template-columns:1fr 1fr;gap:.5rem;margin:.9rem 0}#corps{display:flex;flex-direction:column;gap:.8rem}#fiche{order:-1}#liste{max-height:425px}#ligne1{grid-column:1/-1}#reset{grid-column:1/-1;min-height:40px}#inspect{display:inline-block}#carte{aspect-ratio:1.55}input,select,button,.action{padding:.49rem .63rem}#titre{scroll-margin:20px}}
+@media(max-width:770px){#outils{display:grid;grid-template-columns:1fr 1.05fr 45px 45px;gap:.3rem}#outils button{font-size:.875rem;padding:.38rem .1rem}#cat{font-size:.91rem}#resume{font-size:.94rem}#reset{font-size:.91rem;min-height:44px}}
+</style>
+<header><b>ANGERS LOIRE CARTE</b><small>2.5.0 · Grand-Maine</small></header>
+<main><h1>Le registre de la voirie</h1>
+<p id="resume">33 383 tronçons motorisés, 27 738 carrefours et 1 762 extrémités d’ouvrages. Cherchez une rue ou choisissez une commune.</p>
+<form onsubmit="return false">
+<label id="ligne1">Rue, lieu ou identifiant<input id="q" type="search" placeholder="Ex. A87, quai de Ligny…"></label>
+<label>Commune<select id="ville"><option value="">Toutes</option></select></label>
+<label>Type de contrôle<select id="cat"><option value="all">Tout le réseau</option><option value="axes">Tronçons</option><option value="noeud">Carrefours</option><option value="pont">Ponts et viaducs</option><option value="tunnel">Souterrains</option><option value="speed">Voies rapides</option><option value="link">Bretelles</option><option value="rond">Giratoires</option><option value="mod">Largeurs reprises</option><option value="hd">Carrefours en HD</option><option value="contact">Contacts de peinture</option><option value="vigilance">Contrôles signalés</option><option value="photo">Avec photo proche</option><option value="sans">Sans photo proche</option></select></label>
+<button id="reset" type="button">Effacer les filtres</button>
+</form>
+<p id="etat" role="status">Lecture du registre local…</p>
+<div id="corps" hidden>
+<section><nav aria-label="Parcourir les résultats"><button id="prev" aria-label="Page précédente">←</button><strong id="nb" aria-live="polite"></strong><button id="next" aria-label="Page suivante">→</button></nav>
+<div id="liste"></div></section>
+<section id="fiche"><div id="type"></div><h2 tabindex="-1" id="titre"></h2>
+<div id="carte"><img hidden id="vue" alt="Photo aérienne IGN du secteur"><canvas id="plan" role="img" aria-label="Tracé schématique des axes du secteur, orienté au nord"></canvas><span id="format">Plan des axes</span><span>N ↑</span></div>
+<div id="outils"><button id="fond">Vue IGN</button><button id="trace">Sans tracé</button><button id="moins" aria-label="Éloigner">−</button><button id="plus" aria-label="Rapprocher">+</button></div>
+<small id="tip"></small>
+<p id="meta"></p><p id="releve"></p><div id="liens"></div><small id="auteur"></small>
+<p id="inspect"><a href="#liste">Parcourir les résultats ↓</a></p></section></div>
+<footer>
+<details open><summary>Comment lire les résultats</summary>
+<p>Le schéma reprend les axes routables de la version 2.5.0 et les largeurs indicatives. La voie ou les branches concernées apparaissent en bleu-vert. Le repère orange situe le milieu du tronçon ou le point examiné. Le schéma ne représente ni les voies de circulation individuelles ni le rendu de l’application.</p>
+<p>« Avec photo proche » signifie qu’un cliché se trouve à 15 m ou moins d’une partie de la voie, ou à 20 m ou moins du carrefour. Pour un ouvrage, la référence retenue figure dans la fiche avec sa portée. Une photo proche peut regarder dans une autre direction. Les requêtes d’imagerie IGN démarrent à votre demande et requièrent une connexion.</p>
+<p>Les contrôles signalés concernent des zones difficiles à lire ou des vues partielles. Les contacts calculés portent uniquement sur les lignes simulées du réseau rapide avant ajout des masques de pont et autres corrections locales. Les surfaces reprises sont comptées par nœud, un même nœud pouvant servir à plusieurs axes. Le registre conserve les routes de service et les voies sans nom. Un ouvrage limitrophe peut apparaître dans deux filtres communaux.</p></details>
+<p id="credits">© Angers Loire Métropole · IGN BD ORTHO® et BD TOPO®, Licence ouverte 2.0 · © contributeurs OpenStreetMap sous ODbL. Photographies de rue liées à Panoramax. <a href="https://github.com/CorbetQ/alm-maps/tree/main/docs/rocade" target="_blank" rel="noopener">Sources et limites</a></p></footer></main>
+<script type="application/octet-stream" id="donnees">INSERER_DONNEES</script>
+<script>
+const $=id=>document.getElementById(id),nf=n=>n.toLocaleString('fr-FR'),R=6378137,sc=Math.cos(47.47*Math.PI/180),mx=-.555*R*Math.PI/180,my=R*Math.asinh(Math.tan(47.47*Math.PI/180))
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').replace(/\b([adn])\s+(\d+)/g,'$1$2').trim()
+const types=['Tronçon','Carrefour','Tête de pont','Portail ou auvent'], supports={bridge:'Pont',tunnel:'Tunnel',covered:'Partie couverte',cut:'Tranchée',bank:'Remblai',road:'En surface'}
+let rows,idx=new Map(),liste=[],page=0,lieu,span=196,photo=false,axes=true,timer,ref=0,grid=new Map()
+const per=24
+function titre(r){return !r[1]&&r[6][0]==="530797222"?"Bretelle de l’A11":r[3]||(['Voie sans nom','Jonction sans nom','Ouvrage sans nom','Accès sans nom'][r[1]]+' · '+r[0])}
+const pick={all:()=>true,axes:r=>!r[1],noeud:r=>r[1]===1,pont:r=>r[1]===2,tunnel:r=>r[1]===3,speed:r=>!r[1]&&r[6][2]>=7,link:r=>!r[1]&&r[6][7],rond:r=>!r[1]&&r[6][8],mod:r=>!r[1]&&r[6][4],hd:r=>r[1]===1&&r[6][2],contact:r=>r[1]===0&&r[6][11]>0,vigilance:r=>r[1]===1&&r[6][3],photo:r=>r[7],sans:r=>!r[7]}
+function chercher(start=0){
+ if(!rows)return
+ const v=$('ville').value,cat=pick[$('cat').value],q=clean($('q').value).split(' ')
+ const ident=idx.get(clean($('q').value))
+ liste=ident&&cat(ident)&&(!v||ident[2].split(', ').includes(v))?[ident]:rows.filter(r=>cat(r)&&(!v||r[2].split(', ').includes(v))&&q.every(m=>r.key.includes(m)))
+ $('etat').hidden=!!liste.length;$('corps').hidden=!liste.length
+ if(!liste.length){$('etat').textContent='Aucun résultat. Essayez un autre nom ou élargissez le filtre.';return}
+ render(start)
+}
+function render(n){
+ page=n
+ $('prev').disabled=!page;$('next').disabled=page+per>=liste.length
+ $('nb').textContent=nf(page+1)+'–'+nf(Math.min(page+per,liste.length))+' sur '+nf(liste.length)
+ $('liste').replaceChildren()
+ for(const r of liste.slice(page,page+per)){
+  const b=document.createElement('button'),sub=document.createElement('small')
+  b.textContent=titre(r);sub.textContent=types[r[1]]+' · '+r[2];b.append(sub);b.id=r[0];b.onclick=()=>{choisir(r);if(matchMedia('(max-width:770px)').matches)$('titre').focus()}
+  $('liste').append(b)
+ }
+ $('liste').scrollTop=0;choisir(liste[page])
+}
+function choisir(r){
+ lieu=r;span=r[1]?177:Math.min(960,Math.max(150,1.38*r[6][1]))
+ for(const b of $('liste').children){b.classList.toggle('selected',b.id===r[0]);b.setAttribute('aria-pressed',String(b.id===r[0]))}
+ $('titre').textContent=titre(r)
+ const [id,t,v,nom,x,y,d,p]=r
+ $('type').textContent=types[t]+' · '+v+' / '+id
+ $('meta').textContent=t===0?[d[7]?'Bretelle':d[8]?'Giratoire':supports[d[3]],nf(d[1])+' m de long','largeur '+nf(d[6])+' m'].join(' · '):t===1?d[0]+' branches · '+d[1].length+' tronçons':(t===2?'Pont':d[6]==='covered'?'Auvent':'Tunnel')+' · '+d[1]+' · largeur '+d[4]+' m'
+ $('releve').textContent=t===0?(d[4]?d[4]+' raccord'+(d[4]>1?'s':'')+' de largeur repris sur cet axe. ':'Aucune reprise locale de largeur identifiée sur cet axe. ')+nf(d[9])+' positions comparées aux orthophotos IGN.':t===1?'Tronçons associés à ce carrefour · '+d[1].map(n=>'a'+n).join(', ')+'.':('Traitement · '+d[2]+'. Référence de rue · '+d[5]+'.')
+ if(t===0&&d.length>=13)$('releve').textContent+=' Contact estimé entre traits avec et sans réservation, à géométrie identique. Sans réservation '+nf(d[11])+' m, avec réservation '+nf(d[12])+' m.'
+ if(t===1){
+  const alertes={'bord_HD':'image partielle','cœur_sombre':'cœur sombre','cœur_vert':'végétation possible','niveau_à_vérifier':'niveau à vérifier'}
+  $('releve').textContent+=d[2]?' Contrôle IGN à 15 cm sur la vue '+d[2]+'.':' Contrôle IGN à 1 m.'
+  if(d[3])$('releve').textContent+=' À examiner • '+d[3].split(',').map(a=>alertes[a]||a).join(', ')+'.'
+ }
+ $('liens').replaceChildren()
+ if(p)lien('Photo de rue ↗','https://panoramax.xyz/#pic='+encodeURIComponent(p[0]),true)
+ $('auteur').textContent=p?'Panoramax · '+p[2]+' · '+p[1]+' · '+p[3]+' · distance '+nf(p[4])+' m.':'Aucune photographie de rue retenue pour cette fiche.'
+ const lon=(mx+x/sc)/R*180/Math.PI,lat=Math.atan(Math.sinh((my-y/sc)/R))*180/Math.PI
+ lien('OpenStreetMap ↗','https://www.openstreetmap.org/'+(t===1?'':'way/'+encodeURIComponent(d[0]))+'#map=19/'+lat.toFixed(7)+'/'+lon.toFixed(7))
+ draw()
+}
+function lien(label,url,actif=false){
+ const a=document.createElement('a');a.textContent=label;a.href=url;a.rel='noopener';a.target='_blank';a.className='action'+(actif?' on':'');$('liens').append(a)
+}
+function draw(){
+ if(!lieu||$('corps').hidden)return
+ const r=lieu,x=r[4],y=r[5],can=$('plan'),ctx=can.getContext('2d')
+ const W=1260,H=Math.round(W*can.clientHeight/can.clientWidth)
+ if(!H)return
+ can.width=W;can.height=H
+ const largeur=span,hauteur=span*H/W,prec=W/span,i=++ref
+ const minX=x-largeur/2,minY=y-hauteur/2
+ $('moins').disabled=span>=960;$('plus').disabled=span<=60
+ $('vue').hidden=true
+ $('fond').textContent=photo?'Plan seul':'Vue IGN'
+ $('trace').disabled=!photo;$('trace').textContent=axes?'Sans tracé':'Avec tracé'
+ $('tip').textContent='Largeur de la vue · '+Math.round(span)+' m. Cliquez sur un autre tracé pour le sélectionner.'
+ $('format').textContent='Plan des axes'
+ if(photo){
+  const u=[mx+minX/sc,my-(minY+hauteur)/sc,mx+(minX+largeur)/sc,my-minY/sc].map(q=>q.toFixed(3))
+  const url='https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image%2Fjpeg&CRS=EPSG%3A3857&BBOX='+u.join(',')+'&WIDTH='+W+'&HEIGHT='+H+'&STYLES='
+  $('format').textContent='Chargement IGN…'
+  $('vue').onload=()=>{if(ref===i){$('vue').hidden=false;$('format').textContent='© IGN BD ORTHO®'}}
+  $('vue').onerror=()=>{if(ref===i){$('format').textContent='IGN indisponible';$('tip').textContent='La photographie n’a pas pu être chargée. Le plan reste disponible.';if(!axes){axes=true;photo=false;draw()}}}
+  $('vue').src=url
+ }
+ const voisins=new Set()
+ for(let gx=Math.floor(minX/256);gx<=Math.floor((minX+largeur)/256);gx++)for(let gy=Math.floor(minY/256);gy<=Math.floor((minY+hauteur)/256);gy++)for(const a of grid.get(gx*10000+gy)||[])voisins.add(a)
+ const active=new Set(!r[1]?[r[0]]:r[1]===1?r[6][1].map(v=>'a'+v):[...voisins].filter(v=>v[6][0]===r[6][0]).map(v=>v[0]))
+ ctx.lineCap=ctx.lineJoin='round'
+ const paths=[]
+ for(const a of voisins){
+  const p=new Path2D(),xy=a[8];for(let j=0;j<xy.length;j+=2)p[j?'lineTo':'moveTo']((xy[j]/10-minX)*prec,(xy[j+1]/10-minY)*prec)
+  paths.push([p,a,active.has(a[0])])
+ }
+ if(axes){
+  for(const [p,a,on]of paths.sort((a,b)=>a[2]-b[2]||a[1][6][2]-b[1][6][2])){
+   ctx.strokeStyle=on?'#006c62':photo?'#f9fcff':'#8fa6af';ctx.globalAlpha=photo?on?.75:.45:1
+   ctx.lineWidth=Math.max(4,a[6][6]*prec*(photo?.27:1))
+   ctx.setLineDash(a[6][3]==='tunnel'?[13,10]:[]);ctx.stroke(p)
+  }
+  ctx.globalAlpha=1;ctx.beginPath();ctx.setLineDash([]);ctx.arc(W/2,H/2,13,0,Math.PI*2);ctx.strokeStyle='white';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#be4119';ctx.fill()
+ }
+ can.onclick=e=>{
+  let best,score=Infinity
+  for(const [p,a]of paths){
+   ctx.lineWidth=Math.max(W/can.clientWidth*15,a[6][6]*prec)
+   if(ctx.isPointInStroke(p,e.offsetX*W/can.clientWidth,e.offsetY*H/can.clientHeight)){
+    const d=Math.hypot((a[4]-x)*prec+W/2-e.offsetX*W/can.clientWidth,(a[5]-y)*prec+H/2-e.offsetY*H/can.clientHeight)
+    if(d<score){score=d;best=a}
+   }
+  }
+  if(best){$('q').value=best[0];$('cat').value='axes';$('ville').value='';chercher()}
+ }
+}
+async function init(){
+ const zip=Uint8Array.from(atob($('donnees').textContent),c=>c.charCodeAt(0))
+ const [noms,fiches]=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ rows=fiches
+ for(const n of noms)$('ville').append(new Option(n,n))
+ for(const r of rows){
+  r.key=clean([r[0],r[2],titre(r),r[1]===1?'':r[6][0],r[1]===3?'tunnel passage':''].join(' '))
+  idx.set(r[0],r)
+  if(r[1])continue
+  const p=r[8]
+  for(let i=2;i<p.length;i+=2){
+   const x1=Math.floor(p[i-2]/2560),y1=Math.floor(p[i-1]/2560),x2=Math.floor(p[i]/2560),y2=Math.floor(p[i+1]/2560)
+   for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++){
+    const k=x*10000+y
+    if(!grid.has(k))grid.set(k,new Set())
+    grid.get(k).add(r)
+   }
+  }
+ }
+ const first=rows.findIndex(r=>r[6][0]==='530797222'&&r[1]===0);if(first>0)rows.unshift(...rows.splice(first,1))
+ $('prev').onclick=()=>render(page-per);$('next').onclick=()=>render(page+per)
+ $('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>chercher(),120)}
+ $('cat').onchange=$('ville').onchange=()=>chercher()
+ $('reset').onclick=()=>{$('q').value='';$('ville').value='';$('cat').value='all';chercher()}
+ $('fond').onclick=()=>{photo=!photo;axes=true;draw()};$('trace').onclick=()=>{axes=!axes;draw()}
+ $('plus').onclick=()=>{span=Math.max(60,span*.625);draw()};$('moins').onclick=()=>{span=Math.min(960,span*1.6);draw()}
+ let prevWidth=-1
+ new ResizeObserver(items=>{const w=items[0].contentRect.width;if(prevWidth!==w){prevWidth=w;draw()}}).observe($('carte'))
+ chercher()
+}
+init().catch(e=>{$('etat').textContent='Ce registre nécessite un navigateur récent compatible avec la décompression gzip.';console.error(e)})
+</script></html>

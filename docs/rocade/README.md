@@ -4,6 +4,8 @@
 
 Le comparateur contient 44 paires de vues à cadrage demandé identique entre AquaVita et Grand-Maine. Les 15 premiers cadrages présentent des ouvrages et des cas détaillés. Les 29 suivants donnent un point de contrôle par commune, y compris les rues où la différence est discrète. En promenade, le moteur choisit le niveau de la chaussée. Ouvrir le HTML téléchargé dans un navigateur. Les 36 vues IGN sont intégrées, les liens vers les photographies de rue renvoient à leur hébergeur.
 
+[Recherche par rue, cahier des 29 communes et résultats complémentaires](../../versions/controles/Grand-Maine/README.md)
+
 ## Étendue du contrôle
 
 | Inventaire | Résultat et interprétation |

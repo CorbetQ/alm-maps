@@ -8,6 +8,8 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 [Rapport illustré](docs/versions/2.5.0-Grand-Maine.pdf) · [Comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.5.0/Angers-Loire-Carte-2.5.0-Comparateur.html) · [Inventaires et sources](docs/rocade/README.md)
 
+[Les 29 communes en images](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Grand-Maine/Communes.pdf) · [Registre consultable par rue](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Grand-Maine/Registre.zip) · [Contrôles des carrefours et des marquages](versions/controles/Grand-Maine/README.md)
+
 Survolez l’échangeur de Beaucouzé, puis ouvrez le mode Promenade à l’entrée du tunnel d’Avrillé. La carte partage le dessin des raccords entre les vues. Les [photographies annotées](docs/rocade/photos.md) et les [contrôles des ouvrages](docs/rocade/ouvrages.md) précisent où la signalisation reste estimée.
 
 ## AquaVita · des voies rapides aux toitures

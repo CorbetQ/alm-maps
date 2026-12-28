@@ -1,0 +1,263 @@
+{
+  "tuiles": 322,
+  "raw": 51134,
+  "dedoublonnes": 50357,
+  "pertinents": 50260,
+  "routes": 685,
+  "km": 206.875,
+  "routesMarquees": 674,
+  "axesContact": 462,
+  "routesTouchees": 615,
+  "bretelles": 298,
+  "tracesNonVides": 1878,
+  "proches": 95366,
+  "prochesApres": 0,
+  "total": {
+    "traces": 1882,
+    "departs": 1504,
+    "portions": 3671,
+    "segmentsAvant": 306969,
+    "segmentsRetires": 120108,
+    "longueurAvant": 578068.578,
+    "longueurRetiree": 226687.122,
+    "blancAvant": 419751.37,
+    "blancApres": 271187.265,
+    "blancRetire": 148564.805,
+    "blancVoisin": 117543.657,
+    "prochesConserves": 17.239,
+    "reprises": 3107,
+    "reprisesTiret": 1355,
+    "contactAvant": 25886.757,
+    "contactApres": 0,
+    "segmentsAvantContact": 16266,
+    "segmentsApresContact": 0,
+    "traitsContact": 774,
+    "ecart25": 300,
+    "ecart50": 162,
+    "ecart100": 67
+  },
+  "parType": {
+    "interieur": {
+      "traces": 674,
+      "departs": 522,
+      "portions": 1141,
+      "segmentsAvant": 107024,
+      "segmentsRetires": 31762,
+      "longueurAvant": 201214.649,
+      "longueurRetiree": 59827.387,
+      "blancAvant": 201214.649,
+      "blancApres": 141387.262,
+      "blancRetire": 59827.387,
+      "blancVoisin": 52416.62,
+      "prochesConserves": 5.878,
+      "reprises": 950,
+      "reprisesTiret": 0,
+      "contactAvant": 14409.46,
+      "contactApres": 0,
+      "segmentsAvantContact": 8605,
+      "segmentsApresContact": 0,
+      "traitsContact": 325,
+      "ecart25": 0,
+      "ecart50": 0,
+      "ecart100": 0
+    },
+    "bau": {
+      "traces": 179,
+      "departs": 155,
+      "portions": 425,
+      "segmentsAvant": 46403,
+      "segmentsRetires": 20026,
+      "longueurAvant": 87489.288,
+      "longueurRetiree": 37844.979,
+      "blancAvant": 65996.731,
+      "blancApres": 37548.583,
+      "blancRetire": 28444.662,
+      "blancVoisin": 22196.369,
+      "prochesConserves": 4.286,
+      "reprises": 381,
+      "reprisesTiret": 381,
+      "contactAvant": 1129.646,
+      "contactApres": 0,
+      "segmentsAvantContact": 718,
+      "segmentsApresContact": 0,
+      "traitsContact": 49,
+      "ecart25": 174,
+      "ecart50": 123,
+      "ecart100": 59
+    },
+    "files": {
+      "traces": 534,
+      "departs": 438,
+      "portions": 1138,
+      "segmentsAvant": 94111,
+      "segmentsRetires": 47155,
+      "longueurAvant": 178301.244,
+      "longueurRetiree": 89456.616,
+      "blancAvant": 41476.592,
+      "blancApres": 20746.162,
+      "blancRetire": 20734.617,
+      "blancVoisin": 11279.068,
+      "prochesConserves": 1.169,
+      "reprises": 974,
+      "reprisesTiret": 974,
+      "contactAvant": 732.982,
+      "contactApres": 0,
+      "segmentsAvantContact": 757,
+      "segmentsApresContact": 0,
+      "traitsContact": 102,
+      "ecart25": 126,
+      "ecart50": 39,
+      "ecart100": 8
+    },
+    "exterieur": {
+      "traces": 495,
+      "departs": 389,
+      "portions": 967,
+      "segmentsAvant": 59431,
+      "segmentsRetires": 21165,
+      "longueurAvant": 111063.398,
+      "longueurRetiree": 39558.14,
+      "blancAvant": 111063.398,
+      "blancApres": 71505.258,
+      "blancRetire": 39558.14,
+      "blancVoisin": 31651.601,
+      "prochesConserves": 5.905,
+      "reprises": 802,
+      "reprisesTiret": 0,
+      "contactAvant": 9614.669,
+      "contactApres": 0,
+      "segmentsAvantContact": 6186,
+      "segmentsApresContact": 0,
+      "traitsContact": 298,
+      "ecart25": 0,
+      "ecart50": 0,
+      "ecart100": 0
+    }
+  },
+  "erreursPhase": 0,
+  "ecartMedian": 0.049,
+  "piresEcarts": [
+    {
+      "ecart": 2.883,
+      "id": 59314816,
+      "nom": "A 87",
+      "side": "bau",
+      "x": 4370.422,
+      "y": -2496.722,
+      "phaseAvant": 11.445,
+      "phaseApres": 8.562
+    },
+    {
+      "ecart": 2.838,
+      "id": 44358670,
+      "nom": "A 11",
+      "side": "bau",
+      "x": -250.931,
+      "y": -3076.396,
+      "phaseAvant": 41.313,
+      "phaseApres": 38.475
+    },
+    {
+      "ecart": 2.607,
+      "id": 288312179,
+      "nom": "A 87",
+      "side": "bau",
+      "x": 3636.221,
+      "y": -408.039,
+      "phaseAvant": 22.648,
+      "phaseApres": 25.255
+    },
+    {
+      "ecart": 2.595,
+      "id": 288312179,
+      "nom": "A 87",
+      "side": "bau",
+      "x": 3611.017,
+      "y": -380.649,
+      "phaseAvant": 7.87,
+      "phaseApres": 10.465
+    },
+    {
+      "ecart": 2.584,
+      "id": 288312179,
+      "nom": "A 87",
+      "side": "bau",
+      "x": 3853.099,
+      "y": -649.051,
+      "phaseAvant": 10.418,
+      "phaseApres": 13.002
+    },
+    {
+      "ecart": 2.577,
+      "id": 288312179,
+      "nom": "A 87",
+      "side": "bau",
+      "x": 3779.583,
+      "y": -567.373,
+      "phaseAvant": 16.309,
+      "phaseApres": 18.886
+    }
+  ],
+  "exemples": [
+    {
+      "id": 152128458,
+      "nom": "D 775",
+      "xy": [
+        -7928.27,
+        -9161.72
+      ],
+      "distance": 6281.674,
+      "segments": 3327
+    },
+    {
+      "id": 186516587,
+      "nom": "D 775",
+      "xy": [
+        -4992.73,
+        -5463.6
+      ],
+      "distance": 6023.972,
+      "segments": 3048
+    },
+    {
+      "id": 23904524,
+      "nom": "A 11",
+      "xy": [
+        -10608.57,
+        898.92
+      ],
+      "distance": 5389.381,
+      "segments": 2748
+    },
+    {
+      "id": 24035412,
+      "nom": "A 11",
+      "xy": [
+        -14386.05,
+        3099.12
+      ],
+      "distance": 5260.927,
+      "segments": 2918
+    },
+    {
+      "id": 123276546,
+      "nom": "A 11",
+      "xy": [
+        -9855.12,
+        177.22
+      ],
+      "distance": 4149.895,
+      "segments": 2165
+    },
+    {
+      "id": 142270689,
+      "nom": "A 11",
+      "xy": [
+        -7777.76,
+        -1858.65
+      ],
+      "distance": 3882.333,
+      "segments": 2003
+    }
+  ]
+}
