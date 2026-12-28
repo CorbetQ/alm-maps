@@ -88,6 +88,7 @@ private fun trend(v:Level)=when(val d=v.hour){
                 Curve(value)
             }
             Label((if(fresh)"Relevé du " else "Mesure ancienne · ")+waterTime(value.stamp),14,c=if(fresh)dim else rust)
+            if(value.hub)Label("Hub’Eau · historique partiel",14,S,dim)
             s.zero?.let{Label("Altitude de l’eau au repère · "+metres(it+value.mm)+" IGN 69",14,c=dim)}
         }else Label(if(h.reading)"Consultation…" else "Mesure indisponible",15,c=dim)
         Row(Modifier.fillMaxWidth(),Arrangement.spacedBy(8.dp),Alignment.CenterVertically){
@@ -148,7 +149,7 @@ private fun trend(v:Level)=when(val d=v.hour){
             Action("Stations",R.drawable.i_map_pin,Modifier.weight(1f),!zones&&h.active,h.active){zones=false}
         }
         Frame{
-            Toggle("Mesures Vigicrues","Consultation toutes les 5 minutes au premier plan. Aucune position GPS transmise.",h.active){h.enable(it)}
+            Toggle("Mesures Vigicrues","Consultation toutes les 5 minutes au premier plan. Secours par Hub’Eau. Aucune position GPS transmise.",h.active){h.enable(it)}
             if(h.active){
                 val n=h.levels.values.count{it.recent(h.now)}
                 Label(when{
@@ -157,6 +158,7 @@ private fun trend(v:Level)=when(val d=v.hour){
                     h.count==0->"Service indisponible · dernières mesures conservées"
                     else->"Consulté le "+waterTime(h.checked)+" · "+n+(if(n==1)" station récente sur " else " stations récentes sur ")+stations.size
                 },15,S,dim)
+                if(h.levels.any{it.value.hub})Label("Hub’Eau complète les stations indisponibles.",14,c=dim)
                 Action("Actualiser",R.drawable.i_refresh_cw,Modifier.fillMaxWidth(),false,!h.reading){h.refresh++}
             }
             Label("Les surfaces colorées indiquent une inondation possible. Elles ne décrivent ni les routes praticables ni un danger en temps réel.",15,B)

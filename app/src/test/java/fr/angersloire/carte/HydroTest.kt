@@ -21,6 +21,18 @@ class HydroTest{
         assertNull(readGauge(s.put("GrdSerie","Q"),"M612001010",now))
         assertNull(readGauge(series(""),"M612001010",now))
     }
+    @Test fun uniteDuServiceDeSecours(){
+        val data=JSONArray("""[
+            {"code_station":"M410191050","grandeur_hydro":"H","date_obs":"2026-12-28T12:00:00Z","resultat_obs":827.0},
+            {"code_station":"M612001010","grandeur_hydro":"H","date_obs":"2026-12-28T12:00:00Z","resultat_obs":-646.0},
+            {"code_station":"L870001010","grandeur_hydro":"Q","date_obs":"2026-12-28T12:00:00Z","resultat_obs":7888.0}
+        ]""")
+        val h=hubLevels(data,now)
+        assertEquals(2,h.size)
+        assertEquals(827,h.getValue("M410191050").mm)
+        assertEquals(-646,h.getValue("M612001010").mm)
+        assertTrue(h.getValue("M612001010").hub)
+    }
     @Test fun emprisesOfficielles(){
         val all=stages(JSONArray(stationsFile.readText()))
         assertEquals(23,all.size)

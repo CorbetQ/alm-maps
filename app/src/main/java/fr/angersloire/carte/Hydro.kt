@@ -30,7 +30,7 @@ internal val stations=listOf(
     Station("M612001010","Ancenis","Loire")
 ).associateBy{it.id}
 internal const val MINUTE=60000L
-internal data class Level(val stamp:Long,val mm:Int,val hour:Int?,val curve:List<Int?>){
+internal data class Level(val stamp:Long,val mm:Int,val hour:Int?,val curve:List<Int?>,val hub:Boolean=false){
     fun recent(now:Long)=now-stamp in -2*MINUTE..90*MINUTE
 }
 internal data class Stage(val id:Int,val group:String,val limits:Map<String,Int>)
@@ -63,6 +63,9 @@ internal fun readGauge(s:JSONObject,id:String,now:Long):Level?{
         val h=p.optDouble(1)
         if(h.isFinite()&&h in -10.0..30.0)values[t]=(1000*h).roundToInt()
     }
+    return makeLevel(values,false)
+}
+private fun makeLevel(values:java.util.SortedMap<Long,Int>,hub:Boolean):Level?{
     if(values.isEmpty())return null
     val last=values.lastKey()
     val mm=values.getValue(last)
@@ -70,15 +73,32 @@ internal fun readGauge(s:JSONObject,id:String,now:Long):Level?{
         val stamp=last-(24-i)*60*MINUTE
         values.keys.minByOrNull{abs(it-stamp)}?.takeIf{abs(it-stamp)<=20*MINUTE}?.let{values[it]}
     }
-    return Level(last,mm,curve[23]?.let{mm-it},curve)
+    return Level(last,mm,curve[23]?.let{mm-it},curve,hub)
 }
-private const val OBSERVATIONS="https://www.vigicrues.gouv.fr/services/observations.json"
-private fun vigicrues(params:String=""):JSONObject{
-    val c=URL(OBSERVATIONS+params).openConnection() as HttpsURLConnection
+// En production le chemin sans /index.php renvoie une redirection HTTP 302.
+// Utiliser directement la cible officielle et ne pas suivre de redirection arbitraire.
+private const val OBSERVATIONS="https://www.vigicrues.gouv.fr/services/observations.json/index.php"
+private const val HUB="https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite="
+internal fun hubLevels(data:JSONArray,now:Long):Map<String,Level>{
+    val tables=stations.keys.associateWith{sortedMapOf<Long,Int>()}
+    for(i in 0 until data.length()){
+        val row=data.optJSONObject(i)?:continue
+        if(row.optString("grandeur_hydro")!="H")continue
+        val table=tables[row.optString("code_station")]?:continue
+        val t=runCatching{Instant.parse(row.getString("date_obs")).toEpochMilli()}.getOrNull()?:continue
+        if(t !in now-48*60*MINUTE..now+2*MINUTE)continue
+        // Hub’Eau livre des millimètres, tandis que Vigicrues livre des mètres.
+        val mm=row.optDouble("resultat_obs")
+        if(mm.isFinite()&&mm in -10000.0..30000.0)table[t]=mm.roundToInt()
+    }
+    return tables.mapNotNull{(id,table)->makeLevel(table,true)?.let{id to it}}.toMap()
+}
+private fun service(url:String):JSONObject{
+    val c=URL(url).openConnection() as HttpsURLConnection
     try{
-        c.connectTimeout=4300;c.readTimeout=5900;c.useCaches=false;c.instanceFollowRedirects=false
+        c.connectTimeout=4300;c.readTimeout=if(url.startsWith(HUB))14000 else 6500;c.useCaches=false;c.instanceFollowRedirects=false
         c.setRequestProperty("Accept","application/json")
-        check(c.responseCode==200)
+        check(c.responseCode==200||c.responseCode==206)
         return c.inputStream.bufferedReader().use{reader->
             val buf=CharArray(8192)
             val text=StringBuilder()
@@ -96,7 +116,7 @@ private suspend fun observations(current:Map<String,Level>,force:Boolean):Pair<M
     // L'index officiel donne la date de chaque dernier relevé. Éviter dix téléchargements à chaque cycle.
     val dates=mutableMapOf<String,Long>()
     if(current.isNotEmpty()&&!force)runCatching{
-        val liste=vigicrues().getJSONObject("Observations").getJSONArray("ListeStation")
+        val liste=service(OBSERVATIONS).getJSONObject("Observations").getJSONArray("ListeStation")
         for(i in 0 until liste.length()){
             val o=liste.getJSONObject(i)
             val id=o.optString("CdStationHydro")
@@ -107,18 +127,34 @@ private suspend fun observations(current:Map<String,Level>,force:Boolean):Pair<M
     val pairs=stations.keys.map{id->async{
         val stamp=dates[id]
         val old=current[id]
-        if(old!=null&&stamp==old.stamp)return@async id to old
+        if(old!=null&&!old.hub&&stamp==old.stamp)return@async id to old
         gate.withPermit{
             ensureActive()
             runCatching{
-                val serie=vigicrues("?CdStationHydro="+id+"&GrdSerie=H&FormatSortie=simple").getJSONObject("Serie")
+                val serie=service(OBSERVATIONS+"?CdStationHydro="+id+"&GrdSerie=H&FormatSortie=simple").getJSONObject("Serie")
                 readGauge(serie,id,System.currentTimeMillis())?.let{id to it}
             }.getOrNull()
         }
     }}.awaitAll().filterNotNull()
     val next=current.toMutableMap()
     for((id,h)in pairs)if(h.stamp>=(current[id]?.stamp?:0L)||current.getValue(id).stamp>System.currentTimeMillis()+2*MINUTE)next[id]=h
-    next.toMap() to pairs.size
+    val now=System.currentTimeMillis()
+    val seen=pairs.map{it.first}.toMutableSet()
+    val missing=stations.keys.filter{it !in seen||next[it]?.recent(now)!=true}
+    if(missing.isNotEmpty()){
+        ensureActive()
+        val spare=runCatching{
+            val q=HUB+missing.joinToString(",")+"&grandeur_hydro=H&sort=desc&size=180&fields=code_station,date_obs,resultat_obs,grandeur_hydro"
+            hubLevels(service(q).getJSONArray("data"),now)
+        }.getOrDefault(emptyMap())
+        for(id in missing){
+            val h=spare[id]?:continue
+            val old=next[id]
+            if(old==null||old.stamp<h.stamp||old.stamp>now+2*MINUTE)next[id]=h
+            seen.add(id)
+        }
+    }
+    next.toMap() to seen.size
 }
 
 internal class Hydro(private val m:CarteModel){
