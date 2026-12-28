@@ -1,4 +1,9 @@
 import {Paysage} from './paysage.js'
+import {preparerLocal} from './survol-local.js'
+import {preparerFinition} from './finition.js'
+// En module ES standard, les chemins sont relatifs au script. En blob,
+// la page résout tous les chemins et fournit les deux modules au démarrage.
+if(self.location.protocol!=='blob:')preparerFinition()
 const engine=Object.assign(Object.create(Paysage.prototype),{heights:[],surfaces:{},mesh:new Map(),trees:[]})
 import {chaineNative} from './chaine-native.js'
 // Le contrôle à froid du terrain peut coïncider avec la projection des
@@ -14,7 +19,15 @@ function envoyer(op,paquet){
  })
 }
 let natif
-self.onmessage=async({data:{args,update,vulkan,calcul,fin,ticket}})=>{
+self.onmessage=async({data:{args,update,vulkan,calcul,fin,ticket,amorce}})=>{
+ if(amorce){
+  const [local,finition]=await Promise.all([
+   preparerLocal(amorce.survol),
+   amorce.finition?preparerFinition(amorce.finition):false
+  ])
+  self.postMessage({amorce:true,survol:local.disponible,finition})
+  return
+ }
  if(calcul!==undefined){
   const done=attentes.get(ticket)
   attentes.delete(ticket);done?.({buffer:calcul,fin});return

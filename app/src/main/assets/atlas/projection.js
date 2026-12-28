@@ -318,9 +318,16 @@ function soft(ctx){
  }}
 }
 import {disponible} from './vulkan.js'
+import {preferenceWebGL} from './labo-mesures.js'
 import {marcheNative} from './vulkan-pieton.js'
 export function camera(el,force=false){
- if(!force&&disponible())return marcheNative(el,classique)
+ if(!force&&disponible()){
+  if(preferenceWebGL()){
+   const g=el.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true})
+   if(g)return classique(el)
+  }
+  return marcheNative(el,classique)
+ }
  return classique(el,force)
 }
 export function classique(el,force=false){

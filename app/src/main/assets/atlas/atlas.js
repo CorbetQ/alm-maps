@@ -50,22 +50,23 @@ function projectBorder(rings){
 // bâtiments ne sont nécessaires qu'au plan ou près d'un point de visite.
 class Trace{
  constructor(p,lines,b,X,Y,id,type){
-  this.p=p;this.lines=lines;this.b=b;this.X=X;this.Y=Y;this.id=id;this.type=type
+  this.p=p;this._lines=lines;this.b=b;this.X=X;this.Y=Y;this.id=id;this.type=type
+  this._points=null;this._i=this._j=0
+ }
+ get lines(){
+  if(!this._lines){
+   this._lines=lignes(this._points,this._i,this._j)
+   this._points=null
+  }
+  return this._lines
  }
  get path(){return this.type===1?null:(this._path??=linesToPath(this.lines,this.type===3))}
 }
 // Les objets x/y sont construits à la demande. Les limites de la tuile
 // permettent d'éliminer d'abord les bâtiments et les voies hors écran.
-function lireLignes(){
- const m=this._segments
- const value=lignes(m[0],m[1],m[2])
- Object.defineProperty(this,'lines',{value,writable:true,configurable:true,enumerable:true})
- this._segments=null
- return value
-}
-function tileFeatures(layer,z,x,y) {
+export function tileFeatures(layer,z,x,y,decoder=geometries) {
  const size=U/2**z,left=x*size-U/2-cx,top=y*size-U/2-cy
- const list=[],batch=geometries(layer,size/layer.extent,left,top)
+ const list=[],batch=decoder(layer,size/layer.extent,left,top)
  for(let i=0;i<layer.length;i++){
   const item=batch?batch.items[i]:layer.feature(i),unit=size/item.extent,p=item.properties
   let l=Infinity,t=Infinity,r=-Infinity,d=-Infinity,lines=null
@@ -93,8 +94,7 @@ function tileFeatures(layer,z,x,y) {
   const b=[l,t,r,d],X=(l+r)/2,Y=(t+d)/2
   const obj=new Trace(p,lines,b,X,Y,item.id||i,item.type)
   if(!lines){
-   Object.defineProperty(obj,'_segments',{value:[batch.points,batch.indices[i],batch.indices[i+1]],writable:true})
-   Object.defineProperty(obj,'lines',{get:lireLignes,enumerable:true,configurable:true})
+   obj._points=batch.points;obj._i=batch.indices[i];obj._j=batch.indices[i+1]
   }
   if(p.c==="water")localiserLit(obj,z,x,y,size,left,top)
   list.push(obj)

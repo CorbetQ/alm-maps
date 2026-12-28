@@ -4,16 +4,20 @@ import {paquetSurvol,lireSurvol} from './paquet-survol.js'
 // image n'est envoyée à Android. Le module est fourni avec l'application.
 const absent=Object.freeze({disponible:false,projeter(){return false}})
 let instance
-export async function preparerLocal(){
- return instance??=ouvrir()
+export async function preparerLocal(bytes){
+ return instance??=ouvrir(bytes)
 }
 
-async function ouvrir(){
+async function ouvrir(bytes){
  try{
   if(typeof WebAssembly!=='object')return absent
-  const r=await fetch(new URL('./survol.wasm',import.meta.url))
-  if(!r.ok)return absent
-  const {instance}=await WebAssembly.instantiate(await r.arrayBuffer(),{})
+  if(bytes===undefined){
+   const r=await fetch(new URL('./survol.wasm',import.meta.url))
+   if(!r.ok)return absent
+   bytes=await r.arrayBuffer()
+  }
+  if(!bytes)return absent
+  const {instance}=await WebAssembly.instantiate(bytes,{})
   const {memory,__heap_base,survol_cpu}=instance.exports
   const start=__heap_base.value
   if(!Number.isInteger(start)||start<1||start%4||start>65536||

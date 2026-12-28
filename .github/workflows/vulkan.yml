@@ -31,6 +31,8 @@ jobs:
           bash outils/installer_atlas.sh
           node tests/vk_geometrie.mjs
           node tests/vk_terrain.mjs
+          node tests/vk_survol_local.mjs
+          node tests/vk_finition.mjs
           node tests/vk_carte.mjs
           node tests/vk_labo.mjs
           node tests/vk_webgl_paquets.mjs
@@ -54,7 +56,7 @@ jobs:
         include:
           - {parcours: carte, api: 35}
           - {parcours: promenade, api: 35}
-          - {parcours: promenade, api: 34}
+          - {parcours: promenade, api: 36}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:

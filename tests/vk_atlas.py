@@ -6,7 +6,7 @@ g++ -std=c++17 -O3 -fPIC -shared tests/vk_carte.cpp app/src/main/cpp/{carte,surv
 python tests/vk_atlas.py ./carte.so verification
 """
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import argparse,ctypes as ct,struct,mimetypes,json
+import argparse,ctypes as ct,struct,mimetypes,json,time
 from urllib.parse import unquote,urlsplit
 from threading import Thread,Lock
 from pathlib import Path
@@ -16,6 +16,7 @@ ap.add_argument('library',type=Path)
 ap.add_argument('output',type=Path)
 ap.add_argument('--chromium',default='/usr/bin/chromium')
 ap.add_argument('--communes',action='store_true')
+ap.add_argument('--worker-autonome',action='store_true',help='Charger le worker Android dans Chromium sans accès direct aux ressources depuis le worker')
 args=ap.parse_args()
 args.output.mkdir(exist_ok=True,parents=True)
 root=Path(__file__).resolve().parents[1]/'app/src/main/assets/atlas'
@@ -32,12 +33,20 @@ class Source(BaseHTTPRequestHandler):
         p=(root/path).resolve()
         if root not in p.parents or not p.is_file():return self.send_error(404)
         data=p.read_bytes()
+        if args.worker_autonome:
+            if path=='relief-worker.js':return self.send_error(404)
+            if path=='paysage.js':
+                before=b'https://appassets.androidplatform.net'
+                assert before in data
+                data=data.replace(before,origin.encode())
         if path=='mobile.js':
             data=data.replace(b'const bridge=window.Angers',b'window.mm=map;window.wgs=wgs;const bridge=window.Angers')
         self.reply(data,mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
     def reply(self,data,mime):
         self.send_response(200)
         self.send_header('Content-type',mime)
+        if args.worker_autonome and mime=='text/html':
+            self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'")
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -64,7 +73,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport=dict(width=390,height=625),device_scale_factor=1.5,is_mobile=True,has_touch=True,locale='fr-FR',timezone_id='Europe/Paris')
     page.on('pageerror',lambda e: (errors.append(str(e)),print('Erreur',e,flush=True)))
-    page.add_init_script('''window.Angers={message:s=>{if(JSON.parse(s)[0]==='rendu')window.choix=JSON.parse(s)[1]}}
+    page.add_init_script('''window.messages=[];window.Angers={message:s=>{if(JSON.parse(s)[0]==='rendu')messages.push(JSON.parse(s)[1])}}
         window.reponses={}
         window.AtlasGPU={async postMessage(buffer){
           const op=new Uint32Array(buffer,0,1)[0]
@@ -79,37 +88,47 @@ with sync_playwright() as pw:
          static now(){return +new Date()}
         }''')
     page.set_default_timeout(120000)
+    # La sonde de Playwright wait_for_function emploie eval(), interdit par la CSP Android.
+    def attendre(condition,timeout=120000):
+        fin=time.monotonic()+timeout/1000
+        while not page.evaluate('Boolean('+condition+')'):
+            if time.monotonic()>fin:raise TimeoutError(condition,page.evaluate('[window.messages,reponses]'))
+            page.wait_for_timeout(80)
     page.goto(origin+'/index.html')
     ready='window.mm&&mm.transit&&mm.rendered3D&&!mm.model.job&&mm.model.view&&Math.abs(mm.X-mm.model.view.x)<.01&&!mm.model.loading&&!mm.streets.pending'
-    page.wait_for_function(ready)
+    attendre(ready)
     page.evaluate('''()=>{carte("settings",[true,false,{trams:false,pins:false}]);carte("ambiance",["day",0,0,0,0])
         mm.fly(wgs([-326,-546]),6,-.52,.8,true)}''')
-    page.wait_for_function(ready+'&&mm.model.key===mm.model.viewKey()&&reponses[3]>0')
+    attendre(ready+'&&mm.model.key===mm.model.viewKey()&&reponses[3]>0')
     page.screenshot(path=args.output/'survol.png')
     page.evaluate('''()=>{mm.moving=true;mm.s*=1.24;mm.angle+=.01;mm.draw()}''')
-    page.wait_for_function('reponses[4]>0')
+    attendre('reponses[4]>0')
     page.screenshot(path=args.output/'geste3d.png')
     page.evaluate('''()=>{mm.moving=false;mm.fly(wgs([-326,-546]),4,0,0,true)}''')
-    page.wait_for_function('!mm.rendered3D&&mm.planCache?.key')
+    attendre('!mm.rendered3D&&mm.planCache?.key')
     names=page.evaluate('mm.cities.map(v=>v.name)')
     results=[]
     for i in range(len(names) if args.communes else 1):
         if args.communes:
             page.evaluate('i=>{mm.moving=false;mm.fly(mm.cities[i].center,.7,.1,0,true);mm.draw()}',i)
-            page.wait_for_function('!mm.rendered3D&&mm.planCache?.key')
+            attendre('!mm.rendered3D&&mm.planCache?.key')
         n=page.evaluate('''()=>{mm.moving=true;mm.s*=1.23;mm.angle+=.026;mm.draw();return reponses[4]}''')
-        page.wait_for_function('reponses[4]>'+str(n),timeout=30000)
+        attendre('reponses[4]>'+str(n),timeout=30000)
         page.wait_for_timeout(80)
         results.append(names[i] if args.communes else 'Ronceray')
         print('Plan',results[-1],flush=True)
         if i==0:page.screenshot(path=args.output/'geste2d.png')
     page.evaluate('''()=>{mm.moving=false;mm.draw();carte("walk","aubin-ice")}''')
-    page.wait_for_function('reponses[2]>0')
+    attendre('reponses[2]>0')
     page.wait_for_timeout(150)
     page.screenshot(path=args.output/'rue.png')
-    status=page.evaluate('[reponses,window.choix]')
+    status=page.evaluate('[reponses,window.messages]')
+    if args.worker_autonome:
+        assert any('worker autonome actif' in v and '2/2' in v for v in status[1]),status
+        assert not any('hors worker' in v for v in status[1]),status
+    assert {1,2,3,4,6}.issubset(map(int,status[0])),status
     page.evaluate('carte("back")')
-    page.wait_for_function('reponses[5]>0')
+    attendre('reponses[5]>0')
     browser.close()
     print(status,flush=True)
     (args.output/'atlas.json').write_text(json.dumps(dict(operations=ops,plans=results,statut=status,errors=errors),indent=2,ensure_ascii=False))

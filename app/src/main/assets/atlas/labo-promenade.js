@@ -8,7 +8,7 @@ import {classique,focal} from './projection.js'
 import {calcul,disponible,libereRue} from './vulkan.js'
 import {morceauxScene,tailleScene,paquetImage} from './paquet-pieton.js'
 import {imageDroite} from './vulkan-pieton.js'
-import {distribution,arrondir,comparer,verifierImage} from './labo-mesures.js'
+import {retenirMoteur,distribution,arrondir,comparer,verifierImage} from './labo-mesures.js'
 
 const W=720,H=450,F=focal(W,H),N=48,chauffe=8
 const controles=[0,6,12,30,36]
@@ -260,6 +260,7 @@ async function executer(){
   for(const site of lieux)rapport.scenes.push(await comparerLieu(carte,site))
   vivant()
   rapport.etat='termine'
+  rapport.preference=retenirMoteur(rapport.scenes)
   dire('Comparaison terminée')
  }catch(e){
   rapport.etat=annule||document.hidden?'annule':'echec'
@@ -276,6 +277,7 @@ async function executer(){
   $('stop').hidden=true
   $('mode').textContent=rapport.etat==='termine'?
    'Le rapport compare le temps de calcul et la lecture des pixels. Il ne mesure pas directement la cadence de l’écran.':'Vous pouvez revenir aux réglages.'
+  if(rapport.preference)$('mode').textContent=rapport.preference+' retenu pour les prochaines promenades. Relancez le test pour réévaluer ce choix.'
   send('bancResultat',rapport)
  }
 }

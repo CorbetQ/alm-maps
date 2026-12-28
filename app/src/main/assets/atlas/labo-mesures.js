@@ -44,3 +44,30 @@ export function verifierImage(pixels){
  }
  if(n*17*4<pixels.length*.1||haut-bas<45)throw Error('Image vide ou uniforme')
 }
+
+// Une seule préférence locale pour les prochaines promenades. Les autres
+// couches ont des coûts distincts et gardent leur propre choix de moteur.
+const cle='alm.promenade.alpha02'
+export function moteurMesure(scenes){
+ if(scenes?.length!==2||scenes.some(s=>!s.comparable||s.webgl.msaa!==4||s.vulkan.msaa!==4))return null
+ const plusRapide=(a,b)=>scenes.every(s=>s[a].p50_ms<.9*s[b].p50_ms&&s[a].p95_ms<=s[b].p95_ms)
+ if(scenes.some(s=>s.qualite.mae_rgb>1||s.qualite.ecart_sup_12_pct>2))return 'WebGL'
+ if(plusRapide('webgl','vulkan'))return 'WebGL'
+ if(plusRapide('vulkan','webgl')&&scenes.every(s=>
+    s.qualite.mae_rgb<=1&&s.qualite.ecart_sup_12_pct<=2))return 'Vulkan'
+ return null
+}
+export function retenirMoteur(scenes){
+ try{
+  const moteur=moteurMesure(scenes)
+  if(moteur)localStorage.setItem(cle,JSON.stringify({moteur,version:navigator.userAgent}))
+  else localStorage.removeItem(cle)
+  return moteur
+ }catch{return null}
+}
+export function preferenceWebGL(){
+ try{
+  const vue=JSON.parse(localStorage.getItem(cle))
+  return vue?.moteur==='WebGL'&&vue.version===navigator.userAgent
+ }catch{return false}
+}

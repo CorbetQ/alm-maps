@@ -1,3 +1,4 @@
+import {ombresRapides,profondeurRapide} from './finition.js'
 import {chaineNative} from './chaine-native.js'
 import {terrainRendu} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
@@ -77,30 +78,77 @@ export class Paysage{
   this.sent=new WeakSet();this.ready=Promise.resolve()
   if(!map.layers.light)this.illustrate()
  }
+ brancherWorker(worker){
+  this.worker=worker
+  worker.onerror=worker.onmessageerror=()=>{if(worker===this.worker)this.fallback()}
+  worker.onmessage=({data})=>{
+   if(worker!==this.worker)return
+   if(data.choix){this.signaler(data.choix);return}
+   if(data.paquet){
+    const {ticket,op,paquet}=data
+    this.envoyer(op,paquet,worker).then(({buffer,fin})=>{
+     if(worker===this.worker)worker.postMessage({calcul:buffer,fin,ticket},buffer?[buffer]:[])
+    })
+    return
+   }
+   if(data.error){console.warn('Erreur du relief',data.error);this.fallback();return}
+   this.finish(data)
+   this.map.redraw()
+  }
+ }
+ workerModule(){
+  try{this.brancherWorker(new Worker(new URL('./relief-worker.js',import.meta.url),{type:'module'}))}
+  catch{this.worker=null}
+ }
+ async workerAutonome(){
+  // L'intercepteur d'assets Android n'est pas garanti dans le contexte
+  // Worker. Seule la page lit ces trois ressources locales, sans eval.
+  const controle=new AbortController()
+  let worker,url
+  const timer=setTimeout(()=>controle.abort(),6000)
+  async function lire(nom){
+   const r=await fetch(new URL(nom,import.meta.url),{signal:controle.signal})
+   if(!r.ok)throw Error(nom)
+   return r.arrayBuffer()
+  }
+  try{
+   const [source,survol,finition]=await Promise.all([
+    lire('./relief-autonome.js'),lire('./survol.wasm').catch(()=>null),lire('./finition.wasm').catch(()=>null)
+   ])
+   url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+   worker=new Worker(url,{name:'Relief ALM'})
+   const etat=await new Promise((ok,fail)=>{
+    if(controle.signal.aborted)return fail()
+    controle.signal.onabort=fail
+    worker.onerror=worker.onmessageerror=fail
+    worker.onmessage=({data})=>data.amorce?ok(data):fail()
+    worker.postMessage({amorce:{survol,finition}},[survol,finition].filter(Boolean))
+   })
+   this.brancherWorker(worker)
+   const diagnostic='Survol · worker autonome actif · WASM '+(+etat.survol + +etat.finition)+'/2'
+   console.info(diagnostic)
+   this.signaler(diagnostic)
+  }catch(e){
+   worker?.terminate()
+   console.warn('Worker autonome indisponible',e)
+   this.workerModule()
+  }finally{
+   clearTimeout(timer)
+   if(url)URL.revokeObjectURL(url)
+  }
+ }
  illustrate(){
   if(this.started)return this.started
+  let demarrage
   if(typeof Worker==='function'){
-   try{
-    this.worker=new Worker(new URL('./relief-worker.js',import.meta.url),{type:'module'})
-    this.worker.onerror=()=>this.fallback()
-    this.worker.onmessage=({data})=>{
-     if(data.choix){this.signaler(data.choix);return}
-     if(data.paquet){
-      const worker=this.worker
-      const {ticket,op,paquet}=data
-      this.envoyer(op,paquet,worker).then(({buffer,fin})=>{
-       if(worker===this.worker)worker.postMessage({calcul:buffer,fin,ticket},buffer?[buffer]:[])
-      })
-      return
-     }
-     if(data.error){this.fallback();return}
-     this.finish(data)
-     this.map.redraw()
-    }
-   }catch{this.worker=null}
+   if(globalThis.location?.origin==='https://appassets.androidplatform.net'){
+    this.loading++
+    demarrage=this.workerAutonome().finally(()=>{this.loading--;this.update()})
+   }else this.workerModule()
   }
   // Start metadata independently. One unavailable layer must not block the rest.
   this.started=this.ready=Promise.all([
+   demarrage,
    this.load('textures',async()=>{
     const [a,b]=await Promise.all([json('textures/textures'),image('./data/textures/textures.webp')])
     this.materials=atlasTextures(a,b);this.skin=this.materials.data
@@ -684,7 +732,7 @@ export class Paysage{
   if(layers.shadows&&!themed){
    if(detail)ombresSurvol(detail,W,T,H*.5-T*cp*.5,sp*s,cp,shad)
    const drop=1.48/s
-   for(let y=0,k=0;y<T;y++){
+   if(!ombresRapides(shad,Z,W,T,drop))for(let y=0,k=0;y<T;y++){
     for(let x=0;x<W;x++,k++){
      let ray=y&&x?shad[k-W-1]-drop:-999
      shad[k]=Math.max(Z[k],shad[k]-200,ray)
@@ -978,7 +1026,7 @@ export class Paysage{
    }
    if(m.night)illuminate({pix,pick,front,W,H,lights,s,night:m.night})
    const depth=new Int16Array(front.length)
-   for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
+   if(!profondeurRapide(front,depth,T))for(let j=0;j<front.length;j++)depth[j]=Math.round((front[j]-T*.5)*4)
    return {pix,pick,depth,silhouettes,profiles:feat.map(f=>f.fit?.kind),methods:feat.map(f=>f.method),peaks:feat.map(f=>f.peak)}
   }
   if(detail){
