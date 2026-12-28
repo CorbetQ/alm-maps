@@ -11,7 +11,7 @@ import zipfile
 src = Path(sys.argv[1])
 print("GTFS SHA-256", hashlib.sha256(src.read_bytes()).hexdigest())
 f = zipfile.ZipFile(src)
-dst = Path(__file__).resolve().parents[1] / "app/src/main/assets/irigo-direct.gz"
+dst = Path(__file__).resolve().parents[1] / "app/src/main/assets/irigo-direct.bin"
 
 
 def table(name):

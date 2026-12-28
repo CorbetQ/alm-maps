@@ -49,3 +49,5 @@ app/src/main/assets/atlas/*.pdf
 verification/
 /app/src/main/jniLibs/*/liblac.so
 !app/src/main/assets/mobilite.bin
+!app/src/main/assets/visites.bin
+!app/src/main/assets/irigo-direct.bin

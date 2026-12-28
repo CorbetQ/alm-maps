@@ -161,7 +161,7 @@ internal class AssistantIrigo(private val m:CarteModel){
             launch{
                 if(a.repertoire==null){
                     a.repertoire=withContext(Dispatchers.IO){
-                        runCatching{m.app.assets.open("irigo-direct.gz").use{RepertoireIrigo(it)}}.getOrNull()
+                        runCatching{m.app.assets.open("irigo-direct.bin").use{RepertoireIrigo(it)}}.getOrNull()
                     }
                     a.erreur=a.repertoire==null
                 }

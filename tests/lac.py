@@ -20,7 +20,7 @@ for path,digest,size,ids in index['tiles']:
 assert len(packs)==707 and all(groups)
 # Si deux packs se recouvrent, retirer le premier doit conserver toutes les tuiles du second.
 assert any(len(g1&g2)>0 for i,g1 in enumerate(groups) for g2 in groups[:i])
-scenes=json.loads(gzip.decompress((assets/'visites.gz').read_bytes()))
+scenes=json.loads(gzip.decompress((assets/'visites.bin').read_bytes()))
 assert len(scenes)==7
 for code,records in scenes.items():
     assert len(records)%10==0 and 0<len(records)<=1000000

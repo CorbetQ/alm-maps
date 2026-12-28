@@ -42,7 +42,7 @@ class LacIrigoCruesTest {
         assertNull(times.courses[Course("A",course.id)])
     }
     @Test fun correspondanceGTFS(){
-        val refs=assets.resolve("irigo-direct.gz").inputStream().use(::RepertoireIrigo)
+        val refs=assets.resolve("irigo-direct.bin").inputStream().use(::RepertoireIrigo)
         assertTrue(refs.arrets.size>1000)
         val c=Course("04","6950337")
         val p=Passage("PAVILL-E",3,1798472522)

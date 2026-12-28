@@ -73,7 +73,7 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
     val mesh by produceState<Map<String,FloatArray>?>(null){
         value=withContext(Dispatchers.IO){
             runCatching{
-                val conf=GZIPInputStream(ctx.assets.open("visites.gz")).bufferedReader().use{JSONObject(it.readText())}
+                val conf=GZIPInputStream(ctx.assets.open("visites.bin")).bufferedReader().use{JSONObject(it.readText())}
                 conf.keys().asSequence().associateWith{k->
                     val row=conf.getJSONArray(k)
                     FloatArray(row.length()){row.getDouble(it).toFloat()}

@@ -50,7 +50,7 @@ def captures = project.hasProperty("captures")
 def bundleAssets = tasks.register('bundleAtlasAssets', Sync) {
     from('src/main/assets') {
         exclude 'atlas/*.pdf'
-        if (captures) include 'favoris-100.json','lieux.bin','mobilite.bin','irigo-direct.gz','visites.gz','packs.json','irigo.bin','routes.bin','atlas/images/**','atlas/apercus/**'
+        if (captures) include 'favoris-100.json','lieux.bin','mobilite.bin','irigo-direct.bin','visites.bin','packs.json','irigo.bin','routes.bin','atlas/images/**','atlas/apercus/**'
     }
     from(rootProject.file('docs')) {
         include 'rapports.json','*.pdf','versions/*.pdf','atlas/*.pdf'

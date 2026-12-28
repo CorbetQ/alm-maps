@@ -91,6 +91,6 @@ for level,name in enumerate(['barrault','primitifs','siecles']):
             box(x,4,7,8,1,8,'8f5c46');box(x,3.4,7,6,.4,6,gold)
         else:
             for i in range(3):box(x+i*1.6-1.6,4,5+i,1.44,2,4+i*2,ivory)
-out=Path('app/src/main/assets/visites.gz')
+out=Path('app/src/main/assets/visites.bin')
 out.write_bytes(gzip.compress(json.dumps(scenes,separators=(',',':')).encode(),mtime=0))
 print({k:len(v)//10 for k,v in scenes.items()})
