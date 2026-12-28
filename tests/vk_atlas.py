@@ -73,6 +73,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport=dict(width=390,height=625),device_scale_factor=1.5,is_mobile=True,has_touch=True,locale='fr-FR',timezone_id='Europe/Paris')
     page.on('pageerror',lambda e: (errors.append(str(e)),print('Erreur',e,flush=True)))
+    page.on('console',lambda msg:print(msg.type,msg.text[:190],flush=True) if 'worker' in msg.text.lower() or 'relief' in msg.text.lower() else None)
     page.add_init_script('''window.messages=[];window.Angers={message:s=>{if(JSON.parse(s)[0]==='rendu')messages.push(JSON.parse(s)[1])}}
         window.reponses={}
         window.AtlasGPU={async postMessage(buffer){

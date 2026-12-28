@@ -105,7 +105,9 @@ export class Paysage{
   // Worker. Seule la page lit ces trois ressources locales, sans eval.
   const controle=new AbortController()
   let worker,url
-  const timer=setTimeout(()=>controle.abort(),6000)
+  // Le chargement de la ville peut occuper le thread de la WebView lors
+  // de l'amorçage. Ne pas annuler un worker prêt mais encore dans la file.
+  const timer=setTimeout(()=>controle.abort(),30000)
   async function lire(nom){
    const r=await fetch(new URL(nom,import.meta.url),{signal:controle.signal})
    if(!r.ok)throw Error(nom)
@@ -119,7 +121,7 @@ export class Paysage{
    worker=new Worker(url,{name:'Relief ALM'})
    const etat=await new Promise((ok,fail)=>{
     if(controle.signal.aborted)return fail()
-    controle.signal.onabort=fail
+    controle.signal.onabort=()=>fail(Error('Amorçage du relief trop long'))
     worker.onerror=worker.onmessageerror=fail
     worker.onmessage=({data})=>data.amorce?ok(data):fail()
     worker.postMessage({amorce:{survol,finition}},[survol,finition].filter(Boolean))
@@ -142,8 +144,8 @@ export class Paysage{
   let demarrage
   if(typeof Worker==='function'){
    if(globalThis.location?.origin==='https://appassets.androidplatform.net'){
-    this.loading++
-    demarrage=this.workerAutonome().finally(()=>{this.loading--;this.update()})
+    // L'écran peut produire sa première trame pendant le chargement du worker.
+    demarrage=this.workerAutonome()
    }else this.workerModule()
   }
   // Start metadata independently. One unavailable layer must not block the rest.
