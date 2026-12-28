@@ -155,7 +155,7 @@ private fun trend(v:Level)=when(val d=v.hour){
                     h.reading->"Consultation de Vigicrues…"
                     h.checked==0L->"En attente du premier relevé"
                     h.count==0->"Service indisponible · dernières mesures conservées"
-                    else->"Consulté le "+waterTime(h.checked)+" · "+n+" stations récentes sur "+stations.size
+                    else->"Consulté le "+waterTime(h.checked)+" · "+n+(if(n==1)" station récente sur " else " stations récentes sur ")+stations.size
                 },15,S,dim)
                 Action("Actualiser",R.drawable.i_refresh_cw,Modifier.fillMaxWidth(),false,!h.reading){h.refresh++}
             }

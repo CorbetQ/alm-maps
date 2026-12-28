@@ -71,6 +71,7 @@ jobs:
           node tests/sports.mjs
           node tests/performances_rails.mjs
           node tests/tram_confluences.mjs
+          node tests/tram-attente.mjs
           node tests/fluidite.mjs
           node tests/crues.mjs
           python3 tests/emprises_crues.py

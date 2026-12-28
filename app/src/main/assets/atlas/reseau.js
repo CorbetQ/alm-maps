@@ -276,6 +276,8 @@ export async function transit(map,callbacks){
   if(fresh.length!==trains.length)setLive(fresh)
  }
  function positions(base64){
+  // Au réveil de la WebView, un paquet réseau peut précéder le minuteur de péremption.
+  expire()
   const latest=base64===null?[]:actualiserRames(live?trains:[],vehicules(base64),r=>positionner(r,sim,plane))
   if(base64===null||latest.length!==trains.length||latest.some((t,i)=>trains[i]!==t))setLive(latest,base64===null)
   return latest.length
