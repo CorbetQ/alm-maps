@@ -163,10 +163,10 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   cam.z=base+(mode?1.62:cam.alt||1.62)
   descent.hidden=mode!==0||!(cam.alt>1.8||level?.choice)
   if(!descent.hidden){
-   const text=cam.alt>1.8?'À pied':cam.under?'Sur le pont':'Dessous'
+   const text=cam.alt>1.8?'À pied':cam.under?'En surface':'Dessous'
    if(descent.textContent!==text){
     descent.textContent=text
-    descent.title=cam.alt>1.8?'Descendre à hauteur de piéton':cam.under?'Monter sur le pont':'Voir le passage sous le pont'
+    descent.title=cam.alt>1.8?'Descendre à hauteur de piéton':cam.under?'Rejoindre le niveau supérieur':'Voir le passage inférieur'
     descent.setAttribute('aria-label',descent.title)
    }
   }

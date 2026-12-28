@@ -1,3 +1,5 @@
+import {miniGiratoires} from './giratoires.js'
+import {ajouterRaccords} from './raccords-chaussee.js'
 import {implantations} from './tram-implantations.js'
 import {nouveauxSupports} from './tram-releves.js'
 import {nouvellesLampes} from './lampes-releves.js'
@@ -135,7 +137,8 @@ function refugeEnds(rows){
  return map
 }
 function islands(c,f,s,ink){
- c.save();c.lineCap='butt'
+ // Même extrémité que la réservation circulaire dans l'enrobé et le relief.
+ c.save();c.lineJoin=c.lineCap='round'
  for(const r of f.refuges){
   const {path,w}=linework(r)
   if(r.area){
@@ -264,6 +267,7 @@ function footprints(c,f,grade){
   else stroke(c,linework(r).path,r.w,tone(12))
  }
  monprofit(c,f,tone(0));busSurface(c,f,tone(0))
+ if(grade)miniGiratoires(c,f,0,true)
  if(grade)for(const r of f.cross)tactile(c,r,0,'z',f.landings)
 }
 function composite(c,art){
@@ -423,6 +427,7 @@ export class Streets{
   }
   this.photos(f,screen)
   this.trim(this.pics,Math.max(11,f.images.length+f.photos.length+1))
+  if(f.surfaces.length)ajouterRaccords(f.surfaces,r)
   f.landings=refugeEnds(f.refuges)
   f.paved.sort((a,b)=>a.k-b.k)
   const retain=roads.flat.filter(v=>v.kind==='bridge'||v.rail)
@@ -477,6 +482,7 @@ export class Streets{
   for(const r of visible.cross)tactile(c,r,s,'view',f.landings)
   if(!L.recorded)busSurface(c,f,'#987873')
   drawMarkings(c,f,m,()=>this.scratch(c))
+  if(!L.recorded)miniGiratoires(c,f,s)
   if(!L.recorded&&!f.surfaces.length)localDetail(c,m,'signs')
   if(f.photos.length){
    const a=this.scratch(c)

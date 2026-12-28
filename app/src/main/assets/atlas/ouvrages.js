@@ -1,4 +1,5 @@
-import {appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol,rampePlane} from './raccords-ouvrages.js'
+import {encadrement,gabarit,famille,commun} from './galeries.js'
+import {profilUtile,appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol,rampePlane} from './raccords-ouvrages.js'
 import {passerelleDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages d'art. The terrain is a height field, but a viaduct is not.
@@ -113,7 +114,8 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   // En survol détaillé, le palier et les deux volées forment un seul ouvrage.
   if(passerelleDelibes(r)&&m.s>=.72&&sp>=.005&&!layers.heights&&!layers.photo&&!layers.light&&!cut&&!layers.groundPhoto&&!layers.recorded)continue
 
-  const line=station(r,get,exag,ref),len=line.at(-1).l
+  if(r.doublon)continue
+  const line=profilUtile(r,station(r,get,exag,ref),(z,h)=>exag?(z-ref)*exag:h),len=line.at(-1).l
   if(len<.2)continue
   const pieces=[]
   for(let i=1;i<line.length;i++){
@@ -128,7 +130,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   if(buried(r)&&!cut){
    // Keep the crossing at surface level where the LiDAR terrain follows
    // the lower carriageway. Existing asphalt and landscaping remain intact.
-   const rise=(r.k>=6?5.18:r.k>=3?4.7:3.3)*Math.max(1,exag)
+   const rise=(gabarit(r,line[0])+.43)*Math.max(1,exag)
    const cover=(i,z)=>{Z[i]=Math.max(Z[i],z)}
    for(const [a,b] of pieces){
     const u=a.w+.86,v=b.w+.86
@@ -141,7 +143,11 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
   // cross-section, its centre, edges, normal and level equal the span's.
   const approach=r.kind==='apron'
   const under=buried(r),tint=hex(0x415364,1),extra=under?.42:approach?(r.rail?.28:.12):.21
-  const grade=(i,z)=>{Z[i]=z;clear[i]=1;if(under)pixel[i]=tint}
+  // Les deux axes de la D347 partagent leur terre-plein. Éviter la lame
+  // de MNT qui remontait de plus de cinq mètres entre les chaussées.
+  const partage=r.ramp&&r.ref==='D 347'&&r.one&&r.w<=4.2
+  const fond=approach&&r.k>=3&&!r.rail&&!layers.recorded&&!layers.photo?hex(couleurPont(r),1):0
+  const grade=(i,z)=>{Z[i]=z-(fond?.075:0);clear[i]=1;if(under)pixel[i]=tint;else if(fond)pixel[i]=fond}
   // La discontinuité verticale au bord des bretelles se projetait en
   // dents de peigne. Adoucir le talus sans toucher aux voies déjà calées.
   if(exag&&sp>.005&&medium&&r.k>=7&&!under&&!r.cut&&!r.rail&&!approach){
@@ -159,6 +165,10 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    }
   }
   for(const [a,b] of pieces){
+   if(partage){
+    const terrePlein=(i,z)=>{Z[i]=z+.12;pixel[i]=hex(0xb9b4a4,1);clear[i]=1}
+    project(plan,at(a,-a.w-.72),at(b,-b.w-.72),at(b,-b.w),at(a,-a.w),T,terrePlein)
+   }
    project(plan,at(a,-a.w-extra),at(b,-b.w-extra),at(b,b.w+extra),at(a,a.w+extra),T,grade)
   }
  }
@@ -385,22 +395,26 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    }
   }
   function portal(p,dir,r){
-   const h=Number(r.maxheight)>0?Number(r.maxheight)+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35)),u=p.w+.21
+   const h=gabarit(r,p),u=p.w+.21,k=famille(r)
    const apron=Math.max(h+.58,p.base-p.z+.35)
    // Set the dark opening just inside a projecting lintel. Wing walls
    // follow the grade of the approach rather than a fixed sea level.
    const outer=dir*.94
    if(!cut){
     bouche(r,p,dir,'survol',quad)
-    quad(at(p,-u,0,outer),at(p,u,0,outer),at(p,u,h,outer),at(p,-u,h,outer),0x1e303e)
+    encadrement(r,p,dir,'survol',quad)
     for(const side of [-1,1]){
-     const x=side*u,y=side*(u-.8)
+     if(side<0&&commun(k))continue
+     const x=side*u,y=side*(u-.52)
      quad(at(p,x,.05,outer),at(p,y,.66,outer),at(p,y,h-.44,outer),at(p,x,h,outer),0x495767,1,.09)
      block(p,x-.34,x+.34,-1.3,1.3,-.17,h+.62,stone,light)
      if(detail)for(let y=.45;y<2.3;y+=.84)block(p,x-.24,x+.24,dir*1.32,dir*1.38,y,y+.4,accent)
     }
     block(p,-u-.47,u+.47,-1.38,1.38,h,apron,0xb2b5ae,stone)
-    block(p,-u-.56,u+.56,-1.51,1.51,apron-.24,apron+.07,frame,light)
+    block(p,-u-.56,u+.56,-1.51,1.51,apron-.24,apron+.07,frame,k==='pierre'?0xac957c:k==='berges'?0x92867e:0xc2c5bd)
+    // Linteau et lèvre d'entrée lisibles en plongée, sans plan de fermeture au sol.
+    quad(at(p,-u,.026,dir*.14),at(p,u,.026,dir*.14),at(p,u,.04,dir*2.35),at(p,-u,.04,dir*2.35),0x445667)
+    quad(at(p,-u,apron+.091,dir*1.01),at(p,u,apron+.091,dir*1.01),at(p,u,apron+.091,dir*1.36),at(p,-u,apron+.091,dir*1.36),0x4e6270)
     if(detail&&r.k>=5)for(let i=0;i<r.n;i++){
      const x=(i+.5)*2*p.w/r.n-p.w
      block(p,x-.53,x+.53,dir*1.42,dir*1.46,h-.34,h+.25,frame)
@@ -408,8 +422,9 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
     }
    }else for(let d of [-1,1])block(p,d*u-.19,d*u+.19,-.27,.27,0,h+.5,accent,light)
   }
-  function sideWalls(a,b,under){
+  function sideWalls(a,b,under,r){
    for(const d of [-1,1]){
+    if(d===-1&&(r.ramp&&r.one&&r.w<=4.2&&r.ref==='D 347'||under&&commun(famille(r))))continue
     const u=d*(a.w+.24),v=d*(b.w+.24)
     const cap=(p,x)=>{
      const q=at(p,x+d*.79)
@@ -527,7 +542,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
    }
    if(under&&!cut)continue
    for(const [a,b] of pieces){
-    if(!bridge&&medium&&(under||r.ramp||r.bas||r.cut||r.kind==='cut'))sideWalls(a,b,under)
+    if(!bridge&&medium&&(under||r.ramp||r.bas||r.cut||r.kind==='cut'))sideWalls(a,b,under,r)
     if(!bridge&&!under&&!access)continue
     const level=couleurPont(r)
     const base=under?0x42566b:level

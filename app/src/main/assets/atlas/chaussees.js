@@ -14,7 +14,7 @@ function contour(p,r,ring,bord){
   const a=ring[(i+n-1)%n],b=ring[i],c=ring[(i+1)%n]
   const cut=seam(a,b),dx=a[0]-b[0],dy=a[1]-b[1],ex=c[0]-b[0],ey=c[1]-b[1]
   const l=Math.hypot(dx,dy),h=Math.hypot(ex,ey)
-  const d=cut||seam(b,c)||dx*ex+dy*ey>l*h*.65?0:Math.min(.31*l,.31*h,1.45)
+  const d=r.raccord||cut||seam(b,c)||dx*ex+dy*ey>l*h*.65?0:Math.min(.31*l,.31*h,1.45)
   const X=b[0]+(d?dx*d/l:0),Y=b[1]+(d?dy*d/l:0)
   if(!i){p.moveTo(X,Y);start=[X,Y]}
   else if(bord&&cut)p.moveTo(X,Y)
@@ -148,13 +148,9 @@ export function drapeAsphalt(c,f,grade){
  for(const r of f.medians||[])center(c,r,0,tone(14))
  c.restore()
 }
-export function drawAsphalt(c,f,s,ink,items){
- const p=asphaltPath(f.surfaces)
- c.save();c.lineCap='butt';c.lineJoin='round'
- // Lay one continuous texture in map coordinates. Avoid repeated overlays
- // at junctions and exactly coinciding cut lines between coloured cells.
- c.fillStyle='#9aa8b0';c.fill(p,'nonzero')
- c.save();c.clip(p,'nonzero')
+function surface(c,p,s,ink,items){
+ c.save();c.lineCap='butt';c.fillStyle='#9aa8b0';c.fill(p,'nonzero')
+ c.clip(p,'nonzero')
  const exceptions=[]
  for(const a of items){
   const r=a.r
@@ -163,8 +159,9 @@ export function drawAsphalt(c,f,s,ink,items){
    const mat=floorKind(r.surface)
    if(mat!=='mineral')exceptions.push([a,mat])
   }
-  if(a.k>=5)line(c,a.path,a.w+.1,a.k===8?'#63768a':a.k===7?'#72879a':'#8699a6')
-  else if(a.k<=2)line(c,a.path,a.w+.12,'rgba(228,215,181,.21)')
+  // Un même enrobé se prolonge à travers les changements de classement.
+  // Seules les chaussées rapides conservent leur teinte cartographique.
+  if(a.k>=7)line(c,a.path,a.w+.1,a.k===8?'#63768a':'#72879a')
  }
  if(ink&&s>1.8){
   const tile=ink('enrobe')
@@ -175,8 +172,9 @@ export function drawAsphalt(c,f,s,ink,items){
   }
  }
  if(s>4){
+  c.lineCap='round'
   for(const a of items){
-   if(a.w<3.4||a.k<3||a.r.round||a.r.surface&&a.r.surface!=='asphalt'||a.r.rail)continue
+   if(a.w<3.4||a.k<7||a.r.round||a.r.surface&&a.r.surface!=='asphalt'||a.r.rail)continue
    line(c,a.path,a.w*.7,'rgba(64,72,76,.028)')
   }
  }
@@ -195,39 +193,57 @@ export function drawAsphalt(c,f,s,ink,items){
   }
   c.restore()
  }
- for(const r of f.surfaces){
-  if(r.appui)continue
-  const edge=edgeOf(r)
-  if(s>4)line(c,edge,.96,'rgba(47,52,61,.083)')
-  line(c,edge,Math.max(.66,1.26/s),'rgba(59,73,81,.32)')
-  line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
-  if(s>5.5)line(c,edge,.35,'rgba(237,229,205,.36)')
-  line(c,edge,Math.max(.182,.8/s),'#707a7d')
-  if(s>5.5){
-   c.setLineDash([.027,1.04]);line(c,edge,.49,'rgba(83,89,87,.43)');c.setLineDash([])
-  }
+ c.restore()
+}
+const rims=new WeakMap()
+function exposed(r){
+ if(rims.has(r))return rims.get(r)
+ const p=new Path2D()
+ for(const a of r.lisiere||[]){
+  if(a.length<2)continue
+  p.moveTo(...a[0])
+  for(let i=1;i<a.length;i++)p.lineTo(...a[i])
  }
- // Les anciennes bordures intérieures ne traversent pas les raccords.
- // Ces polygones d'appui partagent la texture et le repère du sol.
- const raccords=f.surfaces.filter(r=>r.appui)
- if(raccords.length){
-  const u=asphaltPath(raccords)
-  c.fillStyle='#9aa8b0';c.fill(u,'nonzero')
-  const tile=s>1.8&&ink&&ink('enrobe')
-  if(tile){
-   c.fillStyle=tile;c.globalAlpha=.155*Math.max(0,Math.min(1,(s-1.8)/2))
-   c.fill(u,'nonzero')
-  }
-  c.globalAlpha=1
-  for(const r of raccords)for(const pts of r.lisiere||[]){
-   const edge=new Path2D()
-   edge.moveTo(...pts[0])
-   for(let i=1;i<pts.length;i++)edge.lineTo(...pts[i])
-   line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
-   line(c,edge,Math.max(.182,.8/s),'#707a7d')
-  }
+ rims.set(r,p)
+ return p
+}
+function curb(c,edge,s){
+ if(s>4)line(c,edge,.96,'rgba(47,52,61,.083)')
+ line(c,edge,Math.max(.66,1.26/s),'rgba(59,73,81,.32)')
+ line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
+ if(s>5.5)line(c,edge,.35,'rgba(237,229,205,.36)')
+ line(c,edge,Math.max(.182,.8/s),'#707a7d')
+ if(s>5.5){
+  c.setLineDash([.027,1.04]);line(c,edge,.49,'rgba(83,89,87,.43)');c.setLineDash([])
  }
+}
+export function drawAsphalt(c,f,s,ink,items){
+ const p=asphaltPath(f.surfaces)
+ c.save();c.lineCap='butt';c.lineJoin='round'
+ surface(c,p,s,ink,items)
+ c.save();c.clip(p,'nonzero')
+ const anciens=[],nouveaux=[]
+ for(const r of f.surfaces)if(r.appui)(r.raccord?nouveaux:anciens).push(r)
+ // Les nouveaux ajouts sont mutuellement disjoints. Un masque inverse
+ // efface la bordure intérieure sans repasser la texture du raccord.
+ c.save()
+ if(nouveaux.length){
+  const outside=new Path2D()
+  outside.rect(-65536,-65536,131072,131072)
+  outside.addPath(asphaltPath(nouveaux))
+  c.clip(outside,'evenodd')
+ }
+ for(const r of f.surfaces)if(!r.appui)curb(c,edgeOf(r),s)
+ // Les retouches des traversées antérieures peuvent se chevaucher.
+ // Leur remplissage commun conserve les revêtements spéciaux.
+ if(anciens.length){
+  surface(c,asphaltPath(anciens),s,ink,items)
+  for(const r of anciens)if(r.lisiere?.length)curb(c,exposed(r),s)
+ }
+ c.restore()
+ for(const r of nouveaux)if(r.lisiere.length)curb(c,exposed(r),s)
  c.restore()
  for(const r of f.medians||[])center(c,r,s)
  c.restore()
 }
+export {raccordsPlan} from './raccords-chaussee.js'

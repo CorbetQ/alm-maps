@@ -1,3 +1,5 @@
+import {measured,reserver} from './reservations.js'
+import {dejaPeint} from './traits-releves.js'
 import {rapide,sections} from './corridors.js'
 import {bikeSlots} from './profil-voirie.js'
 const completes={"1271432160/0":[[[-3900.61,-1262.885],[-3900.435,-1263.375],[-3897.385,-1262.285],[-3897.555,-1261.8]]],"1276333627/0":[[[-1074.335,-2115.105],[-1074.135,-2114.675],[-1077.07,-2113.335],[-1077.27,-2113.765]]],"1271574183/0":[[[-3413.765,1024.83],[-3413.69,1025.34],[-3416.885,1025.785],[-3416.955,1025.27]]],"1501767614/0":[[[4277.15,2929.18],[4276.895,2929.665],[4274.19,2928.28],[4274.435,2927.795]]],"1266608021/0":[[[-969.955,-847.01],[-969.65,-846.595],[-971.835,-845.005],[-972.14,-845.425]]],"993410083/0":[[[-1113.84,-2087.98],[-1114.005,-2088.46],[-1111.03,-2089.455],[-1110.87,-2088.975]]],"990918109/0":[[[-3633.455,960.955],[-3633.275,960.52],[-3630.355,961.69],[-3630.53,962.125]]],"5489819810/0":[[[-5042.025,-7428.765],[-5042.175,-7428.27],[-5045.195,-7429.17],[-5045.045,-7429.665]]],"1300351002/0":[[[-5253.265,-1950.075],[-5253.305,-1949.59],[-5256.295,-1949.83],[-5256.255,-1950.315]]],"1316977750/0":[[[7285.08,2644.385],[7284.565,2644.5],[7283.875,2641.43],[7284.395,2641.315]]],"5364070778/0":[[[-5063.535,-7433.325],[-5063.515,-7432.81],[-5066.515,-7432.74],[-5066.53,-7433.25]]],"4807186683/0":[[[8733.605,5651.695],[8733.62,5651.2],[8736.62,5651.31],[8736.6,5651.81]]],"1467156314/0":[[[2243.2,2412.335],[2242.73,2412.19],[2243.615,2409.325],[2244.09,2409.47]]],"1276333717/0":[[[-644.51,-1858.24],[-644.38,-1858.725],[-641.48,-1857.965],[-641.6,-1857.48]]],"1419024454/0":[[[3566.725,107.68],[3567.19,107.86],[3566.165,110.515],[3565.7,110.335]]],"1317689165/0":[[[6419.41,1832.82],[6419.9,1832.68],[6420.74,1835.56],[6420.25,1835.7]]],"1308580947/0":[[[-11985.0,683.155],[-11984.645,682.91],[-11983.365,684.77],[-11983.725,685.015]]],"1275353606/0":[[[1908.925,-2057.65],[1909.155,-2057.21],[1906.74,-2055.95],[1906.51,-2056.395]]],"11030881185/0":[[[17797.215,6821.205],[17797.32,6820.69],[17800.115,6821.235],[17800.015,6821.75]]]}
@@ -44,6 +46,7 @@ export function drawInk(c,items,s){
  c.lineJoin='round';c.lineCap='butt';c.setLineDash([]);c.lineDashOffset=0
  const buckets=new Map()
  for(const r of items){
+  if(dejaPeint.has(r.uid))continue
   if(r.type==='speed'){glyph(c,r);continue}
   if(r.closed){c.fillStyle=r.yellow?honey:white;c.beginPath();poly(c,r.xy,true);c.fill();continue}
   const k=Math.round(r.w*100)*(r.yellow?-1:1)
@@ -167,7 +170,7 @@ function channels(c,r,g,s,turns,close){
  }
  // Keep the cadence along the curvilinear length of a line. Full dash
  // periods are withheld wherever the orthophoto already resolves the line.
- const occupied=(off,paint)=>{
+ const occupied=(off,paint,phase)=>{
   const freeze=paint?2.45:1.55,stop=paint?3.5:2.9,remove=extra.slice()
   let open
   for(let i=1;i<ns.length;i++){
@@ -175,15 +178,14 @@ function channels(c,r,g,s,turns,close){
    for(let j=0;j<=n;j++){
     const u=j/n,d=a.d+l*u,x=a.x+(b.x-a.x)*u+(a.nx+(b.nx-a.nx)*u)*off,y=a.y+(b.y-a.y)*u+(a.ny+(b.ny-a.ny)*u)*off
     if(close(x,y,freeze,paint?checkers:longitudinal)){
-     if(open&&open[1]>d-stop)open[1]=d+stop
-     else{open=[d-stop,d+stop];remove.push(open)}
+     open=reserver(remove,open,d,stop,paint?0:Math.min(11,phase[1]||5))
     }
    }
   }
   return remove
  }
  const stripe=(off,weight,phase,col=grey)=>{
-  parts(r,ns,off,gap,occupied(off,weight>.55),(p,d)=>{
+  parts(r,ns,off,gap,occupied(off,weight>.55,phase),(p,d)=>{
    const l=p.slice(1).reduce((n,q,i)=>n+distance(q,p[i]),0)
    if(l<(weight>.55?3:phase.length?1.42:.75))return
    if(phase.length){
@@ -274,34 +276,6 @@ function zebra(c,r,s){
 // No rectangle erasure beneath recorded paint. Exclude complete inferred
 // strokes near a measured object and defer to sharp vector geometry.
 const checkers=new Set(['checker','crosswalk'])
-function measured(items){
- const index=new Map()
- for(const r of items){
-  const [l,t,w,h]=r.bounds||[
-   Math.min(...r.xy.map(a=>a[0])),Math.min(...r.xy.map(a=>a[1])),
-   Math.max(...r.xy.map(a=>a[0])),Math.max(...r.xy.map(a=>a[1]))]
-  for(let i=Math.floor(l/7);i<=Math.floor(w/7);i++)for(let j=Math.floor(t/7);j<=Math.floor(h/7);j++){
-   const k=i*100000+j
-   if(!index.has(k))index.set(k,[])
-   index.get(k).push(r)
-  }
- }
- return (x,y,d,kind)=>{
-  for(let i=Math.floor((x-d)/7);i<=Math.floor((x+d)/7);i++)for(let j=Math.floor((y-d)/7);j<=Math.floor((y+d)/7);j++){
-   const items=index.get(i*100000+j)
-   if(!items)continue
-   for(const r of items){
-    if(kind&&kind!=='any'&&!kind.has(r.type))continue
-    for(let n=1;n<r.xy.length;n++){
-     const [a,b]=r.xy[n-1],dx=r.xy[n][0]-a,dy=r.xy[n][1]-b
-     const f=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1)
-     if((a+dx*f-x)**2+(b+dy*f-y)**2<d*d)return true
-    }
-   }
-  }
-  return false
- }
-}
 function drawYield(c,q,axes,close){
  const bar=stopLine(q,axes.get(q.road))
  if(!(bar?.length>=2))return
@@ -357,6 +331,7 @@ function drawGeometry(c,f,m){
  const inferred=remaining.filter(q=>!q.style||q.style==='zebra'||q.style==='pictograms'&&q.bike).map(q=>({type:'crosswalk',xy:q.xy}))
  const duplicate=measured(inferred)
  const paints=f.paints.filter(r=>{
+  if(dejaPeint.has(r.uid))return false
   // The eight kerb studs in Buffon are drawn by tactile() on the sidewalk.
   if(r.tile==='m004'&&r.manual&&r.type==='bar'&&r.w===.47)return false
   if(r.manual||r.closed||!['line','dash','bar'].includes(r.type))return true
@@ -385,7 +360,7 @@ function drawGeometry(c,f,m){
    continue
   }
   const nearby=intersections.get(r.id)||[]
-  if(f.paints.length||!rapide(r)||!sections(r)||m.layers?.cutaway)channels(c,r,g,s,nearby,close)
+  if(!rapide(r)||!sections(r)||m.layers?.cutaway)channels(c,r,g,s,nearby,close)
   if(s>3.65&&(r.cycleR||r.cycleL||r.busOnly||r.bus))cycle.push(r)
  }
  for(const r of f.roads)if((r.turn||r.turnF||r.turnB)&&r.kind!=='tunnel'){

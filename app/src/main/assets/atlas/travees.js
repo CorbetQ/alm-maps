@@ -1,4 +1,5 @@
-import {appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol} from './raccords-ouvrages.js'
+import {galeries,encadrement,gabarit,famille,commun} from './galeries.js'
+import {profilUtile,appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol} from './raccords-ouvrages.js'
 import {passerelleDelibes,palierDelibes} from './parcs-releves.js'
 import {profil as profilTram,apsPont} from './tram-profil.js'
 // Ouvrages en promenade. Les profils sont en mètres NGF, les sommets en
@@ -88,6 +89,19 @@ export function travees(z){
  const ground=z.level,sectors=new Map(),rows=[]
  const ouvrages=z.F.highways.model
  if(ouvrages.some(r=>(r.kind==='bridge'||r.kind==='apron'||r.kind==='deck')&&!liaison(r)))preparerOuvrages(ouvrages)
+ const sousSol=galeries(z,ouvrages,profile,ground)
+ for(const r of ouvrages)if(r.kind==='covered'&&r.z){
+  const line=profile(r,z,ground),h=r.k>=6?5.25:4.2
+  for(let i=1;i<line.length;i++){
+   const a=line[i-1],b=line[i]
+   if(!z.close(a.x,a.y,z.R+24))continue
+   slab(z,a,b,-a.w,a.w,h,rim,-b.w,b.w)
+   slab(z,a,b,-a.w,a.w,h-.31,steel,-b.w,b.w)
+   for(const d of [-1,1])face(z,a,b,a.w*d,b.w*d,h-.31,h,steel)
+  }
+  for(const p of [line[0],line.at(-1)])if(z.close(p.x,p.y,z.R+24))
+   for(const d of [-1,1])z.box(...xyz(p,d*p.w),.26,.26,h,0x657980,Math.atan2(p.v,p.u))
+ }
  for(const r of ouvrages)if(r.kind==='tunnel'&&r.z){
   for(const [i,d,on]of [[0,-1,r.start],[r.xy.length-1,1,r.end]]){
    const [x,y]=r.xy[i]
@@ -99,7 +113,8 @@ export function travees(z){
  for(const r of z.F.highways.model){
   if(!['bridge','deck','apron'].includes(r.kind)||!r.z||r.xy.length<2)continue
   if(!r.xy.some(([x,y])=>z.close(x,y,z.R+72)))continue
-  const line=profile(r,z,ground),pieces=[]
+  if(r.doublon)continue
+  const line=profilUtile(r,profile(r,z,ground),h=>h-z.origin),pieces=[]
   if(passerelleDelibes(r)&&r.id===976307934){
    const [a,b]=palierDelibes(z.origin)
    index(sectors,a,b,r)
@@ -112,25 +127,35 @@ export function travees(z){
   }
   if(pieces.length)rows.push({r,line,pieces,len:line.at(-1).s})
  }
- if(!rows.length)return
+ if(!rows.length&&!sousSol)return
  const lower=(x,y)=>{
   const raw=ground(x,y),q=lookup(sectors,x,y)
   if(!q)return raw
   let h=raw
   if(q.skirt){
    const {d,z,f}=q.skirt
-   h=lerp(h,z-.08*(1-f),clamp((3-d)/2.75,0,1))
+   h=lerp(h,z-.14+.065*f,clamp((3-d)/2.75,0,1))
   }
   if(q.cut)h=Math.min(h,lerp(h,q.cap,q.cut))
   // Upper and lower tracks at Angers Saint-Laud.
   if(q.at&&q.at.kind!=='apron'&&x> -50&&x<81&&y+x*.129>595&&y+x*.129<633)h=Math.min(h,39.94-z.origin)
   return h
  }
- const groundZ=(x,y)=>lower(x,y)+z.grade(x,y)
+ const groundZ=(x,y)=>{
+  // Prolonger la découpe d’une diagonale de maille sous la paroi.
+  const raw=lower(x,y)+z.grade(x,y),q=sousSol?.(x,y,1.7)
+  return q?lerp(raw,q.z-(q.tube?.2:0),q.f):raw
+ }
  // A previous altitude keeps the camera under the bridge when walking
  // through it, and over the bridge when entering via its access ramp.
  z.crossing=(x,y,prev)=>{
-  const q=lookup(sectors,x,y)
+  const q=lookup(sectors,x,y),t=sousSol?.(x,y)
+  if(t?.tube){
+   const low=t.z,high=Math.max(ground(x,y),low+t.h+.4)
+   const under=Number.isFinite(prev)&&Math.abs(low-prev)<Math.abs(high-prev)
+   return {h:under?low:high,low,high,choice:true,under}
+  }
+  if(t&&t.f&&!q?.at)return {h:lerp(lower(x,y),t.z,t.f)}
   const low=lower(x,y),high=q?.top??-Infinity
   if(high<=low)return {h:low}
   const choice=high-low>3.32&&!submerged(z,x,y)&&q.at.kind!=='apron'
@@ -138,7 +163,11 @@ export function travees(z){
   return {h:under?low:high,choice,under,low,high}
  }
  z.floor=(x,y,h)=>z.crossing(x,y,h).h
- const drawn=(x,y)=>Math.max(lower(x,y),lookup(sectors,x,y)?.top??-Infinity)
+ const drawn=(x,y)=>{
+  const q=sousSol?.(x,y)
+  const sol=q?.tube?Math.max(q.z+q.h+.4,ground(x,y)):q?lerp(lower(x,y),q.z,q.f):lower(x,y)
+  return Math.max(sol,lookup(sectors,x,y)?.top??-Infinity)
+ }
  z.bridgePlan=c=>{
   c.save()
   for(const row of rows)for(const [a,b] of row.pieces){
@@ -470,7 +499,7 @@ function pavement(z,{r,pieces,line,len}){
   }
   if(!z.m.layers.recorded)marquesPont(r,a,b,16,(...args)=>z.quad(...args),base+.015)
  }
- if(apron){
+ if(apron&&!r.jointAcces){
   const p=line.at(-1),u=p.w
   const P=xyz(p,-u,base),Q=xyz(p,u,base)
   const low=Math.min(z.bed(...P),z.bed(...Q),p.z)-.59
@@ -544,10 +573,12 @@ function divider(z,rows,main,ramp,marked){
 // Encadrement des véritables têtes uniquement. L’intérieur demeure une
 // représentation de coupe, le niveau de sol reste celui du modèle local.
 function entreeTunnel(z,p,d,r){
- const haut=Number(r.maxheight)>0?Number(r.maxheight)+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35))
+ const haut=gabarit(r,p),k=famille(r)
+ encadrement(r,p,d,'rue',(...args)=>z.quad(...args))
  const angle=Math.atan2(p.v,p.u),w=p.w+.21
  const box=(s,h,l,L,H,k,t=0)=>z.box(...xyz(p,s,h,d*t),l,L,H,k,angle)
  for(const side of [-1,1]){
+  if(side<0&&commun(k))continue
   const u=side*w
   box(u,-.28,1.72,.68,haut+.85,0xb7b8b2)
   for(let n=0;n<3;n++)box(u,.36+n*.65,.1,.23,.24,n%2?0xe1e5d7:0xe9aa44,.89)

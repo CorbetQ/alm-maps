@@ -477,6 +477,7 @@ export class Atlas {
    ;(groups[+!!f.p.b][k]??=[]).push(f)
   })
   const roads=(data,bridges)=>{
+   c.lineCap=c.lineJoin="round"
    for(let casing of [true,false]){
     if(casing&&s<.07)continue
     for(let k=0;k<data.length;k++)if(data[k]){

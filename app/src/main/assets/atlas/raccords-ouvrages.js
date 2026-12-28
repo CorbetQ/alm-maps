@@ -1,9 +1,10 @@
 // Les trois moteurs partagent les mêmes profils XY. Les altitudes viennent de
 // la caméra active (relief, coupe ou promenade) et ne sont jamais mises en cache.
+import {famille,commun,gabarit} from './profils-tunnels.js'
 const liens=new WeakMap(),lignes=new WeakMap()
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const idPoint=p=>p[0]+';'+p[1]
-export const bitumePont=r=>r.k===8?0x63768a:r.k===7?0x72879a:r.k>=5?0x8699a6:0x9aa8b0
+export const bitumePont=r=>r.k===8?0x63768a:r.k===7?0x72879a:0x9aa8b0
 export const couleurPont=r=>r.rail==='rail'?0x92867c:r.rail?0xb6b8aa:r.k>=3?bitumePont(r):r.k===0?0xe4d9c6:0xd7d2c7
 const acces=r=>r.kind==='apron'
 const fin=(r,i)=>i===r.xy.length-1
@@ -157,6 +158,7 @@ export function preparerOuvrages(rows){
    }
   }
  }
+ if(rows.some(r=>routier(r)&&!r.longAcces&&r.to))partagerAcces(rows)
  verifierPiles(rows,dalles)
  return audit
 }
@@ -168,7 +170,7 @@ export function riveLibre(r,d,s){
 // La ligne d’arrêt d’urgence et les séparateurs sont construits sur les mêmes
 // bords que le revêtement. Les tirets traversent le joint sans repartir à zéro.
 export function marquesPont(r,a,b,echelle,emit,hauteur=.064,sombre=false){
- if(r.rail||r.marking===false||r.k<3||r.w<3.2)return
+ if(r.doublon||r.rail||r.marking===false||r.k<3||r.w<3.2)return
  const n=r.n||1,rapide=r.k>=7,large=r.k===8&&!r.link&&r.one&&r.w>=n*3.35+1.4
  const inverse=r.reverse||false,ext=inverse?0:n
  const S=l(a),L=l(b),ds=L-S
@@ -177,20 +179,33 @@ export function marquesPont(r,a,b,echelle,emit,hauteur=.064,sombre=false){
  for(let j=0;j<=n;j++){
   const bau=large&&j===ext,bord=j===0||j===n
   if(bord&&r.k<5&&!sombre)continue
+  if(r.retrait!=null&&S>=r.retrait)continue
+  if(!bord&&r.voiesSol<n&&j>=r.voiesSol&&S>(r.longAcces||0)*.62)continue
+  const fin=r.retrait==null?1:clamp((r.retrait-S)/ds,0,1)
   const w=Math.min(.39,Math.max(bau?.126:rapide?.09:.075,.36/echelle))
   function trace(p,t){
-   const marge=Math.min(rapide?.41:.29,p.w*.17)
-   const reserve=large?Math.min(2.05,Math.max(marge,2*p.w-3.1*n-marge)):marge
+   const fondu=r.longAcces&&rapide?clamp((l(p)-r.longAcces+7)/7,0,1):0
+   const marge=Math.min(rapide?.41-.07*fondu:.29,p.w*.17)
+   const reserve=large?Math.min(2.05+.11*fondu,Math.max(marge,2*p.w-3.1*n-marge)):marge
    const gauche=-p.w+(inverse?reserve:marge),droite=p.w-(inverse?marge:reserve)
    return rive(p,gauche+(droite-gauche)*j/n+t,hauteur)
   }
   const A=trace(a,-w),B=trace(b,-w),C=trace(b,w),D=trace(a,w)
   const couleur=sombre&&bord?0xffac45:0xfff8e6
-  if(bord&&!bau){emit(A,B,C,D,couleur);continue}
+  if(bord&&!bau){emit(A,point(A,B,fin),point(D,C,fin),D,couleur);continue}
   const pas=bau?52:rapide?13:9.5,len=bau?39:3
   const phase=signe*origine+len*.5
-  for(let d=Math.floor((S+phase)/pas)*pas-phase;d<L;d+=pas){
-   const u=Math.max(0,(d-S)/ds),v=Math.min(1,(d+len-S)/ds)
+  // Retrouver la phase du marquage de surface en fin d’accès, avec une
+  // évolution monotone de l'abscisse. Jamais de tiret doublé au joint.
+  let correction=0
+  if(rapide&&r.longAcces>9&&!r.jointAcces&&r.retrait==null){
+   const cible=r.sensSol>0?0:len-r.phaseSol
+   const delta=cible-phase
+   correction=clamp(delta-Math.round(delta/pas)*pas,-r.longAcces*.29,r.longAcces*.29)
+  }
+  const ratio=1+(correction?correction/r.longAcces:0),debut=S*ratio+phase,delta=ds*ratio
+  for(let d=Math.floor(debut/pas)*pas;d<debut+delta;d+=pas){
+   const u=Math.max(0,(d-debut)/delta),v=Math.min(fin,(d+len-debut)/delta)
    if(v>u+1e-6)emit(point(A,B,u),point(A,B,v),point(D,C,v),point(D,C,u),couleur)
   }
  }
@@ -286,9 +301,10 @@ function terrePlein(d,paires,mode,emit){
 }
 // Les retours des portails sont communs au plan, à la coupe et à la promenade.
 export function bouche(r,p,sign,mode,emit){
- const h=Number(r.maxheight)>0?Number(r.maxheight)+.23:r.k>=6?4.7:Math.max(2.6,Math.min(4.5,p.w*1.35))
+ const h=gabarit(r,p),k=famille(r)
  const L=Math.min(8.5,Math.max(3,1.52*p.w))
  for(const d of [-1,1]){
+  if(d<0&&commun(k))continue
   const at=(s,v,y)=>{
    const u=rive(p,d*(p.w+.25+v+.085*s),y)
    return [u[0]+sign*s*(p.dx??p.u),u[1]+sign*s*(p.dy??p.v),u[2]]
@@ -390,3 +406,97 @@ function verifierPiles(rows,dalles){
  }
 }
 export const appuisLibres=(r,len)=>(r.piers||[]).filter(s=>s>1&&s<len-1&&!r.pilesEcartees?.includes(s)).sort((a,b)=>a-b)
+
+// Les voies d'accès sont orientées du tablier vers la chaussée, quel que
+// soit le sens de circulation. Délimiter une seule fois la zone du raccord.
+// Les petites fiches numériques voyagent aussi vers le worker de relief.
+export const routier=r=>r.kind==='apron'&&r.k>=3&&!r.rail
+export function partagerAcces(rows){
+ const groupes=new Map(),routes=new Map(),degres=new Map()
+ for(const r of rows){
+  if(routier(r)&&r.to){
+   if(!groupes.has(r.to))groupes.set(r.to,[])
+   groupes.get(r.to).push(r)
+  }
+  if(r.k<3||r.rail||!['road','bridge','bank','cut','tunnel','covered'].includes(r.kind))continue
+  if(r.kind!=='bridge')routes.set(r.id,r)
+  for(const p of [r.xy[0],r.xy.at(-1)]){
+   const key=idPoint(p)
+   degres.set(key,(degres.get(key)||0)+1)
+  }
+ }
+ for(const [id,acces]of groupes){
+  const voie=routes.get(id)
+  if(!voie)continue
+  const support=profilPlan(voie),L=support.at(-1).l
+  for(const r of acces){
+   const p=r.xy[0],debut=distance(p,voie.xy[0])<distance(p,voie.xy.at(-1))
+   const A=debut?voie.xy[0]:voie.xy.at(-1),B=debut?voie.xy.at(-1):voie.xy[0]
+   if(distance(A,p)>.15)continue
+   const longueur=profilPlan(r).at(-1).l
+   r.longAcces=longueur
+   r.phaseSol=debut?0:L
+   r.sensSol=debut?1:-1
+   r.voiesSol=Math.max(1,voie.n||1)
+   const jonction=voie.round||degres.get(idPoint(B))>2
+   if(jonction&&L-longueur<6)r.retrait=Math.max(0,Math.min(longueur-.1,L-clamp(voie.w*.52,2.1,5.1)))
+  }
+  if(acces.length!==2)continue
+  const [a,b]=acces
+  if(!a.longAcces||!b.longAcces)continue
+  if(a.sensSol===b.sensSol){
+   if(distance(a.xy[0],b.xy[0])<.1&&distance(a.xy.at(-1),b.xy.at(-1))<.1){
+    const score=r=>Math.abs(r.w-voie.w)+Math.abs((r.n||1)-(voie.n||1))*4+(r.link?1:0)
+    const exclu=score(a)<=score(b)?b:a
+    exclu.doublon=true
+   }
+   continue
+  }
+  if(a.longAcces+b.longAcces<=L+.015)continue
+  // Le plan médian est partagé par les deux raccords, en sens opposé.
+  const s=L*.5
+  const [x,y]=echantillon(support,s,()=>0)
+  const U=echantillon(support,s-.22,()=>0),V=echantillon(support,s+.22,()=>0),n=distance(U,V)
+  if(n<.01)continue
+  const z=(echantillon(profilPlan(a),s,()=>0)[2]+echantillon(profilPlan(b),s,()=>0)[2])*.5
+  for(const r of [a,b])r.jointAcces={s,x,y,z,w:voie.w*.5,dx:r.sensSol*(V[0]-U[0])/n,dy:r.sensSol*(V[1]-U[1])/n}
+ }
+}
+export function profilUtile(r,line=profilPlan(r),altitude=(z=>z)){
+ if(r.doublon)return []
+ const m=r.jointAcces
+ if(!m)return line
+ const courte=line.filter(p=>l(p)<m.s-.001),k=Math.max(0,courte.length-1)
+ const a=line[k],b=line[k+1],f=b?clamp((m.s-l(a))/(l(b)-l(a)||1),0,1):0
+ const p={...a}
+ if(b)for(const key of Object.keys(p))p[key]+=(b[key]-p[key])*f
+ Object.assign(p,{x:m.x,y:m.y,w:m.w,z:altitude(m.z,p.z)})
+ if('s'in p)Object.assign(p,{u:m.dx,v:m.dy,s:m.s,k:0})
+ else Object.assign(p,{dx:m.dx,dy:m.dy,l:m.s,skew:0})
+ courte.push(p)
+ return courte
+}
+// Le sol reçoit seulement un fond uni sur les accès routiers. Aucun
+// effacement du tablier projeté au sol : la voie inférieure doit rester lisible.
+export function masqueAcces(c,model,s){
+ c.save()
+ for(const r of model){
+  if(!routier(r)||r.doublon)continue
+  const ps=profilUtile(r)
+  if(ps.length<2)continue
+  const marge=Math.min(.18,.58/s)
+  c.beginPath()
+  for(let i=0;i<ps.length;i++){
+   const p=ps[i],[x,y]=rive(p,-p.w-marge)
+   if(i)c.lineTo(x,y);else c.moveTo(x,y)
+  }
+  for(let i=ps.length-1;i>=0;i--){
+   const p=ps[i],[x,y]=rive(p,p.w+marge)
+   c.lineTo(x,y)
+  }
+  c.closePath()
+  c.fillStyle='#'+couleurPont(r).toString(16).padStart(6,'0')
+  c.fill()
+ }
+ c.restore()
+}

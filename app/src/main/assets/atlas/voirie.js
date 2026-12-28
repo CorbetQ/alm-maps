@@ -1,14 +1,16 @@
+import {auNordEst,bretelle,auLayon,voieInsertion,saintSylvain} from './grand-maine.js'
 import {corridors} from './corridors.js'
-import {couleurPont,profilPlan,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
+import {couleurPont,profilUtile,masqueAcces,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
+import {famille,commun} from './profils-tunnels.js'
 import {pertuis,auDroitDuDepot} from './pertuis.js'
-import {drawAsphalt} from './chaussees.js'
+import {drawAsphalt,raccordsPlan} from './chaussees.js'
 import {layTrack} from './atlas.js'
 // Plan and draped ground, in the local metre grid of atlas.js.
 // Each road is one OSM centreline. Divided roads keep their two mapped axes.
 // Lane widths, verge treatment and paint are illustrative, not lane guidance.
 export {linework,stroke,dash,offset,trace,texture}
 const cache=new WeakMap()
-const asphalt=['#f2e7d6','#d7d2c7','#d7d2c7','#9aa8b0','#9aa8b0','#8699a6','#8699a6','#72879a','#63768a']
+const asphalt=['#f2e7d6','#d7d2c7','#d7d2c7','#9aa8b0','#9aa8b0','#9aa8b0','#9aa8b0','#72879a','#63768a']
 const mapFill=['#fffaf1','#fffdf6','#fffdf6','#ffffff','#fffdfa','#ffefc6','#ffd990','#fbb879','#f49d72']
 const mapEdge=['#d0cfc4','#cfcec4','#cfcec4','#cfcec4','#c9c4b8','#d8b67e','#cd9857','#bb7445','#b55d43']
 const minPx=[.67,.75,.9,.95,1.22,1.6,1.85,2.1,2.25]
@@ -217,16 +219,25 @@ function portal(c,a,end,s){
  }while(len<.02)
  c.save()
  c.translate(x,y);c.rotate(Math.atan2(dy,dx))
- const span=w+.65,depth=Math.max(1.85,1.3/s)
+ const k=famille(a.r),double=commun(k)
+ const span=w+(double?.22:.65),depth=Math.max(1.85,1.3/s)
+ if(double)c.translate(0,end?-.11:.11)
  c.fillStyle='#203346';c.fillRect(-depth*.65,-span*.5,depth,span)
  c.fillStyle='#596c78';c.fillRect(0,-span*.5-.32,Math.max(.55,.65/s),span+.64)
- c.fillStyle='#e7e2cd';c.fillRect(.18,-span*.5-.22,Math.max(.23,.36/s),span+.44)
+ c.fillStyle=k==='pierre'?'#c3ab8b':k==='berges'?'#ad9a81':'#e7e2cd'
+ c.fillRect(.18,-span*.5-.22,Math.max(.23,.36/s),span+.44)
  if(s>1.7){
   const shade=c.createLinearGradient(-5,0,0,0)
   shade.addColorStop(0,'rgba(20,35,43,0)');shade.addColorStop(1,'rgba(20,35,43,.48)')
   c.fillStyle=shade;c.fillRect(-5,-w*.5,5,w)
   c.fillStyle='#f0b664'
-  for(const side of [-1,1])c.fillRect(-.72,side*span*.455-.2,.56,.4)
+  for(const side of [-1,1])if(!double||side===(end?-1:1))c.fillRect(-.72,side*span*.455-.2,.56,.4)
+  if(k==='gabarit'&&(a.r.id===141273608?!end:end)){
+   for(let j=0;j<9;j++){
+    c.fillStyle=j%2?'#ffffff':'#c53a30'
+    c.fillRect(-3.85,-span*.5+j*span/9,Math.max(.16,.88/s),span/9)
+   }
+  }
  }
  c.restore()
 }
@@ -321,6 +332,7 @@ function surface(c,items,s,deck,col,ink,moving,custom=false){
   if(near&&!deck)c.lineCap=a.flush?'butt':'round'
   stroke(c,a.path,a.width,a.r.rail?'#b9b6ad':near&&!deck?colour(c,a,col):col.fill[a.k])
  }
+ if(!deck&&!moving)raccordsPlan(c,items,s,col)
  if(!near)return
  if(custom?.paved)for(const r of custom.paved){if(r.kind==='cycleArea')continue; c.fillStyle=col.fill[r.k];c.fill(pavement(r),'evenodd')}
  if(ink){
@@ -349,7 +361,7 @@ function bridgePlan(c,model,s,deck,bridge=false){
  c.save()
  for(const r of model){
   if(deck?r.kind!=='deck':bridge?r.kind!=='bridge':r.kind!=='apron')continue
-  const p=profilPlan(r)
+  const p=profilUtile(r)
   if(p.length<2)continue
   const left=p.map(q=>rive(q,-q.w)),right=p.map(q=>rive(q,q.w))
   c.beginPath();c.moveTo(left[0][0],left[0][1])
@@ -377,7 +389,8 @@ function jointsPlan(c,model,s,options){
  const items=[],emit=encrer(c)
  for(const r of model){
   if(!['bridge','deck','apron','tunnel'].includes(r.kind)||r.xy.length<2)continue
-  const line=profilPlan(r)
+  const line=profilUtile(r)
+  if(line.length<2)continue
   items.push({r,line})
   if(r.kind==='tunnel'&&!options.cut){
    if(r.start)bouche(r,line[0],-1,'plan',emit)
@@ -438,9 +451,13 @@ export function drawRoads(c,lines,s,volume,options={}){
   const rail=surfaceRoads.filter(a=>a.r.rail)
   if(rail.length)surface(c,rail,s,false,col,ink,false,true)
  }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street)
- if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,!!options.street?.paints?.length)
+ if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,options.street?.paints)
  options.after?.()
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auNordEst.has(a.r.id)))bretelle(c,s)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auLayon.has(a.r.id)))voieInsertion(c,s)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>a.r.id===147125836||a.r.id===767867790))saintSylvain(c,s)
  if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auDroitDuDepot.has(a.r.id)))pertuis(c,s,!volume)
+ if(options.model&&!moving&&!options.recorded&&(volume?s>.58:s>1.5))masqueAcces(c,options.model,s)
 
  if(!volume){
   bridgePlan(c,options.model,s,true)

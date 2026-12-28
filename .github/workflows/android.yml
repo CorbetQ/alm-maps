@@ -1,4 +1,4 @@
-name: Android · AquaVita
+name: Android · Grand-Maine
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de AquaVita
+        description: Préparer le brouillon signé de Grand-Maine
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v2.4.0
-  BASE: Angers-Loire-Carte-2.4.0
+  TAG: v2.5.0
+  BASE: Angers-Loire-Carte-2.5.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -50,6 +50,10 @@ jobs:
           node tests/atelier.mjs
           node tests/glace.mjs
           node tests/corridors.mjs
+          node tests/chaussees.mjs
+          node tests/reservations.mjs
+          node tests/rocade-ouvrages.mjs
+          python3 tests/rocade.py
           node tests/raccords-terrain.mjs
           node tests/ouvrages.mjs
           node tests/volumes.mjs
@@ -68,7 +72,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   maquettes:
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.4.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.5.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -99,7 +103,7 @@ jobs:
           retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.4.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.5.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -142,7 +146,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='8' versionName='2.4.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='9' versionName='2.5.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -179,8 +183,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.3.0/Angers-Loire-Carte-2.3.0.apk" -o ancienne.apk
-          echo "e3cb0644ac53eea2acd69906efa717736b65e80b1cb2b96b4d8acc08066c015c  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.4.0/Angers-Loire-Carte-2.4.0.apk" -o ancienne.apk
+          echo "2e34516b7aa401814901c049c49fbd19b6012408b1ed597cd8054fc157657ea4  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -192,9 +196,9 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.3.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.4.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=2.4.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.5.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.5.0
             python3 tests/confluences_android.py
             python3 tests/rapports_android.py
             python3 tests/architecture_android.py
@@ -232,10 +236,10 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          cp docs/aquavita/comparer.html "fichiers/$BASE-Comparateur.html"
-          cp docs/versions/2.4.0-AquaVita.pdf "fichiers/$BASE-Rapport.pdf"
+          cp docs/rocade/comparer.html "fichiers/$BASE-Comparateur.html"
+          cp docs/versions/2.5.0-Grand-Maine.pdf "fichiers/$BASE-Rapport.pdf"
           gh release upload "$TAG" fichiers/* --clobber
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.4.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.5.0.md
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
           from pathlib import Path
