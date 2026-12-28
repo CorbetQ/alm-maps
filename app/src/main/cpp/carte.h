@@ -8,7 +8,13 @@ struct Carte {
     void* window=nullptr;
     bool bound=false;
     uint32_t width=0, height=0;
+    // Réutilisé par les commandes caméra (64, 80 ou 184 octets)
+    // et les petites mises à jour de la scène animée.
+    alignas(16) uint8_t small[4096];
     uint8_t* input=nullptr;
+    Carte() = default;
+    Carte(const Carte&)=delete;
+    Carte& operator=(const Carte&)=delete;
     size_t cursor=0,total=0;
     uint32_t action=0,id=0;
     ~Carte();

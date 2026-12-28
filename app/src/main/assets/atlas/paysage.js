@@ -1,4 +1,4 @@
-import {ombresRapides,profondeurRapide,lumiereRapide} from './finition.js'
+import {ombresRapides,profondeurRapide,lumiereRapide,batiRapide,empriseRapide} from './finition.js'
 import {chaineNative} from './chaine-native.js'
 import {terrainRendu} from './terrain-vulkan.js'
 import {calcul,disponible,projeterCarte} from './vulkan.js'
@@ -587,31 +587,8 @@ export class Paysage{
   // Two verified halls at Beaucouzé. A remaining roof return in the terrain
   // grid may pierce an eave. Never overwrite another building or a neighbour.
   let verifiedHall=false
-  // Triangle rasterization in horizontal coordinates preserves overlapping meshes.
-  function triangle(x1,y1,h1,x2,y2,h2,x3,y3,h3,code,n,i,j,k){
-   let ax=x2-x1,ay=y2-y1,bx=x3-x1,by=y3-y1,det=ax*by-bx*ay
-   if(Math.abs(det)<.00001)return
-   const l=Math.max(0,Math.ceil(Math.min(x1,x2,x3))),r=Math.min(W-1,Math.floor(Math.max(x1,x2,x3)))
-   const t=Math.max(0,Math.ceil(Math.min(y1,y2,y3))),b=Math.min(T-1,Math.floor(Math.max(y1,y2,y3)))
-   if(l>r||t>b)return
-   const du=by/det,dv=-ay/det,hu=h2-h1,hv=h3-h1
-   const hx=(du*hu+dv*hv)*s,hy=(ax*hv-bx*hu)/det*s
-   const lum=(hx*hx+hy*hy>14&&Math.max(h1,h2,h3)-Math.min(h1,h2,h3)>2.7)?254:clamp(140+67*(.74*hx+.46*hy)/Math.sqrt(1+hx*hx+hy*hy),75,201)
-   const smooth=n&&lum!==254
-   const mixAt=h=>{
-    const v=n[h]-lum,dx=n[h+2]
-    return dx?lum+v*(.95-.68*clamp((Math.abs(v)-22)/35,0,1)):lum
-   }
-   const first=smooth?mixAt(i):lum,duLight=smooth?mixAt(j)-first:0,dvLight=smooth?mixAt(k)-first:0
-   for(let y=t;y<=b;y++){
-    let u=((l-x1)*by-(y-y1)*bx)/det,v=((y-y1)*ax-(l-x1)*ay)/det
-    for(let x=l,o=y*W+l;x<=r;x++,o++,u+=du,v+=dv){
-     if(u<-.00001||v<-.00001||u+v>1.00001)continue
-     const z=h1+u*hu+v*hv
-     if(z>Z[o]||verifiedHall&&!id[o]){Z[o]=z;id[o]=code;shade[o]=first+u*duLight+v*dvLight}
-    }
-   }
-  }
+  const vue={W,T,s,Z,id,shade,sca,ssa,sx,sy,cut:m.cut,ca,sa,da,db}
+  const bati=renduBati(vue)
   const special=new Set(detail?.replace)
   for(let i=0;i<feat.length;i++){
    let f=feat[i],code=i+1,p=f.p
@@ -640,61 +617,15 @@ export class Paysage{
        !this.skin?.sites[f.id]&&plaque(couverture(f.style),s)
    f.developpe=fit?Math.sqrt(1+fit.slope*fit.slope):1
    if(mesh&&!fit){
-    const {q,v}=mesh
-    if(!mesh.tmp)mesh.tmp=new Float32Array(v.length)
-    const a=mesh.tmp
     const adjusted=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&!this.skin?.sites[f.id]&&!f.material.castle&&!f.material.church&&!f.material.manor?soften(mesh):null
-    for(let j=0;j<v.length;j+=3){
-     a[j]=(v[j]*sca-v[j+1]*ssa)*.1+sx
-     a[j+1]=(v[j]*ssa+v[j+1]*sca)*.1+sy
-     a[j+2]=(adjusted?adjusted[j/3]:v[j+2])*.1+shift+(mesh.estime?ground:0)
-    }
-    const light=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&m.s>.8?(lumiereRapide(a,q,s)||roofLight(a,q,s)):null
-    for(let j=0;j<q.length;j+=3){
-     const j1=q[j]*3,j2=q[j+1]*3,j3=q[j+2]*3
-     if(m.cut&&Math.min(a[j1+1],a[j2+1],a[j3+1])>m.cut)continue
-     triangle(a[j1],a[j1+1],a[j1+2],a[j2],a[j2+1],a[j2+2],a[j3],a[j3+1],a[j3+2],code,light,j1,j2,j3)
-    }
+    const smooth=!verifiedHall&&!mesh.estime&&cartoon&&layers.smooth&&m.s>.8
+    bati(mesh,adjusted,shift,mesh.estime?ground:0,code,smooth,verifiedHall)
     continue
    }
    const sh=f.shape,hip=fit?fit.kind!=='flat':layers.roofs&&!sh.flat
    const eaves=fit?shift+fit.eave:shift+ground+Math.max(1.7,(p.frontMns??p.h)+clamp((p.a||ground)-ground,-p.h*.42,2.2))
-   let minY=T,maxY=0,edges=[]
-   for(const ring of f.lines)for(let j=1;j<ring.length;j++){
-    const a=ring[j-1],b=ring[j]
-    const x=a.x*sca-a.y*ssa+sx,y=a.y*sca+a.x*ssa+sy
-    const dx=(b.x-a.x)*sca-(b.y-a.y)*ssa,dy=(b.y-a.y)*sca+(b.x-a.x)*ssa
-    minY=Math.min(minY,y);maxY=Math.max(maxY,y)
-    if(Math.abs(dy)>.0001)edges.push([x,y,y+dy,dx/dy])
-   }
-   let intersections=[],peak=0,nMns=0
-   for(let y=Math.max(0,Math.ceil(minY));y<=Math.min(T-1,maxY);y++){
-    intersections.length=0
-    for(const e of edges)if((y>=e[1])!==(y>=e[2]))intersections.push(e[0]+(y-e[1])*e[3])
-    if(intersections.length>2)intersections.sort((a,b)=>a-b)
-    for(let j=1;j<intersections.length;j+=2){
-     const xl=Math.max(0,Math.ceil(Math.min(intersections[j-1],intersections[j]))),xr=Math.min(W-1,Math.floor(Math.max(intersections[j-1],intersections[j])))
-     let X=(xl-sx)*da+(y-sy)*db,Y=(y-sy)*da-(xl-sx)*db
-     for(let x=xl,k=y*W+xl;x<=xr;x++,k++,X+=da,Y-=db){
-      let h=eaves,lum=133
-      const val=candidate?grid(candidate,X,Y):NaN
-      if(val>ground+Math.max(1,p.h*.42)&&val<ground+p.h+Math.min(43,Math.max(7,p.h*1.42))){
-       h=val+shift;peak=Math.max(peak,val);nMns++
-      }else if(hip){
-       const u=X*sh.a+Y*sh.b,v=Y*sh.a-X*sh.b
-       const a=fit&&fit.kind==='v'?Infinity:Math.max(0,Math.min(u-sh.l,sh.r-u))
-       const b=fit&&fit.kind==='u'?Infinity:Math.max(0,Math.min(v-sh.t,sh.d-v))
-       const rise=Math.min(a,b)*(fit?fit.slope:sh.slope)
-       h+=fit?rise:Math.min(sh.cap,rise)
-       const du=a<b?(2*u<sh.l+sh.r?1:-1):0,dv=a<b?0:(2*v<sh.t+sh.d?1:-1)
-       const gx=du*sh.a-dv*sh.b,gy=du*sh.b+dv*sh.a
-       lum=132+40*(.8*(gx*ca-gy*sa)+.6*(gx*sa+gy*ca))
-      }
-      if(h>Z[k]||verifiedHall&&!id[k]){Z[k]=h;id[k]=code;shade[k]=lum}
-     }
-    }
-   }
-   if(candidate){if(nMns)f.peak=peak;else f.method=hip?'hip':'flat'}
+   remplirEmprise(vue,f,fit,hip,code,eaves,candidate,ground,shift)
+
   }
 
   // Light is illustrative. Elevation propagation produces cast shadows with a
@@ -1064,4 +995,100 @@ export function roofLight(a,q,s){
   if(z)sums[i]=140+67*(.74*x+.46*y)/Math.sqrt(x*x+y*y+z*z)
  }
  return sums
+}
+
+// Une seule fermeture par scène. La grille de relief est commune aux
+// maillages, aux emprises sans maillage et aux ouvrages environnants.
+export function renduBati(view,natif=true){
+ const {W,T,s,Z,id,shade,sca,ssa,sx,sy,cut}=view
+ let verifiedHall=false
+ // Triangle rasterization in horizontal coordinates preserves overlapping meshes.
+ function triangle(x1,y1,h1,x2,y2,h2,x3,y3,h3,code,n,i,j,k){
+  let ax=x2-x1,ay=y2-y1,bx=x3-x1,by=y3-y1,det=ax*by-bx*ay
+  if(Math.abs(det)<.00001)return
+  const l=Math.max(0,Math.ceil(Math.min(x1,x2,x3))),r=Math.min(W-1,Math.floor(Math.max(x1,x2,x3)))
+  const t=Math.max(0,Math.ceil(Math.min(y1,y2,y3))),b=Math.min(T-1,Math.floor(Math.max(y1,y2,y3)))
+  if(l>r||t>b)return
+  const du=by/det,dv=-ay/det,hu=h2-h1,hv=h3-h1
+  const hx=(du*hu+dv*hv)*s,hy=(ax*hv-bx*hu)/det*s
+  const lum=(hx*hx+hy*hy>14&&Math.max(h1,h2,h3)-Math.min(h1,h2,h3)>2.7)?254:clamp(140+67*(.74*hx+.46*hy)/Math.sqrt(1+hx*hx+hy*hy),75,201)
+  const smooth=n&&lum!==254
+  const mixAt=h=>{
+   const v=n[h]-lum,dx=n[h+2]
+   return dx?lum+v*(.95-.68*clamp((Math.abs(v)-22)/35,0,1)):lum
+  }
+  const first=smooth?mixAt(i):lum,duLight=smooth?mixAt(j)-first:0,dvLight=smooth?mixAt(k)-first:0
+  for(let y=t;y<=b;y++){
+   let u=((l-x1)*by-(y-y1)*bx)/det,v=((y-y1)*ax-(l-x1)*ay)/det
+   for(let x=l,o=y*W+l;x<=r;x++,o++,u+=du,v+=dv){
+    if(u<-.00001||v<-.00001||u+v>1.00001)continue
+    const z=h1+u*hu+v*hv
+    if(z>Z[o]||verifiedHall&&!id[o]){Z[o]=z;id[o]=code;shade[o]=first+u*duLight+v*dvLight}
+   }
+  }
+ }
+ return (mesh,adjusted,shift,extra,code,smooth,hall)=>{
+  if(natif&&batiRapide(view,mesh,adjusted,shift,extra,code,smooth,hall))return true
+  verifiedHall=hall
+  const {q,v}=mesh
+  if(!mesh.tmp)mesh.tmp=new Float32Array(v.length)
+  const a=mesh.tmp
+  for(let j=0;j<v.length;j+=3){
+   a[j]=(v[j]*sca-v[j+1]*ssa)*.1+sx
+   a[j+1]=(v[j]*ssa+v[j+1]*sca)*.1+sy
+   a[j+2]=(adjusted?adjusted[j/3]:v[j+2])*.1+shift+extra
+  }
+  const light=smooth?((natif&&lumiereRapide(a,q,s))||roofLight(a,q,s)):null
+  for(let j=0;j<q.length;j+=3){
+   const j1=q[j]*3,j2=q[j+1]*3,j3=q[j+2]*3
+   if(cut&&Math.min(a[j1+1],a[j2+1],a[j3+1])>cut)continue
+   triangle(a[j1],a[j1+1],a[j1+2],a[j2],a[j2+1],a[j2+2],a[j3],a[j3+1],a[j3+2],code,light,j1,j2,j3)
+  }
+  return false
+ }
+}
+
+// Les deux halles vérifiées passent toujours par leur maillage. Les points
+// de la grille MNS auxiliaire gardent l'interpolation de surface d'origine.
+export function remplirEmprise(view,f,fit,hip,code,eaves,candidate,ground,shift,natif=true){
+ const {W,T,Z,id,shade,sca,ssa,sx,sy,ca,sa,da,db}=view
+ const {shape:sh,p}=f
+ if(natif&&!candidate&&empriseRapide(view,f.lines,sh,fit,hip,code,eaves))return true
+ let minY=T,maxY=0,edges=[]
+ for(const ring of f.lines)for(let j=1;j<ring.length;j++){
+  const a=ring[j-1],b=ring[j]
+  const x=a.x*sca-a.y*ssa+sx,y=a.y*sca+a.x*ssa+sy
+  const dx=(b.x-a.x)*sca-(b.y-a.y)*ssa,dy=(b.y-a.y)*sca+(b.x-a.x)*ssa
+  minY=Math.min(minY,y);maxY=Math.max(maxY,y)
+  if(Math.abs(dy)>.0001)edges.push([x,y,y+dy,dx/dy])
+ }
+ let intersections=[],peak=0,nMns=0
+ for(let y=Math.max(0,Math.ceil(minY));y<=Math.min(T-1,maxY);y++){
+  intersections.length=0
+  for(const e of edges)if((y>=e[1])!==(y>=e[2]))intersections.push(e[0]+(y-e[1])*e[3])
+  if(intersections.length>2)intersections.sort((a,b)=>a-b)
+  for(let j=1;j<intersections.length;j+=2){
+   const xl=Math.max(0,Math.ceil(Math.min(intersections[j-1],intersections[j]))),xr=Math.min(W-1,Math.floor(Math.max(intersections[j-1],intersections[j])))
+   let X=(xl-sx)*da+(y-sy)*db,Y=(y-sy)*da-(xl-sx)*db
+   for(let x=xl,k=y*W+xl;x<=xr;x++,k++,X+=da,Y-=db){
+    let h=eaves,lum=133
+    const val=candidate?grid(candidate,X,Y):NaN
+    if(val>ground+Math.max(1,p.h*.42)&&val<ground+p.h+Math.min(43,Math.max(7,p.h*1.42))){
+     h=val+shift;peak=Math.max(peak,val);nMns++
+    }else if(hip){
+     const u=X*sh.a+Y*sh.b,v=Y*sh.a-X*sh.b
+     const a=fit&&fit.kind==='v'?Infinity:Math.max(0,Math.min(u-sh.l,sh.r-u))
+     const b=fit&&fit.kind==='u'?Infinity:Math.max(0,Math.min(v-sh.t,sh.d-v))
+     const rise=Math.min(a,b)*(fit?fit.slope:sh.slope)
+     h+=fit?rise:Math.min(sh.cap,rise)
+     const du=a<b?(2*u<sh.l+sh.r?1:-1):0,dv=a<b?0:(2*v<sh.t+sh.d?1:-1)
+     const gx=du*sh.a-dv*sh.b,gy=du*sh.b+dv*sh.a
+     lum=132+40*(.8*(gx*ca-gy*sa)+.6*(gx*sa+gy*ca))
+    }
+    if(h>Z[k]){Z[k]=h;id[k]=code;shade[k]=lum}
+   }
+  }
+ }
+ if(candidate){if(nMns)f.peak=peak;else f.method=hip?'hip':'flat'}
+ return false
 }

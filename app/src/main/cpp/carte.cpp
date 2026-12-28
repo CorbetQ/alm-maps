@@ -28,7 +28,7 @@ Carte::~Carte(){
     promenade_destroy(rue);
 }
 void Carte::reset(){
-    std::free(input);
+    if(input!=small)std::free(input);
     input=nullptr;cursor=total=action=id=0;
 }
 bool Carte::reserve(uint32_t op,uint32_t ticket,size_t bytes){
@@ -36,7 +36,7 @@ bool Carte::reserve(uint32_t op,uint32_t ticket,size_t bytes){
     if(!ticket||op<1||op>8||!bytes||bytes%4)return false;
     constexpr size_t caps[]={0,128*MiB,16*MiB,64*MiB,16*MiB+64,4,32*MiB,64*MiB,16*MiB};
     if(bytes>caps[op])return false;
-    input=static_cast<uint8_t*>(std::malloc(bytes));
+    input=bytes<=sizeof(small)?small:static_cast<uint8_t*>(std::malloc(bytes));
     if(!input)return false;
     total=bytes;action=op;id=ticket;
     return true;

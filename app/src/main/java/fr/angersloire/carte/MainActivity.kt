@@ -37,6 +37,10 @@ class MainActivity: ComponentActivity(),LocationListener {
             else ask.launch(arrayOf(ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION))
         }
         vm.say={text->if(speakingReady&&active) speaker?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"guide")}
+        // Départ à froid du scénario de référence. Ne modifie pas les préférences.
+        if(state==null && vm.laboDisponible && intent.getBooleanExtra("reference_webgl",false)){
+            vm.vulkan=false
+        }
         if(state==null && vm.laboDisponible && intent.getBooleanExtra("banc_promenade",false)){
             vm.lancerBanc(intent.getStringExtra("banc_id"))
         }

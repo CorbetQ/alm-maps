@@ -41,7 +41,10 @@ export function calcul(op,parts,size,valid=()=>true){
    if(!(a instanceof Uint8Array)||offset+used+a.length>size)throw Error('Taille de paquet')
    for(let i=0;i<a.length;){
     if(!used){
-     packet=new Uint8Array(16+Math.min(block,size-offset))
+     // Le canal a confirmé la copie du fragment précédent. Si la WebView
+     // a transféré la propriété du buffer, sa longueur est revenue à zéro.
+     const taille=16+Math.min(block,size-offset)
+     if(packet?.byteLength!==taille)packet=new Uint8Array(taille)
      new Uint32Array(packet.buffer,0,4).set([op,id,size,offset])
     }
     const n=Math.min(a.length-i,packet.length-16-used)

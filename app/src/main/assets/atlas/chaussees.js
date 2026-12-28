@@ -1,3 +1,4 @@
+import {contourNatif} from './voirie-native.js'
 import {grainRoute} from './enrobe.js'
 import {rapide,sections} from './corridors.js'
 import {floorKind,drawBlocks,layCourse} from './parvis.js'
@@ -8,8 +9,12 @@ const asphaltTables=new WeakMap()
 // Même courbe pour le remplissage et pour les deux rives, y compris les îlots.
 // Les découpes des cellules sont immuables pour ne jamais ouvrir de fente.
 export function contour(p,r,ring,bord){
- const [x,y,u,v]=r.cell||[],n=ring.length-(ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]?1:0)
- if(n<3)return
+ const n=ring.length-(ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]?1:0)
+ if(n<3||contourNatif(p,r,ring,bord,n))return
+ contourClassique(p,r,ring,bord,n)
+}
+export function contourClassique(p,r,ring,bord,n){
+ const [x,y,u,v]=r.cell||[]
  const seam=(a,b)=>a[0]===b[0]&&(b[0]===x||b[0]===u)||a[1]===b[1]&&(b[1]===y||b[1]===v)
  let start
  for(let i=0;i<n;i++){

@@ -135,7 +135,7 @@ function gpu(g){
  const distances=new Float64Array(8),lamps=new Float32Array(24)
  const textures=['ground','walls','pavement','detail','portrait','closeup'].map((k,i)=>{g.uniform1i(loc(k),i);return g.createTexture()})
  let prev,revision,wallsAt,pavingAt
- return {draw(scene,cam,w,h,f){
+ return {webgl:true,draw(scene,cam,w,h,f){
   bind(buf)
   if(prev!==scene||revision!==scene.revision){
    if(prev!==scene||scene.wallVersion>wallsAt+1)g.bufferData(g.ARRAY_BUFFER,scene.data,g.DYNAMIC_DRAW)
@@ -347,4 +347,8 @@ export function present(display,canvas,scene,cam,w,h,moving=false){
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  scene.focus?.(cam,W,H,focal(W,H),moving)
  display.draw(scene,cam,W,H,focal(W,H))
+ if(display.webgl&&!display.confirme){
+  display.confirme=true
+  globalThis.Angers?.message?.(JSON.stringify(['projection','WebGL']))
+ }
 }

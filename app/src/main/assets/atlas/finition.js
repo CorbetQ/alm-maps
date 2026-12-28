@@ -1,6 +1,6 @@
 // Deux bandes de 512 Kio. Aucune croissance de mémoire avec le zoom.
 const bloc=131072
-let moteur,a,b,d,adresse,indices,sommets,resultat,coefficients
+let moteur,a,b,d,adresse,indices,sommets,resultat,coefficients,altitudes,fragments
 export async function preparerFinition(bytes){
  try{
   if(!bytes)bytes=await (await fetch(new URL('./finition.wasm',import.meta.url))).arrayBuffer()
@@ -17,6 +17,9 @@ export async function preparerFinition(bytes){
   sommets=new Float64Array(mem,adresse+65536,24576)
   resultat=new Float32Array(mem,adresse+262144,196608)
   coefficients=new Float64Array(mem,resultat.byteOffset,768)
+  // Après les 96 Kio de normales, deux plages de 57 344 fragments.
+  altitudes=new Float64Array(mem,resultat.byteOffset+98304,57344)
+  fragments=new Uint32Array(mem,altitudes.byteOffset+altitudes.byteLength,57344)
   moteur=e
   return true
  }catch{return false}
@@ -96,4 +99,50 @@ export function decoupeRapide(line,shape,fit){
  const ridges=[]
  for(let i=0;i<indices[2];i++)ridges.push([indices[3075+2*i],indices[3076+2*i]])
  return {v:coefficients.slice(0,indices[0]),q:indices.slice(3,3+indices[1]),shape,fit,ridges}
+}
+
+// Fusion dans l'ordre des faces. Le Z de comparaison est un double, la
+// hauteur retenue est arrondie en float32 uniquement après le test de vue.
+// Ni copie de toute la grille par bâtiment, ni modification en cas de repli.
+export function batiRapide(view,mesh,adjusted,shift,extra,code,smooth,hall){
+ if(!moteur?.rasterBati||!saisir(mesh.v,mesh.q))return false
+ const {W,T,s,sca,ssa,sx,sy,cut}=view
+ if(adjusted){
+  if(adjusted.length*3!==mesh.v.length)return false
+  resultat.set(adjusted)
+ }
+ const n=moteur.rasterBati(sommets.byteOffset,adresse,mesh.v.length/3,mesh.q.length,
+  resultat.byteOffset,altitudes.byteOffset,fragments.byteOffset,
+  (adjusted?1:0)|(smooth?2:0),sca,ssa,sx,sy,shift,extra,s,W,T,cut||0)
+ return fusion(view,n,code,hall)
+}
+function fusion({Z,id,shade},n,code,hall){
+ if(n<0)return false
+ for(let j=0;j<n;j++){
+  const p=fragments[j],k=p&0xffffff,z=altitudes[j]
+  if(z>Z[k]||hall&&!id[k]){
+   Z[k]=z;id[k]=code;shade[k]=p>>>24
+  }
+ }
+ return true
+}
+
+export function empriseRapide(view,lines,sh,fit,hip,code,eaves){
+ if(!moteur?.rasterEmprise||lines.length>256)return false
+ let p=0
+ for(let i=0;i<lines.length;i++){
+  const ring=lines[i]
+  if(p+ring.length>2048)return false
+  for(let j=0;j<ring.length;j++,p++){
+   sommets[p*2]=ring[j].x
+   sommets[p*2+1]=ring[j].y
+  }
+  indices[i]=p
+ }
+ const {W,T,sca,ssa,sx,sy,ca,sa,da,db}=view
+ const kind=!hip?0:fit?formes.indexOf(fit.kind):1
+ const n=moteur.rasterEmprise(sommets.byteOffset,adresse,lines.length,resultat.byteOffset,
+  altitudes.byteOffset,fragments.byteOffset,W,T,sca,ssa,sx,sy,ca,sa,da,db,eaves,kind,
+  sh.a,sh.b,sh.l,sh.r,sh.t,sh.d,fit?fit.slope:sh.slope,sh.cap)
+ return fusion(view,n,code,false)
 }

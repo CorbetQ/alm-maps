@@ -1,6 +1,6 @@
 // Irigo, Angers. Positions locales en mètres, x est et y sud comme atlas.plane.
 // Les horaires GTFS sont statiques. Les numéros de rame et les manœuvres sont simulés.
-import {horaires} from './physique.js'
+import {horaires,preparerTram,voieTram,repereTram} from './physique.js'
 import {dispatch} from './regulation.js'
 const defaultDate = '2027-01-12'
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -15,13 +15,20 @@ const lower = (a, v, events = false) => {
   return Math.max(0, lo - 1)
 }
 
-function buildRoute(points) {
+function distances(points) {
   const dist = [0]
   for (let i=1;i<points.length;i++) {
     const [x,y]=points[i], [u,v]=points[i-1]
     dist.push(dist[i-1]+Math.hypot(x-u,y-v))
   }
-  return {points,dist}
+  return dist
+}
+
+function buildRoute(points,moteur) {
+  // Le module calcule lui-même les abscisses curvilignes. Ne construire
+  // le tableau JS qu'en cas de repli.
+  let dist
+  return {points,rail:voieTram(moteur,points),get dist(){return dist??=distances(points)}}
 }
 
 // Le centre suit le rail. Une courte extrapolation garde la longueur des caisses
@@ -34,6 +41,7 @@ function point(path, at) {
   return [x+f*(u-x),y+f*(v-y)]
 }
 function frame(path, at, sign) {
+  if(path.rail)return repereTram(path.rail,at,sign)
   const [x,y] = point(path,at)
   const [x0,y0]=point(path,at-sign*2.7), [x1,y1]=point(path,at+sign*2.7)
   return {x,y,angle:Math.atan2(y1-y0,x1-x0)}
@@ -44,16 +52,21 @@ function sample(rame, offset = 0) {
   return frame(path,at+offset*sign,sign)
 }
 
-function createSimulator(data) {
+function createSimulator(data,moteur) {
   const {days, stops, trips, runs, depot}=data
   const plans=dispatch(data,data.plans)
   const tripLines=new Map()
   for(const plan of plans)for(const duty of plan)for(const event of duty){
     if(event[2]==='s')tripLines.set(event[7],event[6])
   }
-  const paths=data.paths.map(buildRoute)
+  const paths=data.paths.map(points=>buildRoute(points,moteur))
   const prepare=horaires(data,paths,point,lower)
   const lines=data.lines.map(l=>({...l,paths:l.paths.map(i=>paths[i].points),stops:l.stops.map(k=>stops[k])}))
+  const projections=new Map()
+  if(moteur)for(const l of data.lines){
+    const list=l.paths.map(i=>paths[i].rail)
+    if(list.every(Boolean))projections.set(l.id,list)
+  }
   const rails=data.rails.map(i=>paths[i].points)
   const dates=Object.keys(days).filter(k=>k!=='previous').sort()
   const dayIndex=new Map(dates.map((date,i)=>[date,i]))
@@ -133,17 +146,20 @@ function createSimulator(data) {
     }
     return first===86400 ? null : first
   }
-  return {lines,rails,depot,dates,defaultDate,stops:Object.values(stops),state,sample,fleet,firstDeparture,
+  return {calcul:moteur?.stats??{moteur:'JavaScript'},projections,lines,rails,depot,dates,defaultDate,stops:Object.values(stops),state,sample,fleet,firstDeparture,
     tripName:(id,line)=>tripLines.get(id)===line?trips[id]?.[0]??null:null}
 }
-export async function loadTram(data) {
-  if(data)return createSimulator(data)
+export async function loadTram(data,bytes) {
+  // Télécharger le moteur en parallèle du GTFS, puis attendre son
+  // initialisation avant de construire les voies et le premier horaire.
+  const moteur=preparerTram(bytes)
+  if(data)return createSimulator(data,await moteur)
   if(typeof DecompressionStream==='function'){
     try {
       const packed=await fetch(new URL('./circulations.pack',import.meta.url))
       if(packed.ok){
         const decoded=packed.body.pipeThrough(new DecompressionStream('gzip'))
-        return createSimulator(await new Response(decoded).json())
+        return createSimulator(await new Response(decoded).json(),await moteur)
       }
     } catch {
       // Some static hosts unpack .gz on delivery. The original feed remains available.
@@ -151,5 +167,5 @@ export async function loadTram(data) {
   }
   const r=await fetch(new URL('./circulations.json', import.meta.url))
   if(!r.ok) throw Error('Horaires Irigo indisponibles ('+r.status+')')
-  return createSimulator(await r.json())
+  return createSimulator(await r.json(),await moteur)
 }

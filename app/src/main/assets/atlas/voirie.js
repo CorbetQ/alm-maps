@@ -1,3 +1,4 @@
+import {axeNatif} from './voirie-native.js'
 import {auNordEst,bretelle,auLayon,voieInsertion,saintSylvain} from './grand-maine.js'
 import {corridors,rapide,sections} from './corridors.js'
 import {couleurPont,profilUtile,masqueAcces,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
@@ -45,11 +46,8 @@ function palette(s){
  }
  return {fill,edge}
 }
-function linework(r){
- let a=cache.get(r)
- if(a)return a
- const p=r.xy,k=r.rail?0:clamp(r.k|0,0,8),w=r.w>0?r.w:fallback[k]
- const path=new Path2D()
+export function axeClassique(path,r){
+ const p=r.xy
  path.moveTo(p[0][0],p[0][1])
  for(let i=1;i<p.length;i++){
   const [x,y]=p[i]
@@ -61,6 +59,13 @@ function linework(r){
   path.lineTo(x-a*dx/l,y-a*dy/l)
   path.quadraticCurveTo(x,y,x+a*bx/h,y+a*by/h)
  }
+}
+function linework(r){
+ let a=cache.get(r)
+ if(a)return a
+ const p=r.xy,k=r.rail?0:clamp(r.k|0,0,8),w=r.w>0?r.w:fallback[k]
+ const path=new Path2D()
+ if(!axeNatif(path,r))axeClassique(path,r)
  a={r,p,k,w,path,fast:k>=7,bank:r.kind==='bank'||r.bank,cut:r.kind==='cut'||r.cut,
     quay:k===7&&!r.link&&Math.abs(p[0][0])<1300&&p[0][1]>-2500&&p[0][1]<750&&/323/.test(r.ref||'')}
  cache.set(r,a)

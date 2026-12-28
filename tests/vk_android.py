@@ -4,7 +4,8 @@ import subprocess as sp
 from time import sleep, monotonic
 from PIL import Image
 import xml.etree.ElementTree as ET
-import re
+import re,sys,json
+reference='--webgl' in sys.argv
 out=Path('verification')
 out.mkdir(exist_ok=True)
 pkg='fr.angersloire.carte.vulkan'
@@ -28,6 +29,13 @@ def snap(name):
     hist=sorted(thumb.getcolors(10001),reverse=True)
     print(name,len(hist),'couleurs',hist[0],flush=True)
     assert len(hist)>50 and hist[0][0]<9500
+    if shell('getprop','ro.kernel.qemu')=='1' or shell('getprop','ro.boot.qemu')=='1':
+        # Mesures indicatives par étape, jamais de données de localisation.
+        mem=shell('dumpsys','meminfo',pkg)
+        number=re.search(r'TOTAL PSS:\s*(\d+)',mem)
+        if number:
+            with (out/'memoire.jsonl').open('a') as f:
+                print(json.dumps({'etape':name,'pss_kio':int(number[1])}),file=f)
     return w,h
 def wait_for(text,seconds):
     start=monotonic()
@@ -45,12 +53,15 @@ def button(name):
             shell('input','tap',(l+r)//2,(t+b)//2)
             return True
     return False
+if reference or shell('getprop','ro.kernel.qemu')=='1' or shell('getprop','ro.boot.qemu')=='1':
+    assert shell('getprop','ro.kernel.qemu')=='1' or shell('getprop','ro.boot.qemu')=='1'
+    shell("echo '_ --ignore-gpu-blocklist --enable-webgl' > /data/local/tmp/webview-command-line")
 adb('logcat','-c')
 stream=(out/'journal.txt').open('wb')
 monitor=sp.Popen(['adb','logcat','-v','time','-s','AtlasVulkan:I','AtlasRender:I','AndroidRuntime:E','libc:F','vulkan:W','Vulkan:W','lowmemorykiller:I','lmkd:I','ActivityManager:W'],stdout=stream)
 try:
     print([x for x in shell('pm','list','features').splitlines() if 'vulkan' in x])
-    shell('am','start','-W','-n',pkg+'/fr.angersloire.carte.MainActivity')
+    shell('am','start','-W','-n',pkg+'/fr.angersloire.carte.MainActivity','--ez','reference_webgl','true' if reference else 'false')
     assert wait_for('Image de carte disponible',100), logs()
     sleep(18)
     w,h=snap('depart')
@@ -61,10 +72,10 @@ try:
     if 'Canal binaire installé' in logs():
         assert wait_for(('Image directe présentée','Calcul 2 ·'),70), logs()[-1100:]
     else:
-        sleep(14)
+        assert reference and wait_for('Promenade · WebGL',90), logs()[-1100:]
     sleep(6)
     snap('promenade')
-    if 'Canal binaire installé' in logs():
+    if reference or 'Canal binaire installé' in logs():
         shell('input','keyevent','BACK')
         sleep(5)
         assert button('Passer en 2D')
@@ -85,10 +96,13 @@ try:
     print(logs()[-2400:])
     assert shell('pidof',pkg)
     assert 'FATAL EXCEPTION' not in logs()
-    if 'AtlasVulkan' not in logs():
+    if not reference and 'AtlasVulkan' not in logs():
         raise RuntimeError("Aucun calcul sur la passerelle binaire")
     (out/'trames.txt').write_text(shell('dumpsys','gfxinfo',pkg,'framestats'))
-    assert 'Image directe présentée' in logs() or re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
+    if reference:
+        assert 'Promenade · WebGL' in logs() and 'Canal binaire installé' not in logs()
+    else:
+        assert 'Image directe présentée' in logs() or re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
 finally:
     if monitor.poll() is None: monitor.terminate()
     stream.close()

@@ -133,6 +133,9 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                             }
                         })
                     }
+                    "projection"->if(m.laboDisponible){
+                        Log.i("AtlasRender","Promenade · "+e.getString(1).take(16))
+                    }
                     "rendu"->if(m.vulkan){
                         m.gpuStatus=e.getString(1).take(100)
                         Log.i("AtlasVulkan",m.gpuStatus)

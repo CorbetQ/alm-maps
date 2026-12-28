@@ -1,5 +1,6 @@
 // GTFS Realtime 2.0, sous-ensemble VehiclePositions. Pas de coordonnées
 // du téléphone. Le réseau est interrogé par Android, jamais par la WebView.
+import {projeterTram} from './physique.js'
 const utf8=new TextDecoder('utf-8',{fatal:true})
 const text=b=>b instanceof Uint8Array?utf8.decode(b).slice(0,120):null
 export const fraiche=(t,maintenant)=>Number.isInteger(t)&&maintenant-t<=90&&t-maintenant<=30
@@ -68,9 +69,10 @@ export function vehicules(base64,maintenant=Date.now()/1000){
 export function positionner(r,sim,plane){
   const [x,y]=plane([r.lon,r.lat])
   const cap=r.bearing===null?null:(r.bearing-90)*Math.PI/180
-  let best=Infinity,anchor=null
+  const rails=sim.projections?.get(r.line)
+  let best=Infinity,anchor=rails?projeterTram(rails,x,y,cap):null
   const line=sim.lines.find(l=>l.id===r.line)
-  for(const path of line.paths)for(let i=1;i<path.length;i++){
+  if(!rails)for(const path of line.paths)for(let i=1;i<path.length;i++){
     const [a,b]=path[i-1],[u,v]=path[i],dx=u-a,dy=v-b
     const sq=dx*dx+dy*dy
     if(!sq)continue
@@ -83,7 +85,7 @@ export function positionner(r,sim,plane){
     best=score;anchor={path,i,x:px,y:py,angle}
   }
   const pos=anchor??{x,y,angle:cap??0}
-  const sample=offset=>{
+  const sample=anchor?.sample??(offset=>{
     if(!anchor)return {x:x+offset*Math.cos(pos.angle),y:y+offset*Math.sin(pos.angle),angle:pos.angle}
     const path=anchor.path,step=offset<0?-1:1
     let j=offset<0?anchor.i-1:anchor.i,left=Math.abs(offset),a=pos.x,b=pos.y
@@ -95,7 +97,7 @@ export function positionner(r,sim,plane){
       left-=d;a+=dx;b+=dy;j+=step
     }
     return {x:a+step*left*Math.cos(pos.angle),y:b+step*left*Math.sin(pos.angle),angle:pos.angle}
-  }
+  })
   const stop=sim.stops.find(s=>s.id===r.stopId)?.name??null
   return {...r,sample,x:pos.x,y:pos.y,angle:pos.angle,model:sim.fleet.find(t=>t.id===r.id)?.model??'Citadis',
     status:'live',destination:sim.tripName(r.tripId,r.line),limit:null,stop:r.station?stop:null,nextStop:r.station?null:stop,nextTime:null}

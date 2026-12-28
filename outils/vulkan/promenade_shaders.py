@@ -55,6 +55,15 @@ def stage(is_vertex):
         code += 'layout(location=0) out vec4 pixel;\n'
         body = body.replace('texture2DGradEXT(', 'textureGrad(').replace('texture2D(', 'texture(')
         body = body.replace('lamps[i]', 'lights[i].xyz').replace('gl_FragColor', 'pixel')
+        # No depth writes or cutouts in this shader. Depth/stencil rejection
+        # can run before texture fetches. Both falloffs are exactly zero for
+        # a squared horizontal distance above 1/.018, including a safety pad.
+        assert 'discard' not in body and 'gl_FragDepth' not in body
+        code += 'layout(early_fragment_tests) in;\n'
+        before = body
+        body = body.replace('vec3 d=lights[i].xyz-world;',
+                            'vec3 d=lights[i].xyz-world; if(dot(d.xy,d.xy)>56.)continue;')
+        assert body != before
     return code + body
 
 

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 const MiB=1024**2
-let data=[],refuse=false
+let data=[],refuse=false,previous,shared=0
 globalThis.AtlasGPU={postMessage(b){
  const [op,id,len,offset]=new Uint32Array(b,0,4)
  assert.ok(id&&op===4&&b.byteLength<=MiB+16)
+ if(previous===b)shared++
+ previous=b
  data.push([len,offset,b.byteLength-16])
  queueMicrotask(()=>this.onmessage({data:refuse?'erreur':offset+b.byteLength-16===len?new ArrayBuffer(16):'suite'}))
 }}
@@ -16,6 +18,7 @@ const total=2*MiB+48
 const jobs=[calcul(4,[a,new Uint8Array(total-64)],total),calcul(4,[a],64)]
 const results=await Promise.all(jobs)
 assert.deepEqual(data,[[total,0,MiB],[total,MiB,MiB],[total,2*MiB,48],[64,0,64]])
+assert.equal(shared,1)
 assert.equal(results[1].length,16)
 assert.equal(mesures[4].length,2)
 assert.deepEqual([...imageDroite(new Uint8Array([0,8,64,128,255,255,255,255]))],[0,16,128,128,255,255,255,255])
