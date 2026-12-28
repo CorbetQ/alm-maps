@@ -10,7 +10,7 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 [Norme du projet](docs/ardoisieres/README.md) · [Résultats par commune](docs/ardoisieres/communes.csv) · [Planche des neuf matériaux](docs/ardoise/Parements.png) · [Chaussées et franchissements](docs/ardoisieres/voirie.md)
 
-[Les 29 communes en promenade, de jour et de nuit](versions/controles/Ardoisieres/Promenades.pdf) · [Clocher de Saint-Léger-des-Bois avant et après](versions/controles/Ardoisieres/Lavoir.md)
+[Les 29 communes en promenade, de jour et de nuit](versions/controles/Ardoisieres/Promenades.pdf) · [Clocher de Saint-Léger-des-Bois avant et après](versions/controles/Ardoisieres/Lavoir.md) · [Essais de rotation et de rendu](versions/controles/Ardoisieres/README.md)
 
 Zoomez sur la [rue du Mail](versions/controles/Ardoisieres/Angers.jpg), observez la place de l’Église à Béhuard ou suivez la rue Louis Pasteur à Trélazé. La carte et les six scènes d’enveloppes Blender partagent les motifs des matériaux. Une scène complémentaire regroupe les 4 135 toitures admissibles au calcul des versants. La bibliothèque de styles reste une interprétation pour les sites sans façade relevée.
 
