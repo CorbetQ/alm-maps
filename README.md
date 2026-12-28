@@ -8,6 +8,8 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 [Rapport illustré](docs/versions/2.4.0-AquaVita.pdf) · [Comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.4.0/Angers-Loire-Carte-2.4.0-Comparateur.html) · [Scènes Blender](https://github.com/CorbetQ/alm-maps/releases/download/v2.4.0/Angers-Loire-Carte-2.4.0-Blender.zip)
 
+[Les 67 maquettes face aux vues aériennes](versions/controles/AquaVita/) · [Cahier de 68 pages](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/AquaVita/Angers-Loire-Carte-2.4.0-67-variantes.pdf)
+
 Cherchez **AquaVita**, puis remontez vers le dépôt de tramway pour voir les raccords de l’A11. Le [réseau rapide](docs/aquavita/voirie.md) et les [ouvrages](docs/aquavita/ouvrages.md) partagent leurs sections aux jonctions. Le [terrain IGN](docs/aquavita/terrain.md) utilise des pas de 5, 2 et 1 m.
 
 Les [67 variantes](docs/aquavita/variantes.md) incluent 41 bâtiments de la BD TOPO et 26 formes supplémentaires. Les [7 714 autres enveloppes](docs/aquavita/volumes.md) restent en majorité des estimations. Les documents distinguent les mesures des hypothèses et précisent les limites des photographies.
