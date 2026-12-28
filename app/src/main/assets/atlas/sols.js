@@ -1,3 +1,4 @@
+import {mouiller} from './saisons.js'
 import {placetteBleuets} from './bleuets.js'
 import {miniGiratoires} from './giratoires.js'
 import {completerLimites} from './limites-voirie.js'
@@ -8,7 +9,7 @@ import {nouvellesLampes} from './lampes-releves.js'
 import {riveMaine} from './quai.js'
 import {feuPont,dejaSurPont} from './carrefours-ponts.js'
 import {bikeSlots} from './profil-voirie.js'
-import {drapeAsphalt} from './chaussees.js'
+import {drapeAsphalt,asphaltPath} from './chaussees.js'
 import {drawBlocks,floorKind,layCourse} from './parvis.js'
 import {addDistrict} from './urban.js'
 import {drawInk,drawMarkings} from './marques.js'
@@ -50,6 +51,7 @@ function grid(r,u){
 }
 async function read(f){
  const r=await fetch(base+f)
+ if(r.status===204&&f.endsWith('.bin'))return null
  if(!r.ok)throw Error('Ressource de voirie indisponible')
  return f.endsWith('.bin')?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json():r.json()
 }
@@ -378,6 +380,9 @@ export class Streets{
    const state=this.get(this.cells,key,()=>read(key+'.bin'))
    if(state.busy){this.pending=true;continue}
    if(state.failed){absent=true;this.absent.push('sols/'+key);continue}
+   // Ne pas dessiner une demi-chaussée à la limite du paquet absent.
+   // Le tracé vectoriel de base reste continu sur toute la fenêtre.
+   if(state.data===null){absent=true;continue}
    localObjects(state.data,r,rows)
   }
   for(const item of ajouts)if(fits(item.bounds,r))rows.set(item.uid,item)
@@ -487,6 +492,8 @@ export class Streets{
    monprofit(c,f,'#99a5aa')
   }
   const visible=localRows(m,f)
+  // Le mouillage respecte les îlots et reste sous les marquages et le bus.
+  if(m.humidite&&f.surfaces?.length)mouiller(m,c,asphaltPath(f.surfaces))
   islands(c,visible,s,L.textures)
   for(const r of visible.cross)tactile(c,r,s,'view',f.landings)
   if(!L.recorded)busSurface(c,f,'#987873')

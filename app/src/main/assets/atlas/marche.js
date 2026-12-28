@@ -1,3 +1,4 @@
+import {forceVent} from './saisons.js'
 // Repères piétons calés sur les façades, azimut depuis le nord, inclinaison en radians.
 const architectures=[
  ['aubin-ice','Angers IceParc',418,-1046,16,.22],
@@ -156,7 +157,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
  // Réutiliser la mise à jour de la rue quand une emprise est ajoutée ou retirée.
  // Regrouper les changements rapprochés sans interrompre une scène en préparation.
  let hydroTimer
- atlas.crueModifiee=()=>{
+ atlas.ambianceModifiee=atlas.crueModifiee=()=>{
   clearTimeout(hydroTimer)
   if(!dlg.open)return
   hydroTimer=setTimeout(()=>{
@@ -246,15 +247,27 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
   closePop();if(atlas.streetCompare)endCompare();atlas.transit?.close()
   origin=[atlas.X,atlas.Y,-atlas.angle/rad]
   dlg.showModal();el('w-where').hidden=true;el('w-switch').hidden=true;choose(id)
-  let previous
+  let previous,prochainVent=0
   motion=setInterval(()=>{
-   if(!scene||busy||mode===2||frame||display?.soft&&performance.now()-stillAt<2500||document.hidden||!atlas.layers.trams)return
-   const set=atlas.transit?.trains
+   if(!scene||busy||mode===2||frame||display?.soft&&performance.now()-stillAt<2500||document.hidden)return
+   const set=atlas.layers.trams&&atlas.transit?.trains
    if(set&&previous!==set){
     previous=set
     if(scene.dynamic?.length||set.some(t=>t.status!=='depot'&&near(scene,t)<111)){
      if(display?.soft&&scene.dynamic?.length&&!set.some(t=>t.status!=='depot'&&near(scene,t)<111)&&set.some(t=>t.status==='depot'&&near(scene,t)<111))return
-     stillAt=performance.now();draw()
+     stillAt=performance.now();draw();return
+    }
+   }
+   // À l'arrêt, rejouer seulement la projection GPU, sans refaire les
+   // façades, les textures de sol, la photo, ni le mini-plan. Une image
+   // de tram a déjà animé les arbres, l'économie vaut aussi en suivi.
+   if(!mode&&scene.anime&&!display?.soft&&forceVent(atlas)>.035){
+    const t=performance.now()
+    if(t>=prochainVent){
+     const w=canvas.width,h=canvas.height
+     display.draw(scene,cam,w,h,mods.focal(w,h))
+     // Espacer les envois si le pilote bloque le fil principal.
+     prochainVent=t+Math.max(80,Math.min(800,5*(performance.now()-t)))
     }
    }
   },85)

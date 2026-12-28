@@ -1,3 +1,5 @@
+import {roadSkin} from './matieres.js'
+import {forceVent} from './saisons.js'
 import {crue,attendreLit} from './hydro.js'
 import {berges3D} from './berges.js'
 import {architecture} from './atelier.js'
@@ -162,13 +164,22 @@ class Scene extends Formes {
   })
   ;(this.socles??=[]).push({path,b,lines})
  }
+ forceVent(){return this.anime?forceVent(this.m):0}
  close(x,y,r){return Math.hypot(x-this.x,y-this.y)<r}
  point(p,c,t,uv){
   if(this.n+9>this.va.length){const a=new Float32Array(this.va.length*2);a.set(this.va);this.va=a}
   const a=this.va,i=this.n
   a[i]=p[0]-this.x;a[i+1]=p[1]-this.y;a[i+2]=p[2]
   a[i+3]=c[0];a[i+4]=c[1];a[i+5]=c[2]
-  a[i+6]=uv[0];a[i+7]=uv[1];a[i+8]=t;this.n+=9
+  const v=this.vent
+  if(v&&t===0){
+   // Le pied et le bord au mât restent fixes. Un sommet partagé a
+   // exactement le même déplacement, même entre deux bandes du drapeau.
+   const f=v.drapeau?Math.hypot(p[0]-v.x,p[1]-v.y)/v.h:clamp((p[2]-v.b)/v.h,0,1)
+   a[i+6]=-(v.drapeau?.33*f:Math.min(.48,.046*v.h)*f*f)
+   a[i+7]=v.phase+(v.drapeau?f*5.7:0)
+  }else{a[i+6]=uv[0];a[i+7]=uv[1]}
+  a[i+8]=t;this.n+=9
  }
  tri(a,b,c,k=unit,t=0,A=blank,B=blank,C=blank){
   if(typeof k==='number')k=color(k)
@@ -184,6 +195,7 @@ class Scene extends Formes {
   c.save();c.fillStyle='#eadfc7';c.fillRect(0,0,W,W)
   c.setTransform(sc,0,0,sc,-X*sc,-Y*sc);c.lineJoin=c.lineCap='round'
   m.ground(this.F,true)
+  if(!this.F.street)roadSkin(c,this.F,m,m.model.materials,false)
   m.roads.draw(c,this.F,true);crue(m,c)
   traverser(c,m,this.F,layTrack)
   m.tramGround?.(m,true)

@@ -1,3 +1,4 @@
+import {feuillage,branchage,debutVent} from './saisons.js'
 import {parcReleve,planReleve} from './parcs-releves.js'
 import {arbreBlender,espacesBlender,amarrageBlender} from './reperes-blender.js'
 // OSM geometry in atlas decimetres and tree crowns sampled from IGN MNS + terrain.
@@ -300,14 +301,18 @@ export function jardins(z){
   parcReleve(z,key)
   for(const [x,y,h,width]of trees){
    const r=(key==='jardin-plantes'&&Math.abs(x-805.1)<.25||key==='parc-prieure'&&Math.abs(x+5929.4)<.25)?width*.47:width
-   if(!z.close(x,y,112)||z.aerial&&!z.m.layers.trees)continue
+   if(!z.close(x,y,112)||z.m.layers.trees===false)continue
    if(z.aerial&&z.m.s<4.2){z.crowns.push([x,y,h,r]);continue}
    const level=z.level(x,y),near=z.close(x,y,38),seed=Math.abs(Math.sin(x*11+y*7))*11+.5
-   if(near)arbreBlender(z,x,y,level,h,r,seed)
+   const teinte=feuillage(z.m.saison,x,y)
+   debutVent(z,x,y,level,h)
+   if(teinte===0){branchage(z,x,y,level,h,r);z.vent=null;continue}
+   if(near)arbreBlender(z,x,y,level,h,r,seed,teinte)
    else{
     z.bar([x,y,level-.21],[x,y,level+.73*h],Math.min(.4,.043*h),0x87644b,4,.11)
-    crown(z,x,y,level+h*.36,r,h*.64,[0x548d4b,0x719f51,0x87aa52,0x618940][Math.abs(Math.trunc(x+y))%4],7,5,seed)
+    crown(z,x,y,level+h*.36,r,h*.64,teinte||[0x548d4b,0x719f51,0x87aa52,0x618940][Math.abs(Math.trunc(x+y))%4],7,5,seed)
    }
+   z.vent=null
    for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby]))circle(c,x+r*.48,y+r*.61,.95*r,'#36493335')
   }
   for(const item of items)if(!(key==='grelories'&&item[0]==='canes')&&z.close(item[1],item[2],item[0]==='balloon'?147:89))feature(z,item)

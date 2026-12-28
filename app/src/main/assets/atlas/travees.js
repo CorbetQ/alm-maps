@@ -536,6 +536,7 @@ export function accessories(z,draw){
   view.level=level;view.z=(x,y)=>level(x,y)+z.grade(x,y)
   draw(view)
   z.va=view.va;z.n=view.n
+  if(view.anime)z.anime=true
  }
  run(objects,z.deck)
  if(wires.length){

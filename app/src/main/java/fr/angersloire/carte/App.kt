@@ -23,7 +23,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
     Tab(Page.ROUTE,"Trajet",R.drawable.i_route),Tab(Page.SAVED,"Favoris",R.drawable.i_bookmark))
 @Composable fun App(m:CarteModel,background:(@Composable ()->Unit)?=null){
     val downloadReport=rememberReportDownload(m)
-    if(background==null)ObserveHydro(m)
+    if(background==null){ObserveHydro(m);ObserveIrigo(m)}
     val density=LocalDensity.current
     val night=when(m.appearance){
         Appearance.SYSTEM->isSystemInDarkTheme()
@@ -62,7 +62,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                         Label("Atlas complet",18,B,mod=Modifier.padding(start=10.dp))
                     }
                     val main=m.page==Page.MAP
-                    if(main)WaterBar(m)
+                    if(main){WaterBar(m);BusBar(m)}
                     Box(Modifier.weight(1f).fillMaxWidth()){
                         if(background!=null)background()
                         else AtlasView(m,Modifier.fillMaxSize().then(if(main)Modifier else Modifier.alpha(0f).clearAndSetSemantics{}))
@@ -82,7 +82,12 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                                 Page.HYDRO -> HydroBoard(m)
                                 Page.SETTINGS -> Settings(m)
                                 Page.DATA -> Data(m)
-                                Page.TRAMWAY -> TramBoard(m)
+                                Page.TRAMWAY -> Mobilites(m)
+                                Page.ANJOU -> Anjou(m)
+                                Page.AGENDA -> Agenda(m)
+                                Page.EPOQUES -> Epoques(m)
+                                Page.INTERIEUR -> Interieurs(m)
+                                Page.PACKS -> PackScreen(m)
                                 Page.REPORTS -> Reports(m,downloadReport)
                                 else -> Unit
                             }

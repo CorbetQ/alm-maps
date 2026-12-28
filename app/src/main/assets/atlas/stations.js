@@ -1,3 +1,4 @@
+import {arbresProches} from './arbres-proches.js'
 // Irigo • local coordinates along each platform, positive Y toward the right.
 // Passenger shelters, signs and edges share their geometry across all views.
 import {network} from './quais-irigo.js'
@@ -254,7 +255,7 @@ function drawDeck(z,s,d){
    const area=fresh?1.06:1.24
    shade(x,area,y,area,0x646354)
    if(detail)for(let i=-4;i<=4;i++)tile(x-area*.46,x+area*.46,y+i*.106,y+i*.106+.041,.024,0x464d46)
-   if(!z.nativeTramTrees)z.nativeTramTrees=(z.m.model?.trees||[]).filter(([a,b])=>Math.abs(a*.1-z.x)<(z.range||z.R||135)+60&&Math.abs(b*.1-z.y)<(z.range||z.R||135)+60)
+   if(!z.nativeTramTrees)z.nativeTramTrees=arbresProches(z.m.model?.trees,z.x,z.y,(z.range||z.R||135)+60)
    if(z.nativeTramTrees.some(([a,b])=>Math.hypot(u-a*.1,v-b*.1)<1.9))continue
    const seed=Math.floor(Math.abs(13*u+v))
    const h=(fresh?4.3:5.7)+(seed%6)*.17,r=(fresh?1.12:1.52)+(seed%5)*.11

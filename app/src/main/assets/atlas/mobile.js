@@ -1,3 +1,5 @@
+import {vueGuide,cible,panneau} from './guidage.js'
+import {appliquerSaison} from './saisons.js'
 import {hydro,echelle} from './hydro.js'
 import {atmosphere} from './ambiance.js'
 // Android mesure la surface après les barres système, les onglets et le clavier.
@@ -17,7 +19,8 @@ export function mobile(map,places,plane,wgs,inspect) {
  canvas.id='mobile-track';canvas.setAttribute('aria-hidden','true')
  document.getElementById('map').append(canvas)
  const c=canvas.getContext('2d'), walk=document.getElementById('walk')
- let line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
+ let agenda=[],line=[],position=null,goal=null,accuracy=0,bearing=null,progress=0,classic=false,fit=false,muted=false
+ let vehicule=null
  const ambiance=atmosphere(map,wgs)
  let lastRequest=0,nextRetry=0,tramSequence=0
  map.onTramPause=()=>fleet(false)
@@ -29,6 +32,7 @@ export function mobile(map,places,plane,wgs,inspect) {
     map.loadTransport().then(()=>{if(map.transit?.snapshot)emitFleet(all)})
    }
  }
+ let guide=null
  let center='',timer,clickTimer
  function send(action,value){bridge.message(JSON.stringify([action,value]))}
  const xy=p=>map.trackScreen(...p)
@@ -70,14 +74,31 @@ export function mobile(map,places,plane,wgs,inspect) {
      c.lineWidth=11;c.strokeStyle='#ffffff';c.stroke(path)
      c.lineWidth=7;c.strokeStyle='#4050d2';c.stroke(path)
      if(progress>0){c.strokeStyle='#536572';c.stroke(done)}
+     if(guide?.[6]&&position&&line[progress]){
+       c.beginPath();c.moveTo(...xy(line[progress]));c.lineTo(...xy(position))
+       c.strokeStyle='#536572';c.stroke()
+     }
      dot(line[0],6,'#163734')
+     panneau(c,map,line,guide)
    }
+   for(const [p,works] of agenda)dot(p,works?7:6,works?'#bc480b':'#6231bb','#fff',2)
    if(goal){
+     if(line.length)cible(c,map,goal)
      const [x,y]=xy(goal)
      c.save();c.translate(x,y);c.beginPath()
      c.moveTo(0,0);c.bezierCurveTo(35,-35,7,-46,0,-46);c.bezierCurveTo(-7,-46,-35,-35,0,0)
      c.fillStyle='#be3c2a';c.fill();c.strokeStyle='white';c.lineWidth=3;c.stroke()
      c.beginPath();c.arc(0,-29,6,0,Math.PI*2);c.fillStyle='white';c.fill();c.restore()
+   }
+   if(vehicule){
+     const [x,y]=xy(vehicule.pt)
+     if(Number.isFinite(x+y)){
+       c.save();c.translate(x,y)
+       c.fillStyle='#073e4b';c.strokeStyle='#fff';c.lineWidth=3
+       c.beginPath();c.arc(0,0,17,0,2*Math.PI);c.fill();c.stroke()
+       c.font='bold 14px sans-serif';c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle'
+       c.fillText(vehicule.ligne,0,1,29);c.restore()
+     }
    }
    if(position){
      dot(position,Math.min(170,Math.max(14,accuracy*map.s)),'#216af226','#125ee990',1)
@@ -90,7 +111,7 @@ export function mobile(map,places,plane,wgs,inspect) {
    }
  }
  function update(){
-   if(map.gauge||goal||position||line.length)paint()
+   if(agenda.length||vehicule||map.gauge||goal||position||line.length)paint()
    if(map.moving)return
    const pt=wgs([map.X,map.Y]),key=[...pt,map.s,map.pitch,map.angle].join()
    if(center!==key){center=key;clearTimeout(timer);timer=setTimeout(()=>send('center',[...pt,map.pitch>.02,map.at(map.X,map.Y)?.name||'',map.s,map.angle]),100)}
@@ -100,6 +121,11 @@ export function mobile(map,places,plane,wgs,inspect) {
  map.hit=(x,y)=>{
    if(classic)return hit(x,y)
    clearTimeout(clickTimer)
+   if(!line.length&&agenda.length){
+     let best=16,idx=-1
+     agenda.forEach(([p],i)=>{const [u,v]=xy(p),d=Math.hypot(u-x,v-y);if(d<best){best=d;idx=i}})
+     if(idx>=0){clickTimer=setTimeout(()=>send('agenda',idx),300);return}
+   }
    if(!line.length&&!goal&&map.layers.trams&&map.transit?.hit(x,y)){fleet(false);return}
    const coord=wgs(map.point(x,y))
    clickTimer=setTimeout(()=>send('tap',coord),300)
@@ -144,15 +170,28 @@ export function mobile(map,places,plane,wgs,inspect) {
        fleet(false);break
      case 'trams':fleet(v);break
      case 'view': fit=false;map.fly(v[0],v[1],v[2],v[3],!!v[4]);break
+     case 'vehicule':vehicule=v?{pt:plane(v[0]),ligne:String(v[1]).slice(0,5)}:null;paint();break
+     case 'saison':appliquerSaison(map,v);break
+     case 'agenda':agenda=v.map(([p,w])=>[plane(p),w]);paint();break
      case 'goal': goal=v?plane(v):null;paint();break
-     case 'route': route=null;line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
+     case 'route': guide=null;route=null;line=v.map(plane);progress=0;fit=!!line.length;if(fit)frame();paint();break
      case 'gps':
+       guide=v?.[6]||null
        position=v?plane(v[0]):null
        const city=position?map.at(...position)?.name||'':''
        if(map.gpsTown!==city){map.gpsTown=city;send('sector',city)}
        if(v){accuracy=v[1];bearing=v[2];progress=v[3]
-         if(v[4]){fit=false;const angle=v[5]&&bearing!==null?-bearing*Math.PI/180:map.angle
-           map.fly(v[0],v[5]?2.1:Math.max(.95,map.s),angle,map.pitch,true)}}
+         if(v[4]){
+           fit=false
+           if(guide){
+             const view=vueGuide(map,position,bearing,guide)
+             if(view.move)map.fly(wgs([view.x,view.y]),view.scale,view.angle,map.pitch,true)
+           }else{
+             const angle=v[5]&&bearing!==null?-bearing*Math.PI/180:map.angle
+             map.fly(v[0],v[5]?2.1:Math.max(.95,map.s),angle,map.pitch,true)
+           }
+         }
+       }
        paint();break
      case 'tilt':fit=false;map.change({pitch:v?.83:0});break
      case 'zoom':fit=false;map.change({scale:map.s*v});break

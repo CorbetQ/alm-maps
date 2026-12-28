@@ -10,9 +10,9 @@ android {
         applicationId "fr.angersloire.carte"
         minSdk 26
         targetSdk 35
-        versionCode = (project.findProperty("numero") ?: "13").toInteger()
-        versionName = (project.findProperty("versionCarte") ?: "2.9.0")
-        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Le Mail")
+        versionCode = (project.findProperty("numero") ?: "14").toInteger()
+        versionName = (project.findProperty("versionCarte") ?: "3.0.0")
+        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Lac de Maine")
         buildConfigField 'String','GITHUB_REPO',groovy.json.JsonOutput.toJson(project.findProperty('depot') ?: "CorbetQ/alm-maps")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,7 +50,7 @@ def captures = project.hasProperty("captures")
 def bundleAssets = tasks.register('bundleAtlasAssets', Sync) {
     from('src/main/assets') {
         exclude 'atlas/*.pdf'
-        if (captures) include 'favoris-100.json','lieux.bin','irigo.bin','routes.bin','atlas/images/**','atlas/apercus/**'
+        if (captures) include 'favoris-100.json','lieux.bin','mobilite.bin','irigo-direct.gz','visites.gz','packs.json','irigo.bin','routes.bin','atlas/images/**','atlas/apercus/**'
     }
     from(rootProject.file('docs')) {
         include 'rapports.json','*.pdf','versions/*.pdf','atlas/*.pdf'

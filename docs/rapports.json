@@ -1,4 +1,5 @@
 [
+  {"version":"3.0.0","nom":"Lac de Maine","fichier":"versions/3.0.0-Lac-de-Maine.pdf","pages":8,"resume":"Saisons et visites 3D, vues IGN, Anjou, guidage, suivi Irigo, crues et gestion des packs communaux."},
   {"version":"2.9.0","nom":"Le Mail","fichier":"versions/2.9.0-Le-Mail.pdf","pages":34,"resume":"Façades et noms de rues en 3D. Vues avant et après dans les 29 communes, sources photographiques et limites des relevés."},
   {"version":"2.8.0","nom":"Les Ardoisières","fichier":"versions/2.8.0-Les-Ardoisieres.pdf","pages":38,"resume":"Des maquettes de référence aux rues des 29 communes. Règles de modélisation, matériaux Blender et 29 comparaisons avant et après."},
   {"version":"2.7.0","nom":"Loire","fichier":"versions/2.7.0-Loire.pdf","pages":8,"resume":"Le suivi des rames Irigo, les mesures de fluidité, les lits des cours d’eau et les 23 scénarios de crue."},

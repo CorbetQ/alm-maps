@@ -7,12 +7,17 @@ attribute vec3 uv;
 uniform vec3 eye;
 uniform vec4 axis;
 uniform vec2 focal;
+uniform vec2 vent;
 varying vec3 world;
 varying vec3 col;
 varying vec3 tex;
 varying float depth;
 void main(){
  vec3 a=p-eye;
+ if(vent.y>0. && uv.z==0. && uv.x<0.){
+  float t=vent.x+uv.y;
+  a.xy+=vec2(.86,.42)*(-uv.x*vent.y)*(.63*sin(t)+.37*sin(2.2*t+.2));
+ }
  vec2 r=vec2(dot(a.xy,axis.xy),dot(a.xy,vec2(axis.y,-axis.x)));
  float z=dot(vec2(r.y,a.z),axis.zw);
  float h=dot(vec2(a.z,-r.y),axis.zw);
@@ -170,6 +175,7 @@ function gpu(g){
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
   const night=scene.m.sky?.night||0
   g.uniform1f(loc('night'),night)
+  g.uniform2f(loc('vent'),performance.now()*.0027,scene.forceVent?.()||0)
   if(night){
    // Les huit plus proches. Une égalité conserve l’ordre de la scène.
    lamps.fill(1000);distances.fill(Infinity)

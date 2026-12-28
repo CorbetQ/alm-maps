@@ -1,3 +1,4 @@
+import {feuillage,hiverPlan} from './saisons.js'
 // Échangeur 16, talus et abords d'AquaVita. Les points des alignements sont
 // lus sur BD ORTHO IGN, vue de 682 × 368 m, 4 pixels par mètre. Les intervalles
 // entre les couronnes d'un massif continu sont interpolés, les hauteurs estimées.
@@ -145,8 +146,10 @@ export function bergesPlan(m,F){
   const blob=(dx,dy,R,paint)=>{
    c.fillStyle=paint;c.beginPath();c.arc(x+dx,y+dy,R,0,Math.PI*2);c.fill()
   }
+  const teinte=h>=3.3?feuillage(m.saison,x,y):null
+  if(teinte===0){hiverPlan(c,x,y,r);continue}
   blob(h*.32,h*.27,r,'#27443535')
-  blob(0,0,r,'#'+palette[k%6].toString(16))
+  blob(0,0,r,'#'+(teinte||palette[k%6]).toString(16))
   blob(-r*.21,-r*.22,r*.69,'#eaffe82b')
  }
  c.restore()

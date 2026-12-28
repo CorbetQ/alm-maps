@@ -1,3 +1,4 @@
+import {color} from './formes.js'
 import {entreeDediee} from './frontons.js'
 // Les coordonnées du MNS sont absolues. La scène de marche et le survol
 // choisissent leur propre zéro vertical. Conserver celui de facades.js.
@@ -7,7 +8,7 @@ const visible=(z,x,y,r,range)=>z.aerial?z.inView(x,y,r,81):z.close(x,y,range+r)
 const xy=[]
 // La scène copie les sommets dans un tampon typé à chaque z.tri. Réutiliser
 // ensuite le même espace de travail pour toutes les instances.
-function instance(z,key,x,y,base,w,d,h,a,u=0,v=0){
+function instance(z,key,x,y,base,w,d,h,a,u=0,v=0,feuille){
  const [coords,faces]=modules[key],s=Math.sin(a),c=Math.cos(a)
  for(let i=0,j=0;i<coords.length;i+=3,j++){
   const dx=coords[i]*w*.0001,dy=coords[i+1]*d*.0001
@@ -16,7 +17,12 @@ function instance(z,key,x,y,base,w,d,h,a,u=0,v=0){
   p[1]=y+dx*s+dy*c
   p[2]=base+coords[i+2]*h*.0001+dx*u+dy*v
  }
- for(let i=0;i<faces.length;i+=4)z.tri(xy[faces[i]],xy[faces[i+1]],xy[faces[i+2]],faces[i+3])
+ for(let i=0;i<faces.length;i+=4){
+  const k=faces[i+3],g=(k>>8)&255
+  // Les verts sont les couronnes. Conserver les ombres peintes et le bois.
+  const teinte=feuille&&g>(k>>16)?color(feuille,g/139):k
+  z.tri(xy[faces[i]],xy[faces[i+1]],xy[faces[i+2]],teinte)
+ }
 }
 
 export function commerces(table){
@@ -101,10 +107,10 @@ export function espacesBlender(z){
  }
 }
 
-export function arbreBlender(z,x,y,level,h,r,seed){
+export function arbreBlender(z,x,y,level,h,r,seed,teinte){
  const ratio=h/r
  const k=ratio>4?'fastigie':ratio<2.25?'etale':'rond'
- instance(z,k,x,y,level,2*r,2*r,h,seed)
+ instance(z,k,x,y,level,2*r,2*r,h,seed,0,0,teinte)
 }
 
 // Supprimer les enveloppes génériques à la même distance que leur remplacement.

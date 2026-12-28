@@ -1,3 +1,4 @@
+import {sol,feuillage,hiverPlan} from './saisons.js'
 import {localiserLit,peindreLit,ruisseaux,crue} from './hydro.js'
 import {protegerMarques,couvreMarque,masqueBati,placeSurAxe} from './libelles-voirie.js'
 import {bergesPlan,parvisAquaVita} from './berges.js'
@@ -174,6 +175,10 @@ export class Atlas {
   const start=performance.now(),time=far?1000:distance*old>160?650:390
   const id=this.anim=(this.anim||0)+1
   this.followId=keepScale?id:0
+  // Un déplacement vers un lieu connu laisse 390 à 1 000 ms avant
+  // l'arrêt. Donner la priorité au centre de destination sans bloquer
+  // la limite des six tuiles d'aperçu du geste en cours.
+  if(!instant&&distance*s>42&&!this.reduceMotion)this.anticiper(tx,ty,s)
   const tick=()=>{
    if(id!==this.anim)return
    let f=instant||this.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(performance.now()-start)/time)
@@ -273,8 +278,26 @@ export class Atlas {
   }
   this.inspect(null)
  }
- async request(key,z,x,y,building){
-  this.tiles.set(key,{pending:true,at:performance.now()})
+ anticiper(tx,ty,s){
+  if(!this.tiles||!this.plan||this.layers.light||globalThis.document?.hidden||globalThis.navigator?.connection?.saveData)return
+  let enCours=0
+  for(const t of this.tiles.values())if(t.pending)enCours++
+  const charger=(z,batiment)=>{
+   if(enCours>=2)return
+   const taille=U/2**z,x=Math.floor((tx+cx+U/2)/taille),y=Math.floor((ty+cy+U/2)/taille)
+   const nom=batiment?x+'/'+y:z+'/'+x+'/'+y
+   const cle=(batiment?'bati/':'plan/')+nom
+   if((batiment?this.bati:this.plan)?.has(nom)&&!this.tiles.has(cle)&&!this.missing.has(cle)){
+    enCours++
+    this.request(cle,z,x,y,batiment,true)
+   }
+  }
+  charger(s<.062?10:s<.25?12:14,false)
+  if(s>=.205&&this.layers.buildings)charger(14,true)
+ }
+ async request(key,z,x,y,building,prediction=false){
+  const billet={pending:true,at:performance.now(),prediction}
+  this.tiles.set(key,billet)
   try{
    const url='./data/'+key+'.bin'
    const response=await fetch(url)
@@ -283,8 +306,11 @@ export class Atlas {
    const layers=mvt(new Uint8Array(await new Response(body).arrayBuffer()))
    const data=tileFeatures(building?layers.batiments:layers.plan,z,x,y)
    if(building)for(const obj of data)frontMns(obj.id,obj.p)
-   this.tiles.set(key,{at:performance.now(),data});this.tileVersion++
+   this.tiles.set(key,{at:performance.now(),data})
+   if(billet.prediction)return
+   this.tileVersion++
   }catch(e){
+   if(billet.prediction){this.tiles.delete(key);return}
    console.warn('Tuile indisponible',key,e)
    this.tiles.delete(key);this.missing.add(key)
    if(this.missing.size===1)this.notice('Une partie de la carte est indisponible. Rechargez la page pour réessayer.')
@@ -307,7 +333,7 @@ export class Atlas {
     if(this.missing.has(key)){this.failedView?.add(key);continue}
     const tile=this.tiles.get(key)
     if(!tile){if(!this.moving||pending<6)this.request(key,z,x,y,bld);pending++;continue}
-    if(tile.pending){pending++;continue}
+    if(tile.pending){tile.prediction=false;pending++;continue}
     tile.at=performance.now()
     for(const f of candidates(tile,l,t,r,b)){
      const bounds=f.b,x1=bounds[0],y1=bounds[1],x2=bounds[2],y2=bounds[3]
@@ -531,7 +557,7 @@ export class Atlas {
   const {s,c}=this
   const area=(key)=>{
    if(key==="water"){ruisseaux(this,c,F);return peindreLit(this,c,F.water)}
-   c.fillStyle=c.strokeStyle=terrain[key];c.lineWidth=.55/s
+   c.fillStyle=c.strokeStyle=sol(this,key,terrain[key]);c.lineWidth=.55/s
    each(F[key],f=>{c.fill(f.path,'evenodd');if(f.p.s>6000)c.stroke(f.path)})
   }
   for(const key of Object.keys(terrain)){
@@ -558,7 +584,10 @@ export class Atlas {
      if(!k&&casing)continue
      const width=Math.max(roadSize[k],(k>=5?1.8:k>=4?1.2:k>1?.91:.64)/s)
      c.lineWidth=casing?width+(bridges?2.3:1.55)/s:width
-     c.strokeStyle=casing?(bridges?'#b7b9b4':'#d6d3ca'):k>=6?'#ffe9b7':k===0?'#fffdf5':'#fff'
+     const proche=s>=1.16&&volume&&!this.layers.photo
+     const teinte=proche?(k===0?'#e1dac9':k===1?'#bcc0bc':k===2?'#aab0af':'#95a2ab'):
+      k>=6?'#ffe9b7':k===0?'#fffdf5':'#fff'
+     c.strokeStyle=casing?(bridges?'#b7b9b4':'#d6d3ca'):teinte
      each(data[k],f=>{
       if(f.p.t)c.globalAlpha=.4
       c.stroke(f.path)
@@ -624,8 +653,10 @@ export class Atlas {
   const {s,c}=this
   const tree=(x,y,n)=>{
    let r=2.3+(n%10)*.17
+   const teinte=feuillage(this.saison,x,y)
+   if(teinte===0)return hiverPlan(c,x,y,r)
    c.fillStyle='rgba(52,104,68,.19)';c.beginPath();c.arc(x+1.5,y+1.55,r,0,2*pi);c.fill()
-   c.fillStyle=['#a4d48a','#90c77b','#8bc87c','#b2d88d','#a9ce75'][n%5]
+   c.fillStyle=teinte?'#'+teinte.toString(16):['#a4d48a','#90c77b','#8bc87c','#b2d88d','#a9ce75'][n%5]
    c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()
    if(s>1.8){c.fillStyle='#ffffff38';c.beginPath();c.arc(x-.28*r,y-.32*r,.55*r,0,2*pi);c.fill()}
   }

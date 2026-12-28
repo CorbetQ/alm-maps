@@ -1,3 +1,5 @@
+import {arbresProches} from './arbres-proches.js'
+import {feuillage} from './saisons.js'
 import {plaque,couverture,patiner} from './parements.js'
 import {crue} from './hydro.js'
 import {volumeEstime} from './volumes.js'
@@ -419,7 +421,7 @@ export class Paysage{
   const src=new Uint8Array(typeof window==='undefined'?pixels:pixels.buffer)
   const view={x:m.X,y:m.Y,a:m.angle,s:m.s,cp:m.cp,w:m.w,h:m.h}
   this.job={key,view,W,H,features}
-  const camera={night:layers.heights||layers.photo?0:m.sky?.night||0,ca,sa,sp,cp,X:m.X,Y:m.Y,s:m.s,selected:m.selected,layers:{...layers},exaggeration:m.exaggeration}
+  const camera={saison:m.saison,night:layers.heights||layers.photo?0:m.sky?.night||0,ca,sa,sp,cp,X:m.X,Y:m.Y,s:m.s,selected:m.selected,layers:{...layers},exaggeration:m.exaggeration}
   if(wall&&wall.id===44277779)camera.cut=wall.x*ssa+wall.y*sca+sy+s*3
   if(camera.night>.56)camera.layers.shadows=false
   const visible=new Set(features.map(f=>f.id))
@@ -628,8 +630,9 @@ export class Paysage{
     if(u<0||u>=W||v<0||v>=T||id[v*W+u]||civil&&civil.clear?.[v*W+u])return
     const z=Z[v*W+u],R=r*s
     if(R<.7)return
-    trees.push({u,v,z,h,R,seed})
-    if(layers.shadows&&!themed){
+    const teinte=cartoon&&!themed?feuillage(m.saison,x,y):null
+    trees.push({u,v,z,h,R,seed,teinte})
+    if(layers.shadows&&!themed&&teinte!==0){
      for(let j=Math.max(0,Math.ceil(v-R));j<=Math.min(T-1,v+R);j++){
       const len=Math.sqrt(R*R-(j-v)**2)
       for(let k=Math.max(0,Math.ceil(u-len));k<=Math.min(W-1,u+len);k++)shad[j*W+k]=z+h*.86+200
@@ -637,7 +640,11 @@ export class Paysage{
     }
    }
    for(const [x,y,h,r] of detail?.crowns||[])add(x,y,h,r,Math.abs((x+y)*31|0))
-   for(let a of this.trees)add(a[0]/10,a[1]/10,a[2]/10,a[3]/10,Math.abs(a[0]*73+a[1]))
+   // Enveloppe de l'image source tournée, avant projection en hauteur.
+   // Marge d'un pixel pour l'arrondi du centre dans add().
+   const dx=((W+2)*Math.abs(ca)+(T+2)*Math.abs(sa))/(2*s)
+   const dy=((W+2)*Math.abs(sa)+(T+2)*Math.abs(ca))/(2*s)
+   for(let a of arbresProches(this.trees,m.X,m.Y,dx,dy))add(a[0]/10,a[1]/10,a[2]/10,a[3]/10,Math.abs(a[0]*73+a[1]))
    for(let f of F.tree||[]){
     let x=f.X,y=f.Y
     if(x>-1270&&x<650&&y>-1160&&y<680&&this.trees.length)continue
@@ -858,7 +865,7 @@ export class Paysage{
   // LiDAR class 5 local maxima locate tree crowns. Their foliage is schematic.
   trees.sort((a,b)=>a.v-b.v)
   for(const tree of trees){
-   const {u,v,z,h,R,seed}=tree
+   const {u,v,z,h,R,seed,teinte}=tree
    const center=baseY+v*cp-(z+h*.72)*proj
    const ry=Math.max(R*.78,R*cp+h*.19*proj)
    if(center+ry<0||center-ry>=H)continue
@@ -874,7 +881,31 @@ export class Paysage{
      }
     }
    }
+   if(teinte===0){
+    // Branches projetées dans le même tampon de profondeur que les
+    // couronnes estivales. Ne jamais peindre par-dessus un mur plus proche.
+    const n=R>6?8:4
+    const trait=(x,y,X,Y)=>{
+     const N=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))))
+     for(let q=0;q<=N;q++){
+      const i=Math.round(x+(X-x)*q/N),j=Math.round(y+(Y-y)*q/N)
+      if(i<0||i>=W||j<0||j>=H)continue
+      const k=j*W+i
+      if(front[k]>v+R+1)continue
+      pix[k]=rgb(111,86,67);pick[k]=0;front[k]=v
+     }
+    }
+    for(let i=0;i<n;i++){
+     const a=seed+i*2.39,x=Math.cos(a)*R,y=Math.sin(a)*R*cp
+     const Y=center+h*proj*(.29-.22*i/n)
+     trait(u,Y,u+x*.89,Y+y*.89-h*proj*.36)
+     if(R>=5)trait(u+x*.445,Y+y*.445-h*proj*.18,u+x*.66-y*.28,Y+y*.66+x*.28-h*proj*.44)
+    }
+    continue
+   }
    const a=seed%27
+   const rouge=teinte?teinte>>16:85+a*1.6,vert=teinte?(teinte>>8)&255:165+a,bleu=teinte?teinte&255:89+a*.5
+   const contour=teinte?rgb(rouge*.52,vert*.53,bleu*.58):rgb(47,104,89)
    for(let j=Math.max(0,Math.floor(center-ry));j<=Math.min(H-1,center+ry);j++){
     const yn=(j-center)/ry
     const p8=.129*Math.cos(yn*8+seed),p13=.058*Math.sin(yn*13+seed)
@@ -889,7 +920,7 @@ export class Paysage{
       const bright=.83-dist*.55-xn*.4-yn*.55
       const sun=.69+.49*clamp((bright+.18)*.75,0,1)+.064*Math.cos(xn*11+seed+yn*4)*p9+.043*Math.cos(xn*5+yn*13+seed)+.029*Math.cos(xn*21-yn*16+seed)*p21
       const edge=R>4&&crown>.95-1.5/R
-      pix[ix]=edge?rgb(47,104,89):rgb((85+a*1.6)*sun,(165+a)*sun,(89+a*.5)*sun)
+      pix[ix]=edge?contour:rgb(rouge*sun,vert*sun,bleu*sun)
       pick[ix]=0;front[ix]=v
       continue
      }

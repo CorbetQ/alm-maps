@@ -63,7 +63,7 @@ object Updater {
     private fun validate(r: ReleaseInfo, repo: String) {
         val name = r.url.substringAfterLast('/')
         val expected = "https://github.com/$repo/releases/download/v${r.version}/$name"
-        if (!semver.matches(r.version) || !assetName(name) || r.url != expected) {
+        if (!semver.matches(r.version) || !(assetName(name)||name=="ALC-Legere-${r.version}.apk") || r.url != expected) {
             throw Fault("Adresse de téléchargement inattendue.")
         }
         if (r.bytes !in 1..MAX_BYTES) throw Fault("Taille de la mise à jour non prise en charge.")
@@ -73,7 +73,7 @@ object Updater {
     }
 
     /** N'accepte qu'une publication stable et un APK universel non ambigu. */
-    internal fun parse(json: JSONObject, repo: String, current: String): ReleaseInfo? {
+    internal fun parse(json: JSONObject, repo: String, current: String, light:Boolean=false): ReleaseInfo? {
         if (json.getBoolean("draft") || json.getBoolean("prerelease")) return null
         val tag = json.getString("tag_name")
         if (!tag.startsWith("v")) throw Fault("Version GitHub attendue au format v1.2.3.")
@@ -84,7 +84,8 @@ object Updater {
         for (i in 0 until assets.length()) {
             val obj = assets.getJSONObject(i)
             val name = obj.getString("name")
-            if (!assetName(name) || obj.optString("state") != "uploaded") continue
+            val wanted=if(light) name=="ALC-Legere-$version.apk" else assetName(name)
+            if (!wanted || obj.optString("state") != "uploaded") continue
             val url = obj.getString("browser_download_url")
             if (name != url.substringAfterLast('/')) throw Fault("Nom de l’APK inattendu.")
             val digest = if (obj.isNull("digest")) null else {
@@ -147,7 +148,7 @@ object Updater {
         }
     }
 
-    fun check(): ReleaseInfo? {
+    fun check(light:Boolean=false): ReleaseInfo? {
         val repo = repository()
         return request("https://api.github.com/repos/$repo/releases/latest", true) { c ->
             val output = ByteArrayOutputStream()
@@ -160,7 +161,7 @@ object Updater {
                     output.write(buffer, 0, n)
                 }
             }
-            parse(JSONObject(output.toString("UTF-8")), repo, BuildConfig.VERSION_NAME)
+            parse(JSONObject(output.toString("UTF-8")), repo, BuildConfig.VERSION_NAME,light)
         }
     }
 

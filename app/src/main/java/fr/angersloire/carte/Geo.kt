@@ -8,7 +8,10 @@ data class Geo(val lat: Double, val lon: Double) {
 }
 val centre = Geo(47.47091,-0.5597)
 enum class Mode(val label:String) { WALK("À pied"), BIKE("Vélo"), CAR("Voiture"), TRANSIT("Irigo") }
-data class Step(val at:Int,val instruction:String)
+data class Step(
+    val at:Int,val instruction:String,
+    val lanes:String="", val maneuver:String="", val sign:String="", val exitNumber:String=""
+)
 data class Journey(val points:List<Geo>, val meters:Double, val seconds:Int, val steps:List<Step>,val note:String="")
 data class Fix(val point:Geo,val accuracy:Double,val bearing:Double?,val timeMs:Long)
 data class Progress(val index:Int, val gap:Double,val remaining:Double,val step:Int,val nextMeters:Double,val snapped:Geo)

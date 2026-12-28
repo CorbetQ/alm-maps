@@ -157,7 +157,91 @@ private suspend fun observations(current:Map<String,Level>,force:Boolean):Pair<M
     next.toMap() to seen.size
 }
 
+private const val PREVISIONS="https://www.vigicrues.gouv.fr/services/previsions.json/index.php"
+private suspend fun projections(old:Map<String,Prevision>):Map<String,Prevision> = withContext(Dispatchers.IO){
+    val now=System.currentTimeMillis()
+    val liste=service(PREVISIONS).getJSONObject("Previsions").getJSONArray("ListeStation")
+    val gate=Semaphore(2)
+    (0 until liste.length()).mapNotNull{index->
+        val s=liste.optJSONObject(index)?:return@mapNotNull null
+        val id=s.optString("CdStationHydro")
+        if(id !in stations)return@mapNotNull null
+        async{
+            val last=old[id]
+            if(last!=null&&last.edition==s.optLong("DtObsHydro"))return@async id to last
+            gate.withPermit{
+                ensureActive()
+                val forecast=runCatching{
+                    val obj=service(PREVISIONS+"?CdStationHydro="+id+"&GrdSerie=H&FormatSortie=simple")
+                    lirePrevision(obj.getJSONObject("Simul"),id,now)
+                }.getOrNull()
+                forecast?.let{id to it}
+            }
+        }
+    }.awaitAll().filterNotNull().toMap()
+}
+
 internal class Hydro(private val m:CarteModel){
+    var previsions by mutableStateOf<Map<String,Prevision>>(emptyMap())
+    var indispoPrevisions by mutableStateOf(false)
+    var exposition by mutableStateOf<Exposition?>(null)
+    var favoris by mutableStateOf(m.prefs.getStringSet("stationsSauvees",emptySet()).orEmpty().toSet())
+    var seuils by mutableStateOf(stations.keys.filter{m.prefs.contains("niveau.$it")}.associateWith{m.prefs.getInt("niveau.$it",0)})
+    var alerterLieux by mutableStateOf(m.prefs.getBoolean("alerterZones",false))
+    var episode by mutableStateOf<String?>(null)
+    private val alertes=mutableSetOf<String>()
+    private var alertesLieux=emptySet<String>()
+    fun sauver(s:Station){
+        favoris=if(s.id in favoris)favoris-s.id else favoris+s.id
+        if(s.id !in favoris)seuil(s.id,null)
+        m.prefs.edit().putStringSet("stationsSauvees",favoris).apply()
+    }
+    fun seuil(id:String,mm:Int?){
+        val edit=m.prefs.edit()
+        if(mm!=null){
+            seuils=seuils+(id to mm)
+            edit.putInt("niveau.$id",mm)
+        }else{
+            seuils=seuils-id
+            edit.remove("niveau.$id")
+        }
+        edit.apply()
+        alertes.remove(id)
+        alerter()
+    }
+    fun suivreLieux(value:Boolean){
+        alerterLieux=value
+        if(!value)alertesLieux=emptySet()
+        m.prefs.edit().putBoolean("alerterZones",value).apply()
+    }
+    private fun alerter(){
+        if(!active)return
+        for((id,limit) in seuils){
+            val actuel=levels[id]?.takeIf{it.recent(now)}?:continue
+            if(actuel.mm<limit)alertes.remove(id)
+            else if(alertes.add(id))avertir(m,"Seuil personnel · "+stations.getValue(id).name,
+                metres(actuel.mm)+" le "+waterTime(actuel.stamp)+" · consultez Vigicrues",true)
+        }
+    }
+    suspend fun analyser(ids:List<Int>,route:Journey?,places:List<Place>){
+        exposition=null
+        if(ids.isEmpty()){if(preview==null)alertesLieux=emptySet();return}
+        val result=withContext(Dispatchers.Default){
+            runCatching{
+                val polygones=ids.flatMap{id->m.app.assets.open("atlas/crues/$id.bin").use(::lireZones)}
+                val croise=route!=null&&polygones.any{it.croise(route.points)}
+                val concernes=places.filter{p->polygones.any{it.contient(p.point)}}.map{it.name}
+                Exposition(croise,concernes)
+            }.getOrDefault(Exposition(false,emptyList(),true))
+        }
+        exposition=result
+        if(!result.erreur&&preview==null&&active&&alerterLieux){
+            val lieux=result.favoris.toSet()
+            if((lieux-alertesLieux).isNotEmpty())
+                avertir(m,"Crue possible près de vos favoris","Vérifiez les consignes officielles sur Vigicrues.",true)
+            alertesLieux=lieux
+        }
+    }
     var active by mutableStateOf(m.prefs.getBoolean("vigicrues",true))
     var levels by mutableStateOf<Map<String,Level>>(emptyMap())
     var scenarios by mutableStateOf<List<Stage>>(emptyList())
@@ -182,7 +266,7 @@ internal class Hydro(private val m:CarteModel){
         m.page=Page.HYDRO
     }
     fun clear(){
-        focus=null;preview=null
+        focus=null;preview=null;episode=null
         sync()
     }
     fun enable(value:Boolean){
@@ -191,7 +275,8 @@ internal class Hydro(private val m:CarteModel){
         m.prefs.edit().putBoolean("vigicrues",value).apply()
         sync()
     }
-    fun show(s:Station?=null,test:Stage?=null){
+    fun show(s:Station?=null,test:Stage?=null,histoire:String?=null){
+        episode=histoire
         val area=when(test?.group){
             "loireAmont"->Geo(47.407,-.477)
             "loireAval"->Geo(47.392,-.666)
@@ -234,9 +319,15 @@ internal class Hydro(private val m:CarteModel){
             if(attempted==0L||instantMs()-attempted>=5*MINUTE||force&&instantMs()-attempted>=15000L){
                 reading=true;attempted=instantMs()
                 try{
-                    val (next,valid)=observations(levels,force)
-                    levels=next;count=valid;checked=System.currentTimeMillis()
-                    now=checked;sync()
+                    coroutineScope{
+                        val projection=async{runCatching{projections(previsions)}}
+                        val (next,valid)=observations(levels,force)
+                        levels=next;count=valid;checked=System.currentTimeMillis()
+                        now=checked;sync();alerter()
+                        val res=projection.await()
+                        indispoPrevisions=res.isFailure
+                        previsions=res.getOrElse{emptyMap()}
+                    }
                 }finally{
                     if(!currentCoroutineContext().isActive)attempted=0
                     reading=false
@@ -252,6 +343,10 @@ internal class Hydro(private val m:CarteModel){
     val active=h.active
     val refresh=h.refresh
     val ready=m.mapReady&&!m.basic
+    val zones=h.preview?.let{listOf(it.id)}?:h.live.map{it.id}
+    LaunchedEffect(zones,h.preview,m.journey,m.saved,m.directory,h.alerterLieux){
+        h.analyser(zones,m.journey,if(zones.isEmpty())emptyList()else m.savedPlaces())
+    }
     LaunchedEffect(lifecycle,active,ready,refresh){
         if(ready)lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
             h.monitor(refresh)

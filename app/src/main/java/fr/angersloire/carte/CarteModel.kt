@@ -12,7 +12,7 @@ import java.time.ZonedDateTime
 import java.io.File
 import kotlin.math.*
 
-enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY, BUILDINGS, HYDRO }
+enum class Page { MAP, EXPLORE, ROUTE, SAVED, SETTINGS, FIND, PLACE, STEPS, LAYERS, DATA, REPORTS, TRAMWAY, BUILDINGS, HYDRO, ANJOU, AGENDA, EPOQUES, INTERIEUR, PACKS }
 enum class Target { DETAIL, ORIGIN, DESTINATION }
 data class Stopover(val name:String,val point:Geo)
 val categories=listOf("Restaurants","Parcs","Commerces","Culture","Cafés","Patrimoine","Loisirs","Santé","Hébergement","Transports","Services","Adresses")
@@ -27,6 +27,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var from by mutableStateOf(Page.MAP)
     var fromPlace by mutableStateOf(Page.MAP)
     var query by mutableStateOf("")
+    var questionAnjou by mutableStateOf("")
     var category by mutableStateOf<String?>(null)
     var selected by mutableStateOf<Place?>(null)
     var pin by mutableStateOf<Place?>(null)
@@ -74,6 +75,10 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     var progress by mutableStateOf<Progress?>(null)
     internal val world=Confluences(this)
     internal val hydro=Hydro(this)
+    internal val assistant=AssistantIrigo(this)
+    internal val local=AgendaLocal(this)
+    internal val packs=PackStore(app)
+    internal var season by mutableStateOf(prefs.getString("season","auto")?:"auto")
     val reports=ReportLibrary(app,viewModelScope){notice=it}
     var release by mutableStateOf<ReleaseInfo?>(null)
     var downloaded by mutableStateOf<File?>(null)
@@ -89,8 +94,8 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     private var calculator:Job?=null
     private var lastRecalc=0L
     private var announced=""
-    private val roads by lazy {app.assets.open("routes.bin").use{Routes(it)}}
-    private val transit by lazy {app.assets.open("irigo.bin").use{Irigo(it)}}
+    internal val roads by lazy {app.assets.open("routes.bin").use{Routes(it,app.assets.open("mobilite.bin"))}}
+    internal val transit by lazy {app.assets.open("irigo.bin").use{Irigo(it)}}
     private var anciens:AnciensFavoris?=null
     init {
         viewModelScope.launch {
@@ -168,6 +173,8 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         mapReady=true;mapFailed=false
         hydro.sync(true)
         settings()
+        send("saison",season)
+        local.sync()
         send("view",listOf(center.pair(),scale,angle,if(tilt).85 else 0,true))
         pin?.let{send("goal",it.point.pair())}
         journey?.let{showRoute()}
@@ -178,7 +185,8 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         when {
             page!=Page.MAP -> page=when(page){
                 Page.PLACE->fromPlace
-                Page.BUILDINGS->Page.EXPLORE
+                Page.ANJOU,Page.AGENDA,Page.EPOQUES,Page.INTERIEUR,Page.BUILDINGS->Page.EXPLORE
+                Page.PACKS->Page.SETTINGS
                 Page.FIND->from
                 Page.DATA, Page.REPORTS->Page.SETTINGS
                 Page.TRAMWAY->world.tramFrom
@@ -251,7 +259,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun gps(){
         fix?.let{f->
             val snap=progress?.takeIf{guiding&&mode!=Mode.TRANSIT&&it.gap<=min(17.0,max(6.0,f.accuracy))&&f.accuracy<30}
-            send("gps",listOf((snap?.snapped?:f.point).pair(),f.accuracy,f.bearing,progress?.index?:0,follow, guiding))
+            send("gps",navigationPayload(f,snap,progress,journey,mode,follow,guiding,instantMs()))
         }
     }
     fun location(f:Fix){
@@ -275,7 +283,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     }
     fun stopGuidance(){
         if(pending){calculator?.cancel();pending=false}
-        requestingStart=false;guiding=false;progress=null;guide=null;follow=false;announced=""
+        requestingStart=false;guiding=false;progress=null;guide=null;follow=false;announced="";gps()
     }
     private fun advance(f:Fix){
         val nav=guide?:return
@@ -284,7 +292,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         val reroute=nav.needsReroute(f,prog,mode)
         if(f.accuracy>40)return
         if(prog.remaining<15 && prog.gap<17 && f.accuracy<25){
-            notice="Fin de l’itinéraire sur le réseau";if(speech)say(notice!!);stopGuidance();return
+            notice=arrivalMessage(f,destination?.point);if(speech)say(notice!!);stopGuidance();return
         }
         if(!pending && reroute && instantMs()-lastRecalc>18000){
             lastRecalc=instantMs();notice="Hors du tracé, nouveau calcul";origin=Stopover("Ma position",f.point)
@@ -293,7 +301,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
         val step=journey?.steps?.getOrNull(prog.step)?:return
         val close=prog.nextMeters<(if(mode==Mode.CAR) 100 else 32)
         val token="${prog.step}-$close"
-        if(speech&&token!=announced&&prog.gap<35){announced=token;say(if(prog.nextMeters<2)step.instruction else "Dans ${metres(prog.nextMeters)}, ${step.instruction}")}
+        if(speech&&token!=announced&&prog.gap<35){announced=token;say(spokenPrompt(step,prog))}
     }
     fun clearJourney(){
         calculator?.cancel();pending=false;error=null;stopGuidance()
@@ -306,13 +314,15 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
     fun calculate(start:Boolean=false){
         val a=origin?:return;val b=destination?:return
         val kind=mode;val date=depart?:paris()
+        val profile=loadRouteProfile(prefs,kind)
+        val closures=if(kind==Mode.CAR||kind==Mode.BIKE)local.fermetures(paris()) else emptyList()
         error=null
         if(distance(a.point,b.point)<5){error="Choisissez deux points distincts.";if(start)notice="Vous êtes déjà près de la destination.";return}
         calculator?.cancel()
         calculator=viewModelScope.launch {
             pending=true
             val result=withContext(Dispatchers.Default){
-                runCatching{if(kind==Mode.TRANSIT) transit.route(a.point,b.point,date,roads) else roads.route(a.point,b.point,kind)}
+                runCatching{if(kind==Mode.TRANSIT) transit.route(a.point,b.point,date,roads) else roads.route(a.point,b.point,kind,profile,closures)}
             }
             pending=false
             val j=result.getOrNull()?.takeIf{it.points.isNotEmpty()}
@@ -320,6 +330,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
                 error=when{
                     result.isFailure -> "Lecture du réseau impossible. Vérifiez l’installation."
                     kind==Mode.TRANSIT -> "Aucune liaison trouvée à cette heure. Essayez un autre départ."
+                    profile.restricted||closures.isNotEmpty() -> "Aucun trajet compatible avec ces exclusions. Modifiez le profil ou les points."
                     else -> "Aucun chemin accessible trouvé. Rapprochez les points du réseau."
                 }
                 if(guiding){stopGuidance();clearPin()}
@@ -346,7 +357,7 @@ class CarteModel(val app:Application): AndroidViewModel(app) {
                     downloaded=withContext(Dispatchers.IO){Updater.download(app,r){v->viewModelScope.launch{updatePercent=v}}}
                     updateInfo="Signature et paquet vérifiés. Confirmez l’installation dans Android."
                 }else{
-                    release=withContext(Dispatchers.IO){Updater.check()}
+                    release=withContext(Dispatchers.IO){Updater.check(packs.light)}
                     updateInfo=release?.let{"Version ${it.version} disponible · ${it.bytes/1048576} Mio"}?:"Aucune version plus récente disponible."
                 }
             }catch(e:Exception){updateInfo=e.message?:"Connexion à GitHub impossible."}

@@ -50,7 +50,7 @@ internal fun weatherUrl(city:Geo):String {
     return "https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}"+
         "&current=temperature_2m,weather_code,precipitation,wind_speed_10m,cloud_cover&timeformat=unixtime"
 }
-private fun request(url:String,limit:Int):ByteArray {
+internal fun request(url:String,limit:Int):ByteArray {
     val http=URL(url).openConnection() as HttpsURLConnection
     try {
         http.connectTimeout=6000;http.readTimeout=8000;http.instanceFollowRedirects=false
@@ -167,6 +167,7 @@ internal class Confluences(val m:CarteModel){
         if(complete&&m.page==Page.TRAMWAY)trains=cars
     }
     fun showCars(){
+        if(selected!=null) m.assistant.rame3d=true
         tramFrom=m.page
         if(m.layers["trams"]!=true){m.layers=m.layers+("trams" to true);m.settings()}
         available=false;trains=emptyList();awaiting=false
@@ -181,6 +182,7 @@ internal class Confluences(val m:CarteModel){
     fun recenter(){selected?.let{command(it,true)}}
     fun track(car:CarInfo?){
         if(car!=null){
+            m.assistant.stop()
             if(m.guiding){m.notice="Arrêtez le guidage avant de suivre une rame.";return}
             m.clearJourney()
             m.clearPin();m.follow=false;m.page=Page.MAP
@@ -228,20 +230,24 @@ internal class Confluences(val m:CarteModel){
     LaunchedEffect(f.weather,city,f.light,f.weatherOn,m.mapVersion){f.ambiance()}
     val tracking=m.page==Page.TRAMWAY||f.selected!=null
     val enabled=m.layers["trams"]==true&&f.live
-    val watching=tracking||(m.page==Page.MAP&&!m.walk&&!m.classic)
-    LaunchedEffect(owner,m.mapVersion,watching,enabled,f.carsRefresh){
+    val assistantOuvert=m.page==Page.TRAMWAY&&!m.assistant.rame3d||m.assistant.suivi!=null
+    val watching=tracking||assistantOuvert||(m.page==Page.MAP&&!m.walk&&!m.classic)
+    LaunchedEffect(owner,m.mapVersion,watching,assistantOuvert,enabled,f.carsRefresh){
         if(!enabled){m.send("positions",null);return@LaunchedEffect}
         if(!watching)return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){
-            if(m.page==Page.MAP&&f.selected==null)delay(1200)
+            if(m.page==Page.MAP&&f.selected==null&&!assistantOuvert)delay(1200)
             while(isActive){
                 f.refreshingCars=true
                 try{
-                    val data=withContext(Dispatchers.IO){
+                    val (data,vehicles)=withContext(Dispatchers.IO){
                         val body=request("https://ara-api.enroute.mobi/irigo/gtfs/vehicle-positions",1024*1024)
-                        Base64.encodeToString(body,Base64.NO_WRAP)
+                        val readings=if(assistantOuvert)
+                            runCatching{DirectIrigo.positions(body,System.currentTimeMillis()/1000)}.getOrNull() else null
+                        Base64.encodeToString(body,Base64.NO_WRAP) to readings
                     }
                     m.send("positions",data)
+                    if(vehicles!=null)m.assistant.recevoir(vehicles)
                 }catch(e:CancellationException){throw e}
                 catch(_:Exception){
                     // Les relevés précédents restent valables pendant 90 s.
@@ -294,7 +300,10 @@ internal class Confluences(val m:CarteModel){
     }
 }
 @Composable internal fun TramItem(m:CarteModel){
-    if(!m.basic) Item(R.drawable.i_train_front,"Suivre une rame","Lignes A, B et C · Positions Irigo et simulation"){m.world.showCars()}
+    if(!m.basic) {
+        Item(R.drawable.i_train_front,"Suivre une rame","Tramways 3D · Lignes A, B et C"){m.assistant.rame3d=true;m.world.showCars()}
+        if(m.page==Page.ROUTE)Item(R.drawable.i_bus,"Assistant Irigo","Bus et trams · Prochains passages et rappels"){m.assistant.rame3d=false;m.world.showCars()}
+    }
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun TramBoard(m:CarteModel){

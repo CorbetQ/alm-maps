@@ -64,8 +64,10 @@ export function readMeshes(buffer,controle=null){
 }
 
 export async function fetchMeshes(key){
- const controle=chargerControle()
  const r=await fetch('./data/mns/'+key+'.bin')
+ // Le paquet régional est facultatif. Seul 204 est une absence normale.
+ if(r.status===204)return new Map()
  if(!r.ok)throw Error(key)
+ const controle=chargerControle()
  return readMeshes(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),await controle)
 }

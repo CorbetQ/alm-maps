@@ -64,6 +64,14 @@ import androidx.compose.ui.unit.*
         Item(R.drawable.i_waves,"Rivières et crues","Hauteurs Vigicrues · 23 scénarios sur la Maine et la Loire"){m.hydro.open()}
         Item(R.drawable.i_box,"Atlas complet","Ouvrages, sols, tramway, façades et inspection du bâti"){openAtlas(m)}
         Item(R.drawable.i_footprints,"Promenade","Explorer la rue depuis le centre de la carte"){m.openWalk(null)}
+        Heading("Saisons")
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            for((id,title) in mapOf("auto" to "Automatique","printemps" to "Printemps","ete" to "Été","automne" to "Automne","hiver" to "Hiver")){
+                Token(title,R.drawable.i_trees,m.season==id){
+                    m.season=id;m.prefs.edit().putString("season",id).apply();m.send("saison",id)
+                }
+            }
+        }
         Heading("Couches")
         for((key,name) in layerNames){
             Toggle(name,when(key){
@@ -122,6 +130,7 @@ import androidx.compose.ui.unit.*
         }
         AppearancePicker(m)
         Item(R.drawable.i_book_open,"Rapports de version","Consulter ou télécharger les PDF hors ligne"){m.page=Page.REPORTS}
+        Item(R.drawable.i_download,"Cartes hors ligne","Détails et stockage par commune"){m.page=Page.PACKS}
         Heading("Lecture et guidage")
         Toggle("Fort contraste",if(m.basic)"Renforcer les textes" else "Renforcer les textes et la carte",m.high){m.high=it;m.settings()}
         Toggle("Agrandir le texte","En complément des réglages Android",m.big){m.big=it;m.settings()}

@@ -112,6 +112,7 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
         }
     }
 }
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun Explore(m:CarteModel){
     val index=m.directory
     val around=nearbyPoint(m)
@@ -140,6 +141,14 @@ private fun communeName(value:String)=Normalizer.normalize(value.lowercase(Local
         }
         item{Box(Modifier.padding(16.dp,4.dp)){
             Item(R.drawable.i_accessibility,"Lieux avec accès renseigné","Entrée, rampe, sanitaires…"){m.search();m.query="accessibilité"}
+        }}
+        item{Column(Modifier.padding(16.dp,4.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Item(R.drawable.i_sparkles,"Demander à Anjou","Idées de balade, bonnes adresses et trajets"){m.page=Page.ANJOU}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                Token("Agenda et travaux",R.drawable.i_calendar_days){m.page=Page.AGENDA}
+                Token("Au fil du temps",R.drawable.i_rotate_ccw){m.page=Page.EPOQUES}
+                Token("Visites 3D",R.drawable.i_box){m.page=Page.INTERIEUR}
+            }
         }}
         item{Heading("Les incontournables",Modifier.padding(18.dp,14.dp,18.dp,10.dp))}
         if(featured.isNotEmpty())item{

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Depuis la racine du dépôt. Python 3.12, osmium >= 4, Shapely >= 2.1.
+# Depuis la racine du dépôt. Python 3.12, osmium >= 4, Shapely >= 2.1, NumPy et SciPy.
 set -euo pipefail
 export DATA_DIR="${DATA_DIR:-$PWD/.data}"
 mkdir -p "$DATA_DIR" app/src/main/assets/atlas/data
@@ -85,7 +85,7 @@ cp "$territory" app/src/main/assets/atlas/data/territoire.json
 sha256sum "$pbf" "$territory"
 if [[ "${1:-}" == "--sources-only" ]]; then exit 0; fi
 python3 outils/routes_extract.py "$pbf" "$DATA_DIR/routes.raw.gz"
-python3 outils/routes_build.py "$DATA_DIR/routes.raw.gz" "$territory" "$DATA_DIR/routes.bin"
+python3 outils/routes_build.py "$DATA_DIR/routes.raw.gz" "$territory" "$DATA_DIR/routes.bin" --index-osm "$DATA_DIR/osm.bin"
 python3 - "$DATA_DIR/routes.bin" <<'PY'
 import struct, sys
 with open(sys.argv[1],"rb") as stream:
@@ -93,5 +93,8 @@ with open(sys.argv[1],"rb") as stream:
     if magic!=b'ALC1' or nodes<10000 or links<10000 or points<links*2:
         raise SystemExit("Graphe incomplet")
 PY
+python3 outils/mobilite.py "$DATA_DIR/routes.raw.gz" "$DATA_DIR/osm.bin" "$DATA_DIR/routes.bin" \
+    "$DATA_DIR/reperes.bin" "$DATA_DIR/mobilite.bin" --pbf "$pbf"
 cp "$DATA_DIR/routes.bin" app/src/main/assets/routes.bin
-sha256sum app/src/main/assets/routes.bin
+cp "$DATA_DIR/mobilite.bin" app/src/main/assets/mobilite.bin
+sha256sum app/src/main/assets/routes.bin app/src/main/assets/mobilite.bin

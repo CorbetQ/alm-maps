@@ -1,3 +1,4 @@
+import {debutVent} from './saisons.js'
 import {entreeDediee} from './frontons.js'
 import {histoireBlender} from './reperes-blender.js'
 import {color} from './formes.js'
@@ -126,10 +127,12 @@ function details(z,q){
  }
  const flag=(x,y,b,r=1)=>{
   line(x,y,b,x,y+1.4*r,b+1.45*r,.038,bronze)
+  debutVent(z,...P(x,y+1.45*r,b+1.42*r),1.23*r,true)
   for(let i=0;i<3;i++){
    const F=(k,e)=>P(x+.41*k*r,y+(1.45+.06*Math.sin(k*4))*r,b+(1.42-.08*k-e*.8)*r)
    z.quad(F(i,1),F(i+1,1),F(i+1,0),F(i,0),[0x1e4880,0xfff9ec,0xd6443d][i])
   }
+  z.vent=null
  }
  const col=(x,y,h,r)=>{
   box(x,y,.04,r*3.1,r*3.1,.42,sable);bar(x,y,.43,h-.62,r,blanc,r*.82)

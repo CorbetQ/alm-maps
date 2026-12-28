@@ -1,12 +1,14 @@
+import {arbresProches} from './arbres-proches.js'
+import {debutVent,feuillage,branchage} from './saisons.js'
 import {luminaireTram} from './lampes-irigo.js'
 import {catenaire} from './catenaire.js'
 import {supportTram} from './tram-supports.js'
 import {lacPas} from './tram-profil.js'
 import {color,clamp} from './formes.js'
 const metal=0x465b64,post=0x344653,al=0xa9b8ba,cream=0xffefcf,red=0xc5393b
-function leaf(z,x,y,b,r,h,seed){
+function leaf(z,x,y,b,r,h,seed,teinte){
  const n=r>2.4?9:7,L=seed%13*1.7+1
- const base=[0x6da751,0x71a958,0x588f51,0x619c52,0x80b453,0x83a953][(seed>>>0)%6]
+ const base=teinte||[0x6da751,0x71a958,0x588f51,0x619c52,0x80b453,0x83a953][(seed>>>0)%6]
  let ring
  for(let j=0;j<=5;j++){
   const rad=Math.sin(j/5*Math.PI),a=[]
@@ -24,17 +26,24 @@ function leaf(z,x,y,b,r,h,seed){
 }
 export function tree(z,x,y,h,r,id){
  if(x>-264&&x< -106&&Math.abs(y+484.8-.436*(x+242.5))<4.2)return
- if(!z.close(x,y,122))return
- const b=z.z(x,y)
+ if(z.m.layers.trees===false||!z.close(x,y,122))return
+ const b=z.z(x,y),teinte=feuillage(z.m.saison,x,y)
+ debutVent(z,x,y,b,h)
+ if(teinte===0){
+  branchage(z,x,y,b,h,r)
+  z.vent=null
+  return
+ }
  z.bar([x,y,b-.2],[x,y,b+h*.79],Math.min(.34,h*.031),0x795442,7,h*.009)
  if(z.close(x,y,54)){
   for(let i=0;i<3;i++){
    const a=id+i*2.08,u=x+r*.56*Math.cos(a),v=y+r*.56*Math.sin(a)
    z.bar([x,y,b+h*.34],[u,v,b+h*.68],h*.016,0x6b513d,5,h*.007)
-   leaf(z,u,v,b+h*(.37+(i%2)*.08),r*.62,h*.45,id+i)
+   leaf(z,u,v,b+h*(.37+(i%2)*.08),r*.62,h*.45,id+i,teinte)
   }
  }
- leaf(z,x,y,b+h*.44,r*.94,h*.57,id)
+ leaf(z,x,y,b+h*.44,r*.94,h*.57,id,teinte)
+ z.vent=null
  for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby])){c.fillStyle='rgba(57,61,73,.18)';c.beginPath()
  c.ellipse(x+h*.28,y+h*.37,r,r*.75,.6,0,Math.PI*2);c.fill()}
 }
@@ -91,14 +100,20 @@ function sign(z,r,p,a,b){
 }
 export function streetObjects(z){
  const f=z.F.street
- if(!f)return
- const points=(f.extra||[]).filter(r=>r.type!=='front').concat(f.equipment)
+ // Même sans paquet de mobilier, conserver les arbres de la carte.
+ const points=f?(f.extra||[]).filter(r=>r.type!=='front').concat(f.equipment):[]
  const treePts=[]
- for(const t of z.aerial?[]:z.m.model.trees||[]){
+ for(const t of z.aerial||z.m.layers.trees===false?[]:arbresProches(z.m.model.trees,z.x,z.y,117)){
   const x=t[0]*.1,y=t[1]*.1
   if(z.close(x,y,117))treePts.push([x,y,t[2]*.1,t[3]*.1,Math.abs(t[0]+t[1])])
  }
  for(const v of treePts)tree(z,...v)
+ if(!f&&!z.aerial&&z.m.layers.trees!==false){
+  for(const a of z.F.tree||[]){
+   if(z.close(a.X,a.Y,117)&&!treePts.some(([x,y])=>Math.hypot(x-a.X,y-a.Y)<2.6))
+    tree(z,a.X,a.Y,6+a.id%5,2.4+a.id%9*.19,a.id)
+  }
+ }
  for(const r of points){
   const k=r.type||r.kind,[x,y]=r.xy[0],h=r.h||1
   if(k==='wire'){
@@ -216,7 +231,17 @@ export function streetObjects(z){
    case 'hydrant':pole(.86,.145,0xc34035);pole(.15,.193,metal);line([0,-.24,.63],[0,.24,.63],.081,0xc53529);break
    case 'stopPost':pole(2.52,.055);box(0,0,1.9,.12,.58,.6,0x0d807a);box(0,0,2.31,.14,.53,.11,0xf9cd55);break
    case 'parking_entrance':case 'information':case 'poster':pole(2,.061);box(0,0,1.24,.115,k==='poster'?1.04:.56,k==='poster'?1.33:.65,k==='poster'?0xdbbb8a:0x286183);break
-   case 'tower':case 'mast':case 'flagpole':pole(r.h||11,.107,al);break
+   case 'tower':case 'mast':pole(r.h||11,.107,al);break
+   case 'flagpole':{
+    const haut=r.h||11,w=Math.min(1.95,haut*.26)
+    pole(haut,.107,al)
+    // Pavillon neutre, sans attribuer d'emblème à un mât non documenté.
+    const F=(i,j)=>p(w*i/6,.066*Math.sin(i*1.6),haut-.08-w*(.62*j+.019*i))
+    debutVent(z,x,y,b,w,true)
+    for(let i=0;i<6;i++)z.quad(F(i,0),F(i+1,0),F(i+1,1),F(i,1),i%3?0xfff9ee:0xe9e9da)
+    z.vent=null
+    break
+   }
    case 'street_cabinet':case 'charging_station':case 'recycling':case 'transformer':box(0,0,-.06,.53,.78,1.21,k==='charging_station'?0x29917e:0xa8b1a6);box(0,0,1.15,.59,.84,.065,0x75837e);break
    case 'gate':case 'swing_gate':case 'lift_gate':case 'cycle_barrier':case 'block':pole(.91,.093,metal);break
    case 'artwork':case 'memorial':box(0,0,0,.72,.72,1.14,0xb9ac94);box(0,0,1.15,.53,.53,.86,0x5c726d);break

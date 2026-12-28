@@ -115,7 +115,33 @@ class Irigo(input: InputStream) {
     }
 
     /** Départs de proximité, non filtrés par temps de marche. */
-    fun nextDepartures(position: Geo, departure: ZonedDateTime, limit: Int = 6): List<String> {
+    fun nextDepartures(position: Geo, departure: ZonedDateTime, limit: Int = 6): List<String> =
+        departures(position, departure, limit, null)
+
+    /** Après la marge de correspondance, contrôler la marche sur les huit quais les plus proches. */
+    fun correspondances(position: Geo, ready: ZonedDateTime, routes: Routes): List<String> {
+        if (window(ready).sample) return emptyList()
+        val walks = IntArray(stops.size) { BLOCKED }
+        val candidates = stops.indices.map { it to distance(position, stops[it].point) }
+            .filter { it.second <= 350 }.sortedBy { it.second }.take(8)
+        for ((i, d) in candidates) {
+            if (d <= 12) {
+                walks[i] = ceil(d / WALK_SPEED).toInt()
+                continue
+            }
+            val end = stops[i].point
+            val path = routes.route(position, end, Mode.WALK) ?: continue
+            if (path.points.isEmpty() || path.meters > 550) continue
+            val a = distance(position, path.points.first())
+            val b = distance(end, path.points.last())
+            if (maxOf(a, b) > 65) continue
+            walks[i] = ceil((a + b) / WALK_SPEED).toInt() +
+                maxOf(path.seconds, ceil(path.meters / WALK_SPEED).toInt())
+        }
+        return departures(position, ready, 4, walks)
+    }
+
+    private fun departures(position: Geo, departure: ZonedDateTime, limit: Int, walks: IntArray?): List<String> {
         if (limit <= 0) return emptyList()
         val w = window(departure)
         val meters = stops.map { distance(position, it.point).roundToInt() }
@@ -129,6 +155,7 @@ class Irigo(input: InputStream) {
                 val id = t.line.stop[i]
                 val sec = t.dep[i] + run.shift
                 if (sec < w.now || sec > w.now + HORIZON || t.line.access[i] and 1 != 0) continue
+                if (walks != null && sec < w.now + walks[id]) continue
                 if (meters[id] <= radius && (best < 0 || meters[id] < meters[t.line.stop[best]])) best = i
             }
             if (best >= 0) list.add(Passing(t.dep[best] + run.shift, t.line.stop[best], t.line))
@@ -137,7 +164,8 @@ class Irigo(input: InputStream) {
             .take(limit.coerceAtMost(50)).map { p ->
                 val date = if (w.sample) "Exemple du " + w.date.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")) + " · " else ""
                 date + clock(p.time) + " · " + p.line.name + " vers " + p.line.direction +
-                    " · " + stops[p.code].name + " à " + meters[p.code] + " m"
+                    " · " + stops[p.code].name + if (walks == null) " à " + meters[p.code] + " m"
+                    else if (walks[p.code] <= 10) " · sur place" else " · " + ceil(walks[p.code] / 60.0).toInt() + " min à pied"
             }
     }
 
@@ -156,8 +184,10 @@ class Irigo(input: InputStream) {
      * Trois prises au maximum. Les marches d'une solution sont toujours
      * contrôlées sur le réseau piéton avant restitution, sauf les accès ≤ 12 m.
      */
-    fun route(start: Geo, end: Geo, departure: ZonedDateTime, routes: Routes): Journey? {
-        val w = window(departure)
+    fun route(start: Geo, end: Geo, departure: ZonedDateTime, routes: Routes, tramOnly:Boolean=false): Journey? {
+        val raw = window(departure)
+        val w=if(tramOnly)Window(raw.date,raw.sample,raw.now,
+            raw.runs.filter{it.trip.line.name.startsWith("Tram ")}) else raw
         if (w.runs.isEmpty()) return null
         val n = stops.size
         val approach = IntArray(n) { ceil(distance(start, stops[it].point)).toInt() }
@@ -326,6 +356,17 @@ class Irigo(input: InputStream) {
             " · arrivée à " + clock(arrive) +
             if (rides.any { it.line.schematic }) " · tracé partiellement schématique" else ""
         return Journey(path, meters, arrive - window.now, steps, note)
+    }
+
+    /** Lignes desservant le quai de tram le plus proche, indépendamment de l'heure. */
+    fun tramAccess(point:Geo):Pair<String,Geo>? {
+        val lines=trips.asSequence().map{it.line}.distinct().filter{it.name.startsWith("Tram ")}.toList()
+        val nearby=lines.flatMap{it.stop.toList()}.distinct().minByOrNull{distance(point,stops[it].point)}?:return null
+        val stop=stops[nearby]
+        if(distance(point,stop.point)>1000)return null
+        val services=lines.filter{line->line.stop.any{stops[it].name==stop.name && distance(stops[it].point,stop.point)<120}}
+            .map{it.name}.distinct().sorted().joinToString(" · ")
+        return (stop.name+" · "+services) to stop.point
     }
 
     private companion object {

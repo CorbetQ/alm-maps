@@ -13,12 +13,12 @@ import xml.etree.ElementTree as ET
 
 APP = "fr.angersloire.carte"
 PICKER = {"com.android.documentsui", "com.google.android.documentsui"}
-PDF = Path("docs/versions/2.9.0-Le-Mail.pdf")
-FILENAME = "2.9.0-Le-Mail.pdf"
+PDF = Path("docs/versions/3.0.0-Lac-de-Maine.pdf")
+FILENAME = "3.0.0-Lac-de-Maine.pdf"
 DEST = "/sdcard/Download/" + FILENAME
 OUTPUT = Path("verification")
 REMOTE = f"/data/local/tmp/alc-rapports-{os.getpid()}.xml"
-DOWNLOAD = "Télécharger le rapport Le Mail"
+DOWNLOAD = "Télécharger le rapport Lac de Maine"
 FOLDERS = ("Downloads", "Download", "Téléchargements")
 SAVE = ("Save", "Enregistrer", "Sauvegarder")
 

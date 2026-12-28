@@ -96,6 +96,7 @@ def main():
     parser.add_argument('cache')
     parser.add_argument('territory')
     parser.add_argument('out')
+    parser.add_argument('--index-osm', help='Index facultatif pour mobilite.py')
     args=parser.parse_args()
     border=json.loads(Path(args.territory).read_text())['border']
     zone=s.union_all([s.Polygon([xy(*p) for p in ring]) for ring in border]).buffer(1650)
@@ -249,6 +250,10 @@ def main():
         for cy in range(miny,maxy+1):
             for cx in range(minx,maxx+1):
                 ids=sorted(grid[cx,cy]);emit('H'+'i'*len(ids),len(ids),*ids)
+    if args.index_osm:
+        with open(args.index_osm,'wb') as refs:
+            for a,b,_,_,way,_ in active:
+                refs.write(struct.pack('>3q',way,a,b))
     print(Path(args.out).stat().st_size,'octets')
 
 if __name__=='__main__':main()

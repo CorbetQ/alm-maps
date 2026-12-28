@@ -1,3 +1,4 @@
+import {actualiserSol,appliquerSaison} from './saisons.js'
 // Algorithme solaire NOAA simplifié. Temps UTC, longitude positive vers l'est.
 // Pas de dépendance à l'heure d'été, ni au service météo.
 const rad=Math.PI/180
@@ -68,6 +69,8 @@ export function atmosphere(m,wgs){
  function update(){
   const v=sky(config,Date.now(),...wgs([m.X,m.Y]))
   m.sky=v
+  appliquerSaison(m,m.modeSaison)
+  actualiserSol(m,v)
   document.body.style.setProperty('--nuit',v.night)
   const viewport=document.getElementById('viewport')
   viewport.style.background=v.night>.65?'linear-gradient(#0b1737,#2a416a 32%,#596781 55%,#283e57)':v.night>.2?'linear-gradient(#536b99,#efa57c 39%,#fad1a4 53%,#748698)':''

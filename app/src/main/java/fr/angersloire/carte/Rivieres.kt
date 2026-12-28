@@ -45,11 +45,12 @@ private fun trend(v:Level)=when(val d=v.hour){
     if(m.basic||demo==null&&gauge==null&&current.isEmpty())return
     val caption=when{
         h.error->"Zone indisponible"
-        demo!=null->"Simulation · "+groups[demo.group]
+        demo!=null->"Simulation · "+(h.episode?:groups[demo.group])
         gauge!=null->gauge.name
         else->"Crue potentielle · "+current.joinToString{groups[it.group].orEmpty()}
     }
     val desc=when{
+        h.exposition?.route==true->"Tracé en zone inondable · vérifier les fermetures"
         h.error->"Ouvrir pour réessayer"
         h.pending->"Chargement des zones…"
         demo!=null->"Scénario "+demo.id+" · hors direct"
@@ -73,11 +74,16 @@ private fun trend(v:Level)=when(val d=v.hour){
     }
 }
 
-@Composable private fun GaugeCard(s:Station,h:Hydro){
+@Composable private fun GaugeCard(s:Station,h:Hydro,m:CarteModel){
     val ctx=LocalContext.current
+    val notifier=demanderNotifications(m)
+    val favorite=s.id in h.favoris
     val value=h.levels[s.id]
     Frame{
-        Label(s.river+" · "+s.name,17,B)
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Label(s.river+" · "+s.name,17,B,mod=Modifier.weight(1f))
+            Tool(R.drawable.i_bookmark,if(favorite)"Retirer des stations favorites et couper son alerte" else "Ajouter aux stations favorites",favorite){h.sauver(s)}
+        }
         if(value!=null){
             val fresh=value.recent(h.now)
             Row(Modifier.fillMaxWidth(),Arrangement.spacedBy(8.dp),Alignment.CenterVertically){
@@ -88,9 +94,40 @@ private fun trend(v:Level)=when(val d=v.hour){
                 Curve(value)
             }
             Label((if(fresh)"Relevé du " else "Mesure ancienne · ")+waterTime(value.stamp),14,c=if(fresh)dim else rust)
+            val tendances=listOf(6,24).mapNotNull{heures->
+                value.curve.getOrNull(24-heures)?.let{String.format(Locale.FRANCE,"%+.1f cm en %d h",(value.mm-it)/10.0,heures)}
+            }
+            if(tendances.isNotEmpty())Label(tendances.joinToString(" · "),14,S,dim)
             if(value.hub)Label("Hub’Eau · historique partiel",14,S,dim)
             s.zero?.let{Label("Altitude de l’eau au repère · "+metres(it+value.mm)+" IGN 69",14,c=dim)}
         }else Label(if(h.reading)"Consultation…" else "Mesure indisponible",15,c=dim)
+        val prevision=h.previsions[s.id]
+        val echeances=prevision?.repères(h.now).orEmpty()
+        if(prevision!=null&&echeances.isNotEmpty()){
+            Label("Prévision Vigicrues du "+waterTime(prevision.edition),15,B)
+            Label("Estimation centrale et fourchette publiée",14,c=dim)
+            for(e in echeances)Label(waterTime(e.date)+" · "+metres(e.central)+" ("+metres(e.bas)+" à "+metres(e.haut)+")",14,S)
+        }else Label(when{
+            h.reading->"Recherche de prévisions…"
+            h.indispoPrevisions->"Service de prévision indisponible"
+            else->"Aucune prévision récente disponible ici"
+        },14,c=dim)
+        if(favorite){
+            HorizontalDivider(color=soft)
+            val niveau=h.seuils[s.id]
+            var limite by remember(s.id,niveau){mutableIntStateOf(niveau?:((value?.mm?:0)+300).coerceIn(-10000,30000))}
+            Label("Seuil personnel · "+metres(limite),16,B)
+            Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween,Alignment.CenterVertically){
+                Tool(R.drawable.i_minus,"Baisser de 10 cm"){limite=(limite-100).coerceAtLeast(-10000)}
+                Label("Pas de 10 cm",14,c=dim)
+                Tool(R.drawable.i_plus,"Monter de 10 cm"){limite=(limite+100).coerceAtMost(30000)}
+            }
+            if(niveau!=limite)Action(if(niveau==null)"Activer l’alerte" else "Modifier le seuil",R.drawable.i_check,Modifier.fillMaxWidth(),false){
+                notifier();h.seuil(s.id,limite)
+            }
+            if(niveau!=null)Action("Désactiver l’alerte à "+metres(niveau),R.drawable.i_x,Modifier.fillMaxWidth(),false){h.seuil(s.id,null)}
+            Label("Au premier plan, sur mesure récente. Ce seuil est personnel et ne définit pas la vigilance officielle.",14,c=dim)
+        }
         Row(Modifier.fillMaxWidth(),Arrangement.spacedBy(8.dp),Alignment.CenterVertically){
             if(s.at!=null)Action("Sur la carte",R.drawable.i_map_pin,Modifier.weight(1f),false){h.show(s)}
             else Label("Hors agglomération",14,S,dim,Modifier.weight(1f))
@@ -136,12 +173,22 @@ private fun trend(v:Level)=when(val d=v.hour){
         for((k,mm)in stage.limits)Label(stations.getValue(k).name+" · "+metres(mm),15,S)
         Action("Voir la simulation",R.drawable.i_eye,Modifier.fillMaxWidth()){h.show(test=stage)}
         if(h.preview!=null)Action("Quitter la simulation",R.drawable.i_x,Modifier.fillMaxWidth(),false){h.clear()}
+        HorizontalDivider(color=soft)
+        Label("Repères historiques",17,B)
+        Label("Simulation par le palier le plus proche des deux maxima publiés. Leurs dates exactes peuvent différer et l’emprise réelle a pu être différente.",14,c=dim)
+        for(e in episodes){
+            val proche=e.rapprochement(list)?:continue
+            val hauteurs=e.hauteurs.entries.joinToString(" · "){(id,mm)->stations.getValue(id).name+" "+metres(mm)}
+            Label(e.mois+" · "+hauteurs,14,S)
+            Action("Simuler le palier "+proche.id,R.drawable.i_eye,Modifier.fillMaxWidth(),false){h.show(test=proche,histoire=e.mois)}
+        }
         Label("© VIGICRUES · Maine 02/10/2025 · Loire 15/06/2023 et 12/02/2025. Les 23 scénarios sont utilisables hors connexion.",13,c=dim)
     }
 }
 @Composable internal fun HydroBoard(m:CarteModel){
     val ctx=LocalContext.current
     val h=m.hydro
+    val notifier=demanderNotifications(m)
     var zones by remember{mutableStateOf(h.focus==null)}
     Section("Rivières et crues",m){
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -159,19 +206,48 @@ private fun trend(v:Level)=when(val d=v.hour){
                     else->"Consulté le "+waterTime(h.checked)+" · "+n+(if(n==1)" station récente sur " else " stations récentes sur ")+stations.size
                 },15,S,dim)
                 if(h.levels.any{it.value.hub})Label("Hub’Eau complète les stations indisponibles.",14,c=dim)
+                if(zones)Toggle("Alerter pour mes lieux favoris","Application ouverte, si un favori recoupe un scénario issu des observations. Aucune adresse transmise.",h.alerterLieux){
+                    if(it)notifier()
+                    h.suivreLieux(it)
+                }
                 Action("Actualiser",R.drawable.i_refresh_cw,Modifier.fillMaxWidth(),false,!h.reading){h.refresh++}
             }
             Label("Les surfaces colorées indiquent une inondation possible. Elles ne décrivent ni les routes praticables ni un danger en temps réel.",15,B)
             Action("Vigilance officielle",R.drawable.i_external_link,Modifier.fillMaxWidth(),false){openLink(ctx,"https://www.vigicrues.gouv.fr/")}
+        }
+        h.exposition?.let{x->
+            Frame{
+                Heading(if(h.preview==null)"Zones potentielles" else "Simulation · hors direct")
+                if(x.erreur)Label("Contrôle des trajets et favoris indisponible.",15,S,rust)
+                else{
+                    if(x.favoris.isNotEmpty())Label("Favoris dans l’emprise · "+x.favoris.joinToString(),15,S,rust)
+                    else Label("Aucun favori repéré dans ces emprises.",15,c=dim)
+                    if(m.journey!=null){
+                        Label(if(x.route)"Le tracé traverse une emprise potentiellement inondable." else "Aucun croisement détecté avec ces emprises.",15,B,if(x.route)rust else dim)
+                        Label("Comparaison en plan, ponts compris. Ces zones ne prouvent ni fermeture ni sécurité. Ne traversez jamais une route inondée.",14,c=dim)
+                        if(h.preview==null&&m.mode in listOf(Mode.CAR,Mode.BIKE)){
+                            val n=m.local.fermetures(m.depart?:paris()).size
+                            Label(if(n==0)"Aucune fermeture exclue actuellement. Consultez Info Travaux et activez l’évitement pour la date du trajet."
+                                else "Info Travaux · $n points de fermeture pris en compte.",14,S,dim)
+                            Action("Consulter les travaux",R.drawable.i_circle_alert,Modifier.fillMaxWidth(),false){
+                                m.local.filtre=2;m.page=Page.AGENDA
+                            }
+                        }
+                        if(h.preview==null&&!m.guiding&&m.origin!=null&&m.destination!=null)
+                            Action("Recalculer le trajet",R.drawable.i_route,Modifier.fillMaxWidth(),false,!m.pending){
+                                m.page=Page.ROUTE;m.calculate()
+                            }
+                    }
+                }
+            }
         }
         if(h.error)Action("Recharger la zone",R.drawable.i_refresh_cw,Modifier.fillMaxWidth()){h.sync(true)}
         if(zones||!h.active)Scenarios(h)
         else{
             Heading("Hauteurs aux stations")
             Label("Chaque hauteur se lit par rapport au zéro de sa station. Une valeur négative est possible. Courbes sur 24 h, heure de Paris. © VIGICRUES",15,c=dim)
-            for(s in stations.values.sortedBy{it!=h.focus}){
-                if(s.id=="M073061010")Heading("Stations voisines")
-                GaugeCard(s,h)
+            for(s in stations.values.sortedWith(compareBy<Station>{it!=h.focus}.thenBy{it.id !in h.favoris})){
+                GaugeCard(s,h,m)
             }
         }
         Label("Les couleurs des lits suivent le tracé des rives et la fréquence de présence d’eau observée par satellite de 1984 à 2021. Elles n’indiquent pas la profondeur. Source: EC JRC/Google · © OpenStreetMap.",14,c=dim)

@@ -65,7 +65,11 @@ private class LocalAtlas(private val vm:CarteModel, private val parent:WebView?=
             val headers=mapOf("Cache-Control" to "no-store","X-Content-Type-Options" to "nosniff",
                 "Content-Security-Policy" to "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'")
             WebResourceResponse(type,if(type.startsWith("text/")||type.endsWith("json"))"utf-8" else null,
-                200,"OK",headers,vm.app.assets.open("atlas/$f"))
+                200,"OK",headers,try{vm.app.assets.open("atlas/$f")}catch(_:java.io.FileNotFoundException){
+                    vm.packs.open(f)?:if(vm.packs.light&&(f.startsWith("data/mns/")||f.startsWith("data/sols/"))&&f.endsWith(".bin"))
+                        return WebResourceResponse(type,null,204,"No Content",headers,ByteArrayInputStream(byteArrayOf()))
+                    else return missing()
+                })
         }catch(_:Exception){missing()}
     }
     override fun shouldOverrideUrlLoading(v:WebView,req:WebResourceRequest):Boolean{
@@ -132,6 +136,9 @@ private class MapEvents(val v:WebView,val m:CarteModel){
                     "surface"->{
                         val dimensions=a()
                         Log.i("AtlasRender","Surface ${dimensions.getInt(0)} x ${dimensions.getInt(1)}, couleurs ${dimensions.getInt(2)}")
+                    }
+                    "agenda"->if(m.local.afficher&&m.page==Page.MAP&&m.picking==null&&!m.guiding&&m.journey==null){
+                        m.local.visibles.getOrNull(e.getInt(1))?.let{m.details(it.lieu)}
                     }
                     "hydro"->m.hydro.ack(a())
                     "fleet"->m.world.snapshot(e.getJSONObject(1))
