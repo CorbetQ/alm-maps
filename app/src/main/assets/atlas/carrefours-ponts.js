@@ -175,7 +175,7 @@ export function feuPont(r){
 }
 // Bandes mesurées sur la BD ORTHO. Chaque paire d'extrémités est projetée
 // sur le profil de la voie supérieure, sans capter la D323 en contrebas.
-const traversees=[
+export const traversees=[
  [jm,[678.4,-2115.7],[686.3,-2125.5],2.65],
  [jm,[709,-2129.3],[715.1,-2126.5],2.45],
  [jm,[679.4,-2082.7],[682.8,-2080.9],2.48],

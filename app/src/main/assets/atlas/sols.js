@@ -1,3 +1,4 @@
+import {placetteBleuets} from './bleuets.js'
 import {miniGiratoires} from './giratoires.js'
 import {ajouterRaccords} from './raccords-chaussee.js'
 import {implantations} from './tram-implantations.js'
@@ -360,7 +361,7 @@ export class Streets{
    if(rec.busy)this.online=true
   }
  }
- select(rect,roads){
+ select(rect,roads,F){
   this.pending=false;this.online=false;this.info=null;this.live=new Set();this.absent=[]
   const m=this.m,L=m.layers
   if(!roads||m.s<(L.bikes?.76:1.16)||!L.streets||L.photo||m.moving)return null
@@ -387,7 +388,11 @@ export class Streets{
   for(const v of rows.values()){
    if(v.id==='w733654337'||v.id==='w733654816'){f.extra.push(...riveMaine(v));continue}
    if(v.kind==='detail'){f.extra.push(v);continue}
-   if(v.kind==='asphalte'){f.surfaces.push(v);continue}
+   if(v.kind==='asphalte'){
+    if(v.id==='a4_-19_3')placetteBleuets(v,f,F,L.trees)
+    else f.surfaces.push(v)
+    continue
+   }
    if(v.kind==='terrePlein'){f.medians.push(v);continue}
    if(v.equipment){
     if(keepObject(v,L,m.s))f.equipment.push(v.kind==='pedLight'?feuPont(v):v)

@@ -1,3 +1,4 @@
+import {passagesMaine,remplaces} from './passages-maine.js'
 import {measured,reserver} from './reservations.js'
 import {dejaPeint} from './traits-releves.js'
 import {rapide,sections} from './corridors.js'
@@ -319,6 +320,7 @@ function drawGeometry(c,f,m){
  const bands=new Path2D()
  for(const q of f.stripes){
   paired.add(q.id+'/'+(q.segment||0))
+  if(remplaces.has(String(q.id))||String(q.id)==='7282935330')continue
   for(const stripe of q.stripes)poly(bands,stripe,true)
   for(const a of completes[q.id+'/'+(q.segment||0)]||[])poly(bands,a,true)
   // Les Ponts-de-Cé, x020. La voiture masque deux bandes confirmées
@@ -331,9 +333,9 @@ function drawGeometry(c,f,m){
  }
  // The geometry of a crossing can be split among several OSM ways.
  // Reject isolated bits of the same zebra detected as thin lane markings.
- const remaining=f.cross.filter(q=>q.marked&&!paired.has(q.id+'/'+(q.segment||0)))
+ const remaining=f.cross.filter(q=>q.marked&&!remplaces.has(String(q.id))&&!paired.has(q.id+'/'+(q.segment||0)))
  const inferred=remaining.filter(q=>!q.style||q.style==='zebra'||q.style==='pictograms'&&q.bike).map(q=>({type:'crosswalk',xy:q.xy}))
- const duplicate=measured(inferred)
+ const duplicate=measured(inferred.concat(passagesMaine))
  const paints=f.paints.filter(r=>{
   if(dejaPeint.has(r.uid))return false
   // The eight kerb studs in Buffon are drawn by tactile() on the sidewalk.
@@ -344,7 +346,7 @@ function drawGeometry(c,f,m){
   return !duplicate((a[0]+b[0])/2,(a[1]+b[1])/2,1.52)
  })
  const crossings=inferred.concat(f.stripes.map(q=>({type:'crosswalk',xy:q.xy})))
- const seen=measured(paints.concat(crossings))
+ const seen=measured(paints.concat(crossings,passagesMaine))
  for(const q of f.signs){
   if(!q.road)continue
   if(!intersections.has(q.road))intersections.set(q.road,[])
@@ -391,7 +393,12 @@ export function drawMarkings(c,f,m,scratch){
  a.restore()
  // Les passages sur pavé ou sur matériau indéterminé ont leur propre
  // emprise relevée. Elle ne sert ni aux files ni aux marques calculées.
- for(const q of f.stripes)if(q.passage){
+ // Les bandes observées sur pavé ou sur un pont ont leur propre emprise.
+ a.beginPath()
+ for(const q of passagesMaine)for(const ring of q.stripes)poly(a,ring,true)
+ for(const q of f.stripes)if(String(q.id)==='7282935330')for(const ring of q.stripes)poly(a,ring,true)
+ a.fillStyle=white;a.fill()
+ for(const q of f.stripes)if(q.passage&&!remplaces.has(String(q.id))){
   a.save()
   const p=new Path2D()
   for(const ring of q.passage)poly(p,ring,true)

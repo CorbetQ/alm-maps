@@ -1,3 +1,4 @@
+import {protegerMarques,couvreMarque} from './libelles-voirie.js'
 import {bergesPlan,parvisAquaVita} from './berges.js'
 import {ajouterEmprises,variantesPlan} from './variantes.js'
 import {talus} from './talus.js'
@@ -371,7 +372,7 @@ export class Atlas {
   const rect=[this.X-ex,this.Y-ey,this.X+ex,this.Y+ey],F={}
   if(!this.moving)this.model.terrain?.(rect)
   F.highways=this.roads.select(rect)
-  F.street=this.streets.select(rect,F.highways)
+  F.street=this.streets.select(rect,F.highways,F)
   const z=s<.062?10:s<.25?12:14
   let pending=this.gather(z,false,rect,F)
   if(s>=.205&&this.layers.buildings)pending+=this.gather(14,true,rect,F)
@@ -441,8 +442,9 @@ export class Atlas {
    }
    image.getContext('2d',{alpha:false}).drawImage(this.el,0,0)
    const {place,river,landmark,road,stop}=F
-   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop,highways:F.highways?{model:F.highways.model}:null}}
+   this.planCache={image,key,objs:this.objs,F:{place,river,landmark,road,stop,marques:protegerMarques(this,F.street),highways:F.highways?{model:F.highways.model}:null}}
   }
+  if(key&&this.planCache?.key===key)F.marques=this.planCache.F.marques
   this.overlays(F,pending)
  }
  overlays(F,pending){
@@ -580,6 +582,7 @@ export class Atlas {
    boxes.push([x-a-space,y-b-space,x+a+space,y+b+space]);used.add(txt);this.transit?.labelBox?.(x-a,y-b,x+a,y+b)
    c.save();c.translate(x,y);c.rotate(angle)
    c.strokeStyle=style?'#e3f7fc':'#ffffff';c.lineWidth=style?2:3.5
+   if(this.sky?.night>.56&&!this.layers.heights){c.strokeStyle='#0a1c30';c.lineWidth=4;color=style?'#ace6fc':'#f0f7ff'}
    if(this.layers.photo){c.strokeStyle='rgba(15,27,34,.74)';c.lineWidth=3.4;color=style?'#d6f6ff':'#fff'}
    c.strokeText(txt,0,0);c.fillStyle=color;c.fillText(txt,0,0);c.restore()
   }
@@ -592,6 +595,7 @@ export class Atlas {
   })
   // Un nom de rue placé sur une chaussée inférieure ne doit pas recouvrir
   // le pont. Tester le rectangle du libellé contre les segments projetés.
+  const zones=F.marques??protegerMarques(this,F.street)
   const ponts=[]
   if(s>.66&&!this.moving)for(const r of F.highways?.model||[]){
    if(r.kind!=='bridge')continue
@@ -621,8 +625,12 @@ export class Atlas {
    if(!name||!k||used.has(name)||(!water&&(s<(k>4?.18:k===4?.36:k===3?.67:1.25))))return
    const size=water?s>.4?16:13:k>=4?13.5:12.5
    let text=water?name:name.replace(/^Boulevard /,'Bd ').replace(/^Avenue /,'Av. ').replace(/^Promenade /,'Prom. ')
+   let len=text.length*size*.51
+   if(zones.length&&!water){
+    c.font='520 '+size+'px Atlas, sans-serif'
+    len=c.measureText(text).width+7
+   }
    for(const line of f.lines){
-    const len=text.length*size*.51
     if(line.length<2)continue
     let best=null,score=0,points=[],lengths=[]
     for(let i=0;i<line.length;i++){
@@ -643,8 +651,24 @@ export class Atlas {
        let angle=Math.atan2(ey-y,ex-x)
        if(angle>pi/2)angle-=pi
        if(angle< -pi/2)angle+=pi
-       if(!f.p.b&&ponts.length&&chevauche(name,px,py,angle,len))continue
-       score=pointsScore;best=[px,py,angle]
+       const libre=(x,y)=>(!zones.length||water||!couvreMarque(zones,x,y,angle,len,size))
+          &&(f.p.b||!ponts.length||!chevauche(name,x,y,angle,len))
+       if(!libre(px,py)){
+        // Glisser le nom sur la même portion rectiligne, jamais sur une rue voisine.
+        const m=(long-len)/2,ux=(ex-x)/long,uy=(ey-y)/long
+        let trouve=false
+        for(let shift=Math.min(m,18);shift>0&&shift<=m;shift+=18){
+         for(const d of [shift,-shift]){
+          const tx=px+d*ux,ty=py+d*uy
+          if(tx<30||ty<50||tx>w-30||ty>h-38||!libre(tx,ty))continue
+          px=tx;py=ty;trouve=true;break
+         }
+         if(trouve)break
+        }
+        if(!trouve)continue
+        pointsScore*=.91
+       }
+       if(pointsScore>score){score=pointsScore;best=[px,py,angle]}
       }
       if(long>len*1.1)break
      }

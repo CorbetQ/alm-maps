@@ -20,10 +20,16 @@ Les 43 cadrages incluent un point de contrôle dans chacune des 29 communes et 1
 
 Le relevé couvre le réseau motorisé embarqué. Il ne valide pas les rues absentes des sources, les chantiers ultérieurs, la position exacte de chaque trait ou toutes les occlusions possibles. Les calculs de largeur et de coïncidence s’entendent dans le modèle.
 
+## Après la revue des 29 cadrages
+
+Rue des Bleuets à Écouflant, la surface revêtue de la cellule se prolonge sur la placette photographiée et entoure la fosse circulaire. À Écouflant, aux Ponts-de-Cé, à Saint-Clément-de-la-Place, à Sainte-Gemmes-sur-Loire et à Loire-Authion, huit traversées ont été confrontées aux vues IGN. Le dessin reprend 51 bandes mesurées et restitue également cinq bandes déjà connues rue de la Poste. Les zones d’ombre masquent certains détails.
+
+À l’échelle de l’agglomération, la carte évalue le rectangle orienté du nom de la rue contre les passages et marques proches. Si une zone est déjà occupée, elle cherche une position sur la même portion rectiligne. Les noms peuvent être omis quand il reste trop peu de place. Le calcul est réutilisé sur le plan en cache. Les contrôles sont dans `tests/maine-bleuets.mjs`, `tests/passages-maine.mjs` et `tests/libelles-voirie.mjs`.
+
 ## Apparence
 
 Le sélecteur **Système · Clair · Sombre** est enregistré sur le téléphone. La palette sombre concerne les écrans Compose, les commandes de l’atlas et le plan allégé. Pour la carte détaillée en mode automatique, une interface sombre demande une ambiance nocturne. Dans le thème clair, l’automatisme reste calé sur la position du soleil. Les réglages explicites Jour et Nuit de la carte restent prioritaires.
 
-Les tests [de contraste](../../tests/apparence.py) vérifient 60 associations de texte et de fond en clair, en sombre et avec l’option Fort contraste. Ces calculs ne mesurent pas la lisibilité de l’ensemble du contenu photographique, du relief ou des cartes. Les [tests du téléphone](../../tests/theme_android.py) vérifient les trois choix et les écrans de navigation dans l’application signée.
+Les tests [de contraste](../../tests/apparence.py) vérifient 60 associations de texte et de fond en clair, en sombre et avec l’option Fort contraste. Sur les 42 états du test Compose, 449 occurrences de commandes visibles actives atteignent 48 dp dans les deux dimensions, sans débordement de texte signalé. La palette du survol nocturne renforce les tons clairs de la signalisation. Ces calculs ne mesurent pas la lisibilité de l’ensemble du contenu photographique, du relief ou des cartes. Les [tests du téléphone](../../tests/theme_android.py) vérifient les trois choix et les écrans de navigation dans l’application signée.
 
 Cartographie © contributeurs OpenStreetMap sous ODbL · © Angers Loire Métropole · IGN BD ORTHO® et BD TOPO® sous Licence ouverte 2.0.

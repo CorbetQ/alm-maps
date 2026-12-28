@@ -58,6 +58,9 @@ jobs:
           python3 tests/apparence.py
           node tests/maine-voies.mjs
           node tests/maine-ouvrages.mjs
+          node tests/maine-bleuets.mjs
+          node tests/passages-maine.mjs
+          node tests/libelles-voirie.mjs
           node tests/raccords-terrain.mjs
           node tests/ouvrages.mjs
           node tests/volumes.mjs
@@ -113,8 +116,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
+      - name: Lire la branche de distribution sans télécharger l’historique des atlas
+        run: git fetch --no-tags --depth=1 origin +refs/heads/signature-android:refs/remotes/origin/signature-android
       - uses: actions/download-artifact@v6
         with:
           name: compilation

@@ -4,9 +4,12 @@ export function illuminate({pix,pick,front,W,H,lights,s,night}){
  if(!night)return
  const l=new Uint8Array(256),g=new Uint8Array(256),b=new Uint8Array(256)
  for(let i=0;i<256;i++){
-  l[i]=i*(1-.79*night)+night*5
-  g[i]=i*(1-.69*night)+night*16
-  b[i]=i*(1-.51*night)+night*38
+  // Rattraper les tons clairs du marquage sans ajouter une passe par pixel.
+  // La partie linéaire de la courbe conserve les bords sombres des trottoirs.
+  const reflets=Math.max(0,i-205)**2/2500
+  l[i]=Math.round(i+night*(7-.73*i+reflets*76))
+  g[i]=Math.round(i+night*(16-.66*i+reflets*68))
+  b[i]=Math.round(i+night*(30-.55*i+reflets*42))
  }
  for(let i=0;i<pix.length;i++){
   const p=pix[i]
@@ -38,7 +41,7 @@ export function planNight(m,F){
  if(!n||m.layers.photo||m.layers.heights)return
  const c=m.c
  c.save()
- c.fillStyle='rgba(12,30,65,'+.63*n+')';c.fillRect(0,0,m.w,m.h)
+ c.fillStyle='rgba(12,30,65,'+.60*n+')';c.fillRect(0,0,m.w,m.h)
  c.globalCompositeOperation='lighter'
  const d=Math.hypot(m.w,m.h)/m.s*.5+12
  if(F&&m.layers.furniture&&m.s>.18)points([m.X-d,m.Y-d,m.X+d,m.Y+d],(u,v,h)=>{
