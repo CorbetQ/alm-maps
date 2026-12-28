@@ -23,4 +23,7 @@ for lieu in iceparc ralliement; do
     python3 tests/vk_promenade.py "$raw/scene.bin" "$raw/frame%02d.bin" "$raw/vulkan.rgba" 48 --warmup 8 --pin > "$raw/vulkan.json"
     python3 tests/vk_webgl_compare.py "$raw" "$raw/vulkan.rgba" --chronos "$raw/vulkan.json"
     cp "$raw"/{comparaison.json,webgl.json,vulkan.json,webgl.png,vulkan.png} "$d/"
+    if [[ "$lieu" == ralliement ]]; then
+        python3 tests/vk_facades.py "$raw" > "$d/facades.json"
+    fi
 done

@@ -1,0 +1,9 @@
+{
+  "pans": 102,
+  "partiel_octets": 16792368,
+  "geometrie_et_texture_octets": 41806920,
+  "pilote": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "pixels": 324000,
+  "modifies": 43625,
+  "ecarts": 0
+}
