@@ -1,4 +1,5 @@
 [
+  {"version":"3.0.1","nom":"Saint-Serge","fichier":"versions/3.0.1-Saint-Serge.pdf","pages":2,"resume":"Correction des vues 3D vides, rendu compatible sur le processeur et contrôle visuel des scènes."},
   {"version":"3.0.0","nom":"Lac de Maine","fichier":"versions/3.0.0-Lac-de-Maine.pdf","pages":8,"resume":"Saisons et visites 3D, vues IGN, Anjou, guidage, suivi Irigo, crues et gestion des packs communaux."},
   {"version":"2.9.0","nom":"Le Mail","fichier":"versions/2.9.0-Le-Mail.pdf","pages":34,"resume":"Façades et noms de rues en 3D. Vues avant et après dans les 29 communes, sources photographiques et limites des relevés."},
   {"version":"2.8.0","nom":"Les Ardoisières","fichier":"versions/2.8.0-Les-Ardoisieres.pdf","pages":38,"resume":"Des maquettes de référence aux rues des 29 communes. Règles de modélisation, matériaux Blender et 29 comparaisons avant et après."},

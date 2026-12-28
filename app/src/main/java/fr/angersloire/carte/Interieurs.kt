@@ -1,6 +1,12 @@
 package fr.angersloire.carte
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import android.opengl.GLSurfaceView
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -35,7 +41,8 @@ private val visites=listOf(
 internal object LacGL{
     val disponible by lazy {runCatching{System.loadLibrary("lac")}.isSuccess}
     external fun prepare():Int
-    external fun draw(program:Int,vertices:FloatArray?,count:Int,yaw:Float,pitch:Float,magnify:Float,w:Int,h:Int)
+    external fun draw(program:Int,vertices:FloatArray?,count:Int,yaw:Float,pitch:Float,magnify:Float,w:Int,h:Int):Boolean
+    external fun compatible(data:FloatArray,yaw:Float,pitch:Float,magnify:Float,w:Int,h:Int,pixels:IntArray):Boolean
 }
 private data class Cadre(val scene:FloatArray,val rotation:Float,val angle:Float,val zoom:Float)
 private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceView(ctx),GLSurfaceView.Renderer{
@@ -56,8 +63,39 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
     override fun onSurfaceChanged(gl:GL10?,width:Int,height:Int){w=width;h=height}
     override fun onDrawFrame(gl:GL10?){
         val v=cadre
-        LacGL.draw(program,v.scene.takeIf{it!==loaded},v.scene.size/10,v.rotation,v.angle,v.zoom,w,h)
+        if(w<=0||h<=0||program==0)return
+        if(!LacGL.draw(program,v.scene.takeIf{it!==loaded},v.scene.size/10,v.rotation,v.angle,v.zoom,w,h)){
+            program=0
+            post{erreur()}
+            return
+        }
         loaded=v.scene
+    }
+}
+// Un seul travail de dessin à la fois. Si les gestes s’enchaînent, ne garder
+// que la dernière caméra demandée. Les appels JNI restent hors du fil principal.
+@Composable private fun VueCompatible(cadre:Cadre,echec:()->Unit){
+    var taille by remember{mutableStateOf(IntSize.Zero)}
+    val demande by rememberUpdatedState(cadre)
+    var image by remember{mutableStateOf<ImageBitmap?>(null)}
+    LaunchedEffect(taille){
+        if(taille.width<1||taille.height<1)return@LaunchedEffect
+        val ratio=minOf(1f,1152f/maxOf(taille.width,taille.height))
+        val w=(taille.width*ratio).toInt().coerceAtLeast(1)
+        val h=(taille.height*ratio).toInt().coerceAtLeast(1)
+        val pixels=IntArray(w*h)
+        snapshotFlow{demande}.collect{v->
+            val result=withContext(Dispatchers.Default){
+                if(!LacGL.compatible(v.scene,v.rotation,v.angle,v.zoom,w,h,pixels))null
+                else Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888).asImageBitmap()
+            }
+            if(result==null)echec() else image=result
+        }
+    }
+    Box(Modifier.fillMaxSize().onSizeChanged{taille=it},contentAlignment=Alignment.Center){
+        val view=image
+        if(view!=null)Image(view,null,Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
+        else Label("Dessin de la maquette…")
     }
 }
 @Composable internal fun Interieurs(m:CarteModel){
@@ -70,6 +108,13 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
     val visite=visites[i]
     val level=visite.niveaux[j]
     var probleme by remember{mutableStateOf(false)}
+    val compatibleRequis=remember{
+        val am=ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        am.deviceConfigurationInfo.reqGlEsVersion<0x30000 || Build.HARDWARE in setOf("goldfish","ranchu") ||
+            Build.FINGERPRINT.contains("generic") || Build.MODEL.contains("sdk_gphone")
+    }
+    var secours by remember{mutableStateOf(compatibleRequis)}
+    var compatible by remember{mutableStateOf(m.prefs.getBoolean("compatible3D",false))}
     val mesh by produceState<Map<String,FloatArray>?>(null){
         value=withContext(Dispatchers.IO){
             runCatching{
@@ -80,8 +125,7 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
                 }
             }.getOrNull()
         }
-        val am=ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-        probleme=am.deviceConfigurationInfo.reqGlEsVersion<0x30000||value==null||!LacGL.disponible
+        probleme=value==null||!LacGL.disponible
     }
     Column(Modifier.fillMaxSize()){
         Header("Visites 3D",{m.back()})
@@ -94,7 +138,8 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
             else if(obj==null)Label("Ouverture de la maquette…")
             else {
                 val cadre=Cadre(obj,yaw,pitch,zoom)
-                AndroidView(factory={Vitrine(it,cadre){probleme=true}},modifier=Modifier.fillMaxSize(),update={
+                if(compatible||secours)VueCompatible(cadre){probleme=true}
+                else AndroidView(factory={Vitrine(it,cadre){secours=true}},modifier=Modifier.fillMaxSize(),update={
                     it.cadre=cadre;it.requestRender()
                 })
                 Box(Modifier.matchParentSize().semantics{contentDescription="Maquette de ${visite.nom}, ${level.titre}. Glissez pour pivoter ou pincez pour zoomer."}
@@ -116,6 +161,10 @@ private class Vitrine(ctx:Context,initial:Cadre,val erreur:()->Unit):GLSurfaceVi
             }
             Label("Maquette indicative · hors guidage",16,B,emerald)
             Label(level.texte,15)
+            if(secours)Label("Rendu compatible activé automatiquement.",14,c=dim)
+            else Toggle("Rendu compatible","Utiliser le processeur du téléphone si la maquette présente un défaut d’affichage.",compatible){
+                compatible=it;m.prefs.edit().putBoolean("compatible3D",it).apply()
+            }
             Item(R.drawable.i_external_link,"Référence du site",android.net.Uri.parse(visite.ref).host.orEmpty()){openLink(ctx,visite.ref)}
             Item(R.drawable.i_map_pin,"Situer sur la carte"){m.mark(m.dropped(visite.centre).copy(name=visite.nom))}
         }

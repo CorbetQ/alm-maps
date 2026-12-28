@@ -1,12 +1,18 @@
 # Angers Loire Carte
 
-[Installer Lac de Maine pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v3.0.0/Angers-Loire-Carte-3.0.0.apk) · [Notes de version](versions/3.0.0.md) · [27 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Saint-Serge pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v3.0.1/Angers-Loire-Carte-3.0.1.apk) · [Notes de version](versions/3.0.1.md) · [28 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
+## Saint-Serge · le correctif des visites 3D
+
+[Notes de version](versions/3.0.1.md) · [Rapport](docs/versions/3.0.1-Saint-Serge.pdf)
+
+Les maquettes bénéficient d’un second moteur de rendu C++ qui dessine les scènes directement sur le processeur. Il est actif sur émulateur et sur les appareils où l’initialisation ou le contrôle visuel du moteur graphique échoue. Vous pouvez aussi l’activer depuis les visites.
+
 ## Lac de Maine · guide de prise en main
 
-[Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v3.0.0/ALC-Legere-3.0.0.apk) · [Rapport illustré](docs/versions/3.0.0-Lac-de-Maine.pdf) · [Méthode et contrôles](docs/lac/README.md)
+[Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v3.0.1/ALC-Legere-3.0.1.apk) · [Rapport illustré](docs/versions/3.0.0-Lac-de-Maine.pdf) · [Méthode et contrôles](docs/lac/README.md)
 
 Dans **Explorer**, demandez un circuit à Anjou, comparez deux époques ou faites pivoter les maquettes. Les saisons sont dans **Affichage**. Le **Trajet** propose des profils et un assistant Irigo. L’édition légère conserve la carte de base et télécharge les détails depuis **Réglages → Cartes hors ligne**.
 
@@ -108,9 +114,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [quatorze rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [quinze rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Lac de Maine
+## Compiler Saint-Serge
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 

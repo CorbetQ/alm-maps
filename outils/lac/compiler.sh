@@ -9,5 +9,5 @@ for spec in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7a-linux-androideabi
     mkdir -p "$out"
     "$bin/${spec#*:}26-clang++" -std=c++17 -Wall -Werror -fPIC -fvisibility=hidden -fno-rtti -fno-exceptions \
         -shared -O3 -nostdlib++ -Wl,-z,max-page-size=16384,-soname,liblac.so,-z,defs \
-        app/src/main/cpp/lac.cpp -lGLESv3 -o "$out/liblac.so"
+        app/src/main/cpp/lac.cpp app/src/main/cpp/compatible.cpp -lGLESv3 -lm -o "$out/liblac.so"
 done

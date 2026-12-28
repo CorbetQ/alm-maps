@@ -10,9 +10,9 @@ android {
         applicationId "fr.angersloire.carte"
         minSdk 26
         targetSdk 35
-        versionCode = (project.findProperty("numero") ?: "14").toInteger()
-        versionName = (project.findProperty("versionCarte") ?: "3.0.0")
-        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Lac de Maine")
+        versionCode = (project.findProperty("numero") ?: "15").toInteger()
+        versionName = (project.findProperty("versionCarte") ?: "3.0.1")
+        buildConfigField 'String','VERSION_TITLE',groovy.json.JsonOutput.toJson(project.findProperty('nomVersion') ?: "Saint-Serge")
         buildConfigField 'String','GITHUB_REPO',groovy.json.JsonOutput.toJson(project.findProperty('depot') ?: "CorbetQ/alm-maps")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

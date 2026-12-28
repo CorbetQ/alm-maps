@@ -16,29 +16,30 @@ def scroll(label):
         return target
     raise RuntimeError(label)
 
-try:
-    tap(app_screen('Couches et commandes'))
-    tap(app_screen('Ouvrir les rivières et crues'))
-    tap(app_screen('Stations','loire-crues'))
-    app_screen('Hauteurs aux stations')
-    def live(tree):
-        labels=[plain(n.attrib.get('text','')) for n in tree.iter('node') if n.get('package')==APP]
-        return any(re.search(r'[1-9]\d* stations? recentes? sur 10',s) for s in labels)
-    if not live(snapshot()):
-        tap(app_screen('Actualiser'))
-    observed=wait('Au moins un relevé hydrométrique récent',live,75)
-    capture('loire-stations',observed)
-    print('Vigicrues Android', [n.get('text') for n in observed.iter('node') if 'sur 10' in n.get('text','')])
+if __name__=="__main__":
+    try:
+        tap(app_screen('Couches et commandes'))
+        tap(app_screen('Ouvrir les rivières et crues'))
+        tap(app_screen('Stations','loire-crues'))
+        app_screen('Hauteurs aux stations')
+        def live(tree):
+            labels=[plain(n.attrib.get('text','')) for n in tree.iter('node') if n.get('package')==APP]
+            return any(re.search(r'[1-9]\d* stations? recentes? sur 10',s) for s in labels)
+        if not live(snapshot()):
+            tap(app_screen('Actualiser'))
+        observed=wait('Au moins un relevé hydrométrique récent',live,75)
+        capture('loire-stations',observed)
+        print('Vigicrues Android', [n.get('text') for n in observed.iter('node') if 'sur 10' in n.get('text','')])
 
-    tap(app_screen('Crues'))
-    tap(scroll('Palier supérieur'))
-    app_screen('Palier 2 sur 9','loire-seuils')
-    tap(scroll('Voir la simulation'))
-    sleep(4)
-    app_screen('Quitter la simulation')
-    sleep(2)
-    tap(app_screen('Quitter la simulation','loire-simulation'))
-    app_screen('Réglages')
-except Exception:
-    capture('echec-loire',snapshot())
-    raise
+        tap(app_screen('Crues'))
+        tap(scroll('Palier supérieur'))
+        app_screen('Palier 2 sur 9','loire-seuils')
+        tap(scroll('Voir la simulation'))
+        sleep(4)
+        app_screen('Quitter la simulation')
+        sleep(2)
+        tap(app_screen('Quitter la simulation','loire-simulation'))
+        app_screen('Réglages')
+    except Exception:
+        capture('echec-loire',snapshot())
+        raise
