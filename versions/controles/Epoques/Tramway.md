@@ -13,7 +13,7 @@ Le parcours de la ligne V change en juillet. L’ancien trajet cesse le 6 novemb
 | IV | Ralliement, pont du Centre, place Lionnaise | 1,77 km |
 | V | Ralliement, pont de la Basse-Chaîne, église Saint-Jacques | 1,80 km |
 | VI | Ralliement, Bressigny, Madeleine | 1,91 km |
-| Trélazé | Ralliement, André-Leroy, Volney, Justices, La Pyramide, bourg | 8,16 km |
+| Trélazé | Ralliement, André-Leroy, Volney, Justices, La Pyramide, bourg | 8,37 km |
 | Érigné | Ralliement, André-Leroy, Rabelais, Les Ponts-de-Cé, rive sud du Louet | 8,09 km |
 
 Les deux branches de I partagent un long tronc commun. Leurs longueurs ne s’additionnent pas pour mesurer le réseau. « I bis », « T » et « É » sont des identifiants internes. Les archives donnent 4,2 km pour I en 1906, 2,1 km pour IV et 1,8 km pour VI. Les écarts restent à instruire, notamment la position précise des terminus. Les changements de nom, la reconstruction des quais et des ponts et la disparition de certaines voies limitent le calage. Le tracé représente un axe par desserte. Aiguillages, évitements, arrêts intermédiaires, sens d’exploitation, horaires et nombre de voitures ne sont pas restitués. Le mouvement des symboles est illustratif.
@@ -40,7 +40,7 @@ La chronologie et les itinéraires urbains proviennent principalement de Sylvain
 
 Le guide de [Karl Baedeker de 1899](https://archive.org/details/northernfrance00karl/page/n358/mode/2up), pages 238 et 244, cite les deux itinéraires et les excursions aux ardoisières de Trélazé et aux Ponts-de-Cé. Les petits traits transversaux sur le plan permettent de suivre les rails dans les rues du centre. Le parcours partagé depuis le Ralliement emprunte la rue d’Alsace, le boulevard de Saumur et la rue Paul-Bert. Les lignes se séparent place André-Leroy.
 
-**T · Trélazé.** La branche est suit la rue Volney. On rejoint la rue Saumuroise, la place des Justices et la route de la Pyramide, puis l’axe des actuelles rues Jean-Jaurès, Ferdinand-Vest et Louis-Pasteur. La ligne ouvre jusqu’à La Pyramide le 8 juin 1896 selon la chronologie détaillée. Le prolongement vers Trélazé est déclaré d’utilité publique le 17 août 1897. Le guide de 1899 mentionne Trélazé sans garantir le dernier point desservi. La carte trace le prolongement jusqu’au secteur de l’hôtel de ville actuel à titre d’hypothèse. La date de mise en service du dernier tronçon et le point de retournement sont à confirmer sur un plan d’exploitation.
+**T · Trélazé.** La branche est suit la rue Volney. On rejoint la rue Saumuroise, la place des Justices et la route de la Pyramide, puis l’axe des actuelles rues Jean-Jaurès, Ferdinand-Vest et Louis-Pasteur. La ligne ouvre jusqu’à La Pyramide le 8 juin 1896 selon la chronologie détaillée. Le prolongement vers Trélazé est déclaré d’utilité publique le 17 août 1897. Le guide de 1899 mentionne Trélazé sans garantir le dernier point desservi. Le [guide La Loire de 1903](https://books.google.com/books?id=QHcBAAAAYAAJ&dq=%22terminus%22+%22Tr%C3%A9laz%C3%A9%22) indique un terminus un peu au-delà de l’église. La carte place donc le terminus sur l’axe de Louis-Pasteur, à l’est de l’église Saint-Pierre. Cette indication est postérieure de trois ans à la vue de 1900. La date de mise en service du dernier tronçon et le point de retournement sont à confirmer sur un plan d’exploitation.
 
 Deux lieux portent aujourd’hui le nom de La Pyramide. Le [dictionnaire municipal](https://archives.angers.fr/aide-memoire/angers-en-lieux/dictionnaire-des-rues/967-pyramide-route-de-la/index.html) rattache le nom de la route au monument commémorant la levée de Loire. Le plan IGN du milieu du XXᵉ siècle indique « la Pyramide » au changement de direction vers le bourg, près de la limite des Ponts-de-Cé. Le repère est placé sur la rue Jean-Jaurès à l’approche du carrefour, côté Trélazé.
 
@@ -70,7 +70,7 @@ Les lignes sont des axes de lecture reconstruits à partir des itinéraires publ
 
 | Branche | Ordre de grandeur indiqué par les Archives | Longueur calculée ici |
 | --- | ---: | ---: |
-| Ralliement – Trélazé | 8,2 km | 8,16 km |
+| Ralliement – Trélazé | 8,2 km | 8,37 km |
 | Ralliement – Érigné | 8,0 km | 8,09 km |
 
 Les longueurs sont estimées en additionnant les segments en projection locale. Les chiffres des Archives portent sur l’histoire de chaque ligne, sans millésime précis pour la mesure. Leur proximité ne valide pas l’emplacement exact des terminus. Les deux branches partagent les mêmes coordonnées entre le Ralliement et André-Leroy. Les aiguillages, évitements, remises, horaires et positions des rames en 1900 ne sont pas documentés dans ce fichier.

@@ -417,8 +417,10 @@ export function walls(z,earcut){
    }
   }
   flushRoof()
-  reliefsBlender(z,f,edgeList,tops,eave,ground)
-  frontons(z,id,ground)
+  if(!m.temps||m.temps.an>=1980||!toitPole(id)){
+   reliefsBlender(z,f,edgeList,tops,eave,ground)
+   frontons(z,id,ground)
+  }
   for(const r of items){
    const [x,y]=r.xy[0]
    let best=2,win,t
@@ -448,7 +450,7 @@ export function walls(z,earcut){
     continue
    }
    if(monument&&near(site,[(A[0]+B[0])/2,(A[1]+B[1])/2]))continue
-   if(murPole(z,id,A,B,floor))continue
+   if((!m.temps||m.temps.an>=1980)&&murPole(z,id,A,B,floor))continue
    if(murLieu(z,f,A,B,floor,site))continue
    const a=[A[0],A[1],Math.min(floor,z.level(A[0],A[1]))-.46],b=[B[0],B[1],Math.min(floor,z.level(B[0],B[1]))-.46]
    const L=clamp(.895-.115*v+.09*u,.69,1.04)

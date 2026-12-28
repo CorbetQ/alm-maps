@@ -58,7 +58,13 @@ assert.equal(JSON.stringify(streets),d0)
 
 const rad=Math.PI/180,R=6378137*Math.cos(47.47*rad),U=2*Math.PI*R
 const cx=R*(-.555)*rad,cy=-R*Math.asinh(Math.tan(47.47*rad))
-const bilan={}
+const bilan={},maine=[]
+const quais=voirieTemps({highways:{model,flat}},1900).highways.flat.filter(r=>r.id<=-19005&&r.id>=-19007)
+assert.equal(quais.length,3)
+for(const an of annees){
+ const parc={X:-142,Y:-370,p:{s:3055}}
+ assert.equal(voirieTemps({park:[parc]},an).park.length,0)
+}
 for(const cle of JSON.parse(data('plan/index.json'))){
  const [z,x,y]=cle.split('/').map(Number)
  const layer=mvt(gunzipSync(data('plan/'+cle+'.bin'))).plan
@@ -69,7 +75,11 @@ for(const cle of JSON.parse(data('plan/index.json'))){
   if(!['road','water','rail','stop','park','industrial','landmark'].includes(p.c))continue
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
   const unit=size/f.extent
-  for(const parts of f.loadGeometry())for(const pt of parts){
+  const contours=f.loadGeometry()
+  if(z===14&&p.c==='water'&&p.s===1429911)for(const ring of contours){
+   maine.push(ring.map(q=>[left+q.x*unit,top+q.y*unit]))
+  }
+  for(const parts of contours)for(const pt of parts){
    l=Math.min(l,pt.x);r=Math.max(r,pt.x);t=Math.min(t,pt.y);b=Math.max(b,pt.y)
   }
   ;(F[p.c]??=[]).push({X:left+(l+r)*unit*.5,Y:top+(t+b)*unit*.5,p})
@@ -92,4 +102,24 @@ for(const cle of JSON.parse(data('plan/index.json'))){
 for(const [z,t] of Object.entries(bilan)){
  console.log('zoom',z,t)
  assert(t[1900]<t[2010]&&t[2010]<=t.source)
+}
+
+// Échantillonnage métrique de l'axe et des deux bords des trois quais.
+function dansLaMaine(x,y){
+ return maine.some(ring=>{
+  let dedans=false
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [u,v]=ring[i],[a,b]=ring[j]
+   if((v>y)!==(b>y)&&x<u+(a-u)*(y-v)/(b-v))dedans=!dedans
+  }
+  return dedans
+ })
+}
+assert(dansLaMaine(-148,-535))
+for(const {name,xy,w} of quais)for(let i=1;i<xy.length;i++){
+ const [x,y]=xy[i-1],dx=xy[i][0]-x,dy=xy[i][1]-y,d=Math.hypot(dx,dy),n=Math.ceil(d)
+ for(let j=0;j<=n;j++)for(const r of [-w/2,0,w/2]){
+  const X=x+dx*j/n-r*dy/d,Y=y+dy*j/n+r*dx/d
+  assert(!dansLaMaine(X,Y),name+' dans le lit de la Maine en '+X+','+Y)
+ }
 }

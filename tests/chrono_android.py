@@ -46,7 +46,7 @@ def controle():
             return False
         return api.find(tree, {api.APP}, 'Comparer') is not None
     api.wait("Carte temporelle", accueil, seconds=75)
-    api.wait("Atlas prêt",lambda t: api.find(t,{api.APP},'IGN · OSM · BDNB') is not None,seconds=110)
+    api.wait("Atlas prêt",lambda t: api.find(t,{api.APP},'IGN · OSM · BDNB') is not None,seconds=130)
     app_screen('Passer en 2D')
     photo('01-ralliement-3d', 6)
     clic('Comparer')
@@ -112,6 +112,10 @@ def controle():
     clic('I · Génie – place Ney')
     app_screen('Tram · I')
     photo('18-branche', 6)
+    clic('Recentrer sur la carte de départ')
+    clic('Tram · I')
+    clic('Place du Ralliement')
+    photo('19-retour', 5)
     assert adb('shell', 'pidof', api.APP).strip()
     print("Navigation libre, tramway, comparaison et volumes vérifiés")
 

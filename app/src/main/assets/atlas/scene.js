@@ -261,6 +261,7 @@ export async function buildScene(atlas,x,y,keep=()=>true){
  const R=115,W=2048,s=W/(2*R),m=Object.create(atlas)
  m.collecteRue=true
  Object.assign(m,{failedView:new Set(),X:x,Y:y,s,w:W,h:W,cp:1,sp:0,ca:1,sa:0,pitch:.1,angle:0,d:1,moving:false,transit:null,tramGround:atlas.transit?.sim?.rails?.length?atlas.transit.ground:null,eye:true,redraw(){},layers:{...atlas.layers,streets:true,furniture:true,contact:true,recorded:false,cutaway:false,groundPhoto:false,light:false,photo:false,bikes:false,textures:true,buildings:true,relief:true,roofs:true}})
+ if(m.temps){m.layers.contact=false;m.layers.recorded=m.temps.an<1980}
  atlas.detail()
  await Promise.all([atlas.roads.ready,atlas.model.illustrate()])
  if(!keep())return

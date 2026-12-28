@@ -3,7 +3,30 @@
 import {profils} from './profils-estimes.js'
 const cache=new WeakMap()
 export function estDeduit(id){return Object.hasOwn(profils,id)}
+// Couverture à croupes pour les maisons du quartier disparu des Halles.
+// Les quatre pans rejoignent une même faîtière orientée suivant les longs murs.
+// Les parcelles non quadrangulaires restent sur le générateur de l'atlas.
+function combles(f){
+ const ring=f.lines[0]
+ if(ring.length!==5)return null
+ const v=[],q=[]
+ for(let k=0;k<4;k++)v.push(ring[k].x*10,ring[k].y*10,f.p.h*10)
+ const long=i=>Math.hypot(ring[i+1].x-ring[i].x,ring[i+1].y-ring[i].y)
+ const debut=long(0)+long(2)<long(1)+long(3)?0:1
+ const largeur=(long(debut)+long(debut+2))/2
+ const hauteur=f.p.h+Math.min(3.9,largeur*.38)
+ const a=debut,b=(a+1)%4,c=(a+2)%4,d=(a+3)%4
+ for(const [i,j,k,l] of [[a,b,c,d],[c,d,a,b]]){
+  for(const t of ['x','y'])v.push(5*(.86*(ring[i][t]+ring[j][t])+.14*(ring[k][t]+ring[l][t])))
+  v.push(hauteur*10)
+ }
+ q.push(a,b,4, b,c,5, b,5,4, c,d,5, d,a,4, d,4,5)
+ const toit={v:Float64Array.from(v),q:Uint16Array.from(q),floor:0,peak:hauteur,estime:true}
+ cache.set(f,toit)
+ return toit
+}
 export function volumeEstime(f){
+ if(f.p?.ilot)return cache.get(f)||combles(f)
  if(!estDeduit(f.id))return null
  const old=cache.get(f)
  if(old)return old

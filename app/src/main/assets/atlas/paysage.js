@@ -59,10 +59,11 @@ const levels=[0xb6e4cc,0x6bcbbb,0x27a59e,0x167382,0x25446b]
 const rgb=(r,g,b)=>0xff000000|(clamp(b,0,255)<<16)|(clamp(g,0,255)<<8)|clamp(r,0,255)
 function hex(k,f){return rgb((k>>16)*f,((k>>8)&255)*f,(k&255)*f)}
 // Oriented sides of the footprint and local roof pitch estimates outside the measured areas.
-function prepare(f){
+function prepare(f,an){
  const p=f.p
  const {flat}=f.shape=orientation(f)
- f.style=profilLocal(f)
+ f.style=profilLocal(f,false,an)
+ f.epoque=an
  f.material={wall:f.style.wall||walls[f.id%walls.length],roof:flat?0xaaa9a4:slates[f.id%slates.length],level:levels[p.h<4?0:p.h<7?1:p.h<12?2:p.h<20?3:4],// The striped schist and tuffeau of the fortress is specific to Angers.
   castle:(p.n==='Château'||p.n==='Fort, blockhaus, casemate')&&Math.abs(f.X+361)<159&&Math.abs(f.Y)<159,
   manor:p.n==='Château',church:p.n==='Eglise'||p.n==='Chapelle'}
@@ -516,7 +517,7 @@ export class Paysage{
   // Share the same mapped entrances as the promenade. Only send a point
   // and a type per frontage. No asset, text or request is needed here.
   const fronts=new Map()
-  if(materials&&!layers.photo&&m.s>=1.8)for(const item of F.street?.extra||[]){
+  if(!m.temps&&materials&&!layers.photo&&m.s>=1.8)for(const item of F.street?.extra||[]){
    if(item.type!=='front'||!visible.has(item.b)||!item.xy?.length)continue
    let list=fronts.get(item.b)
    if(!list)fronts.set(item.b,list=[])
@@ -592,8 +593,8 @@ export class Paysage{
   const special=new Set(detail?.replace)
   for(let i=0;i<feat.length;i++){
    let f=feat[i],code=i+1,p=f.p
-   if(!f.shape){
-    prepare(f)
+   if(!f.shape||f.epoque!==layers.annee){
+    prepare(f,layers.annee)
     f.palette=f.material.castle?0x9b8f82:f.material.church?0x526986:
      f.roof||this.toitPole?.(f.id)||f.style?.roof||toonRoofs[f.id%toonRoofs.length]
    }
@@ -602,7 +603,7 @@ export class Paysage{
    const ground=layers.relief?base:p.a||this.get(f.X,f.Y)
    const shift=layers.relief?offset:-ground
    const mesh=layers.roofs&&(this.mesh.get(f.id)||volumeEstime(f))
-   const candidate=layers.roofs&&!mesh&&surfaces.find(g=>Number.isFinite(sondeRapide(g,f.X,f.Y)??grid(g,f.X,f.Y)))
+   const candidate=layers.roofs&&!p.ilot&&!mesh&&surfaces.find(g=>Number.isFinite(sondeRapide(g,f.X,f.Y)??grid(g,f.X,f.Y)))
    f.method=mesh?(mesh.estime?'estime':mesh.regional?'regional':'lidar'):candidate?'surface':layers.roofs&&!f.shape.flat?'hip':'flat'
    f.peak=mesh?.peak||null
    f.base=ground

@@ -1,4 +1,5 @@
-import {Atlas,plane,wgs} from './atlas.js'
+import {ilots} from './ilots-temps.js'
+import {Atlas,Trace,plane,wgs} from './atlas.js'
 import {promenade} from './marche.js'
 import icons from './icons/index.js'
 import {chargerMillesimes,anneeBati} from './millesimes.js'
@@ -49,14 +50,44 @@ function solTram(lignes){
  }
 }
 
+// Objets propres à chaque côté. Le renderer peut mettre en cache les
+// matériaux et les formes sans contaminer la date voisine.
+function maison({xy,h,fin},i){
+ const ring=xy.map(([x,y])=>({x,y}))
+ ring.push({...ring[0]})
+ const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1])
+ const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]
+ const m2=Math.abs(xy.reduce((s,[x,y],j)=>s+x*ring[j+1].y-y*ring[j+1].x,0))*.5
+ const p={n:'Indifférenciée',u:'Résidentiel',m2,h,e:Math.round(h/3.3),ilot:fin}
+ return new Trace(p,[ring],b,(b[0]+b[2])/2,(b[1]+b[3])/2,2000000000+i,3)
+}
 function construireEpoque(an,lignes,anime){
  const sol=solTram(lignes)
+ const maisons=an<1971?ilots.map(maison):[]
  return {
   an,
+  ajouter([x0,y0,x1,y1],F){
+   for(const f of maisons){
+    const [l,t,r,b]=f.b
+    if(r>=x0&&l<=x1&&b>=y0&&t<=y1)(F.bati??=[]).push(f)
+   }
+  },
   filtrer(F,bati){
-   if(!bati){voirieTemps(F,an);return}
+   if(!bati){
+    voirieTemps(F,an)
+    // Le bassin contemporain de la place du Ralliement n'existe pas encore.
+    if(an<=2010&&F.street?.plazas)F.street.plazas=F.street.plazas.filter(f=>{
+     if(!['fountain','planter','platform'].includes(f.type)||!f.xy?.length)return true
+     const [x,y]=f.xy[0]
+     return Math.hypot(x-239.67,y+131.47)>72
+    })
+    return
+   }
    if(!F.bati)return
    F.bati=F.bati.filter(f=>{
+    if(f.p.ilot)return an<f.p.ilot
+    // Le bâtiment triangulaire de la place Molière est absent avant la rénovation.
+    if(f.id===44279305&&an<2000||f.id===19824700&&an<2023)return false
     const date=anneeBati(f)
     if(date?date>an:!plausible(f.X,f.Y,an))return false
     return !patrimoine.remplace(f,an)
@@ -87,7 +118,7 @@ function construireEpoque(an,lignes,anime){
 
 function nouvelle(id){
  const carte=new Atlas(el(id),ressources,n=>{
-  if(!n&&id==='gauche'&&carte.annee!=null)montrer()
+  if(!n&&id==='gauche'&&carte.annee!=null&&(!carte.pitch||carte.hasWarned||carte.model.key===carte.model.viewKey()))montrer()
   return []
  },noop,s=>console.warn(s))
  carte.chronologie=true
@@ -108,7 +139,7 @@ function cadrer(m,an,v){
   m.temps=an?construireEpoque(an,chemins,v.anime):null
   m.transit=chemins.length?{ground:(carte=m)=>m.temps?.sol(carte),hit:()=>false,paint:noop,close:noop}:null
   m.annee=an
-  Object.assign(m.layers,{millesime,trams:!!chemins.length||!an,contact:!an,recorded:!!an&&an<1980})
+  Object.assign(m.layers,{millesime,annee:an,trams:!!chemins.length||!an,contact:!an,recorded:!!an&&an<1980})
   m.tileVersion++
   m.reliefCache=m.planCache=m.gestureBase=m.model.key=null
  }

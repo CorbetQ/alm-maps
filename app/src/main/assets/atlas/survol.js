@@ -153,7 +153,7 @@ class Survol extends Formes{
 }
 export function construireSurvol(m,F,features,ctx,W,H,T,s,sx,sy,grade){
  const L=m.layers
- if(m.s<.48||m.sp<.005||L.heights||L.photo||L.light||L.cutaway||L.groundPhoto||L.recorded||m.wall)return null
+ if(m.s<.48||m.sp<.005||L.heights||L.photo||L.light||L.cutaway||L.groundPhoto||(L.recorded&&!m.temps)||m.wall)return null
  const z=new Survol(m,F,features,ctx,W,H,T,s,sx,sy,grade)
  ctx.save()
  try{

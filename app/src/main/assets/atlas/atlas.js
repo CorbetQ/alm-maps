@@ -48,7 +48,7 @@ function projectBorder(rings){
 }
 // Le raster 3D consomme les sommets directement. Les Path2D des 165 000
 // bâtiments ne sont nécessaires qu'au plan ou près d'un point de visite.
-class Trace{
+export class Trace{
  constructor(p,lines,b,X,Y,id,type){
   this.p=p;this._lines=lines;this.b=b;this.X=X;this.Y=Y;this.id=id;this.type=type
   this._points=null;this._i=this._j=0
@@ -378,7 +378,10 @@ export class Atlas {
      ;(items[key]??=[]).push(f)
     }
    }
-  if(bld)ajouterEmprises(this,rect,items,Trace)
+  if(bld){
+   ajouterEmprises(this,rect,items,Trace)
+   this.temps?.ajouter?.(rect,items)
+  }
   // La promenade peuple F.street après le dernier gather, le survol avant.
   if(this.temps&&!this.collecteRue)this.temps.filtrer(items,bld)
   return pending

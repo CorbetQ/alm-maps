@@ -30,7 +30,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     val app=appContext.applicationContext
     val d=LocalDensity.current.density.toDouble()
     val fonds=remember{FondsTemps(app)}
-    val origine=remember{if(m.app.packageName.endsWith(".temps"))Geo(47.471181,-.551815) else m.center}
+    val origine=remember{if(m.app.packageName.endsWith(".temps")||m.center==centre)Geo(47.471181,-.551815) else m.center}
     var cam by remember{mutableStateOf(Chambre(origine,18.3,-.24,true))}
     var documents by remember{mutableStateOf(false)}
     var rue by remember{mutableStateOf(false)}
@@ -66,8 +66,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     val r=series.first{it.an==dates.droite}
     val bornes=remember(cam,dates,archives){archives.filter{it.couvre(g.an)||dates.comparer&&it.couvre(r.an)}
         .sortedBy{distance(cam.cible,it.point)}}
-    val listeG=remember(g,cam,taille,d){cam.tuiles(g,taille.width,taille.height,d)}
-    val listeD=remember(r,cam,taille,dates.comparer,d){if(dates.comparer)cam.tuiles(r,taille.width,taille.height,d) else emptyList()}
+    val listeG=remember(documents,g,cam,taille,d){if(documents)cam.tuiles(g,taille.width,taille.height,d) else emptyList()}
+    val listeD=remember(documents,r,cam,taille,dates.comparer,d){if(documents&&dates.comparer)cam.tuiles(r,taille.width,taille.height,d) else emptyList()}
     LaunchedEffect(documents,listeG,listeD,recharge){
         if(!documents)return@LaunchedEffect
         // Entrelacer les côtés pour que le second ne reste pas vide.
@@ -82,7 +82,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             runCatching{PlanBaedeker(app)}.getOrNull()
         }else null
     }
-    fun ici(p:Geo,niveau:Double=16.5){cam=cam.copy(cible=p,niveau=niveau);panneau=null}
+    fun ici(p:Geo,niveau:Double=17.6){cam=cam.copy(cible=p,niveau=niveau);panneau=null}
     fun bouger(x:Double=0.0,y:Double=0.0,z:Double=1.0,rot:Double=0.0){
         cam=cam.geste(0.0,0.0,x,y,z,rot,d)
     }
@@ -119,6 +119,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                 Tool(R.drawable.i_arrow_left,"Retour"){m.back()}
                 Label(if(compact)"Époques" else "Voyage dans le temps",18,B,mod=Modifier.weight(1f).semantics{heading()},lines=2)
                 Tool(R.drawable.i_search,"Chercher un lieu ou une commune"){panneau=FenetreTemps.LIEUX}
+                Tool(R.drawable.i_book_open,"Archives"){panneau=FenetreTemps.ARCHIVES}
                 Tool(R.drawable.i_info,"Sources et mode d’emploi"){panneau=FenetreTemps.SOURCES}
             }
             Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xffded8c9)).clipToBounds()
@@ -165,13 +166,13 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                         fun cote(an:Int,debut:Float,fin:Float,cases:List<CleAncienne>){
                             c.save();c.clipRect(debut,0f,fin,size.height)
                             if(documents){
-                            fonds.dessiner(c,taille,cam,d,cases)
-                            if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
-                            if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
+                                fonds.dessiner(c,taille,cam,d,cases)
+                                if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
+                                if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
                             }
                             if(marqueurs&&cam.niveau>=14.5)for(rep in bornes){
                                 if(!rep.couvre(an))continue
-                                if(cam.volumes && cam.niveau>=17.5 && Edifice.entries.any{it.lieu==rep.nom})continue
+
                                 val pt=cam.versEcran(rep.point.projeterAncien(),d)
                                 val x=pt.x.toFloat()+size.width*.5f
                                 val y=pt.y.toFloat()+size.height*.5f
@@ -263,11 +264,10 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                         dates=dates.copy(comparer=!dates.comparer)
                     }
                     if(!documents)Token(if(dates.comparer)"Balade · ${g.nom}" else "Balade",R.drawable.i_footprints){
-                        if(statut.isEmpty())rue=true
+                        if(statut.isEmpty())rue=true else if(statut=="Réessayer"){statut="Chargement 3D…";recharge++}
                     }
                     if(dates.visible(1900))Token(if(montrerTram&&ligne!=null)"Tram · $ligne" else "Tram 1900",
                         R.drawable.i_train_front,montrerTram){panneau=FenetreTemps.TRAM}
-                    Token(if(marqueurs&&cam.niveau<14.5)"Archives · ${bornes.size}" else "Archives",R.drawable.i_book_open){panneau=FenetreTemps.ARCHIVES}
                     Token(if(documents)"Ville 3D" else "Plans IGN",R.drawable.i_map,documents){
                         documents=!documents
                         cam=cam.copy(volumes=!documents)

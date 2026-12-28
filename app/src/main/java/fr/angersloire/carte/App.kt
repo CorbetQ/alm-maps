@@ -74,7 +74,7 @@ val tabs=listOf(Tab(Page.MAP,"Carte",R.drawable.i_map),Tab(Page.EXPLORE,"Explore
                         if(main){
                             if(panels and ApplicationNative.OUTILS!=0) MapTools(m,focus){focus=!focus}
                         }else Box(Modifier.fillMaxSize().background(paper),contentAlignment=Alignment.TopCenter){
-                            Box(Modifier.widthIn(max=760.dp).fillMaxSize()){
+                            Box(Modifier.then(if(m.page==Page.EPOQUES)Modifier else Modifier.widthIn(max=760.dp)).fillMaxSize()){
                             when(m.page){
                                 Page.FIND -> Find(m)
                                 Page.EXPLORE -> Explore(m)

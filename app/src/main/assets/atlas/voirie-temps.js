@@ -160,10 +160,12 @@ function ancienReseau(){
   haute:creerPont(-19004,'Pont de la Haute-Chaîne',[[-15,-906],[11,-889],[48,-865],[81,-844]],7.4,[22.8,23,23,22.8],'beam',[38,76]),
   // Le cliché de 1949 montre un passage étroit près du pont détruit.
   provisoire:creerPont(-19501,'Passerelle provisoire',[[-31.7,-924.1],[-3.8,-914.5],[39.5,-891.1],[85.8,-868],[92.6,-857.1]],2.6,[22,22.2,22.3,22.2,22],'beam',[34,67,100],0),
+  // L'ancien rivage ne coïncide plus avec le polygone MVT de la Maine.
+  // Axes déportés côté terre, calés sur les culées de chaque chaîne.
   quais:[
-   voie(-19005,'Quai de Ligny',[[-563,-27],[-514,-73],[-390,-196],[-311,-259],[-215,-319]],6.1),
-   voie(-19006,'Quai National',[[-215,-319],[-169,-386],[-140,-451]],6.2),
-   voie(-19007,'Quai Gambetta',[[-140,-451],[-116,-509],[-70,-607],[33,-719],[81,-844]],6.2)
+   voie(-19005,'Quai de Ligny',[[-562.9,-27.2],[-530,-35],[-510,-48],[-457,-94],[-452,-107],[-388,-162],[-360,-191],[-321,-225],[-284,-238],[-233,-283],[-203,-313]],6.1),
+   voie(-19006,'Quai National',[[-203,-313],[-184,-333],[-136,-380],[-112,-420],[-94,-451]],6.2),
+   voie(-19007,'Quai Gambetta',[[-94,-451],[-75,-490],[-47,-547],[-26,-590],[-2,-638],[52,-760],[80,-824],[81,-844]],6.2)
   ]
  }
 }
@@ -300,6 +302,12 @@ export function voirieTemps(F,an){
  for(const k of ['industrial','sport','urban','public','park','square']){
   if(F[k])F[k]=F[k].filter(v=>!recent(m,ep,v.X,v.Y))
  }
+ // La couverture des voies sur berges et son jardin datent de 2019.
+ if(an<2019&&F.park)F.park=F.park.filter(v=>{
+  if(dedans(v.X,v.Y,-202,-440,-72,-307)&&[3055,275,264,135,88,38,22].includes(v.p.s))return false
+  // Plateforme du tram contemporain au pied des immeubles du quai.
+  return !(dedans(v.X,v.Y,0,-555,58,-500)&&v.p.s===478)
+ })
  // Emprises identiques aux trois niveaux de tuilage du Lac de Maine
  // et de son bassin annexe. Ne jamais retirer le cours de la Maine.
  if(an<1978&&F.water){
