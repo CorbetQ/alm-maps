@@ -25,7 +25,7 @@ internal data class Report(
     val bytes:Long
 ) {
     val archive get()=path.startsWith("atlas/")
-    val filename get()=if(archive)"Atlas-$version.pdf" else "$version-${title.replace(' ','-')}.pdf"
+    val filename get()=if(archive)"Atlas-$version.pdf" else "$version-${title.replace(' ','-').replace('’','-')}.pdf"
     val description get()=buildString {
         append("PDF · $pages ")
         append(if(pages==1)"page" else "pages")

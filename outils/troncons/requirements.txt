@@ -1,0 +1,8 @@
+pyproj==3.8.0
+numpy==2.5.5
+Pillow==13.0.0
+shapely==2.2.0
+scipy==1.18.1
+requests==2.34.2
+laspy==2.7.0
+lazrs==0.8.2

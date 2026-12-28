@@ -1,0 +1,398 @@
+[
+  {
+    "id": 44294479,
+    "style": 6,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 162.6,
+        "distance": 14.6,
+        "stabilite": 18
+      },
+      {
+        "vue": 2,
+        "cap": 98.8,
+        "distance": 29.1,
+        "stabilite": 15
+      }
+    ]
+  },
+  {
+    "id": 44649112,
+    "style": 19,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 27.2,
+        "distance": 6.8,
+        "stabilite": 19
+      },
+      {
+        "vue": 2,
+        "cap": 315.2,
+        "distance": 9.0,
+        "stabilite": 18
+      }
+    ]
+  },
+  {
+    "id": 17961311,
+    "style": 21,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 251.8,
+        "distance": 11.1,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 221.4,
+        "distance": 31.8,
+        "stabilite": 17
+      },
+      {
+        "vue": 3,
+        "cap": 359.8,
+        "distance": 26.2,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 12258639,
+    "style": 22,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 5.2,
+        "distance": 19.5,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 319.0,
+        "distance": 51.2,
+        "stabilite": 18
+      },
+      {
+        "vue": 3,
+        "cap": 177.8,
+        "distance": 10.9,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44299915,
+    "style": 23,
+    "vues": [
+      {
+        "vue": 3,
+        "cap": 356.2,
+        "distance": 13.6,
+        "stabilite": 25
+      },
+      {
+        "vue": 4,
+        "cap": 36.4,
+        "distance": 13.7,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44290366,
+    "style": 24,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 295.4,
+        "distance": 35.5,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 354.0,
+        "distance": 20.0,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44267312,
+    "style": 26,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 116.4,
+        "distance": 11.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 192.0,
+        "distance": 16.0,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44264140,
+    "style": 30,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 152.2,
+        "distance": 22.1,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 108.0,
+        "distance": 37.0,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44407697,
+    "style": 31,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 156.0,
+        "distance": 16.6,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 201.2,
+        "distance": 21.4,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 120.0,
+        "distance": 28.9,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 21066878,
+    "style": 32,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 33.0,
+        "distance": 11.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 5.8,
+        "distance": 13.2,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 89.6,
+        "distance": 38.0,
+        "stabilite": 25
+      },
+      {
+        "vue": 5,
+        "cap": 149.2,
+        "distance": 24.7,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 12258723,
+    "style": 34,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 149.6,
+        "distance": 11.3,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 193.4,
+        "distance": 15.1,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 3742469,
+    "style": 35,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 73.8,
+        "distance": 6.4,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 26.8,
+        "distance": 30.8,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44274546,
+    "style": 36,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 330.4,
+        "distance": 4.1,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 33.2,
+        "distance": 39.3,
+        "stabilite": 25
+      },
+      {
+        "vue": 4,
+        "cap": 27.4,
+        "distance": 19.4,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44645697,
+    "style": 38,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 230.4,
+        "distance": 11.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 322.4,
+        "distance": 10.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 341.4,
+        "distance": 12.9,
+        "stabilite": 25
+      },
+      {
+        "vue": 4,
+        "cap": 270.6,
+        "distance": 14.1,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 44298227,
+    "style": 47,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 161.8,
+        "distance": 14.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 140.4,
+        "distance": 55.4,
+        "stabilite": 20
+      },
+      {
+        "vue": 3,
+        "cap": 142.4,
+        "distance": 15.0,
+        "stabilite": 25
+      },
+      {
+        "vue": 4,
+        "cap": 130.8,
+        "distance": 44.3,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 10963873,
+    "style": 48,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 112.8,
+        "distance": 9.8,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 91.2,
+        "distance": 30.7,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 21320693,
+    "style": 49,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 56.2,
+        "distance": 21.2,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 45.4,
+        "distance": 35.5,
+        "stabilite": 25
+      },
+      {
+        "vue": 3,
+        "cap": 43.4,
+        "distance": 2.1,
+        "stabilite": 15
+      },
+      {
+        "vue": 4,
+        "cap": 40.2,
+        "distance": 22.9,
+        "stabilite": 25
+      }
+    ]
+  },
+  {
+    "id": 10952151,
+    "style": 50,
+    "vues": [
+      {
+        "vue": 1,
+        "cap": 197.4,
+        "distance": 7.6,
+        "stabilite": 25
+      },
+      {
+        "vue": 2,
+        "cap": 274.4,
+        "distance": 31.5,
+        "stabilite": 25
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import {lecture} from './architecture.js'
 import {etatToit} from './etat-toits.js'
 import {promenade} from './marche.js'
 import {initialLight,navSetup} from './navigation.js'
@@ -760,7 +761,8 @@ function inspect(obj){
  if(!obj)return
  closePop();const p=obj.p,city=map.at(obj.X,obj.Y)
  const source=map.rendered3D?({regional:'Maillage MNS LiDAR HD',lidar:'Maillage LiDAR HD',surface:'Surface LiDAR · 1 m',hip:'Pentes estimées',flat:'Volume simplifié'}[obj.method]):'Emprise 2D'
- const spec=[['Modèle',source],['Toiture',etatToit(obj.id)],['Dessin du toit',map.rendered3D&&obj.profile?({flat:'Plat ajusté',u:'Deux pans',v:'Deux pans',hip:'À croupes'})[obj.profile]:null],['Façade',map.layers.textures&&map.rendered3D?(map.model.materials?.data.sites[obj.id]?'Photo localisée':'Motif type'):null],['Hauteur IGN',fmt(p.h)+' m'+(p.estim?' (estimée)':'')],['Point haut du toit',map.rendered3D&&obj.peak?fmt(Math.round(obj.peak*10)/10)+' m NGF':null],['Emprise',fmt(p.m2)+' m²'],['Usage',p.u],['Niveaux, RDC inclus',p.e],['Altitude min. du sol',p.a?fmt(p.a)+' m':null],['Précision altimétrique',p.p?fmt(p.p)+' m':null]]
+ const g=lecture(obj)
+ const spec=[['Modèle',source],['Toiture',etatToit(obj.id)],['Dessin du toit',map.rendered3D&&obj.profile?({flat:'Plat ajusté',u:'Deux pans',v:'Deux pans',hip:'À croupes'})[obj.profile]:null],['Façade',map.layers.textures&&map.rendered3D?(map.model.materials?.data.sites[obj.id]?'Photo localisée':g?.kit?'Style estimé · '+g.kit.nom:'Motif type'):null],['Hauteur IGN',fmt(p.h)+' m'+(p.estim?' (estimée)':'')],['Point haut du toit',map.rendered3D&&obj.peak?fmt(Math.round(obj.peak*10)/10)+' m NGF':null],['Emprise',fmt(p.m2)+' m²'],['Usage',p.u],['Niveaux, RDC inclus',p.e],['Altitude min. du sol',p.a?fmt(p.a)+' m':null],['Précision altimétrique',p.p?fmt(p.p)+' m':null]]
  el.innerHTML=`<button class="ico" aria-label="Fermer">${icon('x',17)}</button><h3>${icon('box',18)} ${esc(p.n==='Indifférenciée'?'Bâtiment':p.n)}</h3><small>${esc(city?.name)} · IGN BD TOPO®</small><dl>${spec.filter(v=>v[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${p.estim?'<small>Médiane des hauteurs pour cet usage.</small>':''}`
  el.querySelector('button').onclick=()=>{inspect(null);$('#canvas').focus({preventScroll:true})}
 }

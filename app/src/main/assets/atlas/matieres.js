@@ -1,3 +1,4 @@
+import {colonne,teinte,nbEtages} from './architecture.js'
 // UV coordinates use the actual wall segment in the BD TOPO footprint.
 // An image strip for a known wall has priority over the shared material library.
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
@@ -165,11 +166,12 @@ export function facadeMaterials(pack,s,sp,cartoon,visible){
 export function wallColumn(f,x,y,set,ca,sa,s,css){
  const {tex,sites}=set,site=sites[f.id]
  if(!f.edges){
-  const edges=[]
+  const edges=[];let pan=-1
   for(const ring of f.lines)for(let k=1;k<ring.length;k++){
+   pan++
    let p=ring[k-1],q=ring[k],a=q.x-p.x,b=q.y-p.y,l=Math.hypot(a,b)
    if(l<.095)continue
-   edges.push({x:p.x,y:p.y,u:a/l,v:b/l,l})
+   edges.push({pan,x:p.x,y:p.y,u:a/l,v:b/l,l})
   }
   f.edges=edges
  }
@@ -219,9 +221,10 @@ export function wallColumn(f,x,y,set,ca,sa,s,css){
  const n=Math.max(1,Math.round(edge.l/(modern?3.7:shape.face==='chateau'?3.45:3.05)))
  const phase=clamp((norm>0?a:edge.l-a)/edge.l,0,.999999)*n
  const height=f.fit?.eave?f.fit.eave-f.base:f.p.h
- const ceil=Math.max(1,height)
- const floors=shape.noFloor?1:Math.max(1,Math.round(ceil/floor))
- return {style:f.style,face,base,fheight:shape.noFloor?floor:ceil/floors,u:u-Math.floor(u),light,flat:shape.noFloor||side,fixed:false,
+ const proto=!site&&!side&&f.style?.g&&colonne(f,edge.pan,edge.l,a,edge.door,edge.shop)
+ const ceil=Math.max(1,proto&&!f.fit?f.style.g.h:height)
+ const floors=proto?.mode?1:proto?nbEtages(f.p,ceil):shape.noFloor?1:Math.max(1,Math.round(ceil/floor))
+ return {style:f.style,proto,face,base,fheight:shape.noFloor&&!proto?floor:ceil/floors,u:u-Math.floor(u),light,flat:shape.noFloor||side,fixed:false,
   U:frac(phase),pixels:edge.l/n*css*Math.abs(norm),modern,ceil,shutters:shape.face.startsWith('maison')&&f.id%4!==2,
   corner:edge.l>4&&Math.min(a,edge.l-a)<.24,
   bay:Math.floor(clamp(a/edge.l,0,.999999)*n),
@@ -294,6 +297,7 @@ function paintedWall(col,z,gain,seed){
  const cloth=col.style?.wall||paints[seed%paints.length]
  const nm=col.face.name
  const sun=clamp(col.light*gain*1.11,.48,1.10)
+ if(col.proto&&t>=0&&z<=col.ceil&&(!col.shop||t>=1))return abgr(teinte(col.proto,t,cloth),sun)
  if(nm==='forteresse'){
   const level=frac((z+.48)/2.12)
   const n=level<.205?0xffdfa0:level<.26?0x49506a:level>.94?0x6a7286:0x62697c

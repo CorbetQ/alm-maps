@@ -1,3 +1,4 @@
+import {luminaireTram} from './lampes-irigo.js'
 import {catenaire} from './catenaire.js'
 import {supportTram} from './tram-supports.js'
 import {lacPas} from './tram-profil.js'
@@ -119,6 +120,7 @@ export function furnish({list,lights,m,W,H,T,sca,ssa,s,proj,baseY,front,pix,pick
     const led=r.lampType==='led'
     const mast=led?0x304550:h>7?0x566976:0x36545b
     if(lights&&m.night)lights.push([p(arm,0,h-.14),p(arm,0,.03),h,led])
+    if(r.form){luminaireTram(r,(a,d,w,c)=>bar(...a,...d,w,c),box,scale>=4);break}
     pole(0,h-.31,h>7?.091:.075,mast,.76)
     pole(.6,h*.41,h>7?.116:.095,mast,.9)
     if(scale>4){
@@ -253,6 +255,15 @@ export function symbols(c,items,m,volume){
    const a=m.ca+m.sa,b=m.ca-m.sa
    c.beginPath();c.moveTo(x,y);c.lineTo(x+a*h*.65,y+b*h*.65);c.stroke()
   }
+  if(!volume&&r.kind==='support'&&r.metal&&m.s>=3.2){
+   c.lineWidth=Math.max(.074,.86/m.s);c.strokeStyle='#475967'
+   c.beginPath()
+   for(const [a,b]of r.attach){
+    c.moveTo(x,y);c.lineTo(a,b)
+    if(r.span)c.lineTo(...r.span)
+   }
+   c.stroke()
+  }
   c.save();c.translate(x,y);c.rotate(r.angle||0)
   if(volume){
    c.fillStyle='rgba(45,52,61,.19)';c.beginPath()
@@ -262,13 +273,22 @@ export function symbols(c,items,m,volume){
    c.strokeStyle='#fff9eb';c.fillStyle=col[r.kind]||'#45586a';c.lineWidth=Math.max(.092,1.12/m.s)
    c.beginPath()
    if(r.kind==='lamp'||r.kind==='support'||r.kind==='bin'||r.kind==='bollard'||r.kind==='hydrant'){
-    if(r.kind==='lamp'){c.moveTo(0,0);c.lineTo(r.arm||.34,0);c.stroke()}
+    if(r.kind==='lamp'&&r.arm){
+     c.strokeStyle=col.lamp;c.moveTo(0,0);c.lineTo(r.arm,0);c.stroke()
+     c.beginPath();c.strokeStyle='#fff9eb'
+    }
     c.arc(0,0,w,0,Math.PI*2)
    }else if(r.kind==='bench')c.rect(-.22,-r.w*.5,.46,r.w)
    else if(r.kind==='shelter')c.rect(-.64,-r.w*.5,1.28,r.w)
    else c.rect(-w,-w,w*2,w*2)
    c.stroke();c.fill()
-   if(r.kind==='lamp'){c.fillStyle='#ffedab';c.beginPath();c.arc(0,0,w*.5,0,Math.PI*2);c.fill()}
+   if(r.kind==='lamp'){
+    const d=r.arm??0
+    c.fillStyle='#ffedab';c.strokeStyle=col.lamp;c.beginPath()
+    if(r.form==='dalle')c.rect(d-w*.86,-w*.45,w*1.72,w*.9)
+    else c.arc(d,0,w*.64,0,Math.PI*2)
+    c.fill();c.stroke()
+   }
   }
   c.restore()
  }

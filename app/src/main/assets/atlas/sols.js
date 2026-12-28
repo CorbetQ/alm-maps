@@ -1,3 +1,4 @@
+import {implantations} from './tram-implantations.js'
 import {nouveauxSupports} from './tram-releves.js'
 import {nouvellesLampes} from './lampes-releves.js'
 import {riveMaine} from './quai.js'
@@ -373,6 +374,7 @@ export class Streets{
    localObjects(state.data,r,rows)
   }
   for(const item of ajouts)if(fits(item.bounds,r))rows.set(item.uid,item)
+  localObjects(implantations,r,rows)
   this.trim(this.cells,26)
   if(absent||this.pending||!rows.size)return null
   const f={extra:[],surfaces:[],medians:[],equipment:[],sidewalks:[],paints:[],roads:[],parking:[],stripes:[],paths:[],plazas:[],paved:[],cross:[],signs:[],refuges:[],cycles:[],images:[],photos:[],all:[]}

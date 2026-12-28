@@ -1,3 +1,5 @@
+import {reliefsBlender} from './reperes-blender.js'
+import {bardage,peindre,nbTravees,mitoyen,reliefs} from './architecture.js'
 import {courtine,remparts} from './patrimoine.js'
 import {frontTheatre} from './theatre.js'
 import {profilLocal,localDetail} from './quartiers.js'
@@ -34,7 +36,7 @@ function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house){
   if(j===0&&shop){
    // Leave the full quoin clear on narrow, chamfered shop fronts.
    const pad=Math.min(.52,W*.12),span=W-2*pad
-   const store=shop.service==='pharmacy'?'#146b5d':paint
+   const store=shop.b===44275329?'#243040':shop.b===44274913?'#174a40':shop.service==='pharmacy'?'#146b5d':paint
    const bays=clamp(Math.round(span/1.82),1,20),step=span/bays
    const entrance=clamp(Math.floor((shop.u*W-pad)/step),0,bays-1)
    rect(pad-.045,y+.08,span+.09,3.12,'#273948')
@@ -276,6 +278,7 @@ export function walls(z,earcut){
    }
   }
   flushRoof()
+  reliefsBlender(z,f,edgeList,tops,eave,ground)
   for(const r of items){
    const [x,y]=r.xy[0]
    let best=2,win,t
@@ -290,7 +293,9 @@ export function walls(z,earcut){
    }
   }
   const monument=theatre&&frontTheatre(z,site,ground)
+  let pan=-1
   for(const {A:upperA,B:upperB,len,u,v,door,shop} of edgeList){
+   pan++
    let A=upperA,B=upperB
    if(monument&&near(site,[(A[0]+B[0])/2,(A[1]+B[1])/2]))continue
    if(murPole(z,id,A,B,floor))continue
@@ -348,6 +353,9 @@ export function walls(z,earcut){
    }
    let shared=false
    const regular=!site&&!castle&&!church&&!theatre&&!parc&&p.n!=='Château'&&len>1.38&&h>=2.8
+   const g=!site&&!church&&!castle&&style.g,s=regular&&g?.kit,tech=g&&style.tech
+   const blocked=!!g&&mitoyen(g,pan)&&!door&&!shop
+   const main=!!g&&pan===g.pan&&g.origine!==0
    let lineBase=floor,wallHeight=h,section
    if(regular){
     const sillA=z.level(A[0],A[1]),sillB=z.level(B[0],B[1])
@@ -377,33 +385,50 @@ export function walls(z,earcut){
    const storeys=clamp(p.e||Math.round(h/3.15),1,16)
    const courses=regular&&(wallHeight/storeys<2.23||wallHeight/storeys>4.65)?clamp(Math.round(wallHeight/3.15),1,16):storeys
    if(!uv&&len>1.38&&d<140){
-    const n=clamp(Math.round(len/(church?4.7:modern?3.9:3.05)),1,22)
+    const n=s?nbTravees(s,len):clamp(Math.round(len/(church?4.7:modern?3.9:3.05)),1,22)
     const levels=courses
-    const key=[body,n,levels,id%9,door?.num,shop?.label,modern,church].join(':')
+    const key=[tech,s?.id,main,blocked,body,n,levels,id%9,door?.num,shop?.label,modern,church].join(':')
     // Quantise the base colour atlas by storey, not by each measured
     // vertex height. The projected close-up atlas still uses the full
     // visible area of the wall and keeps the original letter sizes.
     const factor=z.aerial?(d<15?24:d<34?13:7):d<24?10:d<52?8:5
     const type=castle?'castle':church?'church':h<2.8||p.m2<12?'blank':'home'
-    const draw=(c,w,ht)=>surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8)
+    const draw=(c,w,ht)=>{
+     if(tech&&!shop){
+      bardage(c,w,ht,body,tech,clamp(Math.round(len/4),1,30),main&&!blocked)
+      return
+     }
+     if(!s||shop){
+      c.save()
+      surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8)
+      c.restore()
+     }
+     if(s){
+      c.save()
+      if(shop){c.beginPath();c.rect(0,0,w,ht*(levels-1)/levels);c.clip()}
+      peindre(c,w,ht,body,s,n,levels,main,blocked,door,shop)
+      c.restore()
+     }
+    }
     const grid=z.aerial||shop||door?1:d<24?4:8
     const baseH=z.aerial||!regular?wallHeight:clamp(h,courses*2.7,courses*3.65)
     const w=clamp(Math.round(len*factor/grid)*grid,48,550),ht=clamp(Math.round(baseH*factor/grid)*grid,48,464)
     const pattern=[key,type,id%7,door?.u,shop?.u,Math.hypot(f.X,f.Y)>670||h<8].join(':')
     uv=z.page.piece(pattern,w,ht,draw)
     if(!z.aerial&&d<105)z.skins.push({key:[id,A[0],A[1],B[0],B[1]].join('/'),a,b,A,B,len,n,levels,draw,L,i:z.n,shared:!uv&&type!=='blank',base:uv?[w,ht]:null})
-      if(!uv&&!z.aerial&&type!=='blank'){uv=templates[castle?32+(n-1)%8:8*(Math.min(4,levels)-1)+Math.min(8,n)-1];shared=true}
+      if(!uv&&!z.aerial&&type!=='blank'&&!blocked&&!tech){uv=templates[castle?32+(n-1)%8:8*(Math.min(4,levels)-1)+Math.min(8,n)-1];shared=true}
     if(uv)uv=[uv[2],uv[1],uv[0],uv[3]]
    }
    z.quad(a,b,B,A,shared?color(body,L):uv?color(0xffffff,landmark?1:L):color(body,L),uv)
-   if(!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
+   if(s&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop||door)
+   else if(!tech&&!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
    if(!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
     const P=(u0,v0,t)=>[A[0]+u*u0+v*v0,A[1]+v*u0-u*v0,t]
     const n=clamp(Math.round(len/(modern?3.9:3.05)),1,22)
     const levels=courses,z0=(a[2]+b[2])/2,z1=(A[2]+B[2])/2
     const base=(j,t)=>z0+(z1-z0)*(j+t)/levels
     // Relief for the same bay rhythm as the painted face.
-    if(!modern){
+    if(!modern&&!s){
      for(let j=1;j<Math.min(levels,6);j++){
       const t=base(j,0)
       z.bar(P(0,.044,t),P(len,.044,t),.087,0xffebcc,4)
@@ -420,7 +445,7 @@ export function walls(z,earcut){
      }
     }
     // Assign the closest named road on the exposed side of this face.
-    if(len>4.5&&d<30&&!shop){
+    if(len>4.5&&d<30&&!shop&&!blocked){
      const x=mid[0],y=mid[1]
      let best=14,title
      for(const r of z.F.street?.all||[]){

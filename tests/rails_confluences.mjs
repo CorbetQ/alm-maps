@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {dalles} from '../app/src/main/assets/atlas/tram-dalles.js'
 import {sections} from '../app/src/main/assets/atlas/tram-sections.js'
+import {implantations} from '../app/src/main/assets/atlas/tram-implantations.js'
 import {supportTram} from '../app/src/main/assets/atlas/tram-supports.js'
 import {solsTram} from '../app/src/main/assets/atlas/tram-sols.js'
 import {courbeRail} from '../app/src/main/assets/atlas/tram-rails.js'
@@ -79,6 +80,33 @@ if(!existsSync(url('data/sols/index.json'))){
   for(const q of posts.values())assert(Math.hypot(q.xy[0][0]-o.xy[0][0],q.xy[0][1]-o.xy[0][1])>1.5)
   posts.set(o.uid,o)
  }
+ const spans=new Map(),additions=[]
+ for(const o of implantations){
+  if(o.kind!=='support')continue
+  assert(o.rail==='tram'&&o.attach.length&&o.estimated)
+  if(o.uid<=-851000){assert(!posts.has(o.uid));additions.push(o)}
+  else assert(posts.has(o.uid),'Mât inconnu '+o.uid)
+  if(o.span){
+   const key=o.span.join()
+   if(!spans.has(key))spans.set(key,[])
+   spans.get(key).push(o)
+  }
+  posts.set(o.uid,o)
+ }
+ assert(additions.length>=111&&spans.size>=24)
+ for(const pair of spans.values()){
+  assert.equal(pair.length,2)
+  const [a,b]=pair
+  assert.notDeepEqual(a.attach,b.attach)
+  for(const detail of [false,true])for(const o of pair){
+   const ends=[]
+   supportTram(o,1,(x,y)=>.01*x-.01*y,(a,b)=>ends.push(b),detail)
+   const [x,y]=o.span
+   assert(ends.some(([u,v,z])=>u===x&&v===y&&Math.abs(z-(.01*x-.01*y+6.65))<1e-8))
+  }
+ }
+ for(const o of additions)for(const q of posts.values())if(o.uid!==q.uid)
+  assert(Math.hypot(q.xy[0][0]-o.xy[0][0],q.xy[0][1]-o.xy[0][1])>1.5)
  let attachments=0,maximum=0
  for(const o of posts.values()){
   const bars=[]
@@ -94,7 +122,7 @@ if(!existsSync(url('data/sols/index.json'))){
   }
  }
  assert(maximum<.011&&avant>=470&&attachments>=837+nouveauxSupports.length)
- console.log({lignes:wires.size,supports:posts.size,estimes:nouveauxSupports.length,attaches:attachments,ecartMaxMetres:maximum})
+ console.log({lignes:wires.size,supports:posts.size,nouveaux:additions.length,transversales:spans.size,attaches:attachments,ecartMaxMetres:maximum})
 }
 
 import {riveMaine} from '../app/src/main/assets/atlas/quai.js'

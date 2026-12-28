@@ -2,7 +2,7 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**17 PDF · 362 pages** répartis entre les quatre versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**18 PDF · 372 pages** répartis entre les cinq versions de l’application et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
 ## Sur le téléphone
 
@@ -11,12 +11,13 @@
 - **Ouvrir** confie le document au lecteur PDF du téléphone.
 - **Télécharger** enregistre une copie dans le dossier de votre choix, par exemple *Téléchargements*. Cette option reste disponible même sans lecteur PDF.
 
-Les 17 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
+Les 18 rapports de version sont intégrés à l’application. Vous pouvez les lire et les enregistrer hors ligne. Les sites externes cités dans les documents nécessitent une connexion.
 
 ## Application Android
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [2.1.0 · Maison d’Adam](versions/2.1.0-Maison-d-Adam.pdf) | 10 | Les 50 styles de façades, les repères et les relevés des trois lignes de tramway. | [Notes 2.1.0](../versions/2.1.0.md) |
 | [2.0.0 · Confluences](versions/2.0.0-Confluences.pdf) | 6 | Tramways, éclairage, météo et patrimoine. Comparaisons avant et après. | [Notes 2.0.0](../versions/2.0.0.md) |
 | [1.2.0 · Saint-Serge](versions/1.2.0-Saint-Serge.pdf) | 2 | Consulter et enregistrer les rapports hors ligne. | [Notes 1.2.0](../versions/1.2.0.md) |
 | [1.1.0 · La Doutre](Audit-La-Doutre.pdf) | 11 | Retour du relief, façades, sols et rotation de la carte. Audit des 29 communes. | [Notes 1.1.0](../versions/1.1.0.md) |

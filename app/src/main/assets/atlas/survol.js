@@ -1,3 +1,4 @@
+import {reliefs,nbEtages} from './architecture.js'
 // The same physical objects as the walk, projected into the orthographic
 // camera. Positions are local screen coordinates before conversion to float32.
 import {Formes,unit,clamp} from './formes.js'
@@ -115,11 +116,18 @@ class Survol extends Formes{
   if(!h||h<3||f.p.n==='Eglise'||f.p.n==='Château')return
   this.code=this.codes.get(f.id)
   const floors=clamp(f.p.e||Math.round(h/3.15),1,16),z=ground+h
+  let k=-1
   for(const ring of f.lines)for(let i=1;i<ring.length;i++){
+   k++
    const a=ring[i-1],b=ring[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
    if(len<3.6||len>76||!this.inView((a.x+b.x)*.5,(a.y+b.y)*.5,len*.5+1,h+6))continue
    const u=dx/len,v=dy/len
    if(m.sa*v-m.ca*u<-.15)continue
+   if(style.g){
+    const top=ground+style.g.h
+    reliefs(this,f,style.g,k,[a.x,a.y,top],[b.x,b.y,top],u,v,len,ground,top,nbEtages(f.p,style.g.h),false)
+    continue
+   }
    localDetail(this,style,f,[a.x,a.y,z],[b.x,b.y,z],u,v,len,ground,floors,false)
   }
  }

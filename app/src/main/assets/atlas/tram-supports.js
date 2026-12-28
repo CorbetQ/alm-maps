@@ -1,18 +1,45 @@
 // Silhouette à console ajourée et haubans d'après les panoramas de Roseraie.
 // Les coordonnées des mâts et des attaches proviennent du jeu LAC de l'atlas.
 // Aucune prolongation des fils dans les sections à alimentation par le sol.
-const gun=0x384553,grey=0x576473,light=0x859299,ivory=0xc6cab9,black=0x26373e
+const grey=0x576473,light=0x859299,ivory=0xc6cab9,black=0x26373e
 export function supportTram(r,b,level,bar,detail){
  const [x,y]=r.xy[0],h=r.h||7
+ const gun=r.metal==='argent'?0x657785:r.metal==='graphite'?0x30414d:0x384553
  const shaft=(a,t,d,color)=>bar([x,y,b+a],[x,y,b+t],d,color)
  shaft(-.165,.19,.201,grey)
  shaft(.14,.28,.172,black)
  shaft(.26,h-.03,.123,gun)
  shaft(h-.036,h,.133,light)
  if(detail){
+  if(r.metal){
+   const u=Math.cos(r.angle),v=Math.sin(r.angle)
+   // Platine au pied, nervure du profilé et écrou de tension.
+   shaft(.022,.071,.245,black)
+   bar([x+.112*u,y+.112*v,b+.38],[x+.112*u,y+.112*v,b+h-.77],.018,light)
+   bar([x-.17*u,y-.17*v,b+h-.73],[x+.17*u,y+.17*v,b+h-.73],.048,black)
+  }
   shaft(.31,.38,.136,grey)
   shaft(h-.77,h-.69,.14,grey)
   shaft(h-.28,h-.215,.135,black)
+ }
+ // Chaque demi-traverse rejoint exactement le même centre, même en pente.
+ if(r.span){
+  const [u,v]=r.span,Z=level(u,v)+6.65,center=[u,v,Z]
+  for(const [a,d,w] of r.attach){
+   const z=level(a,d)+(w||5.8),top=[x,y,b+h-.73]
+   const saddle=[a,d,Math.max(Z+.12,z+.42)]
+   bar(top,saddle,.029,black)
+   bar(saddle,center,.029,black)
+   bar(saddle,[a,d,z],.032,black)
+   if(detail){
+    const t=f=>top.map((c,i)=>c+(saddle[i]-c)*f)
+    bar(t(.1),t(.19),.055,grey)
+    for(const f of [.11,.14,.17])bar(t(f),t(f+.011),.084,ivory)
+    bar([a,d,z+.17],[a,d,z],.056,gun)
+    bar([a,d,z+.49],[a,d,z+.23],.059,ivory)
+   }
+  }
+  return
  }
  // Réunir les deux suspensions portées par la même console latérale.
  // Un support central reçoit au contraire deux consoles opposées.

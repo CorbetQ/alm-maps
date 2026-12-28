@@ -1,4 +1,4 @@
-name: Android · Confluences
+name: Android · Maison d’Adam
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de Confluences
+        description: Préparer le brouillon signé de Maison d’Adam
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v2.0.0
-  BASE: Angers-Loire-Carte-2.0.0
+  TAG: v2.1.0
+  BASE: Angers-Loire-Carte-2.1.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -41,8 +41,11 @@ jobs:
           python3 -m compileall -q outils tests
           python3 tests/PlacesCheck.py
           python3 tests/rapports.py
+          python3 tests/releves.py
           node tests/rails_confluences.mjs
           node tests/mobilier.mjs
+          node tests/architecture.mjs
+          node tests/reperes.mjs
           node tests/tram_confluences.mjs
           gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - uses: actions/upload-artifact@v6
@@ -52,9 +55,38 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 3
+  maquettes:
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.1.0]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Construire les enveloppes Blender des 29 communes
+        run: |
+          set -euo pipefail
+          bash outils/installer_atlas.sh
+          sudo apt-get -q update
+          sudo apt-get -q install -y --no-install-recommends blender python3-numpy
+          mkdir -p modeles fichiers
+          node outils/architecture/emprises.mjs | gzip -1 > modeles/tuiles.gz
+          blender -b -t 2 -noaudio --factory-startup --python-exit-code 1 -P outils/architecture/metropole.py -- modeles
+          blender -b -t 2 -noaudio --factory-startup --python-exit-code 1 -P outils/architecture/verifier.py -- modeles
+          python3 outils/architecture/emballer.py modeles "fichiers/$BASE-Blender.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: maquettes
+          path: fichiers/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.0.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 2.1.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -97,7 +129,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='4' versionName='2.0.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='5' versionName='2.1.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -134,8 +166,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v1.2.0/Angers-Loire-Carte-1.2.0.apk" -o ancienne.apk
-          echo "377be2df26701351f45c1873a75471998e5503f682ff98dee21f4f677dbdb887  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v2.0.0/Angers-Loire-Carte-2.0.0.apk" -o ancienne.apk
+          echo "068a9d5e3dc2edb1ee52f38a7ac74e72f3f13aee5f953f721f1756af90906c9d  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -147,9 +179,9 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=1.2.0
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.0.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=2.0.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-2.1.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=2.1.0
             python3 tests/confluences_android.py
             python3 tests/rapports_android.py
       - uses: actions/upload-artifact@v6
@@ -158,7 +190,7 @@ jobs:
           name: controle-android
           path: verification/
   publier:
-    needs: telephone
+    needs: [telephone, maquettes]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -173,6 +205,10 @@ jobs:
         with:
           name: signee
           path: fichiers
+      - uses: actions/download-artifact@v6
+        with:
+          name: maquettes
+          path: fichiers
       - name: Préparer les fichiers pour la publication
         env:
           GH_TOKEN: ${{ github.token }}
@@ -182,8 +218,11 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
+          cp docs/architecture/comparateur.html "fichiers/$BASE-Comparateur.html"
+          cp docs/troncons/comparateur.html "fichiers/$BASE-Tramway.html"
+          cp docs/versions/2.1.0-Maison-d-Adam.pdf "fichiers/$BASE-Rapport.pdf"
           gh release upload "$TAG" fichiers/* --clobber
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.0.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/2.1.0.md
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
           from pathlib import Path

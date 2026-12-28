@@ -1,6 +1,6 @@
 # Angers Loire Carte
 
-[Installer Confluences pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.0.0/Angers-Loire-Carte-2.0.0.apk) · [Notes de version](versions/2.0.0.md) · [17 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Maison d’Adam pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.1.0/Angers-Loire-Carte-2.1.0.apk) · [Notes de version](versions/2.1.0.md) · [18 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
@@ -16,6 +16,10 @@ Android 8 minimum. La vue détaillée utilise Android System WebView 105 ou plus
 - Quand la météo locale est activée, l’application interroge [Open-Meteo](https://open-meteo.com/) pour le centre de la commune du GPS ou, à défaut, de la carte. La position GPS précise reste sur l’appareil. Les conditions sont des estimations actualisées toutes les quinze minutes au premier plan. La dernière estimation reste utilisable pendant au plus 90 minutes. Données météo sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Dans **Irigo → Suivre une rame**, sélectionnez une ligne puis une fiche. Les relevés Irigo de moins de 90 secondes proviennent du flux GTFS-RT. En l’absence de relevés ou si vous les désactivez, la carte signale le passage à la simulation GTFS. Le suivi s’interrompt lors d’un changement de source. Les plafonds simulés dépendent des courbes et des indications disponibles sur 16 tracés OSM. Les consignes internes d’Irigo restent inconnues. Voir la [méthode et ses limites](app/src/main/assets/atlas/tram/confluences.md) et les [relevés du mobilier](docs/mobilier.md).
 
+## Maison d’Adam · architecture et tramway
+
+Les [50 styles](docs/architecture/styles.md) sont inspirés de photos de rue d’Angers Loire Métropole. Le type d’un bâtiment ordinaire est estimé par analogie. Ouvrez **Atlas complet** et touchez un bâtiment pour le consulter. Consultez la [méthode Blender](docs/architecture/README.md), les [relevés des trois lignes](docs/troncons) et les [sites détaillés](docs/reperes).
+
 ## Couverture et limites
 
 L’atlas comprend 157 628 maillages de toiture sur 165 383 objets bâtis, 260 visites et 169 panoramas. Les formes sont mesurées ou reconstruites à partir des sources locales. Le dessin des matériaux et les détails de façade sont illustratifs. L’annuaire recense 16 071 fiches, 93 432 repères numérotés et 2 620 fiches avec horaires. Vérifiez les conditions d’accès auprès de l’établissement. Le calendrier Irigo couvre le 10 décembre 2026 au 21 février 2027. Les itinéraires utilisent des horaires théoriques. Les positions récentes sont réservées au suivi des rames. Les itinéraires et le GPS nécessitent de tenir compte des conditions réelles.
@@ -24,9 +28,9 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [quatre rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [cinq rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.1.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
-## Compiler Confluences
+## Compiler Maison d’Adam
 
 JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus récent. Sur un clone Git propre, depuis la racine du projet, exécutez les commandes suivantes.
 
@@ -34,6 +38,7 @@ JDK 17, Android SDK 35, outils 35.0.0, Gradle 8.10.2 et Python 3.11 ou plus réc
 bash outils/installer_atlas.sh
 python3 tests/PlacesCheck.py
 python3 tests/rapports.py
+python3 tests/releves.py
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
@@ -47,12 +52,14 @@ python3 tests/confluences.py --promenade
 python3 tests/confluences.py --memoire-2go
 node tests/rails_confluences.mjs
 node tests/mobilier.mjs
+node tests/architecture.mjs
+node tests/reperes.mjs
 node tests/tram_confluences.mjs
 ./gradlew -Pcaptures :app:testDebugUnitTest --tests '*Captures*'
 python3 tests/accessibilite.py
 ```
 
-La distribution utilise `fr.angersloire.carte`, code 4. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 1.2.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
+La distribution utilise `fr.angersloire.carte`, code 5. Le workflow Android vérifie le certificat de Ralliement et teste le remplacement de la version 2.0.0 sur émulateur. Il compare le PDF exporté par le sélecteur Android au fichier du dépôt avant de préparer la publication. La clé de signature privée et les mots de passe ne font pas partie des sources.
 
 ## Sources et licences
 

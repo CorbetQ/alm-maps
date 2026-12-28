@@ -1,0 +1,24 @@
+"""Archive des scènes Blender, séparée des ressources Android."""
+import sys,json,hashlib,zipfile
+from pathlib import Path
+src=Path(sys.argv[1])
+output=Path(sys.argv[2])
+root=Path(__file__).resolve().parents[2]
+stats=json.loads((src/'bilan.json').read_text())
+assert stats['lidar']==157628 and stats['bdtopo']==7755 and stats['tuiles']==290
+with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
+    for name,length in stats['secteurs']:
+        f=src/name
+        assert f.stat().st_size==length and length>1000000
+        target.write(f,name)
+    target.write(src/'bilan.json','bilan.json')
+    target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
+    for name in ['docs/architecture/Angers-50-styles.blend','docs/architecture/README.md','docs/architecture/comparateur.html',
+                 'docs/reperes/reperes.blend','outils/architecture/styles.json']:
+        target.write(root/name,Path(name).name)
+with zipfile.ZipFile(output) as target:
+    assert target.testzip() is None
+with output.open('rb') as f:
+    digest=hashlib.file_digest(f,'sha256').hexdigest()
+output.with_suffix('.zip.sha256').write_text(f'{digest}  {output.name}\n')
+print(output.name,output.stat().st_size,digest)

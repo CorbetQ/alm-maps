@@ -1,3 +1,4 @@
+import {luminaireTram} from './lampes-irigo.js'
 import {catenaire} from './catenaire.js'
 import {supportTram} from './tram-supports.js'
 import {lacPas} from './tram-profil.js'
@@ -138,6 +139,11 @@ export function streetObjects(z){
     if(k==='support'){
      const model=r.rail==='tram'?supportTram:catenaire
      model(r,b,(x,y)=>z.level(x,y),(a,d,w,col)=>z.bar(a,d,w,col,w>.09?7:4),z.close(x,y,48))
+     break
+    }
+    if(k==='lamp'&&r.form){
+     luminaireTram(r,line,box,z.close(x,y,48))
+     if(!z.aerial)(z.lamps??=[]).push(p(r.arm,0,h-.14))
      break
     }
     pole(h,.094,k==='pole'?al:metal);pole(.64,.142,post)

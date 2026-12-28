@@ -2,6 +2,8 @@
 
 **Angers Loire Carte · Confluences 2.0.0**
 
+Pour les modifications de Maison d’Adam 2.1.0, consultez le [registre des trois lignes](troncons/README.md).
+
 | Équipement | Objets dans le modèle | Apport des relevés |
 |---|---:|---|
 | Supports de tramway | 491 | 21 positions estimées à l’ouest d’Angers et 42 attaches supplémentaires |

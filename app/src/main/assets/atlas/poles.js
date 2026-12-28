@@ -1,3 +1,4 @@
+import {commerces} from './reperes-blender.js'
 // Pôles d’activité — Angers Loire Métropole. Implantation OSM et BD TOPO,
 // teintes et volumes d’après BD ORTHO et vérifications ponctuelles Panoramax.
 // Les travées non documentées et enseignes sont des interprétations graphiques.
@@ -6,6 +7,7 @@ const rows=
 const sites=rows.map(([i,name,type,ids,body,line,roof,x,y,nx,ny,h,w,cam])=>({i,name,type,ids,body,line,roof,x,y,nx,ny,h,w,cam}))
 const byId=new Map()
 for(const site of sites)for(const id of site.ids)byId.set(id,site)
+commerces(byId)
 const hex=n=>'#'+n.toString(16).padStart(6,'0')
 const color=(n,t=1)=>[t*(n>>16)/255,t*((n>>8)&255)/255,t*(n&255)/255]
 const keep=(v,a,b)=>Math.max(a,Math.min(v,b))
@@ -16,7 +18,17 @@ function material(c,w,h,s,L,H) {
  const cold=hex(line),warm=hex(body)
  c.scale(w/L,h/H)
  box(0,0,L,H,warm)
- const factory=i<23||i===29
+ if(type==='parking'){
+   box(0,0,L,H,'#34414c')
+   for(let y=H;y>0;y-=2.94){
+    box(0,y-.92,L,.92,'#abb6b8')
+    box(0,y-.85,L,.11,'#e1e2d9')
+    for(let i=0;i<5;i++)box(0,y-1.01-i*.17,L,.044,'#aab6b6')
+   }
+   for(let x=0;x<L;x+=4.5)box(x,0,.26,H,'#dcd7ca')
+   return
+ }
+ const factory=i<23||i===29||type==='depot'
  const open=type==='mall'||type==='atoll'||type==='pool'||type==='sport'||type==='track'
  const zone=factory?4.1:open?3.5:2.5
  const glass=(x,y,w,h,t=0)=>{

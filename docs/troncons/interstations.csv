@@ -1,0 +1,60 @@
+parcours,segment,depart,arrivee,longueur_m,ortho,rue,mats,lampes,nouveaux_mats,nouvelles_lampes,pieds_recales,reglages_seuls,formes_seules
+A01,A01,Roseraie,Jean Vilar,811.3,5,5,20,15,0,3,8,12,12
+A02,A02,Jean Vilar,Jean XXIII,501.5,4,1,21,34,0,2,5,7,41
+A03,A03,Jean XXIII,Bamako,679.2,5,4,26,46,0,3,12,12,45
+A04,A04,Bamako,Strasbourg,674.9,5,4,19,51,0,0,5,12,53
+A05,A05,Strasbourg,La Fayette,367.8,3,3,4,28,0,0,1,1,30
+A06,A06,La Fayette,Les Gares,410.2,3,3,6,31,0,0,2,3,32
+A07,A07,Les Gares,Foch-Haras,358.6,3,3,11,18,0,1,3,5,20
+A08,A08,Foch-Haras,Foch-Maison Bleue,325.8,2,2,9,22,0,2,2,2,25
+A09,A09,Foch-Maison Bleue,Hôtel de Ville,378.9,3,3,12,19,0,4,1,1,25
+A10,A10,Hôtel de Ville,Centre de Congrès,327.0,2,2,11,3,0,1,2,1,10
+A11,A11,Centre de Congrès,St-Serge Université,409.7,3,3,11,3,0,1,0,1,12
+A12,A12,St-Serge Université,Berges de Maine,459.3,3,3,24,36,0,0,4,0,56
+A13,A13,Berges de Maine,CHU-Hôpital,452.6,3,3,16,6,0,0,0,0,22
+A14,A14,CHU-Hôpital,Capucins,663.1,4,4,24,55,0,2,7,1,69
+A15,A15,Capucins,Jean Moulin,462.8,3,3,12,19,0,5,7,2,17
+A16,A16,Jean Moulin,Hauts de St-Aubin,736.6,5,5,12,21,0,15,7,4,7
+A17,A17,Hauts de St-Aubin,Verneau,503.5,4,4,9,10,0,10,2,2,5
+A18,A18,Verneau,Terra Botanica,759.6,5,5,36,28,0,7,11,13,33
+A19,A19,Terra Botanica,Plateau Mayenne,610.0,4,4,19,46,0,4,10,13,38
+A20,A20,Plateau Mayenne,Bois du Roy,492.7,3,3,10,23,0,4,5,6,18
+A21,A21,Bois du Roy,Acacias,509.5,4,3,16,14,0,6,6,3,15
+A22,A22,Acacias,St-Gilles,347.6,3,2,0,24,0,0,0,2,22
+A23,A23,St-Gilles,Bascule,344.7,3,2,0,6,0,6,0,0,0
+A24,A24,Bascule,Avrillé-Ardenne,456.4,3,4,13,1,0,1,6,1,6
+B01,B01,Monplaisir,Europe,271.9,2,2,8,4,0,4,7,0,1
+B02,B02,Europe,Allonneau-Dunant,312.2,2,2,5,0,0,0,0,1,4
+B03,B03,Allonneau-Dunant,Brisepotière,610.4,4,4,5,2,4,2,0,0,1
+B04,B04,Brisepotière,Deux-Croix,386.2,3,3,4,5,4,5,0,0,0
+B05,B05,Deux-Croix,Montaigne,775.1,5,5,18,10,18,0,0,1,9
+B06,B06,Montaigne,Conservatoire,475.8,3,3,10,9,10,8,0,0,1
+B07,B07,Conservatoire,Centre de Congrès,679.2,5,5,10,3,5,1,1,1,5
+B08,A11,Centre de Congrès,St-Serge Université,409.7,3,3,11,3,0,1,0,1,12
+B09,B09,St-Serge Université,Molière,486.3,3,3,12,5,0,5,3,0,9
+B10,B10,Molière,Doutre-Maine,460.4,3,3,0,10,0,0,0,0,10
+B11,B11,Doutre-Maine,Le Quai,613.4,4,4,0,17,0,0,1,6,10
+B12,B12,Le Quai,Farcy,1017.6,7,7,20,11,17,5,0,2,7
+B13,B13,Farcy,Élysée,625.8,4,4,15,7,10,5,0,4,3
+B14,B14,Élysée,Patton,540.3,4,4,18,8,18,8,0,0,0
+B15,B15,Patton,La Barre,472.9,3,3,25,5,22,5,2,0,1
+B16,B16,La Barre,Beaussier,424.6,3,3,7,0,3,0,0,3,1
+B17,B17,Beaussier,Belle-Beille Campus,383.7,3,3,5,7,0,7,0,5,0
+C01,A01,Roseraie,Jean Vilar,811.3,5,5,20,15,0,3,8,12,12
+C02,A02,Jean Vilar,Jean XXIII,501.5,4,1,21,34,0,2,5,7,41
+C03,A03,Jean XXIII,Bamako,679.2,5,4,26,46,0,3,12,12,45
+C04,A04,Bamako,Strasbourg,674.9,5,4,19,51,0,0,5,12,53
+C05,A05,Strasbourg,La Fayette,367.8,3,3,4,28,0,0,1,1,30
+C06,A06,La Fayette,Les Gares,410.2,3,3,6,31,0,0,2,3,32
+C07,A07,Les Gares,Foch-Haras,358.6,3,3,11,18,0,1,3,5,20
+C08,A08,Foch-Haras,Foch-Maison Bleue,325.8,2,2,9,22,0,2,2,2,25
+C09,C09,Foch-Maison Bleue,Ralliement,331.0,2,1,0,2,0,0,0,1,1
+C10,C10,Ralliement,Molière,501.7,4,2,0,2,0,1,0,0,1
+C11,B10,Molière,Doutre-Maine,460.4,3,3,0,10,0,0,0,0,10
+C12,B11,Doutre-Maine,Le Quai,613.4,4,4,0,17,0,0,1,6,10
+C13,B12,Le Quai,Farcy,1017.6,7,7,20,11,17,5,0,2,7
+C14,B13,Farcy,Élysée,625.8,4,4,15,7,10,5,0,4,3
+C15,B14,Élysée,Patton,540.3,4,4,18,8,18,8,0,0,0
+C16,B15,Patton,La Barre,472.9,3,3,25,5,22,5,2,0,1
+C17,B16,La Barre,Beaussier,424.6,3,3,7,0,3,0,0,3,1
+C18,B17,Beaussier,Belle-Beille Campus,383.7,3,3,5,7,0,7,0,5,0

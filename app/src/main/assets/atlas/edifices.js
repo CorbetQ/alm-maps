@@ -1,3 +1,4 @@
+import {histoireBlender} from './reperes-blender.js'
 import {color} from './formes.js'
 import {couronnement,pignon,pignerolle,remparts,galerie,plessis} from './patrimoine.js'
 // Angers • décors de proximité ancrés sur les pans de la BD TOPO
@@ -274,34 +275,7 @@ function details(z,q){
   return
  }
 
- if(T==='place'){
-  for(let i=0;i<5;i++)box(0,0,i*.16,15-i*1.6,8-i*.66,.17,i%2?0xa9a090:0xbdb6a4)
-  box(0,0,.81,8.4,5.25,.04,0x6bb2b8)
-  for(let i=-3;i<=3;i++)for(let j of [-1,1]){
-   const h=1.36+(i%2?.08:.34)
-   line(i,1.37*j,.83,i,1.37*j,h,.042,0xdaf6ed)
-  }
- }
- if(T==='moulin'){
-  bar(0,0,-.8,4,2.1,0xa69682,1.47,16);box(0,0,3.8,4.7,4.1,4.3,0x987052)
-  for(let i=0;i<18;i++)box(i*.255-2.16,2.06,3.84,.04,.05,4.21,0xd9b591)
-  bar(0,0,8,10.36,3.37,ardoise,.15,4)
-  for(let j=0;j<4;j++){
-   const a=j*Math.PI/2+.63,U=Math.cos(a),V=Math.sin(a)
-   line(0,2.54,6.8,U*5.7,2.54,6.8+V*5.7,.095,0x593a2c)
-   for(let i=0;i<14;i++){const d=1.95+i*.26;line(U*d,2.54,6.8+d*V,U*d-V*.76,2.54,6.8+d*V+U*.76,.067,0xeacda3)}
-  }
-  line(0,2.01,6.8,0,2.8,6.8,.26,fonte)
- }
- if(T==='motte'){
-  for(let k=0;k<64;k++){const a=k*Math.PI/32;if(k!==15&&k!==16)bar(11*Math.cos(a),9*Math.sin(a),-.49,2,.34,0x886141,.29,6)}
-  box(0,0,-.23,5.7,5.7,7.23,0xa37e54);bar(0,0,7,10.4,4.8,0x6d5142,.08,4)
-  for(let k=-2;k<=2;k++)box(k,2.92,-.23,.16,.29,7.32,0x67432e)
- }
- if(T==='dolmen'){
-  for(const a of [-1.4,1.4])for(const b of [-1.85,0,1.85])bar(a,b,-.53,1.47,.85,0x938977,.58,7)
-  box(0,0,1.41,4.7,5.84,.57,0xa39883)
- }
+ // Les trois bassins du Ralliement sont positionnés dans espacesBlender.
  if(T==='monument'){
   for(let k=0;k<4;k++)box(0,0,k*.46,4.3-k*.73,4.3-k*.73,.47,sable)
   bar(0,0,1.82,6.25,1.21,0xc0ad8e,.66,4);bar(0,0,6.25,7.32,.68,0x59716a,.16,7)
@@ -332,7 +306,7 @@ function details(z,q){
  }
 }
 export function edifices(z){
- if(z.F.bati&&z.close(-2160,-4391,140))z.F.bati=z.F.bati.filter(f=>f.id!==44958789)
+ histoireBlender(z)
  const done=new Set()
  for(const q of sites)if(z.close(...q.pos,107)){
    if((q.type==='arc'||q.type==='pont')&&(z.deck||z.aerial))continue
