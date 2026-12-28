@@ -11,18 +11,25 @@ inline double lo(double a,double b,double c){return min(a,min(b,c));}
 inline double hi(double a,double b,double c){return max(a,max(b,c));}
 inline double clamp(double a,double l,double h){return max(l,min(a,h));}
 constexpr int capacity=57344;
+// Chaque instance de worker exécute ses tranches sans céder la main. Le
+// curseur désigne le premier fragment NON émis, y compris au milieu d'une
+// ligne. Conserver les deux interpolants évite de changer leurs arrondis.
+struct Cursor { int face,y,x; double u,v; };
+Cursor meshCursor,ringCursor;
 }
 
 // 96 Kio de normales, 448 Kio d'altitudes en doubles et 224 Kio de
-// positions sur 24 bits avec 8 bits d'éclairage. Si le lot déborde, le
-// tampon de la scène est encore intact et le calcul JS peut le reprendre.
+// positions sur 24 bits avec 8 bits d'éclairage. capacity+1 demande une
+// nouvelle tranche. Une valeur négative demande le repli sans écriture.
 extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* light,
                           double* heights,uint32_t* pixels,int mode,double sca,
                           double ssa,double sx,double sy,double shift,double extra,
-                          double scale,int width,int rows,double cut) {
+                          double scale,int width,int rows,double cut,int resume) {
     if(n<3||n>8192||length<3||length>32768||length%3||
-       width<1||rows<1||width>16777216/rows||!(scale>0.))return -1;
-    for(int i=0;i<3*n;i+=3){
+       width<1||rows<1||width>16777216/rows||!(scale>0.&&scale<=1000000.))return -1;
+    if(resume&&((meshCursor.face%3)||meshCursor.face<0||meshCursor.face>=length||
+                meshCursor.y<0||meshCursor.y>=rows||meshCursor.x<0||meshCursor.x>=width))return -1;
+    if(!resume)for(int i=0;i<3*n;i+=3){
         const double x=v[i],y=v[i+1],h=mode&1?double(light[i/3]):v[i+2];
         // Même arrondi intermédiaire que le Float32Array de la vue JS.
         v[i]=float((x*sca-y*ssa)*.1+sx);
@@ -31,10 +38,12 @@ extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* li
         if(!__builtin_isfinite(v[i])||!__builtin_isfinite(v[i+1])||!__builtin_isfinite(v[i+2]))return -1;
     }
     const bool smooth=mode&2;
-    if(smooth&&!toitLumiere(v,q,n,length,light,scale))return -1;
+    if(!resume&&smooth&&!toitLumiere(v,q,n,length,light,scale))return -1;
     int count=0;
     uint32_t budget=1u<<23;
-    for(int m=0;m<length;m+=3){
+    bool more=false;
+    const Cursor firstPoint=meshCursor;
+    for(int m=resume?firstPoint.face:0;m<length;m+=3){
         const int i=3*q[m],j=3*q[m+1],k=3*q[m+2];
         if(i>=3*n||j>=3*n||k>=3*n)return -1;
         const double x1=v[i],y1=v[i+1],h1=v[i+2],x2=v[j],y2=v[j+1],h2=v[j+2];
@@ -48,8 +57,13 @@ extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* li
         const double b=min(rows-1.,__builtin_floor(hi(y1,y2,y3)));
         if(l>r||t>b)continue;
         const uint32_t area=uint32_t(int(r)-int(l)+1)*uint32_t(int(b)-int(t)+1);
-        if(area>budget)return -1;
-        budget-=area;
+        // À la première saturation, valider encore les indices et le budget
+        // des faces restantes avant d'autoriser la première écriture JS.
+        if(!resume){
+            if(area>budget)return -1;
+            budget-=area;
+            if(more)continue;
+        }
         const double du=by/det,dv=-ay/det,hu=h2-h1,hv=h3-h1;
         const double hx=(du*hu+dv*hv)*scale,hy=(ax*hv-bx*hu)/det*scale;
         const double lum=hx*hx+hy*hy>14.&&hi(h1,h2,h3)-lo(h1,h2,h3)>2.7
@@ -61,11 +75,19 @@ extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* li
         const bool gouraud=smooth&&lum!=254.;
         const double first=gouraud?mix(i):lum;
         const double uLight=gouraud?mix(j)-first:0.,vLight=gouraud?mix(k)-first:0.;
-        for(int y=int(t);y<=int(b);++y){
+        const bool same=resume&&m==firstPoint.face;
+        for(int y=same?firstPoint.y:int(t);y<=int(b)&&!more;++y){
             double u=((l-x1)*by-(y-y1)*bx)/det,w=((y-y1)*ax-(l-x1)*ay)/det;
-            for(int x=int(l),o=y*width+x;x<=int(r);++x,++o,u+=du,w+=dv){
+            int start=int(l);
+            if(same&&y==firstPoint.y){start=firstPoint.x;u=firstPoint.u;w=firstPoint.v;}
+            for(int x=start,o=y*width+x;x<=int(r);++x,++o,u+=du,w+=dv){
                 if(u<-.00001||w<-.00001||u+w>1.00001)continue;
-                if(count>=capacity)return -1;
+                if(count==capacity){
+                    meshCursor={m,y,x,u,w};
+                    if(resume)return capacity+1;
+                    more=true;
+                    break;
+                }
                 // Ne pas anticiper l'arrondi float32 avant z > Z[o].
                 heights[count]=h1+u*hu+w*hv;
                 double color=first+u*uLight+w*vLight;
@@ -75,7 +97,7 @@ extern "C" int rasterBati(double* v,const uint16_t* q,int n,int length,float* li
             }
         }
     }
-    return count;
+    return more?capacity+1:count;
 }
 
 // Remplissage pair/impair des emprises sans échantillonnage de surface.
@@ -86,8 +108,10 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
                              int width,int rows,double sca,double ssa,double sx,double sy,
                              double ca,double sa,double da,double db,double eaves,int kind,
                              double a,double b,double l,double r,double t,double d,
-                             double slope,double cap){
+                             double slope,double cap,int resume){
     if(rings<1||rings>256||width<1||rows<1||width>16777216/rows)return -1;
+    if(!(__builtin_fabs(ca)<=1.00001&&__builtin_fabs(sa)<=1.00001&&
+         __builtin_fabs(a)<=1.00001&&__builtin_fabs(b)<=1.00001))return -1;
     int start=0,ne=0;
     double top=rows,bottom=0.;
     for(int ring=0;ring<rings;++ring){
@@ -97,7 +121,8 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
             const double x=xy[2*i-2],y=xy[2*i-1],ox=xy[2*i]-x,oy=xy[2*i+1]-y;
             const double X=x*sca-y*ssa+sx,Y=y*sca+x*ssa+sy;
             const double dx=ox*sca-oy*ssa,dy=oy*sca+ox*ssa;
-            if(!__builtin_isfinite(X)||!__builtin_isfinite(Y))return -1;
+            if(!(__builtin_fabs(X)<1e20&&__builtin_fabs(Y)<1e20&&
+                 __builtin_fabs(dx)<1e20&&__builtin_fabs(dy)<1e20))return -1;
             top=min(top,Y);bottom=max(bottom,Y);
             if(__builtin_fabs(dy)>.0001){
                 edges[ne++]=X;edges[ne++]=Y;edges[ne++]=Y+dy;edges[ne++]=dx/dy;
@@ -108,7 +133,10 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
     double* intersections=edges+ne;
     int count=0;
     if((bottom-top)*ne>16777216.)return -1;
-    for(int y=int(max(0.,__builtin_ceil(top)));y<=min(rows-1.,bottom);y++){
+    const Cursor firstPoint=ringCursor;
+    if(resume&&(firstPoint.face<1||firstPoint.y<0||firstPoint.y>=rows||
+                firstPoint.x<0||firstPoint.x>=width))return -1;
+    for(int y=resume?firstPoint.y:int(max(0.,__builtin_ceil(top)));y<=min(rows-1.,bottom);y++){
         int n=0;
         for(int j=0;j<ne;j+=4){
             if((y>=edges[j+1])==(y>=edges[j+2]))continue;
@@ -118,13 +146,16 @@ extern "C" int rasterEmprise(const double* xy,const uint16_t* ends,int rings,
             while(k>0&&intersections[k-1]>x){intersections[k]=intersections[k-1];--k;}
             intersections[k]=x;
         }
-        for(int j=1;j<n;j+=2){
+        const bool same=resume&&y==firstPoint.y;
+        for(int j=same?firstPoint.face:1;j<n;j+=2){
             const double left=max(0.,__builtin_ceil(intersections[j-1]));
             const double right=min(width-1.,__builtin_floor(intersections[j]));
             if(left>right)continue;
             double X=(left-sx)*da+(y-sy)*db,Y=(y-sy)*da-(left-sx)*db;
-            for(int x=int(left);x<=int(right);x++,X+=da,Y-=db){
-                if(count>=capacity)return -1;
+            int first=int(left);
+            if(same&&j==firstPoint.face){first=firstPoint.x;X=firstPoint.u;Y=firstPoint.v;}
+            for(int x=first;x<=int(right);x++,X+=da,Y-=db){
+                if(count==capacity){ringCursor={j,y,x,X,Y};return capacity+1;}
                 double h=eaves,lum=133.;
                 if(kind){
                     const double u=X*a+Y*b,v=Y*a-X*b;

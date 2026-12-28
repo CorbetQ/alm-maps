@@ -16,6 +16,7 @@ ap.add_argument('library',type=Path)
 ap.add_argument('output',type=Path)
 ap.add_argument('--chromium',default='/usr/bin/chromium')
 ap.add_argument('--communes',action='store_true')
+ap.add_argument('--survol-communes',action='store_true',help='Capturer aussi le centre des 29 communes en 3D')
 ap.add_argument('--worker-autonome',action='store_true',help='Charger le worker Android dans Chromium sans accès direct aux ressources depuis le worker')
 args=ap.parse_args()
 args.output.mkdir(exist_ok=True,parents=True)
@@ -119,6 +120,20 @@ with sync_playwright() as pw:
         results.append(names[i] if args.communes else 'Ronceray')
         print('Plan',results[-1],flush=True)
         if i==0:page.screenshot(path=args.output/'geste2d.png')
+    vols=[]
+    if args.survol_communes:
+        dossier=args.output/'communes'
+        dossier.mkdir(exist_ok=True)
+        for i,name in enumerate(names):
+            page.evaluate("i=>{mm.moving=false;mm.fly(mm.cities[i].center,3.8,-.52,.8,true);mm.draw()}",i)
+            attendre(ready+'&&Math.abs(mm.Y-mm.model.view.y)<.01&&mm.model.key===mm.model.viewKey()')
+            page.wait_for_timeout(450)
+            attendre(ready+'&&mm.model.key===mm.model.viewKey()')
+            file=f'{i+1:02}.png'
+            page.screenshot(path=dossier/file)
+            vols.append(dict(commune=name,capture=file,centre=page.evaluate('i=>mm.cities[i].center',i)))
+            (dossier/'index.json').write_text(json.dumps(vols,ensure_ascii=False,indent=2))
+            print('Survol',i+1,name,flush=True)
     page.evaluate('''()=>{mm.moving=false;mm.draw();carte("walk","aubin-ice")}''')
     attendre('reponses[2]>0')
     page.wait_for_timeout(150)
@@ -132,6 +147,6 @@ with sync_playwright() as pw:
     attendre('reponses[5]>0')
     browser.close()
     print(status,flush=True)
-    (args.output/'atlas.json').write_text(json.dumps(dict(operations=ops,plans=results,statut=status,errors=errors),indent=2,ensure_ascii=False))
+    (args.output/'atlas.json').write_text(json.dumps(dict(operations=ops,plans=results,survols=vols,statut=status,errors=errors),indent=2,ensure_ascii=False))
     assert not errors and all(o['ok'] for o in ops)
 server.shutdown()

@@ -218,7 +218,12 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
    if(!keep()||!next)return
    if(!update)cam={...target}
    const moved=outside(next,cam)
-   scene=next;el('w-where').hidden=false;nearby();draw()
+   scene=next;el('w-where').hidden=false;nearby()
+   const debut=performance.now()
+   draw()
+   // Sur les pilotes logiciels, préparer la première image peut prendre
+   // plusieurs secondes. Préserver la priorité des gestes sur le vent.
+   if(display.webgl&&performance.now()-debut>200)display.ventEnPause=true
    if(!update){
     replace(true);view.focus({preventScroll:true})
     message(moved?'Point de départ déplacé à l’extérieur du bâtiment.':'Glissez pour regarder autour de vous · ↑ pour avancer',3000)
@@ -255,6 +260,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     animation=false
     const t=performance.now()
+    if(display?.webgl&&t-debut>400)display.ventEnPause=true
     prochainVent=t+Math.max(40,Math.min(1500,2*(t-debut)))
    }))
   }
@@ -271,7 +277,7 @@ export function promenade(atlas,{wgs,closePop,tourSols,endCompare}){
    // À l'arrêt, rejouer seulement la projection GPU, sans refaire les
    // façades, les textures de sol, la photo, ni le mini-plan. Une image
    // de tram a déjà animé les arbres, l'économie vaut aussi en suivi.
-   if(!mode&&scene.anime&&!display?.soft&&forceVent(atlas)>.035){
+   if(!mode&&scene.anime&&!display?.soft&&!display?.ventEnPause&&forceVent(atlas)>.035){
     const t=performance.now()
     if(t>=prochainVent){
      const w=canvas.width,h=canvas.height

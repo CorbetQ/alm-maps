@@ -1,7 +1,7 @@
 // Un espace de travail réutilisé par tous les anneaux. Les appels dessin
 // sont synchrones : Path2D copie les coordonnées, jamais le tampon partagé.
 const limite=8192
-let moteur,entree,sortie,drapeaux
+let moteur,entree,sortie,drapeaux,pixels
 export async function preparerVoirie(bytes){
  try{
   if(!bytes){
@@ -15,6 +15,7 @@ export async function preparerVoirie(bytes){
   entree=new Float64Array(buf,e.entree(),2*limite)
   sortie=new Float64Array(buf,e.sortie(),4*limite)
   drapeaux=new Uint8Array(buf,e.drapeaux(),limite)
+  pixels=new Uint8ClampedArray(buf,entree.byteOffset,entree.byteLength)
   moteur=e
   return true
  }catch{return false}
@@ -60,6 +61,19 @@ export function axeNatif(path,r){
   const j=i*4
   path.lineTo(b[j],b[j+1])
   path.quadraticCurveTo(a[i*2],a[i*2+1],b[j+2],b[j+3])
+ }
+ return true
+}
+
+// Même espace de 128 Kio, même si la trame dépasse la taille de l'écran.
+export function eclairageNatif(rgba,nuit){
+ if(!moteur?.eclairage||!(rgba instanceof Uint8ClampedArray)||rgba.length%4||
+    !Number.isFinite(nuit)||nuit<0||nuit>1)return false
+ for(let i=0;i<rgba.length;i+=pixels.length){
+  const n=Math.min(rgba.length-i,pixels.length)
+  pixels.set(rgba.subarray(i,i+n))
+  moteur.eclairage(n/4,nuit)
+  rgba.set(pixels.subarray(0,n),i)
  }
  return true
 }

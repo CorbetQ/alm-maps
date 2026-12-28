@@ -63,12 +63,27 @@ function compare(items,view,smooth,iterations=0){
  console.log({maillages:items.length,cpp,s:view.s,smooth,ms_js_cpp:median})
 }
 assert.ok(await preparerFinition(file(root+'finition.wasm')))
-// Cas limites. Un dessin trop large ne doit laisser aucune écriture partielle.
+// Une première face couvre plus de 57 344 cellules. Une erreur située
+// derrière cette face doit encore faire refuser TOUT le dessin.
 const huge={v:new Float64Array([0,0,45,7000,0,90,0,7000,15]),q:new Uint16Array([0,1,2]),floor:0}
 const scene=setup([{m:huge}],640,640,1,0)
-assert.equal(batiRapide(scene,huge,null,0,0,1,true,false),false)
-assert.ok(!scene.id.some(Boolean))
+const broken={...huge,q:new Uint16Array([0,1,2,0,1,3])}
+assert.equal(batiRapide(scene,broken,null,0,0,1,false,false),false)
+assert.ok(!scene.id.some(Boolean)&&!scene.Z.some(Boolean)&&!scene.shade.some(Boolean))
+assert.ok(batiRapide(scene,huge,null,0,0,1,true,false))
+assert.ok(scene.id.reduce((s,n)=>s+n,0)>57344)
+scene.id.fill(0);scene.Z.fill(0);scene.shade.fill(0)
 compare([{m:huge}],scene,true)
+// L'interruption peut survenir au milieu d'une face ou d'une ligne, avec
+// des sommets corrigés et deux faces à des altitudes très proches.
+const overlap={floor:0,v:new Float64Array([-4000,-4000,45,4000,-4000,90,-4000,4000,15,4000,4000,20]),
+ q:new Uint16Array([0,1,2,1,3,2,2,1,0])}
+const tilted=setup([{m:overlap}],863,738,.87,.342)
+tilted.sx=426.75;tilted.sy=389.17
+const big=[{m:overlap,heights:new Float32Array([45.1,89.823,15,20])},{m:overlap}]
+compare(big,tilted,true)
+compare(big,tilted,false)
+assert.equal(summary.replis,0)
 const small={...huge,v:huge.v.map(x=>x*.013)}
 const halls=setup([{m:small}],96,130,1.8,.73,82)
 halls.Z.fill(200)

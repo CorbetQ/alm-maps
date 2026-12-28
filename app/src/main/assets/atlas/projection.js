@@ -307,7 +307,7 @@ function soft(ctx){
    }
   }
   const night=scene.m.sky?.night||0
-  if(night)for(let k=0;k<pix.length;k+=4){
+  if(night&&!eclairageNatif(pix,night))for(let k=0;k<pix.length;k+=4){
    const r=pix[k],g=pix[k+1],b=pix[k+2]
    const lamp=r>245&&g>229&&b>=164&&b<215
    pix[k]=r*(1-night)+night*(lamp?255:r*.23+5)
@@ -317,6 +317,7 @@ function soft(ctx){
   ctx.putImageData(out,0,0)
  }}
 }
+import {eclairageNatif} from './voirie-native.js'
 import {disponible} from './vulkan.js'
 import {preferenceWebGL} from './labo-mesures.js'
 import {marcheNative} from './vulkan-pieton.js'

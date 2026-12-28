@@ -111,10 +111,15 @@ export function batiRapide(view,mesh,adjusted,shift,extra,code,smooth,hall){
   if(adjusted.length*3!==mesh.v.length)return false
   resultat.set(adjusted)
  }
- const n=moteur.rasterBati(sommets.byteOffset,adresse,mesh.v.length/3,mesh.q.length,
-  resultat.byteOffset,altitudes.byteOffset,fragments.byteOffset,
-  (adjusted?1:0)|(smooth?2:0),sca,ssa,sx,sy,shift,extra,s,W,T,cut||0)
- return fusion(view,n,code,hall)
+ // Toutes les tranches sont consommées avant de laisser le tampon au
+ // prochain bâtiment. Un lot plein ne signale pas forcément une reprise.
+ for(let suite=0;;suite=1){
+  const n=moteur.rasterBati(sommets.byteOffset,adresse,mesh.v.length/3,mesh.q.length,
+   resultat.byteOffset,altitudes.byteOffset,fragments.byteOffset,
+   (adjusted?1:0)|(smooth?2:0),sca,ssa,sx,sy,shift,extra,s,W,T,cut||0,suite)
+  if(n<=fragments.length)return fusion(view,n,code,hall)
+  fusion(view,fragments.length,code,hall)
+ }
 }
 function fusion({Z,id,shade},n,code,hall){
  if(n<0)return false
@@ -141,8 +146,11 @@ export function empriseRapide(view,lines,sh,fit,hip,code,eaves){
  }
  const {W,T,sca,ssa,sx,sy,ca,sa,da,db}=view
  const kind=!hip?0:fit?formes.indexOf(fit.kind):1
- const n=moteur.rasterEmprise(sommets.byteOffset,adresse,lines.length,resultat.byteOffset,
-  altitudes.byteOffset,fragments.byteOffset,W,T,sca,ssa,sx,sy,ca,sa,da,db,eaves,kind,
-  sh.a,sh.b,sh.l,sh.r,sh.t,sh.d,fit?fit.slope:sh.slope,sh.cap)
- return fusion(view,n,code,false)
+ for(let suite=0;;suite=1){
+  const n=moteur.rasterEmprise(sommets.byteOffset,adresse,lines.length,resultat.byteOffset,
+   altitudes.byteOffset,fragments.byteOffset,W,T,sca,ssa,sx,sy,ca,sa,da,db,eaves,kind,
+   sh.a,sh.b,sh.l,sh.r,sh.t,sh.d,fit?fit.slope:sh.slope,sh.cap,suite)
+  if(n<=fragments.length)return fusion(view,n,code,false)
+  fusion(view,fragments.length,code,false)
+ }
 }

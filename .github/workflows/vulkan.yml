@@ -36,6 +36,7 @@ jobs:
           node tests/vk_finition.mjs
           node tests/vk_libelles.mjs
           node tests/vk_voirie.mjs
+          node tests/vk_eclairage.mjs
           node tests/tram_wasm.mjs
           node tests/libelles-voirie.mjs
           node tests/vk_toits_worker.mjs

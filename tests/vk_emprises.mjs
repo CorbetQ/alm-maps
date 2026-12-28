@@ -54,6 +54,26 @@ function test(name,s,angle,runs){
  }
  console.log(name,items.length,cpp,s,'JS et Wasm (ms)',times.map(v=>v.sort((a,b)=>a-b)[runs>>1]))
 }
+// Lot exactement plein puis dépassements au milieu d'une ligne, avec
+// reprises dans les intervalles disjoints de la cour intérieure.
+function large(W,T,cour){
+ const scene=()=>({W,T,sca:1,ssa:0,sx:0,sy:0,ca:1,sa:0,da:1,db:0,
+   Z:new Float32Array(W*T),id:new Uint32Array(W*T),shade:new Uint8Array(W*T)})
+ const ring=(x,y,w,h)=>[{x,y},{x:w,y},{x:w,y:h},{x,y:h},{x,y}]
+ const lines=[ring(0,0,W-1,T)]
+ if(cour)lines.push(ring(39,73,W-75,T-154))
+ const f={lines,p:{h:3}}
+ f.shape=orientation(f)
+ const a=scene(),b=scene(),fit={kind:'hip',slope:.61}
+ for(const [view,native] of [[a,false],[b,true]]){
+  assert.equal(remplirEmprise(view,f,fit,true,1,3.8,null,0,0,native),native)
+ }
+ for(const key of ['Z','id','shade'])assert.equal(Buffer.compare(Buffer.from(a[key].buffer),Buffer.from(b[key].buffer)),0,key)
+ assert(b.id.reduce((s,n)=>s+n,0)>=57344)
+}
+large(256,224,false)
+large(257,225,false)
+large(743,789,true)
 for(const s of [.45,1.65,5.3])test('8166/5729.bin',s,.43,13)
 for(const name of ls(root+'data/bati',{recursive:true}).sort().filter(x=>x.endsWith('.bin'))){
  test(name,.24,stats.tuiles*.3)

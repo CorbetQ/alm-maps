@@ -77,3 +77,33 @@ int axe(unsigned n,int rond) {
     return 1;
 }
 }
+
+// Éclairage des pixels de promenade en mode logiciel. Le rendu de la
+// chaussée et la projection sont synchrones : réutiliser le tampon d'entrée.
+namespace {
+unsigned char couleurs[2][3][256];
+double derniereNuit=-1;
+void paletteNuit(double nuit) {
+    constexpr double facteur[]={.23,.32,.49}, decalage[]={5,14,32}, lampe[]={255,239,163};
+    for (unsigned c=0;c<3;c++) for (unsigned v=0;v<256;v++) {
+        const double jour=v*(1-nuit);
+        // Uint8ClampedArray arrondit les valeurs exactement à mi-chemin
+        // vers l'entier pair. f64.nearest réalise la même opération.
+        couleurs[0][c][v]=__builtin_nearbyint(jour+nuit*(v*facteur[c]+decalage[c]));
+        couleurs[1][c][v]=__builtin_nearbyint(jour+nuit*lampe[c]);
+    }
+    derniereNuit=nuit;
+}
+}
+extern "C" void eclairage(unsigned n,double nuit) {
+    if (n>sizeof(points)/4 || !(nuit>=0 && nuit<=1)) return;
+    if (derniereNuit!=nuit) paletteNuit(nuit);
+    auto *p=reinterpret_cast<unsigned char*>(points);
+    for (unsigned i=0;i<n;++i,p+=4) {
+        const unsigned r=p[0],g=p[1],b=p[2];
+        const auto &table=couleurs[r>245 && g>229 && b>=164 && b<215];
+        p[0]=table[0][r];
+        p[1]=table[1][g];
+        p[2]=table[2][b];
+    }
+}

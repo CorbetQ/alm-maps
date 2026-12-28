@@ -16,6 +16,14 @@ def logs():
 def app_focused():
     win=next((x for x in shell('dumpsys','window').splitlines() if 'mCurrentFocus=' in x),'')
     print(win,flush=True)
+    if 'ANR' in win and 'com.android.launcher3' in win and shell('getprop','ro.kernel.qemu')=='1':
+        # Le lanceur du système a parfois démarré trop lentement. Ne jamais
+        # effacer un diagnostic de non-réponse de la carte.
+        print('Incident du lanceur Android',flush=True)
+        shell('am','force-stop','com.android.launcher3')
+        sleep(3)
+        win=next((x for x in shell('dumpsys','window').splitlines() if 'mCurrentFocus=' in x),'')
+        print(win,flush=True)
     if 'ANR' in win or 'Application Not Responding' in win:
         raise RuntimeError(win)
     assert pkg in win, 'Fenêtre extérieure à la carte'
@@ -75,13 +83,15 @@ try:
     assert 'Commande walk' in logs(), 'Appui non reçu'
     assert wait_for('Rue ouverte',35),logs()[-800:]
     if 'Canal binaire installé' in logs():
-        assert wait_for(('Image directe présentée','Calcul 2 ·'),100), logs()[-1100:]
+        assert wait_for(('Image directe présentée','Calcul 2 ·','Promenade · Secours'),100), logs()[-1100:]
     else:
         assert reference and wait_for('Promenade · WebGL',90), logs()[-1100:]
     sleep(6)
     snap('promenade')
     if reference or 'Canal binaire installé' in logs():
-        shell('input','keyevent','BACK')
+        # Action publique et accessible dans le dialogue de promenade.
+        # La touche Retour physique est un scénario de test distinct.
+        assert button('Revenir à la carte') or button('Carte'), 'Commande Carte introuvable'
         assert wait_for('Rue fermée',35),logs()[-800:]
         sleep(5)
         assert button('Passer en 2D')
@@ -108,7 +118,8 @@ try:
     if reference:
         assert 'Promenade · WebGL' in logs() and 'Canal binaire installé' not in logs()
     else:
-        assert 'Image directe présentée' in logs() or re.search(r'Calcul [234] ·',logs()), "Rendu de repli uniquement"
+        assert 'Promenade · Secours' not in logs(), 'La promenade a basculé sur le moteur de secours'
+        assert 'Image directe présentée' in logs() or 'Calcul 2 ·' in logs(), 'Rendu de promenade non confirmé'
 finally:
     if monitor.poll() is None and not (out/'trames.txt').is_file():
         try:

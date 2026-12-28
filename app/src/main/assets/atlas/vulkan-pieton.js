@@ -21,11 +21,21 @@ export function marcheNative(el,classique){
  let retry=0
  const direct=location.origin==='https://appassets.androidplatform.net'
  const visible=ok=>document.documentElement.classList.toggle('rue-directe',ok)
- function secours(){
+ function secours(erreur){
+  const motif=erreur?.motif==='délai'||erreur?.motif==='envoi'
+   ?erreur.motif+' '+(erreur.offset>>>0)
+   :erreur?.name==='SecurityError'?'lecture interdite'
+   :erreur?.message==='Fragment refusé'?'fragment refusé'
+   :erreur?.message==='Calcul indisponible'?'calcul refusé'
+   :erreur?.message==='Pilote trop lent'?'lecture lente'
+   :erreur?.message==='Taille de paquet'?'taille de scène'
+   :erreur?.message==='Paquet Vulkan refusé'?'canal indisponible':'scène incomplète'
+  globalThis.Angers?.message?.(JSON.stringify(['rendu','Repli promenade · '+motif]))
   visible(false)
   surface=document.createElement('canvas')
   try{fallback=classique(surface)}
   catch{surface=document.createElement('canvas');fallback=classique(surface,true)}
+  globalThis.Angers?.message?.(JSON.stringify(['projection',fallback.webgl?'Secours WebGL':'Secours CPU']))
   uploaded=null
   libereRue()
  }
@@ -78,10 +88,10 @@ export function marcheNative(el,classique){
      ctx.clearRect(0,0,w,h);ctx.drawImage(surface,0,0)
     }else{
      try{await render(job)}
-     catch{
+     catch(erreur){
       if(closed)return
       if(next&&(next.scene!==job.scene||job.scene.revision!==job.version))continue
-      secours();next??=job
+      secours(erreur);next??=job
      }
     }
    }

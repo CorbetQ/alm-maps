@@ -23,7 +23,7 @@ function send(data,froid){
  return new Promise((done,fail)=>{
   const timeout=setTimeout(()=>{
    broken=true;waiting=null
-   fail(Error('Délai de calcul Vulkan dépassé'))
+   fail(Object.assign(Error('Délai de calcul Vulkan dépassé'),{timeout:true}))
   },froid?45000:8500)
   waiting={done,timeout}
   try{port.postMessage(data)}
@@ -44,14 +44,25 @@ export function calcul(op,parts,size,valid=()=>true){
      // Le canal a confirmé la copie du fragment précédent. Si la WebView
      // a transféré la propriété du buffer, sa longueur est revenue à zéro.
      const taille=16+Math.min(block,size-offset)
-     if(packet?.byteLength!==taille)packet=new Uint8Array(taille)
+     // Éviter la remise en circulation d’un même buffer sur les
+     // très longues séries de textures du WebView Android.
+     if(op===1||packet?.byteLength!==taille)packet=new Uint8Array(taille)
      new Uint32Array(packet.buffer,0,4).set([op,id,size,offset])
     }
     const n=Math.min(a.length-i,packet.length-16-used)
     packet.set(a.subarray(i,i+n),16+used);used+=n;i+=n
     if(used+16!==packet.length)continue
     if(!valid())throw Error('Révision remplacée')
-    const result=await send(packet.buffer,!mesures[op]?.length&&offset+used===size)
+    // La première transmission de rue peut chevaucher la création de la
+    // surface. Garder la marge de démarrage pour ses fragments aussi.
+    const froid=!mesures[op]?.length&&(op===1||offset+used===size)
+    let result
+    try{result=await send(packet.buffer,froid)}
+    catch(e){
+     const motif=e?.timeout?'délai':'envoi'
+     // Les journaux n'incluent ni exception brute, ni données de caméra.
+     throw Object.assign(Error('Passerelle Vulkan'),{motif,offset})
+    }
     offset+=used;used=0
     if(offset===size){
      if(!(result instanceof ArrayBuffer)||!result.byteLength)throw Error('Calcul indisponible')

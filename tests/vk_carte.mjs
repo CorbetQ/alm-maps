@@ -50,3 +50,27 @@ assert(!couvreEcran({...now,ca:0,sa:1},old))
 assert(!couvreEcran({...now,X:29},old))
 assert(!couvreEcran({...now,s:1.9},old))
 assert(!couvreEcran({...now,cp:.6},old))
+
+// Une panne en cours de chargement ne doit jamais être confondue avec
+// une présentation réussie. Ni message d’exception, ni position dans les traces.
+const events=[]
+globalThis.Angers={message:s=>events.push(JSON.parse(s))}
+globalThis.location={origin:'https://appassets.androidplatform.net'}
+globalThis.document={
+ documentElement:{classList:{toggle(){}}},
+ createElement(){return {}}
+}
+globalThis.AtlasGPU.postMessage=b=>{
+ const op=new Uint32Array(b,0,1)[0]
+ if(op===1)throw Error('contenu privé de test')
+ queueMicrotask(()=>globalThis.AtlasGPU.onmessage({data:new ArrayBuffer(4)}))
+}
+const {marcheNative}=await import('../app/src/main/assets/atlas/vulkan-pieton.js')
+let drawn=0
+const surface={getContext:()=>({clearRect(){},drawImage(){drawn++}})}
+const renderer=marcheNative(surface,()=>({webgl:true,draw(){},drop(){}}))
+renderer.draw({revision:0,data:new Float32Array(27),maps:[]},{},20,10,5)
+await new Promise(r=>setImmediate(r))
+assert.equal(drawn,1)
+assert.deepEqual(events,[['rendu','Repli promenade · envoi 0'],['projection','Secours WebGL']])
+renderer.drop()

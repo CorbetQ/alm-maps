@@ -69,8 +69,12 @@ internal class GpuAtlas private constructor(
                 respond(reply,capture)
                 return@addWebMessageListener
             }
-            if(action==1&&offset==0&&model.laboDisponible)
-                Log.i("AtlasVulkan","Chargement de la rue · ${header.getInt(8)} octets")
+            if(action==1&&model.laboDisponible){
+                val total=header.getInt(8)
+                if(offset==0)Log.i("AtlasVulkan","Chargement de la rue · $total octets")
+                else if(offset%(16*1024*1024)==0 || offset+bytes.size-16==total)
+                    Log.i("AtlasVulkan","Rue reçue · ${offset+bytes.size-16} / $total octets")
+            }
             if(action==8&&screen?.available!=true){
                 if(measured.add(81))Log.w("AtlasVulkan","Surface directe indisponible")
                 respond(reply,null)
