@@ -8,6 +8,8 @@ Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Mét
 
 [Rapport illustré](docs/versions/2.6.0-Maine.pdf) · [Comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0-Comparateur.html) · [Audit du réseau](docs/maine/README.md)
 
+[Les cinq scènes des berges](versions/controles/Maine/Berges.pdf) · [Les 29 communes en images](versions/controles/Maine/Communes.pdf) · [38 secteurs examinés](versions/controles/Maine/Reperes.pdf) · [Captures Android](versions/controles/Maine/06-android.jpg) · [Contrôles](versions/controles/Maine/README.md)
+
 Sur la carte, ouvrez **Réglages** à droite de la recherche. Choisissez **Système**, **Clair** ou **Sombre**. Dans **Couches et commandes**, **Jour** et **Nuit** restent prioritaires sur le réglage automatique de la carte. Pour examiner les raccordements, comparez le giratoire Jean-Moulin, le quai Félix-Faure et le pont de la Basse-Chaîne aux mêmes points de vue dans les deux versions.
 
 ## Grand-Maine · des rues aux passages souterrains

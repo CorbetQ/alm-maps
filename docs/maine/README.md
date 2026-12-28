@@ -2,6 +2,8 @@
 
 [Installer l’application](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0.apk) · [Rapport illustré](../versions/2.6.0-Maine.pdf) · [Comparateur et registre consultable](https://github.com/CorbetQ/alm-maps/releases/download/v2.6.0/Angers-Loire-Carte-2.6.0-Comparateur.html)
 
+[Cahiers des 29 communes, des berges et des 38 secteurs avec leurs vues de rue](../../versions/controles/Maine/README.md) · [Captures Android](../../versions/controles/Maine/06-android.jpg)
+
 ## Examiner une rue
 
 Télécharger le fichier HTML et l’ouvrir dans un navigateur. Sous les vues comparatives, saisir le nom de la commune, de la rue ou un identifiant OpenStreetMap. Les noms des voies sont ceux du modèle. La recherche fonctionne hors connexion, y compris pour les tronçons sans nom via le filtre communal. Lorsque le tronçon possède une référence OpenStreetMap, son lien ouvre la voie avec une connexion.
