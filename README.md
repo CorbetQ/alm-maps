@@ -12,6 +12,8 @@ Dans **Explorer → Architecture en 3D**, choisissez l’IceParc, Arborescence, 
 
 La nouvelle interface **Rives** place la recherche et les réglages au bas de la carte en portrait. La rotation et le nord restent en haut à droite. Les neuf autres pistes de la galerie sont des propositions graphiques.
 
+[Registre interactif et vues avant/après, ZIP de 14 Mo](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-registre.zip) · [Les dix interfaces sur une seule image](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-galerie.jpg)
+
 ## Se repérer
 
 Faites glisser la carte avec un doigt. Pincez et tournez avec deux doigts, ou utilisez les boutons autour de la boussole. La boussole remet le nord en haut. Choisissez la commune, le plan 2D ou la vue 3D, puis ouvrez **Promenade** pour descendre dans la rue. **Atlas complet** donne accès aux outils du jumeau numérique. Dans les couches, activez le relief, les toits, la vue aérienne locale ou la coupe des tunnels. Les éléments fins apparaissent en se rapprochant.

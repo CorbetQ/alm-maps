@@ -1,0 +1,121 @@
+﻿N°,Famille,Contrôle,Résultat,Mesure ou repère
+1,Contraste courant,texte sur blanc,Réussi,"14.04 pour 1 · seuil 4,5"
+2,Contraste courant,texte sur fond,Réussi,"12.93 pour 1 · seuil 4,5"
+3,Contraste courant,secondaire sur fond,Réussi,"6.63 pour 1 · seuil 4,5"
+4,Contraste courant,secondaire sur blanc,Réussi,"7.20 pour 1 · seuil 4,5"
+5,Contraste courant,action sur sélection,Réussi,"6.18 pour 1 · seuil 4,5"
+6,Contraste courant,blanc sur action,Réussi,"7.26 pour 1 · seuil 4,5"
+7,Contraste courant,alerte sur fond,Réussi,"6.35 pour 1 · seuil 4,5"
+8,Contraste courant,secondaire sur désactivé,Réussi,"6.12 pour 1 · seuil 4,5"
+9,Contraste courant,action sur blanc,Réussi,"7.26 pour 1 · seuil 4,5"
+10,Contraste courant,texte sur sélection,Réussi,"11.94 pour 1 · seuil 4,5"
+11,Contraste renforcé,texte sur blanc,Réussi,"21.00 pour 1 · seuil 4,5"
+12,Contraste renforcé,texte sur fond,Réussi,"21.00 pour 1 · seuil 4,5"
+13,Contraste renforcé,secondaire sur fond,Réussi,"16.61 pour 1 · seuil 4,5"
+14,Contraste renforcé,secondaire sur blanc,Réussi,"16.61 pour 1 · seuil 4,5"
+15,Contraste renforcé,action sur sélection,Réussi,"10.57 pour 1 · seuil 4,5"
+16,Contraste renforcé,blanc sur action,Réussi,"12.54 pour 1 · seuil 4,5"
+17,Contraste renforcé,alerte sur fond,Réussi,"11.36 pour 1 · seuil 4,5"
+18,Contraste renforcé,secondaire sur désactivé,Réussi,"14.11 pour 1 · seuil 4,5"
+19,Contraste renforcé,action sur blanc,Réussi,"12.54 pour 1 · seuil 4,5"
+20,Contraste renforcé,texte sur sélection,Réussi,"17.70 pour 1 · seuil 4,5"
+21,Tactile,carte · cibles visibles de 48 dp,Réussi,"19 contrôles visibles, dimensions de mise en page"
+22,Tactile,explorer · cibles visibles de 48 dp,Réussi,"15 contrôles visibles, dimensions de mise en page"
+23,Tactile,lieu · cibles visibles de 48 dp,Réussi,"6 contrôles visibles, dimensions de mise en page"
+24,Tactile,trajet · cibles visibles de 48 dp,Réussi,"16 contrôles visibles, dimensions de mise en page"
+25,Tactile,irigo · cibles visibles de 48 dp,Réussi,"15 contrôles visibles, dimensions de mise en page"
+26,Tactile,options · cibles visibles de 48 dp,Réussi,"7 contrôles visibles, dimensions de mise en page"
+27,Tactile,favoris · cibles visibles de 48 dp,Réussi,"6 contrôles visibles, dimensions de mise en page"
+28,Tactile,calques · cibles visibles de 48 dp,Réussi,"12 contrôles visibles, dimensions de mise en page"
+29,Tactile,etapes · cibles visibles de 48 dp,Réussi,"1 contrôles visibles, dimensions de mise en page"
+30,Tactile,lecture · cibles visibles de 48 dp,Réussi,"7 contrôles visibles, dimensions de mise en page"
+31,Tactile,compact · cibles visibles de 48 dp,Réussi,"17 contrôles visibles, dimensions de mise en page"
+32,Tactile,compact-trajet · cibles visibles de 48 dp,Réussi,"12 contrôles visibles, dimensions de mise en page"
+33,Tactile,compact-options · cibles visibles de 48 dp,Réussi,"4 contrôles visibles, dimensions de mise en page"
+34,Tactile,double · cibles visibles de 48 dp,Réussi,"3 contrôles visibles, dimensions de mise en page"
+35,Tactile,double-carte · cibles visibles de 48 dp,Réussi,"17 contrôles visibles, dimensions de mise en page"
+36,Tactile,double-trajet · cibles visibles de 48 dp,Réussi,"12 contrôles visibles, dimensions de mise en page"
+37,Tactile,rapports · cibles visibles de 48 dp,Réussi,"7 contrôles visibles, dimensions de mise en page"
+38,Tactile,archives · cibles visibles de 48 dp,Réussi,"9 contrôles visibles, dimensions de mise en page"
+39,Tactile,rapports-double · cibles visibles de 48 dp,Réussi,"3 contrôles visibles, dimensions de mise en page"
+40,Tactile,archives-double · cibles visibles de 48 dp,Réussi,"3 contrôles visibles, dimensions de mise en page"
+41,Tactile,architecture · cibles visibles de 48 dp,Réussi,"5 contrôles visibles, dimensions de mise en page"
+42,Tactile,flotte · cibles visibles de 48 dp,Réussi,"7 contrôles visibles, dimensions de mise en page"
+43,Tactile,suivi · cibles visibles de 48 dp,Réussi,"15 contrôles visibles, dimensions de mise en page"
+44,Tactile,calques-double · cibles visibles de 48 dp,Réussi,"8 contrôles visibles, dimensions de mise en page"
+45,Tactile,flotte-double · cibles visibles de 48 dp,Réussi,"6 contrôles visibles, dimensions de mise en page"
+46,Lecteur d’écran,carte · commandes nommées,Réussi,19
+47,Lecteur d’écran,explorer · commandes nommées,Réussi,24
+48,Lecteur d’écran,lieu · commandes nommées,Réussi,8
+49,Lecteur d’écran,trajet · commandes nommées,Réussi,16
+50,Lecteur d’écran,options · commandes nommées,Réussi,11
+51,Lecteur d’écran,lecture · commandes nommées,Réussi,11
+52,Lecteur d’écran,double-trajet · commandes nommées,Réussi,16
+53,Lecteur d’écran,compact-options · commandes nommées,Réussi,11
+54,Lecteur d’écran,rapports · commandes nommées,Réussi,17
+55,Lecteur d’écran,archives · commandes nommées,Réussi,29
+56,Lecteur d’écran,rapports-double · commandes nommées,Réussi,17
+57,Lecteur d’écran,archives-double · commandes nommées,Réussi,29
+58,Lecteur d’écran,architecture · commandes nommées,Réussi,9
+59,Lecteur d’écran,flotte · commandes nommées,Réussi,7
+60,Lecteur d’écran,suivi · commandes nommées,Réussi,15
+61,Lecteur d’écran,calques-double · commandes nommées,Réussi,28
+62,Lecteur d’écran,flotte-double · commandes nommées,Réussi,6
+63,Navigation,Carte · un seul onglet actif,Réussi,4
+64,Navigation,Trajet · un seul onglet actif,Réussi,4
+65,Navigation,Favoris · un seul onglet actif,Réussi,4
+66,Navigation,Explorer · un seul onglet actif,Réussi,4
+67,Trajet,trajet · les quatre modes nommés sans troncature,Réussi,"['À pied', 'Vélo', 'Voiture', 'Irigo']"
+68,Trajet,irigo · les quatre modes nommés sans troncature,Réussi,"['À pied', 'Vélo', 'Voiture', 'Irigo']"
+69,Trajet,compact-trajet · les quatre modes nommés sans troncature,Réussi,"['À pied', 'Vélo', 'Voiture', 'Irigo']"
+70,Trajet,double-trajet · les quatre modes nommés sans troncature,Réussi,"['À pied', 'Vélo', 'Voiture', 'Irigo']"
+71,Préférences,Fort contraste · activation via la sémantique,Réussi,Off → On
+72,Préférences,Agrandir le texte · activation via la sémantique,Réussi,Off → On
+73,Préférences,Réduire les animations · activation via la sémantique,Réussi,Off → On
+74,Grossissement,double · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+75,Grossissement,compact-options · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+76,Grossissement,double-trajet · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+77,Grossissement,lecture · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+78,Grossissement,rapports · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+79,Grossissement,archives · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+80,Grossissement,rapports-double · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+81,Grossissement,archives-double · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+82,Grossissement,calques-double · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+83,Grossissement,flotte-double · textes sans ellipse et défilement,Réussi,Défilement vertical disponible
+84,Trajet,Commande accessible · Départ,Réussi,1
+85,Trajet,Commande accessible · Arrivée,Réussi,1
+86,Trajet,Commande accessible · Inverser le trajet,Réussi,1
+87,Trajet,Commande accessible · Calculer le trajet,Réussi,1
+88,Structure,explorer · titres reconnus,Réussi,3
+89,Structure,lieu · titres reconnus,Réussi,4
+90,Structure,options · titres reconnus,Réussi,5
+91,Structure,calques · titres reconnus,Réussi,4
+92,Structure,etapes · titres reconnus,Réussi,2
+93,Structure,rapports · titres reconnus,Réussi,8
+94,Structure,archives · titres reconnus,Réussi,14
+95,Structure,rapports-double · titres reconnus,Réussi,8
+96,Structure,archives-double · titres reconnus,Réussi,14
+97,Erreurs,Calcul désactivé sans départ,Réussi,Départ non défini
+98,Favoris,Action réversible,Réussi,Ajout par action réelle
+99,Recherche,Champ modifiable,Réussi,Champ Compose
+100,Recherche,Annonce du nombre de résultats,Réussi,Région dynamique
+101,Localisation,Suivi désactivé par défaut,Réussi,Installation propre
+102,Disposition,carte · recherche séparée des outils,Réussi,Écart de 279 dp
+103,Disposition,compact · recherche séparée des outils,Réussi,Écart de 181 dp
+104,Disposition,double-carte · recherche séparée des outils,Réussi,Écart de 181 dp
+105,Confluences,Positions Irigo,Réussi,1
+106,Confluences,Nuit,Réussi,1
+107,Confluences,Météo locale,Réussi,1
+108,Confluences,Arrêter le suivi du tramway,Réussi,1
+109,Rapports,rapports · collection active,Réussi,['Application']
+110,Rapports,rapports · Télécharger par titre,Réussi,7
+111,Rapports,rapports · Ouvrir par titre,Réussi,7
+112,Rapports,archives · collection active,Réussi,['Atlas']
+113,Rapports,archives · Télécharger par titre,Réussi,13
+114,Rapports,archives · Ouvrir par titre,Réussi,13
+115,Rapports,rapports-double · collection active,Réussi,['Application']
+116,Rapports,rapports-double · Télécharger par titre,Réussi,7
+117,Rapports,rapports-double · Ouvrir par titre,Réussi,7
+118,Rapports,archives-double · collection active,Réussi,['Atlas']
+119,Rapports,archives-double · Télécharger par titre,Réussi,13
+120,Rapports,archives-double · Ouvrir par titre,Réussi,13

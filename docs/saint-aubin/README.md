@@ -2,6 +2,14 @@
 
 [Rapport illustré](../versions/2.3.0-Saint-Aubin.pdf) · [Version et téléchargements](../../versions/2.3.0.md)
 
+[Registre interactif et vues avant/après, ZIP de 14 Mo](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-registre.zip). Décompressez l’archive puis ouvrez **Registre-Saint-Aubin.html** dans un navigateur récent. Utilisez le curseur pour comparer les quatre sites en survol ou depuis la rue. Dans le registre, choisissez une commune ou un type de correction, puis touchez une emprise pour lire ses mesures. Le plan et les comparaisons fonctionnent hors ligne. Les liens externes donnent accès aux vues IGN et aux dossiers photographiques.
+
+[Survol des quatre sites](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-survol.jpg) · [Les dix interfaces sur une seule image](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-galerie.jpg)
+
+[Captures Android](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-android.jpg) · [Détail des 120 contrôles d’accessibilité, CSV](https://raw.githubusercontent.com/CorbetQ/alm-maps/main/versions/controles/Saint-Aubin-2.3.0-accessibilite.csv)
+
+Le test sur un Pixel 5 émulé sous Android 13 couvre la mise à jour depuis Belle-Beille, la rotation, l’export du PDF et l’ouverture de l’IceParc en 3D. Les 120 contrôles automatisés portent sur l’interface intégrée. Des essais avec des personnes utilisant TalkBack restent à mener.
+
 Les quatre maquettes extérieures partagent leur géométrie entre le survol incliné, la promenade et l’[export Blender](monuments.blend). Le plan vertical conserve les emprises cartographiques. Dans l’application, ouvrir **Explorer → Architecture en 3D**. **Voir depuis la rue** place la caméra sur un point extérieur dédié. Les contours des rez-de-chaussée servent au déplacement et à la mini-carte. Une sélection sur la carte garde le volume détaillé et le teinte pour l’identifier.
 
 - [IceParc et les neuf immeubles des Kalouguine](glace.md)
