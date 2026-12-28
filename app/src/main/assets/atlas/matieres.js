@@ -1,3 +1,4 @@
+import {plaque,parement,patiner} from './parements.js'
 import {colonne,teinte,nbEtages} from './architecture.js'
 // UV coordinates use the actual wall segment in the BD TOPO footprint.
 // An image strip for a known wall has priority over the shared material library.
@@ -223,8 +224,12 @@ export function wallColumn(f,x,y,set,ca,sa,s,css){
  const height=f.fit?.eave?f.fit.eave-f.base:f.p.h
  const proto=!site&&!side&&f.style?.g&&colonne(f,edge.pan,edge.l,a,edge.door,edge.shop)
  const ceil=Math.max(1,proto&&!f.fit?f.style.g.h:height)
+ // L'axe va de B vers A comme les UV de la promenade. Les images
+ // documentées et les monuments propres au site gardent leurs couleurs.
+ const grain=!site&&!f.material.castle&&!f.material.church&&!f.material.manor&&f.style?.tech!=='serre'&&
+   plaque(parement(f.style),s*Math.abs(norm))
  const floors=proto?.mode?1:proto?nbEtages(f.p,ceil):shape.noFloor?1:Math.max(1,Math.round(ceil/floor))
- return {style:f.style,proto,face,base,fheight:shape.noFloor&&!proto?floor:ceil/floors,u:u-Math.floor(u),light,flat:shape.noFloor||side,fixed:false,
+ return {style:f.style,proto,grain,abs:edge.l-a,face,base,fheight:shape.noFloor&&!proto?floor:ceil/floors,u:u-Math.floor(u),light,flat:shape.noFloor||side,fixed:false,
   U:frac(phase),pixels:edge.l/n*css*Math.abs(norm),modern,ceil,shutters:shape.face.startsWith('maison')&&f.id%4!==2,
   corner:edge.l>4&&Math.min(a,edge.l-a)<.24,
   bay:Math.floor(clamp(a/edge.l,0,.999999)*n),
@@ -297,7 +302,10 @@ function paintedWall(col,z,gain,seed){
  const cloth=col.style?.wall||paints[seed%paints.length]
  const nm=col.face.name
  const sun=clamp(col.light*gain*1.11,.48,1.10)
- if(col.proto&&t>=0&&z<=col.ceil&&(!col.shop||t>=1))return abgr(teinte(col.proto,t,cloth),sun)
+ if(col.proto&&t>=0&&z<=col.ceil&&(!col.shop||t>=1)){
+  const c=teinte(col.proto,t,cloth)
+  return abgr(c===cloth?patiner(c,col.grain,col.abs,-z):c,sun)
+ }
  if(nm==='forteresse'){
   const level=frac((z+.48)/2.12)
   const n=level<.205?0xffdfa0:level<.26?0x49506a:level>.94?0x6a7286:0x62697c
@@ -312,7 +320,7 @@ function paintedWall(col,z,gain,seed){
    if(yy<.046)c=0xcab697
   }
   if(high&&col.pixels>15&&nm!=='calcaire')c=frac(z/1.1)<.065?0xe2c396:cloth
-  return abgr(c,sun)
+  return abgr(c===cloth?patiner(c,col.grain,col.abs,-z):c,sun)
  }
  const shutter=col.style?.wood||shutters[seed%shutters.length],modern=col.modern||col.style?.modern
  let ink=cloth
@@ -351,5 +359,5 @@ function paintedWall(col,z,gain,seed){
   }
  }
  if(col.corner)ink=r>.08&&r<.87?0xfff3d9:0xe9c9a8
- return abgr(ink,sun)
+ return abgr(ink===cloth?patiner(ink,col.grain,col.abs,-z):ink,sun)
 }

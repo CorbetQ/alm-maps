@@ -1,3 +1,4 @@
+import {bitume,grainTablier} from './enrobe.js'
 import {encadrement,gabarit,famille,commun} from './galeries.js'
 import {profilUtile,appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol,rampePlane} from './raccords-ouvrages.js'
 import {passerelleDelibes} from './parcs-releves.js'
@@ -189,13 +190,20 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
  function paint(pix,pick,front){
   const tolerance=1.04/cp
   const painted=new Uint8Array(W*H)
+  const grain=layers.textures&&!layers.photo&&!layers.heights&&!layers.groundPhoto&&!layers.recorded&&grainTablier(m.s,hex)
   // Faces on the same road are drawn from the structure up to the paint.
   // Limit tolerance to the original terrain's one-scanline quantisation.
-  function quad(a,b,c,d,color,lum=1,bias=0){
+  function quad(a,b,c,d,color,lum=1,bias=0,tile=null){
    const value=hex(color,lum)
    project(screen,a,b,c,d,H,(i,v)=>{
     if(v+(painted[i]?.035:tolerance)+bias>=front[i]){
-     front[i]=v;pix[i]=value;pick[i]=0;painted[i]=1
+     // La profondeur interpolée est l'ordonnée en plan, avant projection.
+     // Le même texel se prolonge sur le raccord, même en rotation.
+     if(tile){
+      const U=(i%W-sx)/s,V=(v-sy)/s
+      pix[i]=tile(U*ca+V*sa,V*ca-U*sa)
+     }else pix[i]=value
+     front[i]=v;pick[i]=0;painted[i]=1
     }
    })
   }
@@ -570,7 +578,8 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
      }
     }
     const pad=r.rail?.018:.045
-    quad(at(a,-a.w-pad,top),at(b,-b.w-pad,top),at(b,b.w+pad,top),at(a,a.w+pad,top),c,1,.075)
+    const tile=grain&&!under&&bitume(r)&&grain(c)
+    quad(at(a,-a.w-pad,top),at(b,-b.w-pad,top),at(b,b.w+pad,top),at(a,a.w+pad,top),c,1,.075,tile)
     markings(a,b,r,under,top+.036,length)
    }
   }

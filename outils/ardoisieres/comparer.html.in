@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Angers Loire Carte · Les Ardoisières · Comparateur</title>
+<style>
+@font-face{font-family:Atlas;src:url(data:font/woff2;base64,@@FONT@@);font-weight:100 1000;font-display:swap}
+:root{--fond:#f5f7f5;--papier:#fff;--encre:#102f3a;--gris:#46616a;--vert:#00665b;--menthe:#dff3ea;--bord:#cfdbd9;--touche:#85a39f;--accent:#1066cc}
+*{box-sizing:border-box}
+body{margin:0;color:var(--encre);background:var(--fond);font:1rem/1.45 Atlas,system-ui,sans-serif}
+svg{display:block;width:1.35rem;height:1.35rem;flex:none}
+button,select{cursor:pointer;background:var(--papier);color:var(--encre);border:1px solid var(--touche);border-radius:11px;font:inherit;font-weight:690;min-height:44px;min-width:44px}
+button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px}
+button:hover,select:hover{background:var(--menthe)}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{color:white;background:#00665b;border-color:#00665b}
+button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{background:#0b3540;color:white}
+.wrap{width:min(1440px,94%);margin:auto}
+header .wrap,nav,.tools,.group,.count,.top,.toolbar,.subhead,.total{display:flex;align-items:center;gap:10px}
+header .wrap{padding:15px 0}
+.logo svg{height:44px;width:44px}
+.brand{font-size:1.25rem;font-weight:770;letter-spacing:-.03em}
+.brand small{display:block;color:#bce4d9;font-size:.86rem;font-weight:540;letter-spacing:0}
+header .total{margin-left:auto;color:#d4ede6;font-weight:640}
+nav{padding:21px 0;justify-content:space-between}
+.choose{display:flex;align-items:center;gap:13px;font-weight:700;min-width:0;flex:1}
+select{max-width:100%;width:min(27rem,100%);min-width:0;padding:7px 10px;overflow:hidden;text-overflow:ellipsis}
+.count{font-variant-numeric:tabular-nums;font-weight:720;flex:none}
+output{min-width:4rem;text-align:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,25%);gap:26px;align-items:start}
+section{min-width:0}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(1.55rem,2.4vw,2.2rem);line-height:1.15;letter-spacing:-.035em;margin-top:3px;overflow-wrap:anywhere}
+h2{font-size:1.22rem;line-height:1.25;letter-spacing:-.025em}
+.subhead{gap:6px;color:var(--vert);font-weight:690;font-size:.95rem}
+.subhead svg{height:18px;width:18px}
+.top{justify-content:space-between;margin-bottom:16px}
+.tools,.group{gap:6px}
+.toolbar{justify-content:space-between;margin-top:13px;flex-wrap:wrap}
+.group{gap:4px;padding:4px;background:var(--papier);border:1px solid var(--bord);border-radius:14px}
+.group button{border:0;padding:0 16px}
+.group button[aria-pressed=false]:hover{background:var(--menthe)}
+#viewport{--split:50%;aspect-ratio:1053/650;isolation:isolate;overflow:hidden;position:relative;background:var(--bord);border-radius:16px;box-shadow:0 0 0 1px var(--bord);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#viewport.pan{touch-action:none;cursor:grab}
+#viewport.pan:active{cursor:grabbing}
+#viewport img,#left{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
+#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.tag{position:absolute;top:14px;color:#fff;background:#113342;font-size:.93rem;font-weight:690;line-height:1;padding:10px 13px;border-radius:8px;box-shadow:0 1px 5px #172a3d24;pointer-events:none}
+#past{left:14px}
+#future{right:14px;background:#006358}
+#divider{position:absolute;height:100%;left:var(--split);width:46px;transform:translateX(-50%);cursor:ew-resize;top:0;touch-action:none}
+#divider::before{content:"";position:absolute;left:calc(50% - 1.5px);height:100%;width:3px;background:white;box-shadow:0 0 0 1px #02262935,0 0 8px #0005}
+#thumb{position:absolute;top:50%;left:50%;display:grid;place-items:center;transform:translate(-50%,-50%);width:44px;height:44px;background:white;color:#004e46;border-radius:50%;box-shadow:0 2px 9px #0e2d4359}
+#divider:focus-visible{outline:0}
+#divider:focus-visible #thumb{outline:4px solid #163080;outline-offset:2px}
+#divider[aria-valuenow="0"] #thumb{margin-left:23px}
+#divider[aria-valuenow="100"] #thumb{margin-left:-23px}
+#divider:where([aria-valuenow="0"],[aria-valuenow="100"]):not(:focus-visible) #thumb{display:none}
+#help{color:var(--gris);font-size:.92rem;margin:10px 0}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--papier);border-radius:10px;padding:10px 16px}
+[hidden]{display:none!important}
+aside{background:var(--papier);padding:22px;border:1px solid var(--bord);border-radius:17px}
+aside p,footer p,footer{font-size:.93rem;color:var(--gris)}
+aside h2{margin-bottom:8px}
+aside hr{height:1px;border:0;background:var(--bord);margin:19px 0}
+aside .eyebrow{font-size:.8rem;font-weight:790;letter-spacing:.11em;text-transform:uppercase;color:var(--vert);margin-bottom:7px}
+dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0}
+dt{color:var(--gris);font-size:.95rem}
+dd{font-weight:750;font-size:1.07rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.result{padding:14px;background:var(--menthe);border-radius:10px;margin:12px 0}
+.result strong{color:var(--vert);display:block;font-size:1.6rem}
+.result span{font-size:.93rem;font-weight:680}
+details{border-top:1px solid var(--bord);padding:3px 0;margin-top:10px}
+summary{font-weight:690;min-height:44px;padding:11px 0;cursor:pointer}
+details p+p{margin-top:7px}
+footer{padding:8px 0 34px}
+footer .source{font-size:.85rem;margin-top:14px}
+body.large{overflow:hidden}
+body.large #reader{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--fond);overflow:auto;padding:12px}
+body.large #viewport{width:min(100%,calc((100dvh - 106px)*1.62));flex:none}
+body.large .toolbar{width:min(100%,62rem)}
+body.large .top,body.large #help{display:none}
+@media(min-width:1120px){
+ body:not(.large) #reader{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:13px}
+ body:not(.large) .toolbar{grid-row:1;grid-column:2;margin:0 0 16px}
+ body:not(.large) #viewport,body:not(.large) #help{grid-column:1/-1}
+}
+@media(max-width:960px){main{grid-template-columns:100%;gap:12px}aside{padding:18px}.wrap{width:min(96%,780px)}nav{padding:16px 0}}
+@media(max-width:650px){
+ .wrap{width:calc(100% - 28px)}
+ header .wrap{gap:9px;padding:12px 0}
+ .brand{font-size:1.03rem}.brand small{font-size:.79rem}
+ .logo svg{width:38px;height:38px}
+ header .total{font-size:.81rem;text-align:right;max-width:7rem;line-height:1.25}
+ .choose label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ nav,.count,.tools{gap:5px}
+ output{min-width:3.3rem;font-size:.9rem}
+ select{font-size:1rem;padding:6px}
+ .top{margin-bottom:12px}
+ #viewport{border-radius:11px}
+ .tag{font-size:.78rem;padding:8px 9px;top:8px}
+ #past{left:8px}#future{right:8px}
+ #thumb{width:38px;height:38px}
+ .group{width:100%;padding:3px;gap:3px}
+ .group button{flex:1;padding:0 6px}
+ .tools{width:100%;justify-content:center}
+ .tools button{min-width:52px}
+ #expand{margin-left:auto}
+ .toolbar{gap:8px;margin-top:10px}
+ #help{margin-bottom:3px}
+ body.large #viewport{width:min(100%,calc((100dvh - 155px)*1.62))}
+}
+@media(max-width:365px){.tag{font-size:.7rem;padding:7px 6px}.count output{display:none}.brand small{font-size:.73rem}header .total{font-size:.75rem;max-width:5.7rem}#thumb{width:35px;height:35px}}
+@media(prefers-color-scheme:dark){
+ :root{--papier:#17343d;--encre:#f2fafa;--fond:#0b232b;--gris:#c1d5d9;--vert:#9be9cb;--menthe:#194a45;--bord:#335762;--touche:#62878e;--accent:#ffe690}
+ button[aria-pressed=true]{background:#aff3db;color:#062e2a}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="zoomIn" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="zoomOut" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="double" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m-14 0L19 5"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+ <div aria-hidden="true" class="logo">@@LOGO@@</div>
+ <div class="brand">Angers Loire Carte<small>Comparateur de versions</small></div>
+ <div class="total" id="total"></div>
+</div></header>
+<div class="wrap">
+ <nav aria-label="Choisir le cadrage">
+  <div class="choose"><label for="view">Commune ou lieu</label><select id="view"></select></div>
+  <div class="count"><button id="back" aria-label="Vue précédente" data-icon="prev"></button>
+   <output id="count"></output><button id="forward" data-icon="next" aria-label="Vue suivante"></button></div>
+ </nav>
+ <main>
+  <section id="reader" aria-label="Comparer les deux versions">
+   <div class="top" aria-live="polite" aria-atomic="true">
+    <div><div class="subhead"><span data-icon="pin"></span><span id="where"></span></div><h1 id="title"></h1></div>
+   </div>
+   <div id="viewport" aria-label="Cadrages superposés">
+    <img id="new" alt="" draggable="false">
+    <div id="left"><img id="old" alt="" draggable="false"></div>
+    <div class="tag" id="past">Loire · 2.7.0</div><div class="tag" id="future">Les Ardoisières · 2.8.0</div>
+    <div id="divider" role="slider" aria-label="Part de la version Loire" aria-describedby="help" tabindex="0" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+     <span id="thumb" data-icon="double"></span>
+    </div>
+    <div id="status" role="status">Chargement…</div>
+   </div>
+   <div class="toolbar">
+    <div class="group" role="group" aria-label="Version affichée">
+     <button id="before" aria-pressed="false">Avant</button>
+     <button id="compare" aria-pressed="true">Comparer</button>
+     <button id="after" aria-pressed="false">Après</button>
+    </div>
+    <div class="tools" role="group" aria-label="Agrandissement">
+     <button id="minus" data-icon="zoomOut" aria-label="Réduire"></button>
+     <button id="reset" title="Recentrer et rétablir le zoom initial" aria-label="Réinitialiser le zoom">× 1</button>
+     <button id="plus" data-icon="zoomIn" aria-label="Agrandir"></button>
+     <button id="expand" data-icon="open" aria-label="Agrandir le comparateur" title="Agrandir le comparateur"></button>
+    </div>
+   </div>
+   <p id="help">Faites glisser la séparation ou utilisez les flèches du clavier.</p>
+  </section>
+  <aside aria-label="Repères et mesures">
+   <div class="eyebrow" id="kind"></div>
+   <p id="hint"></p>
+   <hr>
+   <h2 id="city"></h2>
+   <p>Ensemble de la commune</p>
+   <dl id="figures"></dl>
+   <div class="result"><span>Retraits de voirie au-delà de 20&nbsp;cm</span><strong id="diff"></strong><p>Loire → Les Ardoisières</p></div>
+   <p>Le retrait mesure le décalage entre le sommet du tracé d’origine et le milieu de l’arrondi. Il ne donne pas la précision du relevé sur le terrain.</p>
+   <details><summary>Détail des matériaux</summary><dl id="materials"></dl>
+    <p>Les affectations s’appuient sur les styles, les usages et les tons de toiture. Les finitions individuelles restent indicatives.</p>
+   </details>
+  </aside>
+ </main>
+ <footer>
+  <details><summary>Comment lire ces vues</summary>
+   <p>À gauche, Loire 2.7.0. À droite, Les Ardoisières 2.8.0. Les deux rendus de jour utilisent le même cadrage du moteur embarqué. Les captures WebP de 1 053 × 650 pixels sont compressées à qualité @@QUALITY@@. L’agrandissement ne charge aucun détail supplémentaire.</p>
+   <p>Les vues des communes présentent un exemple par commune. Les trois bâtiments de référence servent à contrôler la conservation de leur architecture dédiée. Les quatre vues de voirie illustrent des cas particuliers. Les chiffres communaux portent sur tout l’inventaire et ne se limitent pas aux éléments visibles dans l’image.</p>
+   <p>Au clavier, les flèches déplacent la séparation, Début et Fin choisissent une version. Après agrandissement, faites glisser la carte de part et d’autre du curseur ou maintenez Maj avec les flèches pour la déplacer. Échap ferme la vue agrandie.</p>
+  </details>
+  <p class="source">Angers Loire Métropole · © contributeurs OpenStreetMap · IGN · Source EC JRC/Google · Police DM Sans sous licence SIL OFL 1.1.</p>
+ </footer>
+</div>
+<noscript>Activez JavaScript dans votre navigateur pour comparer les rendus hors ligne.</noscript>
+<script type="text/plain" id="licence">@@LICENCE@@</script>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('data').textContent)
+$('data').remove()
+function icon(el,name){
+ el.innerHTML='<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><use href="#'+name+'"/></svg>'
+}
+for(const el of document.querySelectorAll('[data-icon]'))icon(el,el.dataset.icon)
+const labels=['Communes','Bâtiments de référence','Voirie']
+const number=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d})
+const format=n=>String(n).padStart(2,'0')
+const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
+const viewport=$('viewport'),bar=$('divider')
+const sides=[$('old'),$('new')]
+const allowed=[1,1.5,2,2.5,3,4]
+let current=0,ratio=50,step=0,x=0,y=0,drag=null,load=0
+for(const [group,title] of labels.entries()){
+ const bucket=document.createElement('optgroup')
+ bucket.label=title
+ data.forEach((v,i)=>{
+  if(v.group!==group)return
+  const label=group===0?v.city.commune:v.label+' · '+v.mode
+  bucket.append(new Option(label,i))
+ })
+ if(bucket.children.length)$('view').append(bucket)
+}
+$('total').textContent=data.length+' vues · '+data.filter(v=>!v.group).length+' communes'
+function split(n){
+ ratio=clamp(Math.round(n),0,100)
+ viewport.style.setProperty('--split',ratio+'%')
+ bar.setAttribute('aria-valuenow',ratio)
+ bar.setAttribute('aria-valuetext',ratio+' % Loire et '+(100-ratio)+' % Les Ardoisières')
+ const lim=viewport.clientWidth*ratio/100
+ $('past').hidden=lim<Math.min(130,viewport.clientWidth*.40)
+ $('future').hidden=viewport.clientWidth-lim<Math.min(187,viewport.clientWidth*.50)
+ $('before').setAttribute('aria-pressed',ratio===100)
+ $('after').setAttribute('aria-pressed',ratio===0)
+ $('compare').setAttribute('aria-pressed',ratio>0&&ratio<100)
+}
+function move(dx,dy){
+ const z=allowed[step],w=viewport.clientWidth*(z-1)/2,h=viewport.clientHeight*(z-1)/2
+ x=clamp(dx,-w,w);y=clamp(dy,-h,h)
+ for(const image of sides)image.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+}
+function zoom(n){
+ const old=allowed[step]
+ step=clamp(n,0,allowed.length-1)
+ const z=allowed[step]
+ viewport.classList.toggle('pan',!!step)
+ $('minus').disabled=!step;$('plus').disabled=step===allowed.length-1
+ $('reset').textContent='× '+number(z,1)
+ $('reset').setAttribute('aria-label','Zoom '+number(z,1)+' fois, réinitialiser et recentrer')
+ $('help').textContent=step?'Faites glisser l’image pour l’explorer. Maj et les flèches permettent le même déplacement.':'Faites glisser la séparation ou utilisez les flèches du clavier.'
+ move(x*z/old,y*z/old)
+}
+function table(container,entries){
+ const dl=$(container)
+ dl.replaceChildren()
+ for(const [label,value] of entries){
+  const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
+  dt.textContent=label;dd.textContent=typeof value==='string'?value:number(value)
+  row.append(dt,dd);dl.append(row)
+ }
+}
+async function show(n){
+ current=(n+data.length)%data.length
+ const v=data[current],town=v.city
+ $('view').value=current
+ $('count').textContent=format(current+1)+' / '+data.length
+ $('title').textContent=v.label
+ $('where').textContent=town.commune+' · '+v.mode
+ $('city').textContent=town.commune
+ $('hint').textContent=v.hint
+ $('kind').textContent=['Vue communale','Bâtiment de référence','Voirie'][v.group]
+ table('figures',[['Bâtiments',+town.enveloppes],['Toits ajustés',+town.toits_ajustes],['Styles de façades',+town.styles],['Axes routiers',+town.axes],['Longueur cumulée',number(town.km,1)+' km']])
+ table('materials',[['Tuffeau',+town.tuffeau],['Schiste',+town.schiste],['Enduit',+town.enduit],['Bois',+town.bois],['Bardage',+town.bardage],['Ardoise',+town.ardoise],['Tuile',+town.tuile],['Zinc',+town.zinc]])
+ $('diff').textContent=number(town.retraits_avant_sup_20cm)+' → '+number(town.retraits_apres_sup_20cm)
+ zoom(0)
+ const id=++load
+ $('status').hidden=false
+ $('status').textContent='Chargement…'
+ sides.forEach((img,i)=>{
+  img.hidden=true
+  img.alt=(i?'Après':'Avant')+' · '+town.commune+' · '+v.label+' · '+v.mode
+  img.src='data:image/webp;base64,'+v.images[i]
+ })
+ try{
+  await Promise.all(sides.map(img=>img.decode()))
+  if(id!==load)return
+  sides.forEach(img=>img.hidden=false)
+  $('status').hidden=true
+ }catch{
+  if(id===load)$('status').textContent='Décodage des images impossible dans ce navigateur.'
+ }
+}
+$('view').onchange=e=>show(Number(e.target.value))
+$('back').onclick=()=>show(current-1)
+$('forward').onclick=()=>show(current+1)
+$('before').onclick=()=>split(100)
+$('after').onclick=()=>split(0)
+$('compare').onclick=()=>split(50)
+$('minus').onclick=()=>zoom(step-1)
+$('plus').onclick=()=>zoom(step+1)
+$('reset').onclick=()=>zoom(0)
+function expand(){
+ const large=document.body.classList.toggle('large')
+ for(const el of document.querySelectorAll('header,nav,aside,footer'))el.inert=large
+ const b=$('expand')
+ icon(b,large?'close':'open')
+ b.title=large?'Réduire le comparateur':'Agrandir le comparateur'
+ b.setAttribute('aria-label',b.title)
+ b.focus({preventScroll:true})
+ layout()
+}
+$('expand').onclick=expand
+function layout(){move(x,y);split(ratio)}
+new ResizeObserver(layout).observe(viewport)
+function place(e){
+ if(!drag||drag.id!==e.pointerId)return
+ if(drag.split)split((e.clientX-viewport.getBoundingClientRect().left)*100/viewport.clientWidth)
+ else move(drag.x+e.clientX-drag.left,drag.y+e.clientY-drag.top)
+}
+viewport.onpointerdown=e=>{
+ if(drag||e.button!==0||!e.isPrimary)return
+ const track=!step||bar.contains(e.target)
+ drag={id:e.pointerId,x,y,left:e.clientX,top:e.clientY,split:track}
+ viewport.setPointerCapture(e.pointerId)
+ bar.focus({preventScroll:true})
+ place(e)
+}
+viewport.onpointermove=place
+viewport.onpointercancel=viewport.onlostpointercapture=()=>drag=null
+bar.onkeydown=e=>{
+ const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
+ if(e.key in dirs){
+  const [a,b]=dirs[e.key]
+  if(step&&e.shiftKey)move(x+a*36,y+b*36)
+  else split(ratio+5*(a-b))
+ }else if(e.key==='Home')split(0)
+ else if(e.key==='End')split(100)
+ else if(e.key==='PageUp')split(ratio+20)
+ else if(e.key==='PageDown')split(ratio-20)
+ else if(e.key==='+')zoom(step+1)
+ else if(e.key==='-')zoom(step-1)
+ else if(e.key==='0')zoom(0)
+ else return
+ e.preventDefault()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('large'))expand()})
+split(50)
+show(0)
+</script>
+</body>
+</html>

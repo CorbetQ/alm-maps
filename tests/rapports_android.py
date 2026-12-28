@@ -13,11 +13,12 @@ import xml.etree.ElementTree as ET
 
 APP = "fr.angersloire.carte"
 PICKER = {"com.android.documentsui", "com.google.android.documentsui"}
-PDF = Path("docs/versions/2.7.0-Loire.pdf")
-DEST = "/sdcard/Download/" + PDF.name
+PDF = Path("docs/versions/2.8.0-Les-Ardoisieres.pdf")
+FILENAME = "2.8.0-Les-Ardoisières.pdf"
+DEST = "/sdcard/Download/" + FILENAME
 OUTPUT = Path("verification")
 REMOTE = f"/data/local/tmp/alc-rapports-{os.getpid()}.xml"
-DOWNLOAD = "Télécharger le rapport Loire"
+DOWNLOAD = "Télécharger le rapport Les Ardoisières"
 FOLDERS = ("Downloads", "Download", "Téléchargements")
 SAVE = ("Save", "Enregistrer", "Sauvegarder")
 
@@ -100,7 +101,7 @@ def app_screen(label, proof=None):
 def filename(tree):
     return next((n for n in elements(tree, PICKER)
                  if n.get("class") == "android.widget.EditText"
-                 and n.get("text", "").strip() in (PDF.name, PDF.stem)), None)
+                 and n.get("text", "").strip() in (FILENAME, Path(FILENAME).stem)), None)
 
 
 def keyboard_shown():

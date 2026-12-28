@@ -1,3 +1,4 @@
+import {plaque,couverture,patiner} from './parements.js'
 import {crue} from './hydro.js'
 import {volumeEstime} from './volumes.js'
 import {projeterSurvol,ombresSurvol} from './survol-raster.js'
@@ -5,7 +6,7 @@ import {profilLocal,toonRoofs} from './quartiers.js'
 import {illuminate,points as lampPoints} from './eclairage.js'
 import {furnish} from './mobilier.js'
 import {roadworks} from './ouvrages.js'
-import {profil,soften} from './profil.js'
+import {profil,soften,orientation} from './profil.js'
 import {fetchMeshes,readMeshes} from './maillages.js'
 import {atlasTextures,wallColumn,facadeMaterials,wallPixel,roadSkin} from './matieres.js'
 // Orthographic terrain and building renderer. World axes are east, south and up.
@@ -54,19 +55,7 @@ function hex(k,f){return rgb((k>>16)*f,((k>>8)&255)*f,(k&255)*f)}
 // Oriented sides of the footprint and local roof pitch estimates outside the measured areas.
 function prepare(f){
  const p=f.p
- let length=0,a=1,b=0
- for(let r of f.lines)for(let i=1;i<r.length;i++){
-  const dx=r[i].x-r[i-1].x,dy=r[i].y-r[i-1].y,len=Math.hypot(dx,dy)
-  if(len>length){a=dx/len;b=dy/len;length=len}
- }
- let l=Infinity,r=-Infinity,t=Infinity,d=-Infinity
- for(let ring of f.lines)for(let o of ring){
-  let x=o.x*a+o.y*b,y=o.y*a-o.x*b
-  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);d=Math.max(d,y)
- }
- const flat=p.u==='Industriel'||p.n==='Serre'||p.u==='Sportif'||p.m2>640||p.h>17||p.m2<12
- const width=Math.min(r-l,d-t)
- f.shape={a,b,l,r,t,d,flat,cap:Math.min(5.2,width*.38),slope:p.n==='Eglise'?.93:.72}
+ const {flat}=f.shape=orientation(f)
  f.style=profilLocal(f)
  f.material={wall:f.style.wall||walls[f.id%walls.length],roof:flat?0xaaa9a4:slates[f.id%slates.length],level:levels[p.h<4?0:p.h<7?1:p.h<12?2:p.h<20?3:4],// The striped schist and tuffeau of the fortress is specific to Angers.
   castle:(p.n==='Château'||p.n==='Fort, blockhaus, casemate')&&Math.abs(f.X+361)<159&&Math.abs(f.Y)<159,
@@ -563,6 +552,11 @@ export class Paysage{
    verifiedHall=!!mesh&&(f.id===20718164||f.id===20718450)
    const fit=!verifiedHall&&!mesh?.estime&&cartoon&&layers.smooth&&mesh&&!this.skin?.sites[f.id]&&profil(f,mesh)
    f.fit=fit||null
+   // Une plaque par matériau et par résolution. Les couvertures propres
+   // aux sites et les escaliers photographiés conservent leur traitement.
+   f.plaque=cartoon&&layers.roofs&&layers.textures&&m.s>=2.8&&!f.material.castle&&!f.roof&&
+       !this.skin?.sites[f.id]&&plaque(couverture(f.style),s)
+   f.developpe=fit?Math.sqrt(1+fit.slope*fit.slope):1
    if(mesh&&!fit){
     const {q,v}=mesh
     if(!mesh.tmp)mesh.tmp=new Float32Array(v.length)
@@ -702,7 +696,7 @@ export class Paysage{
      if(code&&shade[k]===254&&(!cartoon||f.material.castle))color=hex(f.material.church?0xb7ae9c:f.material.castle?0x827668:0xb8b3a9,shadeFactor*.94)
      else if(code&&!photo&&cartoon){
       const steps=f.id===44651248&&height-f.wallBase<3.1
-      const base=steps?(Math.floor((height-f.wallBase)*7)%2?0xd4c0a3:0xf7dfbf):f.palette
+      let base=steps?(Math.floor((height-f.wallBase)*7)%2?0xd4c0a3:0xf7dfbf):f.palette
       // A low-pass light field acts on colour alone. The measured heights,
       // pick buffer and contours of neighbouring objects remain untouched.
       if(layers.smooth&&!f.fit&&!f.material.castle&&k>=W&&k<N-W&&x>0&&x+1<W){
@@ -743,19 +737,19 @@ export class Paysage{
           const crown=clamp((Math.max(dx,dy)*s/extent-.24)*2.5,0,1)
           finish*=1+ridgeGain*crown*clamp((crest-.11)*.385,0,.148)
          }
-         // Orient the courses across the steepest slope, instead of
-         // painting the narrow ends of every hip in the same direction.
-         if(m.s>=5){
-          const X=(x-sx)*da+(y-sy)*db,Y=(y-sy)*da-(x-sx)*db
-          const a=f.shape.a,b=f.shape.b,dx=(wx-ex)*ca+(sy0-ny)*sa,dy=(sy0-ny)*ca-(wx-ex)*sa
-          const u=X*a+Y*b,w=Y*a-X*b,swap=Math.abs(dx*a+dy*b)>Math.abs(dy*a-dx*b)
-          const line=(swap?u:w)*3.2,tile=(swap?w:u)*2.12,edge=line-Math.floor(line),j=tile+.5*(Math.floor(line)&1)
-          const mark=edge<.14?-.065:edge>.86?.034:j-Math.floor(j)<.105?-.04:0
-          const pitch=clamp((Math.abs(dx)+Math.abs(dy))*factor-0.18,0,1)
-          finish*=1+mark*pitch*clamp((m.s-5)*.11,0,1)
-         }
         }
        }
+      }
+      if(f.plaque&&!steps&&shade[k]!==254){
+       // Axes métriques du pan, indépendants du cap et de la caméra.
+       // Sur les croupes, le côté de l'arêtier détermine le sens de pose.
+       const X=(x-sx)*da+(y-sy)*db,Y=(y-sy)*da-(x-sx)*db
+       const {a,b,l,r,t,d}=f.shape
+       const u=X*a+Y*b,w=Y*a-X*b,kind=f.fit?.kind
+       const du=Math.min(u-l,r-u),dv=Math.min(w-t,d-w)
+       const swap=kind==='u'||kind==='hip'&&du<dv
+       const run=kind&&kind!=='flat'?-(swap?du:dv)*f.developpe:w-t
+       base=patiner(base,f.plaque,swap?w-t:u-l,run)
       }
       color=hex(base,finish)
      }

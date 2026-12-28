@@ -100,3 +100,21 @@ export function soften(mesh){
  softened.set(mesh,heights)
  return heights
 }
+
+// Un seul repère de couverture pour le survol et la rue.
+export function orientation(f){
+ const p=f.p
+ let length=0,a=1,b=0
+ for(let r of f.lines)for(let i=1;i<r.length;i++){
+  const dx=r[i].x-r[i-1].x,dy=r[i].y-r[i-1].y,len=Math.hypot(dx,dy)
+  if(len>length){a=dx/len;b=dy/len;length=len}
+ }
+ let l=Infinity,r=-Infinity,t=Infinity,d=-Infinity
+ for(let ring of f.lines)for(let o of ring){
+  let x=o.x*a+o.y*b,y=o.y*a-o.x*b
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);d=Math.max(d,y)
+ }
+ const flat=p.u==='Industriel'||p.n==='Serre'||p.u==='Sportif'||p.m2>640||p.h>17||p.m2<12
+ const width=Math.min(r-l,d-t)
+ return {a,b,l,r,t,d,flat,cap:Math.min(5.2,width*.38),slope:p.n==='Eglise'?.93:.72}
+}

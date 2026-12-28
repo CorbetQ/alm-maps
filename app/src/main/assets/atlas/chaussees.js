@@ -1,3 +1,4 @@
+import {grainRoute} from './enrobe.js'
 import {rapide,sections} from './corridors.js'
 import {floorKind,drawBlocks,layCourse} from './parvis.js'
 // Tangent fillets and roundabout surfaces. Coordinates are atlas metres.
@@ -6,7 +7,7 @@ const outlines=new WeakMap()
 const asphaltTables=new WeakMap()
 // Même courbe pour le remplissage et pour les deux rives, y compris les îlots.
 // Les découpes des cellules sont immuables pour ne jamais ouvrir de fente.
-function contour(p,r,ring,bord){
+export function contour(p,r,ring,bord){
  const [x,y,u,v]=r.cell||[],n=ring.length-(ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]?1:0)
  if(n<3)return
  const seam=(a,b)=>a[0]===b[0]&&(b[0]===x||b[0]===u)||a[1]===b[1]&&(b[1]===y||b[1]===v)
@@ -15,13 +16,20 @@ function contour(p,r,ring,bord){
   const a=ring[(i+n-1)%n],b=ring[i],c=ring[(i+1)%n]
   const cut=seam(a,b),dx=a[0]-b[0],dy=a[1]-b[1],ex=c[0]-b[0],ey=c[1]-b[1]
   const l=Math.hypot(dx,dy),h=Math.hypot(ex,ey)
-  const d=r.raccord||cut||seam(b,c)||dx*ex+dy*ey>l*h*.65?0:Math.min(.31*l,.31*h,1.45)
+  // Le retrait du sommet au milieu du raccord de Bézier vaut
+  // d * sqrt((1 + cos(angle intérieur)) / 8).
+  // Les deux réglages limitent le retrait à 20 cm et laissent au
+  // moins 14 % du segment rectiligne. Aucun congé sur un joint de tuile.
+  let d=0
+  if(!r.raccord&&!cut&&!seam(b,c)&&l>.05&&h>.05){
+   const cos=(dx*ex+dy*ey)/(l*h)
+   if(cos<=.65&&cos>-.99998)d=Math.min(.43*l,.43*h,2.4,.2*Math.sqrt(8/(1+cos)))
+  }
   const X=b[0]+(d?dx*d/l:0),Y=b[1]+(d?dy*d/l:0)
   if(!i){p.moveTo(X,Y);start=[X,Y]}
   else if(bord&&cut)p.moveTo(X,Y)
   else p.lineTo(X,Y)
-  if(d>.018)p.quadraticCurveTo(b[0],b[1],b[0]+ex*d/h,b[1]+ey*d/h)
-  else if(d)p.lineTo(...b)
+  if(d)p.quadraticCurveTo(b[0],b[1],b[0]+ex*d/h,b[1]+ey*d/h)
  }
  if(!bord)p.closePath()
  else if(!seam(ring[n-1],ring[0]))p.lineTo(...start)
@@ -149,7 +157,7 @@ export function drapeAsphalt(c,f,grade){
  for(const r of f.medians||[])center(c,r,0,tone(14))
  c.restore()
 }
-function surface(c,p,s,ink,items,couloirs){
+function surface(c,p,s,ink,items,couloirs,grain){
  c.save();c.lineCap='butt';c.fillStyle='#9aa8b0';c.fill(p,'nonzero')
  c.clip(p,'nonzero')
  const exceptions=[]
@@ -164,7 +172,8 @@ function surface(c,p,s,ink,items,couloirs){
   // Seules les chaussées rapides conservent leur teinte cartographique.
   if(a.k>=7&&!(couloirs&&rapide(a.r)&&sections(a.r)))line(c,a.path,a.w+.1,a.k===8?'#63768a':'#72879a')
  }
- if(ink&&s>1.8){
+ if(grain)grain(p)
+ else if(ink&&s>1.8){
   const tile=ink('enrobe')
   if(tile){
    c.globalAlpha=.155*Math.max(0,Math.min(1,(s-1.8)/2))
@@ -181,7 +190,7 @@ function surface(c,p,s,ink,items,couloirs){
  }
  // Les matériaux cartographiés sont posés après l’enrobé, jamais
  // recouverts par celui-ci. Le masque commun garde la forme des carrefours.
- if(ink&&s>3.5)drawBlocks(c,p,'asphalt',0,s,'nonzero')
+ if(!grain&&ink&&s>3.5)drawBlocks(c,p,'asphalt',0,s,'nonzero')
  if(exceptions.length){
   const palette={ground:'#cebda1',gravel:'#d5c7ae',grass:'#abc680',grass_paver:'#bbc392',slabs:'#c4c2b9',wood:'#c9ae89',cobble:'#b7afa9',pavers:'#c7bcb0'}
   c.save();c.lineCap='round'
@@ -209,19 +218,26 @@ function exposed(r){
  return p
 }
 function curb(c,edge,s){
- if(s>4)line(c,edge,.96,'rgba(47,52,61,.083)')
- line(c,edge,Math.max(.66,1.26/s),'rgba(59,73,81,.32)')
- line(c,edge,Math.max(.54,1.05/s),'rgba(182,185,179,.75)')
- if(s>5.5)line(c,edge,.35,'rgba(237,229,205,.36)')
- line(c,edge,Math.max(.182,.8/s),'#707a7d')
- if(s>5.5){
-  c.setLineDash([.027,1.04]);line(c,edge,.49,'rgba(83,89,87,.43)');c.setLineDash([])
+ // Profil entièrement découpé par le domaine routier. À courte
+ // distance, lire successivement la rigole et le chanfrein de la rive.
+ if(s>3)line(c,edge,1.12,'rgba(43,56,66,.13)')
+ line(c,edge,Math.max(.76,1.26/s),'rgba(56,70,80,.51)')
+ line(c,edge,Math.max(.62,1.05/s),'#b2b8b8')
+ if(s>4.5){
+  line(c,edge,.415,'#777e7e')
+  line(c,edge,.34,'#e6decb')
+  if(s>7){
+   // La longueur de pose reste métrique, le filet est adouci au zoom.
+   const j=Math.max(.034,.49/s)
+   c.setLineDash([j,1.04-j]);line(c,edge,.59,'rgba(66,78,83,.51)');c.setLineDash([])
+  }
  }
+ line(c,edge,Math.max(.095,.58/s),'#737f83')
 }
 export function drawAsphalt(c,f,s,ink,items,couloirs=false){
- const p=asphaltPath(f.surfaces)
+ const p=asphaltPath(f.surfaces),grain=grainRoute(c,s,ink)
  c.save();c.lineCap='butt';c.lineJoin='round'
- surface(c,p,s,ink,items,couloirs)
+ surface(c,p,s,ink,items,couloirs,grain)
  c.save();c.clip(p,'nonzero')
  const anciens=[],nouveaux=[]
  for(const r of f.surfaces)if(r.appui)(r.raccord?nouveaux:anciens).push(r)
@@ -238,7 +254,7 @@ export function drawAsphalt(c,f,s,ink,items,couloirs=false){
  // Les retouches des traversées antérieures peuvent se chevaucher.
  // Leur remplissage commun conserve les revêtements spéciaux.
  if(anciens.length){
-  surface(c,asphaltPath(anciens),s,ink,items,couloirs)
+  surface(c,asphaltPath(anciens),s,ink,items,couloirs,grain)
   for(const r of anciens)if(r.lisiere?.length)curb(c,exposed(r),s)
  }
  c.restore()

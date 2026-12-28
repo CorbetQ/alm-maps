@@ -1,3 +1,4 @@
+import {bitume,dalleRoutiere,plaqueTablier} from './enrobe.js'
 import {galeries,encadrement,gabarit,famille,commun} from './galeries.js'
 import {profilUtile,appuisLibres,preparerOuvrages,liaison,couleurPont,marquesPont,riveLibre,finitions,bouche,retourSol} from './raccords-ouvrages.js'
 import {passerelleDelibes,palierDelibes} from './parcs-releves.js'
@@ -461,11 +462,14 @@ function pavement(z,{r,pieces,line,len}){
  const base=r.rail?.086:.028
  const tone=couleurPont(r)
  const tile=(a,b,k,d,h,c)=>slab(z,a,b,k-d,k+d,base+h,c)
- const apron=r.kind==='apron',uv=texture(z,walk?'walk':rail?'ballast':'road')
+ const motif=bitume(r)&&z.m.layers.textures&&z.page&&plaqueTablier(z.page)
+ const apron=r.kind==='apron',uv=!motif&&texture(z,walk?'walk':rail?'ballast':'road')
  for(const [a,b] of pieces){
   const u=a.w,v=b.w
   if(r.flange)slab(z,a,b,-u,u,-.59,0x596a70,-v,v)
-  z.quad(xyz(a,-u,base),xyz(a,u,base),xyz(b,v,base),xyz(b,-v,base),color(tone,1.04),uv)
+  const A=xyz(a,-u,base),B=xyz(a,u,base),C=xyz(b,v,base),D=xyz(b,-v,base)
+  if(motif)dalleRoutiere(z,A,B,C,D,tone,motif)
+  else z.quad(A,B,C,D,color(tone,1.04),uv)
   for(const d of [-1,1]){
    const k=d*u,l=d*v
    face(z,a,b,k,l,apron?-.43:r.flange?-.59:-.13,base,color(tone,.74))

@@ -16,6 +16,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'saint-aubin'/'control
 from lecture_mns import ajuster_mns
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'aquavita'/'volumes'))
 from lecture_volumes import estimes,lire_volume
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'ardoisieres'))
+from finition import SURFACES, habiller, axe, placage
+
 def tile(file):
     raw=gzip.open(file,'rb').read()
     (n,)=struct.unpack_from('<I',raw)
@@ -35,7 +38,10 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     bpy.context.scene.unit_settings.system='METRIC'
-    return [palette(*p) for p in (('Tuffeau','EDD9B9'),('Ardoise','506383'),('Schiste','818698'),('Tuile','BD7452'),('Enduit','F3E8D6'),('Bardage','B2BCC0'),('Couverture claire','A0ADB3'))]
+    palette_locale=[palette(*p) for p in (('Tuffeau','EDD9B9'),('Ardoise','506383'),('Schiste','818698'),('Tuile','BD7452'),('Enduit','F3E8D6'),('Bardage','B2BCC0'),('Couverture claire','A0ADB3'),('Bois','BC936D'))]
+    for mat,name in zip(palette_locale,SURFACES,strict=True):
+        habiller(mat,name)
+    return palette_locale
 
 central={k:v for t in (data/'toits').glob('*/*.bin') for k,v in tile(t)}
 # Les tuiles MNS ne suivent pas la même subdivision que les empreintes MVT.
@@ -54,6 +60,7 @@ def save():
     scene['Source']='IGN BD TOPO et LiDAR HD · Licence Ouverte 2.0 · Angers Loire Carte'
     scene['Provenance']='Attribut de face toit_estime pour les volumes déduits. Forme indicative, hors relevé LiDAR.'
     scene['Projection']='Mercator locale, origine 47.47 N, 0.555 O. X est, Y nord. Altitudes IGN69.'
+    scene['Textures']='Matériaux intégrés. Période 3,20 m sur les murs et en projection horizontale des toits.'
     scene['Modele']='Enveloppes de surface sans plancher. Attribut de face bdtopo pour la sélection.'
     for scr in bpy.data.screens:
         for a in scr.areas:
@@ -71,7 +78,7 @@ def save():
 
 for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
     key,rows=json.loads(line)
-    points=[];faces=[];codes=[];materials=[]
+    points=[];faces=[];codes=[];materials=[];axes=[]
     for i,p,d,roof,rings in rows:
         rec=central.get(i) or lidar.get(i)
         start=len(points)
@@ -124,7 +131,7 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
                 if rim.pop((k,j),None) is None:rim[j,k]=1
         assert first<len(faces), (i,'sans surface')
         roofend=len(faces)
-        color=3 if roof in (0xa15e49,0xc37850,0x967668) else 6 if roof in (0x9ca9ad,0xb9c2c2) else 1
+        color=SURFACES.index(p['dessus'])
         materials.extend([color]*(roofend-first))
         base={}
         # Les décrochements entre deux surfaces sont fermés entre les deux
@@ -148,7 +155,8 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
             faces.append((start+b,start+a,base[a],base[b]))
         end=len(faces)
         codes.extend([i]*(end-first))
-        materials.extend([5 if p['u'] in ('Agricole','Industriel','Sportif') else (4 if p['h']>14 else 0)]*(end-roofend))
+        materials.extend([SURFACES.index(p['mur'])]*(end-roofend))
+        axes.extend([axe(rings)]*(end-first))
         assert i not in index and base
         index[i]=(key,start,len(pp),ground,tuple(base),first,end)
     # Blender construit les arêtes, les faces et le repère des normales. La fiche
@@ -168,6 +176,7 @@ for lineno,line in enumerate(gzip.open(out/'tuiles.gz')):
     flag.data.foreach_set('value',np.fromiter((i in estimes for i in codes),dtype=np.bool_,count=len(codes)))
     coords=np.empty(3*len(points),dtype='f')
     mesh.vertices.foreach_get('co',coords)
+    summary['coins_uv']+=placage(mesh,coords,materials,axes)
     zz=coords[2::3].tolist()
     for i,p,d,roof,rings in rows:
         ky,start,count,g,base,first,end=index[i]

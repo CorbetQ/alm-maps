@@ -15,6 +15,13 @@ with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as target:
         target.write(root/"docs/saint-aubin"/file,"Saint-Aubin/"+file)
     for file in ("variantes.blend","variantes.csv","variantes-rue.csv","variantes.md","volumes.md","volumes.csv.gz","ouvrages.md","terrain.md","terrain.json","voirie.md","comparer.html"):
         target.write(root/"docs/aquavita"/file,"AquaVita/"+file)
+    target.write(src/'Versants.blend','Ardoisieres/Versants.blend')
+    for file in ('README.md','communes.csv','voirie.csv'):
+        target.write(root/'docs/ardoisieres'/file,'Ardoisieres/'+file)
+    for file in ('Parements.blend','Parements.png','README.md'):
+        target.write(root/'docs/ardoise'/file,'Ardoisieres/Matieres/'+file)
+    for file in sorted((root/'outils/ardoise/textures').glob('*.png')):
+        target.write(file,'textures/'+file.name)
     target.write(src/'bilan.json','bilan.json')
     target.write(src/'dimensions.json','dimensions.json',compress_type=zipfile.ZIP_DEFLATED)
     for file in ('Facades.blend','pans.json','toits.json','README.md','comparateur.html'):

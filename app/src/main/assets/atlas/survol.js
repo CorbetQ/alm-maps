@@ -1,3 +1,4 @@
+import {versants,faitages} from './versants.js'
 import {berges3D} from './berges.js'
 import {estDeduit} from './volumes.js'
 import {architecture} from './atelier.js'
@@ -126,6 +127,9 @@ class Survol extends Formes{
   if(!h||h<3||f.p.n==='Eglise'||f.p.n==='Château')return
   this.code=this.codes.get(f.id)
   const floors=clamp(f.p.e||Math.round(h/3.15),1,16),z=ground+h
+  const modele=style.g?.kit&&m.layers.smooth&&m.layers.roofs&&!m.model.materials?.data?.sites?.[f.id]&&versants(f,m.model.mesh.get(f.id))
+  const offset=modele?m.model.get(f.X,f.Y)-ground:0
+  if(modele&&m.s>=3.5)faitages(this,modele,offset,style.roof)
   let k=-1
   for(const ring of f.lines)for(let i=1;i<ring.length;i++){
    k++
@@ -134,8 +138,8 @@ class Survol extends Formes{
    const u=dx/len,v=dy/len
    if(m.sa*v-m.ca*u<-.15)continue
    if(style.g){
-    const top=ground+style.g.h
-    reliefs(this,f,style.g,k,[a.x,a.y,top],[b.x,b.y,top],u,v,len,ground,top,nbEtages(f.p,style.g.h),false)
+    const top=modele?modele.fit.eave-offset:ground+style.g.h
+    reliefs(this,f,style.g,k,[a.x,a.y,top],[b.x,b.y,top],u,v,len,ground,top,nbEtages(f.p,top-ground),false,null,modele)
     continue
    }
    localDetail(this,style,f,[a.x,a.y,z],[b.x,b.y,z],u,v,len,ground,floors,false)

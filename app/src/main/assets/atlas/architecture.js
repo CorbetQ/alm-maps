@@ -1,5 +1,6 @@
 // Bibliothèque Maison d’Adam. Identifiants IGN triés, masques de pans de
 // longueur variable (y compris les bâtiments qui dépassent 32 arêtes).
+import {parement,tuileCanvas,plaque,patiner} from './parements.js'
 import {cases,styles} from './styles-angers.js'
 import {modules} from './modules-angers.js'
 import {clamp,color} from './formes.js'
@@ -77,6 +78,19 @@ export function planche(s,part){
    }
   }
  }
+ // Les épaisseurs des cadres, appuis et volets sont celles des modules
+ // Blender, en centimètres. Reporter les ombres sur les pièces en retrait
+ // sans épaissir leurs silhouettes ni masquer les vitrages par une bordure.
+ for(let j=1;j<scale;j++)for(let i=1;i<scale;i++){
+  const m=j*scale+i,k=pix[m]
+  if(!k)continue
+  const z=depth[m]
+  const top=Math.max(0,depth[m-scale]-z,depth[m-1]-z)
+  const far=(j>=4&&i>=2)?Math.max(0,depth[m-4*scale-2]-z-5):0
+  if(top<1&&far<1)continue
+  const L=1-Math.min(.25,top*.022+far*.006)
+  pix[m]=(Math.round((k>>16)*L)<<16)|(Math.round((k>>8&255)*L)<<8)|Math.round((k&255)*L)
+ }
  const sheet={pix}
  sheets.set(name,sheet)
  return sheet
@@ -125,21 +139,22 @@ export function teinte(c,t,wall){
  const k=(t<1?c.base:c.high)[(127-(y*scale|0))*scale+c.u]
  return k||wall
 }
-export function peindre(c,w,h,body,s,n,levels,main,blocked,door,shop){
+export function peindre(c,w,h,body,s,n,levels,main,blocked,door,shop,len=n*s.pas,height=levels*3.2,textures=true){
  const dx=w/n,dy=h/levels
- c.fillStyle=html(body);c.fillRect(0,0,w,h)
+ // Ancrage en pied du mur. La densité du parement dépend de la taille
+ // réelle du pan et reste indépendante du nombre de fenêtres.
+ const detail=textures&&len>0&&height>0&&Math.min(w/len,h/height)>=2.8
+ if(detail){
+  const motif=c.createPattern(tuileCanvas(parement({g:{kit:s}}),body),'repeat')
+  motif.setTransform({a:w/(40*len),d:h/(40*height),f:h})
+  c.fillStyle=motif
+ }else c.fillStyle=html(body)
+ c.fillRect(0,0,w,h)
  c.fillStyle='#372c3b38';c.fillRect(0,h-dy*.111,w,dy*.111)
  if(blocked)return
  for(let j=0;j<levels;j++){
   const y=h-(j+1)*dy
   if(j===0&&shop)continue
-  if(s.id===17||s.id===15||s.id===2){
-   c.fillStyle='#67554522'
-   for(let row=1;row<8;row++){
-    c.fillRect(0,y+dy*row/8,w,dy*.009)
-    for(let i=0;i<3*n;i++)c.fillRect((i+(row%2)/2)*dx/3,y+dy*row/8,dx*.007,dy*.125)
-   }
-  }
   for(let i=0;i<n;i++){
    const part=j?'baie':choix(s,main,n,i,door?.u,shop)
    c.drawImage(vignette(s,part),i*dx,y,dx,dy)
@@ -183,7 +198,7 @@ function hauteur(mesh,x,y){
   if(l>=0&&r>=0&&l+r<=1)return (v[a+2]*(1-l-r)+v[b+2]*l+v[c+2]*r)*.1
  }
 }
-export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null){
+export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null,modele=null){
  if(!g.kit||len<2.48||top-base<2.18||mitoyen(g,k))return
  const s=g.kit,main=g.pan===k&&g.origine!==0
  const x=(A[0]+B[0])*.5,y=(A[1]+B[1])*.5
@@ -191,7 +206,7 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null){
  const P=(d,r,h)=>[A[0]+u*d+v*r,A[1]+v*d-u*r,h]
  // Les longs pans peuvent couvrir plusieurs hauteurs de gouttière.
  // Écarter les bandeaux qui traverseraient un versant plus bas.
- if(z.aerial&&z.m.layers.roofs){
+ if(z.aerial&&z.m.layers.roofs&&!modele){
   const mesh=z.m.model.mesh.get(f.id)
   if(mesh&&mesh.q.length<5000){
    const offset=z.m.model.get(f.X,f.Y)-z.level(f.X,f.Y)
@@ -210,6 +225,38 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null){
  band(top-.165,.146,len,.262,s.cadre)
  if(!shop)band(base+.024,.25,len,.085,0x928982)
  const close=z.aerial?z.m.s>=6:z.close(x,y,26)
+ // Égout de couverture. Il faut une hauteur compatible tout le long du mur,
+ // puis une montée vers l'intérieur. Les pignons et les façades mitoyennes
+ // ne reçoivent ni chéneau ni descente. Pas de saillie sur les vitrines.
+ const versant=modele||z.m.layers.roofs&&z.m.model.mesh.get(f.id)
+ if(versant&&!versant.terrasse&&versant.q.length<2400&&len>=3.65&&len<=36&&g.rise>.8&&
+    (z.aerial?z.m.s>=4.5:z.close(x,y,40))){
+  const ref=z.aerial?z.m.model.get(f.X,f.Y)-z.level(f.X,f.Y):z.origin
+  const eave=top+ref
+  let libre=true
+  for(const w of [.09,.5,.91]){
+   const h=hauteur(versant,...P(len*w,-.12,0))
+   if(h==null||Math.abs(h-eave)>.22){libre=false;break}
+  }
+  if(libre){
+   const h=hauteur(versant,...P(len*.5,-1.16,0))
+   if(h>eave+.27&&h<eave+1.85){
+    const zinc=0x52667b
+    z.box(...P(len*.5,.204,top-.119),len-.046,.154,.118,zinc,angle)
+    if(close){
+     z.box(...P(len*.5,.263,top-.045),len-.046,.062,.047,0xa6b8bf,angle)
+     if(!shop&&dx>2.65){
+      const pied=Math.min(base,z.level(A[0],A[1]))-.08
+      const d=.142
+      z.box(...P(d,.149,pied),.099,.123,top-.052-pied,zinc,angle)
+      z.box(...P(d,.15,pied),.138,.144,.86,0x354858,angle)
+      if(!z.aerial)for(let j=0;j<Math.min(levels,6);j++)
+       z.box(...P(d,.133,base+(j+.53)*dy),.152,.204,.062,0x374852,angle)
+     }
+    }
+   }
+  }
+ }
  if(s.balcons&&dx>=2.4&&(main||s.moderne||shop||f.id===44275329||f.id===44274913)&&levels>1){
   for(let j=1;j<levels;j++)for(let i=0;i<n;i++){
    const mid=(i+.5)*dx,h=base+dy*j
@@ -231,7 +278,7 @@ export function reliefs(z,f,g,k,A,B,u,v,len,base,top,levels,shop,door=null){
   }
  }
  if(!s.lucarnes||s.pignon||!main||dx<2.53||g.rise<1.38||!z.m.layers.roofs)return
- const mesh=z.m.model.mesh.get(f.id)
+ const mesh=modele||z.m.model.mesh.get(f.id)
  if(!mesh||mesh.q.length>4800)return
  // Une lucarne ne peut reposer que sur un versant mesuré orienté vers la rue.
  for(let i=0;i<n;i++){
@@ -259,16 +306,17 @@ export function nuance(mode,x,r,wall,entree){
  if(mode==='halle'){
   if(r>.64&&r<.78)return x<.04||x>.95?0x8b9397:0x48677a
   if(x<.043||r>.963)return 0x687988
-  if((x*13)%1<.15)return 0xa8afb2
  }
  return wall
 }
-export function bardage(c,w,h,body,mode,n,main){
+export function bardage(c,w,h,body,mode,n,main,len=n*4,height=4,textures=true){
  const W=Math.max(40,n*64),H=96,canvas=document.createElement('canvas')
  canvas.width=W;canvas.height=H
  const ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H)
+ const t=textures&&len>0&&height>0&&mode!=='serre'&&plaque(parement({tech:mode}),Math.min(w/len,h/height,W/len,H/height))
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const k=nuance(mode,i%64/64,1-j/H,body,main&&Math.floor(i/64)===Math.floor(n/2)),off=(i+j*W)*4
+  const base=nuance(mode,i%64/64,1-j/H,body,main&&Math.floor(i/64)===Math.floor(n/2)),off=(i+j*W)*4
+  const k=t&&base===body?patiner(body,t,i*len/W,(j/H-1)*height):base
   im.data[off]=k>>16;im.data[off+1]=k>>8&255;im.data[off+2]=k&255;im.data[off+3]=255
  }
  ctx.putImageData(im,0,0)

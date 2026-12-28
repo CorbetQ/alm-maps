@@ -31,13 +31,30 @@ uniform sampler2D detail;
 uniform sampler2D portrait;
 uniform sampler2D closeup;
 uniform vec2 centre;
+uniform vec2 placage;
 varying vec3 world;
 uniform float night;
 uniform vec3 lamps[8];
 uniform vec4 beam;
 void main(){
  vec3 c=col;
- if(tex.z>4.5)c*=texture2D(portrait,tex.xy).rgb;
+ // La couverture partage la page des façades mais ne contient pas de
+ // fenêtres. L'ardoise bleue ne doit pas s'allumer à la tombée du jour.
+ if(tex.z>6.5){
+  float n=floor(tex.z+.5)-7.;
+  vec2 coin=136.*vec2(mod(n,4.),floor(n*.25))+3.5;
+  vec2 motif=placage+(coin+128.*fract(tex.xy))/2048.;
+  #ifdef GRADIENTS
+   // Les bordures recopiées mesurent 4 texels. En vue rasante, ne pas
+   // laisser le filtre déborder sur une autre région de l'atlas.
+   vec2 dx=clamp(dFdx(tex.xy)/16.,-1./1024.,1./1024.);
+   vec2 dy=clamp(dFdy(tex.xy)/16.,-1./1024.,1./1024.);
+   c*=texture2DGradEXT(walls,motif,dx,dy).rgb;
+  #else
+   c*=texture2D(walls,motif,-6.).rgb;
+  #endif
+ }
+ else if(tex.z>4.5)c*=texture2D(portrait,tex.xy).rgb;
  else if(tex.z>3.5)c*=texture2D(detail,tex.xy).rgb;
  else if(tex.z>2.5){
   vec2 fine=(tex.xy-0.5)*3.25+0.5;
@@ -83,7 +100,11 @@ function shader(g,mode,src){
 }
 function gpu(g){
  const pr=g.createProgram()
- for(const [k,s] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]])g.attachShader(pr,shader(g,k,s))
+ // Les dérivées doivent suivre les coordonnées continues, même au
+ // raccord des tuiles. Le filtre linéaire reste disponible sur WebGL 1.
+ const grad=g.getExtension('OES_standard_derivatives')&&g.getExtension('EXT_shader_texture_lod')
+ const extensions=grad?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n#define GRADIENTS\n':''
+ for(const [k,s] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,extensions+fs]])g.attachShader(pr,shader(g,k,s))
  g.linkProgram(pr)
  if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr))
  g.useProgram(pr);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)
@@ -139,6 +160,7 @@ function gpu(g){
     if(pow)g.generateMipmap(g.TEXTURE_2D)
     if(ex)g.texParameterf(g.TEXTURE_2D,ex.TEXTURE_MAX_ANISOTROPY_EXT,aniso)
    }
+   if(prev!==scene&&scene.placage)g.uniform2f(loc('placage'),scene.placage[0],scene.placage[1])
    if(prev!==scene&&scene.glass?.length){
     g.bindBuffer(g.ARRAY_BUFFER,glass)
     g.bufferData(g.ARRAY_BUFFER,scene.glass,g.STATIC_DRAW)
@@ -201,7 +223,10 @@ function soft(ctx){
    const det=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0)
    if(Math.abs(det)<.01)return
    const du=(y2-y0)/det,dv=(y0-y1)/det,eu=(x0-x2)/det,ev=(x1-x0)/det
-   const skin=skins[tex-1],R=p[3],G=p[4],B=p[5]
+   const tile=tex>=7?tex-7:-1
+   const x0uv=tile>=0?scene.placage[0]+((tile%4)*136+3.5)/2048:0
+   const y0uv=tile>=0?scene.placage[1]+((tile>>2)*136+3.5)/2048:0
+   const skin=skins[tile>=0?1:tex-1],R=p[3],G=p[4],B=p[5]
    for(let y=t;y<=b;y++){
     let u=(l-x0)*du+(y-y0)*eu,v=(l-x0)*dv+(y-y0)*ev
     for(let i=y*W+l,j=l;j<=rr;j++,i++,u+=du,v+=dv){
@@ -213,7 +238,8 @@ function soft(ctx){
      let red=255,green=255,blue=255
      if(skin){
       const s=(w0*p[6]+w1*q[6]+w2*r[6])*d,t0=(w0*p[7]+w1*q[7]+w2*r[7])*d
-      const u1=tex===3?(s-.5)*3.25+.5:s,v1=tex===3?(t0-.5)*3.25+.5:t0
+      const u1=tile>=0?x0uv+(s-Math.floor(s))/16:tex===3?(s-.5)*3.25+.5:s
+      const v1=tile>=0?y0uv+(t0-Math.floor(t0))/16:tex===3?(t0-.5)*3.25+.5:t0
       const U=Math.max(0,Math.min(skin.w-1.0001,u1*skin.w-.5))
       const V=Math.max(0,Math.min(skin.h-1.0001,v1*skin.h-.5))
       const X=U|0,Y=V|0,a=(X+Y*skin.w)*4,b=a+skin.w*4,P=skin.data,l=U-X,t=V-Y

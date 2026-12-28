@@ -3,6 +3,7 @@ import {corridors,rapide,sections} from './corridors.js'
 import {couleurPont,profilUtile,masqueAcces,rive,riveLibre,marquesPont,finitions,bouche} from './raccords-ouvrages.js'
 import {famille,commun} from './profils-tunnels.js'
 import {pertuis,auDroitDuDepot} from './pertuis.js'
+import {bitume,grainRoute} from './enrobe.js'
 import {drawAsphalt,raccordsPlan} from './chaussees.js'
 import {layTrack} from './atlas.js'
 // Plan and draped ground, in the local metre grid of atlas.js.
@@ -357,7 +358,7 @@ function encrer(c){
  }
 }
 import {pieceLibre,zebrasPonts} from './carrefours-ponts.js'
-function bridgePlan(c,model,s,deck,bridge=false){
+function bridgePlan(c,model,s,deck,bridge=false,grain){
  if(!model||s<.5)return
  c.save()
  for(const r of model){
@@ -379,6 +380,7 @@ function bridgePlan(c,model,s,deck,bridge=false){
   }
   c.fillStyle=deck?(r.k>=7?'#89959b':'#dbd6c9'):teinte(couleurPont(r))
   c.fill()
+  if(grain&&!deck&&bitume(r))grain()
   if(deck||bridge&&!r.shared){
    c.lineWidth=Math.max(.31,1.05/s);c.strokeStyle='#516870'
    for(const bord of [left,right]){
@@ -461,20 +463,21 @@ export function drawRoads(c,lines,s,volume,options={}){
   const rail=surfaceRoads.filter(a=>a.r.rail)
   if(rail.length)surface(c,rail,s,false,col,ink,false,true)
  }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street)
- if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,options.street?.paints)
+ if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,options.street?.paints,ink)
  options.after?.()
- if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auNordEst.has(a.r.id)))bretelle(c,s)
- if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auLayon.has(a.r.id)))voieInsertion(c,s)
- if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>a.r.id===147125836||a.r.id===767867790))saintSylvain(c,s)
- if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auDroitDuDepot.has(a.r.id)))pertuis(c,s,!volume)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auNordEst.has(a.r.id)))bretelle(c,s,ink)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auLayon.has(a.r.id)))voieInsertion(c,s,ink)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>a.r.id===147125836||a.r.id===767867790))saintSylvain(c,s,ink)
+ if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auDroitDuDepot.has(a.r.id)))pertuis(c,s,!volume,ink)
  if(options.model&&!moving&&!options.recorded&&(volume?s>.58:s>1.5))masqueAcces(c,options.model,s)
 
  if(!volume){
+  const grain=options.model?.length&&grainRoute(c,s,ink&&!options.recorded)
   bridgePlan(c,options.model,s,true)
-  bridgePlan(c,options.model,s,false,false)
+  bridgePlan(c,options.model,s,false,false,grain)
   const detailed=s>1.5&&options.model&&!moving
   for(const group of bridges)if(group){
-   if(detailed)bridgePlan(c,group.map(a=>a.r),s,false,true)
+   if(detailed)bridgePlan(c,group.map(a=>a.r),s,false,true,grain)
    else surface(c,group,s,true,col,ink,moving,options.recorded)
   }
   if(detailed&&options.model.some(r=>r.id===565956787)){

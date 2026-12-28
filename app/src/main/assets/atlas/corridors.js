@@ -1,3 +1,4 @@
+import {bitume,grainRoute} from './enrobe.js'
 import {insertionMaine} from './insertions.js'
 import {measured,reserver} from './reservations.js'
 import {dejaPeint} from './traits-releves.js'
@@ -269,6 +270,7 @@ function nappe(c,line,e,col){
  const p=chemin(line,a=>rive(a,-1,e))
  for(let i=line.length-1;i>=0;i--)p.lineTo(...position(line[i],rive(line[i],1,e)))
  p.closePath();c.fillStyle=col;c.fill(p)
+ return p
 }
 // Un tiret photographié et son intervalle sont prioritaires. Le trait
 // calculé reprend à sa phase initiale après la zone masquée.
@@ -298,7 +300,7 @@ export function traceLibre(c,line,fn,test,dash,proche){
  }
  fin()
 }
-export function corridors(c,s,items,observations=[]){
+export function corridors(c,s,items,observations=[],textures=false){
  const routes=[]
  for(const {r} of items)if(rapide(r)){
   const line=sections(r)
@@ -308,6 +310,7 @@ export function corridors(c,s,items,observations=[]){
   routes.push({r,line:insertionMaine(r,line)})
  }
  if(!routes.length)return
+ const grain=grainRoute(c,s,textures)
  c.save();c.lineJoin='round';c.lineCap='butt'
  // Les enveloppes sont réunies avant les enrobés, puis la peinture. Les
  // tronçons voisins ne se coupent donc jamais par un trait de bordure.
@@ -318,7 +321,7 @@ export function corridors(c,s,items,observations=[]){
  for(const {line} of routes)nappe(c,line,.19,'#485d6c')
  for(const {r,line} of routes){
   const a=line[0],b=line.at(-1),teinte=r.k===8?'#63768a':'#72879a'
-  nappe(c,line,.018,teinte)
+  const path=nappe(c,line,.018,teinte)
   // Limiter la transition à l'abscisse curviligne. Une boucle peut revenir
   // derrière le départ du dégradé alors qu'elle a déjà parcouru 300 m.
   for(const q of [a,b])if(q.marge||q.aNiveau||q.autre!==undefined||q.insertion){
@@ -330,6 +333,8 @@ export function corridors(c,s,items,observations=[]){
    const g=c.createLinearGradient(q.x,q.y,dernier.x,dernier.y)
    if(g){g.addColorStop(0,autre);g.addColorStop(.32,autre);g.addColorStop(1,teinte);nappe(c,zone,.018,g)}
   }
+  // Après le fondu de classe, avant le terre-plein, les glissières et la peinture.
+  if(grain&&bitume(r))grain(path)
  }
  for(const {r,line} of routes)terrePlein(c,line,r,s)
  // Les murs de la trémie suivent la largeur locale. Interrompre la
@@ -371,7 +376,7 @@ export function corridors(c,s,items,observations=[]){
    else c.stroke(chemin(line,fn,test))
   }
   const int=q=>interieur(q,sens)+sens*.34,ext=q=>sens*(q.w/2-(bau?2.16:.34))
-  if(bau)trace(q=>sens*(q.w/2-1.08),'#566c80',1.98,[],libre)
+  if(bau)trace(q=>sens*(q.w/2-1.08),grain?'rgba(49,72,93,.31)':'#566c80',1.98,[],libre)
   trace(int,blanc,normal,[],q=>{
    if(q.insertion&&q.x>894&&q.x<983)return false
    if(!r.link)return clair(q)

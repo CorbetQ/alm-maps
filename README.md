@@ -1,8 +1,18 @@
 # Angers Loire Carte
 
-[Installer Loire pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.7.0/Angers-Loire-Carte-2.7.0.apk) · [Notes de version](versions/2.7.0.md) · [24 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer Les Ardoisières pour Android](https://github.com/CorbetQ/alm-maps/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0.apk) · [Notes de version](versions/2.8.0.md) · [25 rapports de version en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Kotlin et Jetpack Compose pour les 29 communes d’Angers Loire Métropole. L’APK universel contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Les Ardoisières · architecture et voirie des 29 communes
+
+[Rapport de 38 pages](docs/versions/2.8.0-Les-Ardoisieres.pdf) · [Comparer hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0-Comparateur.html) · [Maquettes Blender](https://github.com/CorbetQ/alm-maps/releases/download/v2.8.0/Angers-Loire-Carte-2.8.0-Blender.zip)
+
+[Norme du projet](docs/ardoisieres/README.md) · [Résultats par commune](docs/ardoisieres/communes.csv) · [Planche des neuf matériaux](docs/ardoise/Parements.png) · [Chaussées et franchissements](docs/ardoisieres/voirie.md)
+
+Zoomez sur la [rue du Mail](versions/controles/Ardoisieres/Angers.jpg), observez la place de l’Église à Béhuard ou suivez la rue Louis Pasteur à Trélazé. La carte et les six scènes d’enveloppes Blender partagent les motifs des matériaux. Une scène complémentaire regroupe les 4 135 toitures admissibles au calcul des versants. La bibliothèque de styles reste une interprétation pour les sites sans façade relevée.
+
+Le comparateur contient une paire de vues par commune et sept cadrages supplémentaires. Téléchargez le fichier HTML et ouvrez-le dans votre navigateur. L’index du PDF permet aussi de rejoindre chaque commune directement.
 
 ## Loire · les rames, les rivières et les crues
 
@@ -84,7 +94,7 @@ La localisation est facultative et s’arrête en arrière-plan. Les favoris et 
 
 ## Rapports de version
 
-Ouvrez **Réglages → Rapports de version** pour retrouver les [dix rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
+Ouvrez **Réglages → Rapports de version** pour retrouver les [douze rapports Android et les treize archives de l’atlas](docs/README.md). Utilisez **Télécharger** pour enregistrer le PDF dans un dossier choisi ou **Ouvrir** pour le lire avec un lecteur PDF. Les fichiers sont inclus dans l’application. Le [rapport de Maison d’Adam](docs/versions/2.2.0-Maison-d-Adam.pdf), le [rapport de Confluences](docs/versions/2.0.0-Confluences.pdf), le [guide de Saint-Serge](docs/versions/1.2.0-Saint-Serge.pdf) et l’[audit de La Doutre](docs/Audit-La-Doutre.pdf) sont également consultables sur GitHub.
 
 ## Compiler Maine
 

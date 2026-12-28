@@ -1,3 +1,6 @@
+import {versants,faitages} from './versants.js'
+import {orientation} from './profil.js'
+import {tuileCanvas,couverture,parement} from './parements.js'
 import {volumeEstime,bordsEstimes} from './volumes.js'
 import {frontons} from './frontons.js'
 import {reliefsBlender} from './reperes-blender.js'
@@ -12,12 +15,18 @@ import {color,clamp} from './formes.js'
 const roofColors=[0x516789,0x435877,0x5e7593,0x637b98,0x67778e,0x586d90,0x52667c,0x768399,0x496487,0xa86345,0xc17551,0x6a7893,0x596f8f,0x6e8299]
 const palettes=[0xf1dfbc,0xf6e6c8,0xe7d2ab,0xe8c5a6,0xffe6bf,0xe2d6c3,0xffeac4,0xe9ded2,0xf8ebd3]
 const stains=['#3c6476','#366357','#844437','#26666a','#273f5b','#4a696b','#2d554a']
-function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house){
+function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house,hauteur=0){
  const W=ratio,H=levels*3.2,dx=W/n
  c.scale(w/W,h/H)
  const rect=(x,y,b,d,k)=>{c.fillStyle=k;c.fillRect(x,y,b,d)}
  const paint=stains[seed%stains.length]
- rect(0,0,W,H,'#'+body.toString(16).padStart(6,'0'))
+ // Les pans courants sans kit reçoivent le même enduit que le survol.
+ const grain=hauteur>0&&Math.min(w/W,h/hauteur)>=2.8
+ if(grain){
+  const motif=c.createPattern(tuileCanvas('enduit',body),'repeat')
+  motif.setTransform({a:1/40,d:H/(40*hauteur),f:H})
+  rect(0,0,W,H,motif)
+ }else rect(0,0,W,H,'#'+body.toString(16).padStart(6,'0'))
  rect(0,H-.38,W,.38,'rgba(49,60,67,.25)')
  if(kind==='castle'){
   for(let y=.4;y<H;y+=1.55)rect(0,y,W,1.05,'#665f5a')
@@ -25,7 +34,7 @@ function surface(c,w,h,body,ratio,n,levels,kind,seed,door,shop,modern,house){
   return
  }
  const eglise=kind==='church'
- if(!modern){
+ if(!modern&&!grain){
   for(let j=0;j<H*2;j++){
    rect(0,j*.5,W,.019,'#9666402b')
    for(let x=j%2*.6;x<W;x+=1.2)rect(x,j*.5,.019,.5,'#9366451b')
@@ -208,6 +217,51 @@ function bordsTerrasse(mesh,tops){
  return result
 }
 
+// Huit textures neutres sur la page des murs, à 40 texels/m. Répétition
+// dans le shader et le raster logiciel, sans découper les triangles. Le
+// liseré des plaques reprend les 4 pixels du côté opposé avant filtrage.
+const matieres=['ardoise','tuile','zinc','enduit','schiste','tuffeau','bois','bardage']
+function matiere(z,mat){
+ if(z.placage===undefined){
+  z.placage=z.page.piece('versants',544,272,c=>{
+   for(const [i,nom] of matieres.entries()){
+    const tile=tuileCanvas(nom,0xb0b0b0),x=i%4*136,y=(i>>2)*136
+    c.save();c.beginPath();c.rect(x,y,136,136);c.clip();c.translate(x+4,y+4)
+    c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(-4,-4,136,136);c.restore()
+   }
+  })||null
+ }
+ return z.placage?7+matieres.indexOf(mat):0
+}
+// Le sens de pose dépend du versant, pas de l'angle de la caméra.
+// En l’absence de profil utilisable, suivre la pente dominante du
+// maillage brut. Pondération par surface projetée, sans privilégier
+// les petites faces verticales d'une souche ou d'une lucarne.
+function sensBrut({v,q,terrasse},a,b){
+ if(terrasse)return false
+ let U=0,V=0,S=0
+ for(let i=0;i<q.length;i+=3){
+  const A=q[i]*3,B=q[i+1]*3,C=q[i+2]*3
+  const dx=v[B]-v[A],dy=v[B+1]-v[A+1],dz=v[B+2]-v[A+2]
+  const x=v[C]-v[A],y=v[C+1]-v[A+1],z=v[C+2]-v[A+2]
+  const nx=dy*z-dz*y,ny=dz*x-dx*z,area=Math.abs(dx*y-dy*x)
+  const weight=Math.min(1,1.45*area/(Math.hypot(nx,ny)||1))
+  U+=Math.abs(nx*a+ny*b)*weight
+  V+=Math.abs(ny*a-nx*b)*weight
+  S+=area
+ }
+ return U>.16*S&&U>1.3*V
+}
+function placageToit(f,modele,mesh){
+ const {a,b,l,r,t,d}=modele?.shape||orientation(f)
+ const kind=modele?.fit?.kind,developpe=kind?Math.hypot(1,modele.fit.slope):1
+ const transversal=kind?kind==='u':sensBrut(mesh,a,b)
+ const u=([x,y])=>x*a+y*b,v=([x,y])=>y*a-x*b
+ const du=P=>Math.min(u(P)-l,r-u(P)),dv=P=>Math.min(v(P)-t,d-v(P))
+ const long=P=>[(u(P)-l)/3.2,(kind?-dv(P)*developpe:v(P)-t)/3.2]
+ const court=P=>[(v(P)-t)/3.2,(kind?-du(P)*developpe:u(P)-l)/3.2]
+ return (A,B,C)=>transversal||kind==='hip'&&du(A)+du(B)+du(C)<dv(A)+dv(B)+dv(C)?court:long
+}
 export function walls(z,earcut){
  const m=z.m,lib=m.model.materials,extra=new Map()
  for(const r of z.F.street?.extra||[])if(r.type==='front'){
@@ -230,7 +284,7 @@ export function walls(z,earcut){
  const list=(z.F.bati||[]).filter(f=>z.aerial||dst(f)<151).sort((a,b)=>dst(a)-dst(b))
  z.walls=list
  for(const f of list){
-  const {p,id}=f,d=z.aerial?Math.min(dst(f),z.m.s>=2?28:100):dst(f),site=lib?.data.sites[id],mesh=id===44278282||z.aerial&&!m.layers.roofs?null:(m.model.mesh.get(id)||volumeEstime(f)),items=extra.get(id)||[]
+  const {p,id}=f,d=z.aerial?Math.min(dst(f),z.m.s>=2?28:100):dst(f),site=lib?.data.sites[id],meshBrut=id===44278282||z.aerial&&!m.layers.roofs?null:(m.model.mesh.get(id)||volumeEstime(f)),items=extra.get(id)||[]
   if(z.aerial)z.code=z.codes.get(id)
   if(id===44278569&&z.close(-176.55,-893.53,107)&&(!z.aerial||z.m.selected!==44279843))continue
   const castle=remparts.has(id)
@@ -238,6 +292,9 @@ export function walls(z,earcut){
   const high=p.u==='Industriel'||p.u==='Agricole'||p.n==='Serre'||p.u==='Sportif'
   const style=profilLocal(f),modern=high||style.modern
   const local=m.tones?.[id],localCol=local&&(local[0]<<16|local[1]<<8|local[2])
+  const courant=!z.aerial&&!site&&!castle&&!church&&!toitPole(id)&&id!==44276833&&id!==44651248
+  const modele=courant&&style.g?.kit&&m.layers.smooth&&m.layers.roofs&&versants(f,meshBrut)
+  const mesh=modele||meshBrut
   const body=hex(items.find(i=>i['building:colour'])?.['building:colour'])||localCol||(!castle&&!church?style.wall:0)||(castle?0xdec6a6:modern?0xddd7c8:palettes[id%palettes.length])
   const roof=toitPole(id)||hex(items.find(i=>i['roof:colour'])?.['roof:colour'])||(!castle&&!church&&style.roof)||(castle?0x857669:roofColors[id%roofColors.length])
   const ground=z.level(f.X,f.Y),h=clamp(p.frontMns||p.h||5,1.65,79),floor=ground-.24
@@ -261,12 +318,19 @@ export function walls(z,earcut){
    l.sort((a,b)=>a-b)
    const med=l[Math.floor(l.length*.4)]
    if(mesh.terrasse||med>ground+1.15&&med<ground+h+17){
-    eave=clamp(l[Math.floor(l.length*.18)],ground+h*.66,ground+h+2)
+    eave=modele?modele.fit.eave-ref:clamp(l[Math.floor(l.length*.18)],ground+h*.66,ground+h+2)
+    const tile=courant&&d<=45&&m.layers.textures&&matiere(z,couverture(style))
+    const pose=tile&&placageToit(f,modele,mesh)
+    if(modele&&d<80)faitages(z,modele,ref,roof)
     for(let i=0;i<q.length;i+=3){
      const a=tops[q[i]],b=tops[q[i+1]],c=tops[q[i+2]]
      const u=b[0]-a[0],v=b[1]-a[1],x=c[0]-a[0],y=c[1]-a[1],w=b[2]-a[2],t=c[2]-a[2],det=u*y-v*x
      const val=clamp(((w*y-v*t)*.46+(u*t-w*x)*.28)/(det||1),-.28,.19)
-     z.tri(a,b,c,color(roof,.99+val))
+     if(tile){
+      const uv=pose(a,b,c)
+      z.tri(a,b,c,color(roof,(.99+val)*255/176),tile,uv(a),uv(b),uv(c))
+     }
+     else z.tri(a,b,c,color(roof,.99+val))
     }
    }else tops=null
   }
@@ -415,12 +479,20 @@ export function walls(z,earcut){
     }
     a[2]=b[2]=lineBase
     A=[A[0],A[1],top];B=[B[0],B[1],top]
+    const tile=courant&&d<=45&&m.layers.textures&&section.some(p=>p[2]>top+.001)&&matiere(z,parement(style))
+    const uvPignon=tile&&(([x,y,h])=>[((B[0]-x)*u+(B[1]-y)*v)/3.2,(lineBase-h)/3.2])
     for(let i=1;i<section.length;i++){
      const l=section[i-1],r=section[i]
      if(Math.max(l[2],r[2])<top+.001)continue
      const foot=[l[0],l[1],top],end=[r[0],r[1],top],k=color(body,L*.96)
-     if(r[2]>top+.001)z.tri(foot,end,r,k)
-     if(l[2]>top+.001)z.tri(r,l,foot,k)
+     if(tile){
+      const K=color(body,L*255/176)
+      if(r[2]>top+.001)z.tri(foot,end,r,K,tile,uvPignon(foot),uvPignon(end),uvPignon(r))
+      if(l[2]>top+.001)z.tri(r,l,foot,K,tile,uvPignon(r),uvPignon(l),uvPignon(foot))
+     }else{
+      if(r[2]>top+.001)z.tri(foot,end,r,k)
+      if(l[2]>top+.001)z.tri(r,l,foot,k)
+     }
     }
    }
    const storeys=clamp(p.niveauxMns||p.e||Math.round(h/3.15),1,16)
@@ -436,32 +508,33 @@ export function walls(z,earcut){
     const type=castle?'castle':church?'church':h<2.8||p.m2<12?'blank':'home'
     const draw=(c,w,ht)=>{
      if(tech&&!shop){
-      bardage(c,w,ht,body,tech,clamp(Math.round(len/4),1,30),main&&!blocked)
+      bardage(c,w,ht,body,tech,clamp(Math.round(len/4),1,30),main&&!blocked,len,wallHeight,z.m.layers.textures!==false)
       return
      }
      if(!s||shop){
       c.save()
-      surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8)
+      surface(c,w,ht,body,len,n,levels,type,id,door,shop,modern,Math.hypot(f.X,f.Y)>670||h<8,
+       !s&&regular&&z.m.layers.textures!==false?wallHeight:0)
       c.restore()
      }
      if(s){
       c.save()
       if(shop){c.beginPath();c.rect(0,0,w,ht*(levels-1)/levels);c.clip()}
-      peindre(c,w,ht,body,s,n,levels,main,blocked,door,shop)
+      peindre(c,w,ht,body,s,n,levels,main,blocked,door,shop,len,wallHeight,z.m.layers.textures!==false)
       c.restore()
      }
     }
     const grid=z.aerial||shop||door?1:d<24?4:8
     const baseH=z.aerial||!regular?wallHeight:clamp(h,courses*2.7,courses*3.65)
     const w=clamp(Math.round(len*factor/grid)*grid,48,550),ht=clamp(Math.round(baseH*factor/grid)*grid,48,464)
-    const pattern=[key,type,id%7,door?.u,shop?.u,Math.hypot(f.X,f.Y)>670||h<8].join(':')
+    const pattern=[key,type,id%7,door?.u,shop?.u,Math.hypot(f.X,f.Y)>670||h<8,Math.round(len*2),Math.round(wallHeight*2)].join(':')
     uv=z.page.piece(pattern,w,ht,draw)
     if(!z.aerial&&d<105)z.skins.push({key:[id,A[0],A[1],B[0],B[1]].join('/'),a,b,A,B,len,n,levels,draw,L,i:z.n,shared:!uv&&type!=='blank',base:uv?[w,ht]:null})
       if(!uv&&!z.aerial&&type!=='blank'&&!blocked&&!tech){uv=templates[castle?32+(n-1)%8:8*(Math.min(4,levels)-1)+Math.min(8,n)-1];shared=true}
     if(uv)uv=[uv[2],uv[1],uv[0],uv[3]]
    }
    z.quad(a,b,B,A,shared?color(body,L):uv?color(0xffffff,landmark?1:L):color(body,L),uv)
-   if(s&&!terrace&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop,door)
+   if(s&&!terrace&&d<62)reliefs(z,f,g,pan,A,B,u,v,len,lineBase,A[2],courses,shop,door,modele)
    else if(!tech&&!landmark&&!castle&&!church&&d<62)localDetail(z,style,f,A,B,u,v,len,regular?lineBase:ground,courses,shop)
    if(!landmark&&len>3&&len<38&&h>3.1&&!castle&&!church&&d<45){
     const P=(u0,v0,t)=>[A[0]+u*u0+v*v0,A[1]+v*u0-u*v0,t]

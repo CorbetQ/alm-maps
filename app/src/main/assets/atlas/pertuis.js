@@ -1,7 +1,9 @@
+import {grainLocal} from './enrobe.js'
 // A11, entrée/sortie 16, parvis AquaVita. Repère local métrique aligné sur
 // la BD ORTHO. Courbes des nez, îlots et potences relevés sur le profil IGN.
 export const auDroitDuDepot=new Set([32335123,26531452,767384268,767384269,767384270,767384271,772907702,772907704])
-export function pertuis(c,s,portiques=true){
+export function pertuis(c,s,portiques=true,textures=false){
+ const grain=grainLocal(c,s,textures)
  const asphalte='#63768a',blanc='#fffdf1',rive='#4e6276',gazon='#a6c87d'
  const w=Math.max(.157,.84/s),fort=Math.max(.245,1.04/s)
  c.save()
@@ -12,6 +14,7 @@ export function pertuis(c,s,portiques=true){
  c.lineCap='butt';c.lineJoin='round'
  const trait=(path,color,b,dashes=[],phase=0)=>{
   c.strokeStyle=color;c.lineWidth=b;c.setLineDash(dashes);c.lineDashOffset=phase;c.stroke(path)
+  if(color===asphalte)grain?.(path,true)
  }
  function axe(x,y,u,v=y){const p=new Path2D();p.moveTo(x,y);p.lineTo(u,v);return p}
  const h=(x,y,u,b,col,dashes,phase)=>trait(axe(x,y,u),col,b,dashes,phase)
@@ -35,7 +38,7 @@ export function pertuis(c,s,portiques=true){
  h(-237,-8.58,300,20.82,asphalte)
  for(const p of [nord(0),sud(0)])trait(p,asphalte,6.12)
  const large=new Path2D('M-235 -19.3 L-35 -19 L103 -24 L103 -15 L-235 -15 Z M-12 -1 L269 -1 L269 7 L160 5.85 L0 1.3 Z')
- c.fillStyle=asphalte;c.fill(large)
+ c.fillStyle=asphalte;c.fill(large);grain?.(large)
  // Les accotements sont légèrement plus sombres que les voies de circulation.
  trait(nord(-2.39),rive,1.24);trait(sud(2.40),rive,1.26)
 
@@ -57,7 +60,7 @@ export function pertuis(c,s,portiques=true){
  // Zébras de divergence et de convergence masqués à la forme du séparateur.
  const chevrons=(path,a,b,y,sens)=>{
   c.save();c.clip(path)
-  c.fillStyle='#708194';c.fill(path)
+  c.fillStyle='#708194';c.fill(path);grain?.(path)
   const p=new Path2D()
   for(let x=a;x<b;x+=4.35){
    p.moveTo(x-sens*6.7,y-6.7);p.lineTo(x,y);p.lineTo(x-sens*6.7,y+6.7)

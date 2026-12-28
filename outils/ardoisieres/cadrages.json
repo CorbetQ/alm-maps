@@ -1,0 +1,398 @@
+{
+ "49007": {
+  "commune": "Angers",
+  "rue": "Rue du Mail",
+  "vue": [
+   240.5,
+   -452.21,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49015": {
+  "commune": "Avrillé",
+  "rue": "Avenue des Trois Cormiers",
+  "vue": [
+   -3204.6,
+   -3830.71,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49020": {
+  "commune": "Beaucouzé",
+  "rue": "Rue du Grand Logis",
+  "vue": [
+   -6079.03,
+   -814.1,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49028": {
+  "commune": "Béhuard",
+  "rue": "Place de l'Église",
+  "vue": [
+   -6687.66,
+   10024.29,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49035": {
+  "commune": "Bouchemaine",
+  "rue": "Rue du Ronceray",
+  "vue": [
+   -4004.75,
+   5317.47,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49048": {
+  "commune": "Briollay",
+  "rue": "Grande Rue",
+  "vue": [
+   3574.8,
+   -10683.9,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49055": {
+  "commune": "Cantenay-Épinard",
+  "rue": "Rue Genest",
+  "vue": [
+   -895.08,
+   -7043.13,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49129": {
+  "commune": "Écouflant",
+  "rue": "Rue des Ménestrels",
+  "vue": [
+   1962.16,
+   -6849.93,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49130": {
+  "commune": "Écuillé",
+  "rue": "Rue des Écoles",
+  "vue": [
+   -518.02,
+   -16235.6,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49135": {
+  "commune": "Feneu",
+  "rue": "Rue de l'Église",
+  "vue": [
+   -2846.68,
+   -11224.61,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49200": {
+  "commune": "Longuenée-en-Anjou",
+  "rue": "Rue de la Mairie",
+  "vue": [
+   -8604.94,
+   -5486.47,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49214": {
+  "commune": "Montreuil-Juigné",
+  "rue": "Allée des Glycines",
+  "vue": [
+   -4090.52,
+   -6548.33,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49223": {
+  "commune": "Mûrs-Erigné",
+  "rue": "Square du Parc",
+  "vue": [
+   1574.91,
+   7964.96,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49241": {
+  "commune": "Le Plessis-Grammoire",
+  "rue": "Rue de la Mairie",
+  "vue": [
+   9294.14,
+   -3364.43,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49246": {
+  "commune": "Les Ponts-de-Cé",
+  "rue": "Rue Victor Hugo",
+  "vue": [
+   2048.48,
+   4585.65,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49267": {
+  "commune": "Saint-Barthélemy-d'Anjou",
+  "rue": "Rue de la Ranloue",
+  "vue": [
+   4470.31,
+   95.12,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49271": {
+  "commune": "Saint-Clément-de-la-Place",
+  "rue": "Rue du Puits Salé",
+  "vue": [
+   -14340.86,
+   -6087.87,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49278": {
+  "commune": "Sainte-Gemmes-sur-Loire",
+  "rue": "Rue des Moulins",
+  "vue": [
+   -219.6,
+   5228.02,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49294": {
+  "commune": "Saint-Lambert-la-Potherie",
+  "rue": "Rue de la Peinterie",
+  "vue": [
+   -9307.83,
+   -1446.24,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49298": {
+  "commune": "Saint-Léger-de-Linières",
+  "rue": "Rue du Lavoir",
+  "vue": [
+   -11606.92,
+   1133.9,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49306": {
+  "commune": "Saint-Martin-du-Fouilloux",
+  "rue": "Rue des Chênes Ronds",
+  "vue": [
+   -11179.79,
+   4202.09,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49307": {
+  "commune": "Loire-Authion",
+  "rue": "Levée Jeanne de Laval",
+  "vue": [
+   17707.57,
+   6786.08,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49323": {
+  "commune": "Verrières-en-Anjou",
+  "rue": "Place de l’Union",
+  "vue": [
+   6010.54,
+   -5565.19,
+   7.6,
+   0.88,
+   0.57
+  ]
+ },
+ "49326": {
+  "commune": "Sarrigné",
+  "rue": "Rue Saint-Jean",
+  "vue": [
+   12844.71,
+   -3489.01,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49329": {
+  "commune": "Savennières",
+  "rue": "Impasse de la Mairie",
+  "vue": [
+   -7694.58,
+   9671.69,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49338": {
+  "commune": "Soulaines-sur-Aubance",
+  "rue": "Rue de la Grange Aux Dimes",
+  "vue": [
+   2417.66,
+   11833.3,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49339": {
+  "commune": "Soulaire-et-Bourg",
+  "rue": "Rue Principale",
+  "vue": [
+   294.54,
+   -12141.31,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49353": {
+  "commune": "Trélazé",
+  "rue": "Rue Louis Pasteur",
+  "vue": [
+   6735.58,
+   2723.13,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "49377": {
+  "commune": "Rives-du-Loir-en-Anjou",
+  "rue": "Rue Saint-Pierre",
+  "vue": [
+   9922.44,
+   -10003.74,
+   9.45,
+   0.88,
+   0.57
+  ]
+ },
+ "Ice": {
+  "commune": "Angers",
+  "rue": "IceParc",
+  "vue": [
+   460.0,
+   -1123.0,
+   3.8,
+   0.86,
+   -0.76
+  ]
+ },
+ "Arb": {
+  "commune": "Angers",
+  "rue": "Arborescence",
+  "vue": [
+   130.0,
+   -759.0,
+   5.25,
+   0.95,
+   -2.61
+  ]
+ },
+ "Mét": {
+  "commune": "Angers",
+  "rue": "Métamorphose",
+  "vue": [
+   540.0,
+   -1034.0,
+   3.85,
+   0.87,
+   -2.11
+  ]
+ },
+ "moulin": {
+  "commune": "Angers",
+  "rue": "moulin",
+  "vue": [
+   707,
+   -2097,
+   8.85,
+   0.67,
+   2.8
+  ]
+ },
+ "a11": {
+  "commune": "Angers",
+  "rue": "a11",
+  "vue": [
+   -936,
+   -2748,
+   5.86,
+   0.6,
+   -0.102
+  ]
+ },
+ "quai": {
+  "commune": "Angers",
+  "rue": "quai",
+  "vue": [
+   -401,
+   -133,
+   10,
+   0,
+   2.5
+  ]
+ },
+ "plan": {
+  "commune": "Angers",
+  "rue": "plan",
+  "vue": [
+   707,
+   -2097,
+   8.4,
+   0,
+   2.8
+  ]
+ }
+}
