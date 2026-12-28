@@ -18,6 +18,8 @@ def clic(nom):
 def photo(nom, secondes=1):
     time.sleep(secondes)
     (out / (nom + '.png')).write_bytes(adb('exec-out', 'screencap', '-p'))
+    if nom != "dernier-ecran":
+        return
     try:
         ET.ElementTree(snapshot()).write(out / (nom + '.xml'), encoding='utf-8')
     except Exception as exc:
@@ -32,7 +34,18 @@ def glisser(x, y, x1, y1):
 def controle():
     adb('logcat', '-c')
     adb('shell', 'am', 'start', '-W', '-n', api.APP+'/fr.angersloire.carte.MainActivity', timeout=60)
-    app_screen('Comparer')
+    def accueil(tree):
+        # Sur AOSP le lanceur peut tarder après le changement de densité.
+        # Ne jamais acquitter un blocage de l’application sous test.
+        titre = api.find(tree, {'android'}, "Quickstep isn't responding")
+        if titre is not None:
+            bouton = api.find(tree, {'android'}, 'Wait')
+            if bouton is not None:
+                print("Attente du lanceur Android", flush=True)
+                tap(bouton)
+            return False
+        return api.find(tree, {api.APP}, 'Comparer') is not None
+    api.wait("Carte temporelle", accueil, seconds=75)
     photo('01-1950', 5)
     clic('1900')
     app_screen('Tram 1900')
@@ -90,7 +103,7 @@ def controle():
         clic('Archives')
         clic(site)
         app_screen('Passer en 2D')
-        photo('maquette-'+str(i), 2)
+        photo('maquette-'+str(i), 3)
     clic('Comparer')
     photo('16-gare', 2)
     clic('Vue simple')

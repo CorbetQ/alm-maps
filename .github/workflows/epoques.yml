@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   carte:
     runs-on: ubuntu-24.04
@@ -14,14 +15,33 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Réutiliser la compilation précédente si seul le parcours de test change
+        id: essai
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet HEAD^ HEAD -- app outils/vulkan outils/lac outils/installer_atlas.sh gradle docs build.gradle settings.gradle gradle.properties; then
+            exit 0
+          fi
+          parent=$(git rev-parse HEAD^)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$parent" --jq '.workflow_runs[]|select(.path==".github/workflows/epoques.yml" and .event=="push")|.id' | head -1) || exit 0
+          if [[ -n "$run" ]] && gh run download "$run" --name ALC-Epoques -D "$RUNNER_TEMP/precedent"; then
+            cp "$RUNNER_TEMP/precedent"/ALC-Epoques.apk* .
+            sha256sum --check ALC-Epoques.apk.sha256
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@v5
+        if: steps.essai.outputs.reuse != 'true'
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
+        if: steps.essai.outputs.reuse != 'true'
         with:
           gradle-version: '8.10.2'
       - name: Compiler l’édition de test et contrôler les sept fonds
+        if: steps.essai.outputs.reuse != 'true'
         run: |
           bash outils/vulkan/compiler.sh
           bash outils/vulkan/services.sh --host "$RUNNER_TEMP/almhost"
@@ -57,7 +77,7 @@ jobs:
             adb shell wm size 630x1220
             adb shell wm density 240
             adb install ALC-Epoques.apk
-            sleep 15
+            sleep 35
             python3 -u tests/chrono_android.py
       - uses: actions/upload-artifact@v6
         if: always()
