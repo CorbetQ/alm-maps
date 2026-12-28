@@ -51,7 +51,7 @@ jobs:
           python3 -m pip install -q Pillow
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 35
           target: default
           arch: x86_64
           profile: pixel_5

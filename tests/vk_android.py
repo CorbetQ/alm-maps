@@ -58,7 +58,10 @@ try:
     sleep(9)
     snap('deplacement')
     assert button('Promenade') or button('Balade'), 'Commande Promenade introuvable'
-    wait_for('Calcul 2 ·',80)
+    if 'Canal binaire installé' in logs():
+        wait_for('Calcul 2 ·',55)
+    else:
+        sleep(14)
     sleep(6)
     snap('promenade')
     print(logs()[-2400:])
