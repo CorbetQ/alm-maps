@@ -224,6 +224,9 @@ def traiter(cache,entrees):
             rect,poids,futur,interdit=champ(zones,eaux,pas,proteger)
             print(nom,fin,rect,round((poids>0).sum()*pas**2/1e4,1),'ha',flush=True)
             operations.append((nom,fin,rect,poids,futur,interdit,pas))
+    ecrire(operations,cache)
+
+def ecrire(operations,cache,sortie='relief-temps.bin',statistiques='relief.csv'):
     infos=[]
     bloc=bytearray()
     rapport=[]
@@ -266,13 +269,13 @@ def traiter(cache,entrees):
     meta=json.dumps(infos,separators=(',',':')).encode()
     if len(meta)%2:meta+=b' '
     paquet=struct.pack('<I',len(meta))+meta+bloc
-    fichier=ATLAS/'relief-temps.bin'
+    fichier=ATLAS/sortie
     fichier.write_bytes(gzip.compress(paquet,compresslevel=9,mtime=0))
     print(len(infos),'blocs',len(paquet),'octets, gzip',fichier.stat().st_size)
     bilan=['zone;fin;grille;pas_m;noeuds_modifies;minimum_m;maximum_m;moyenne_absolue_m;au_moins_1_m']
     for row in rapport:
         bilan.append(';'.join(str(v) for v in row))
-    (cache/'relief.csv').write_text('\n'.join(bilan)+'\n')
+    (cache/statistiques).write_text('\n'.join(bilan)+'\n')
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

@@ -18,7 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlin.math.*
 
-private const val ARCHIVES_TRAM="https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html"
+internal const val ARCHIVES_TRAM="https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html"
 private const val CREME=0xfffff6dc.toInt()
 private const val CARMIN=0xff971e38.toInt()
 private const val PETROLE=0xff00566b.toInt()
@@ -78,7 +78,7 @@ internal class Traits1900 {
 }
 
 /** Couche indépendante. L'animation ne reprojette ni le bâti ni les images d'archives. */
-@Composable internal fun Motrices1900(cam:Chambre,d:Double,lignes:List<Desserte>,dates:PaireTemps,part:Float){
+@Composable internal fun MotricesTemps(an:Int,cam:Chambre,d:Double,lignes:List<Desserte>,dates:PaireTemps,part:Float){
     val owner=LocalLifecycleOwner.current
     val tick=remember{mutableLongStateOf(SystemClock.uptimeMillis())}
     val p=remember{Paint(Paint.ANTI_ALIAS_FLAG)}
@@ -93,7 +93,7 @@ internal class Traits1900 {
         c.save()
         if(dates.comparer){
             val limite=part*size.width
-            if(dates.gauche==1900)c.clipRect(0f,0f,limite,size.height)
+            if(dates.gauche==an)c.clipRect(0f,0f,limite,size.height)
             else c.clipRect(limite,0f,size.width,size.height)
         }
         for(l in lignes){
@@ -116,14 +116,14 @@ internal class Traits1900 {
     }
 }
 
-@Composable internal fun MenuTram1900(lignes:List<Desserte>,active:Boolean,selection:String?,anime:Boolean,calme:Boolean,
+@Composable internal fun MenuTramTemps(an:Int,lignes:List<Desserte>,active:Boolean,selection:String?,anime:Boolean,calme:Boolean,
     afficher:(Boolean)->Unit,animer:(Boolean)->Unit,choisir:(String?)->Unit){
     val ctx=LocalContext.current
-    Label("Fin 1900 · six lignes urbaines et deux suburbaines. La ligne I se divise vers la place Ney et la gare Saint-Serge.",16)
+    Label(if(an==1925)"Après la réorganisation de 1923, cinq dessertes passent par le Ralliement. Les codes sont des repères de lecture." else "Fin 1900 · six lignes urbaines et deux suburbaines. La ligne I se divise vers la place Ney et la gare Saint-Serge.",16)
     Toggle("Afficher le réseau","Rouge pour Angers, bleu pour la banlieue. Les cercles marquent les terminus.",active,afficher)
     if(calme)Label("Motrices immobiles car la réduction des animations est activée dans les réglages.",15,c=dim)
     else Toggle("Animer les motrices","En balade 3D et sur les plans. Positions fixes en survol, sans horaires d’époque.",anime,animer)
-    Item(R.drawable.i_map_pin,"Tout le réseau","Cadrer les huit lignes"){choisir(null)}
+    Item(R.drawable.i_map_pin,"Tout le réseau","Cadrer les ${lignes.size} lignes"){choisir(null)}
     Item(R.drawable.i_landmark,"Place du Ralliement","Revenir au cœur du réseau"){choisir("centre")}
     for(l in lignes){
         val code=if(l.banlieue)"Banlieue" else if(l.id=="I bis")"I" else l.id

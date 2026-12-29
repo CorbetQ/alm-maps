@@ -1,3 +1,5 @@
+import {reseauxTemps} from '../app/src/main/assets/atlas/reseaux-temps.js'
+import {bati1925} from '../app/src/main/assets/atlas/disparus-temps.js'
 import {place1925} from "../app/src/main/assets/atlas/ralliement-1925.js"
 // Exécuter avec node tests/couloirs_tram.mjs. Atlas embarqué, pas de requête distante.
 import assert from 'node:assert/strict'
@@ -13,13 +15,19 @@ import {chargerMillesimes,anneeBati} from '../app/src/main/assets/atlas/millesim
 import {chargerIndices,absentPhoto} from '../app/src/main/assets/atlas/indices-temps.js'
 import {remplace,patrimoineTemps} from '../app/src/main/assets/atlas/patrimoine-temps.js'
 const asset=p=>lire(new URL('../app/src/main/assets/atlas/'+p,import.meta.url))
-const tram=JSON.parse(asset('../chrono/tram1900.json'))
-const an=1900
+const an=process.argv.includes('--1925')?1925:1900
+const tram=JSON.parse(asset('../chrono/tram'+an+'.json'))
 const projection=t=>t.map(v=>({id:v.id,xy:v.points.map(plane)}))
 const pistes=projection(tram)
-const initiales=projection(JSON.parse(lire(new URL('../outils/chrono/noeuds1900.json',import.meta.url))))
-assert.deepEqual(pistes.map(p=>p.id),['I','I bis','II','III','IV','V','VI','T','É'])
-assert.deepEqual(initiales.map(p=>p.id),pistes.map(p=>p.id))
+const initiales=an===1900?projection(JSON.parse(lire(new URL('../outils/chrono/noeuds1900.json',import.meta.url)))):[]
+if(an===1900){
+ assert.deepEqual(pistes.map(p=>p.id),['I','I bis','II','III','IV','V','VI','T','É'])
+ assert.deepEqual(initiales.map(p=>p.id),pistes.map(p=>p.id))
+}else{
+ assert.deepEqual(pistes.map(p=>p.id),['I','IV','V','T','É'])
+ const aiguilles=tram.find(l=>l.aiguilles).aiguilles
+ pistes.push(...projection([place1925[0],...aiguilles.map((points,i)=>({points,id:'aiguille-'+i}))]))
+}
 for(const {xy}of pistes)assert(xy.length>2&&xy.every(p=>p.every(Number.isFinite)))
 const sauf=globalThis.fetch
 try{
@@ -27,6 +35,7 @@ try{
  await Promise.all([chargerMillesimes(),chargerIndices()])
 }finally{globalThis.fetch=sauf}
 const parcelles=terrains(plane,an)
+const trains=an===1925?reseauxTemps(an,plane):null
 const rues=new Map()
 function cases(l,t,r,b,fn){
  for(let a=Math.floor(l/80);a<=Math.floor(r/80);a++)
@@ -57,6 +66,14 @@ for(const t of JSON.parse(asset('data/bati/index.json'))){
   cases(l,h,r,b,k=>{if(rues.has(k))proche=true})
   if(!proche)continue
   if(f.id===44279305||f.id===19824700||parcelles.contient(f.X,f.Y))continue
+  if(an===1925){
+   if(trains.remplace?.(f))continue
+   const temoin=bati1925(f.id)
+   if(temoin!==undefined){
+    if(temoin&&!remplace(f,an))ajouter(f.id,f.lines.map(ring=>ring.map(p=>[p.x,p.y])))
+    continue
+   }
+  }
   const date=anneeBati(f)
   if(date?date>an:!plausible(f.X,f.Y,an)||absentPhoto(f.id,an))continue
   if(!remplace(f,an))ajouter(f.id,f.lines.map(ring=>ring.map(p=>[p.x,p.y])))
@@ -229,11 +246,14 @@ assert(!retour([0,0],[4,0],[5,0],[6,0]))
 assert(Math.abs(degres(-358*Math.PI/180)-2)<1e-8)
 const cour=[[[0,0],[8,0],[8,8],[0,8]],[[3,3],[5,3],[5,5],[3,5]]]
 assert(dedans(1,1,cour)&&!dedans(4,4,cour))
-console.log('Avant correction, nœuds de référence')
-controle(initiales,false)
-console.log('Carte embarquée')
+if(initiales.length){
+ console.log('Avant correction, nœuds de référence')
+ controle(initiales,false)
+}
+console.log('Carte embarquée',an)
 const erreurs=controle(pistes,true)
-assert.equal(erreurs.length,0,'Conflits avec les bâtiments, ruptures ou recoupements sur les lignes du tramway de 1900')
+assert.equal(erreurs.length,0,'Conflits avec les bâtiments, ruptures ou recoupements sur les lignes du tramway de '+an)
+if(an===1900){
 // Ne pas inclure les aiguilles dans le kilométrage commercial des parcours.
 const triangles=tram.find(l=>l.id==='VI').aiguilles
 assert.equal(triangles.length,2)
@@ -257,3 +277,4 @@ const p1925=projection(place1925)
 const erreurs25=controle(p1925,false)
 for(const e of erreurs25)console.log(JSON.stringify(e))
 assert.equal(erreurs25.length,0,'Voies de 1925 au Ralliement')
+}

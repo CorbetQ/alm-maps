@@ -6,7 +6,7 @@ Application Android pour les 29 communes d’Angers Loire Métropole. L’APK co
 
 ## Au fil du temps · édition de test 3D
 
-Cette branche propose une [visite des 29 communes à six époques](versions/controles/Epoques/). Elle s’ouvre au Ralliement en 1900. Déplacez la carte, choisissez **Balade** pour descendre dans la rue ou **Comparer** pour explorer deux dates en même temps. Le bouton **Plans IGN** donne accès aux documents originaux. Le paquet Android de test se distingue de la version stable ci-dessous.
+Cette branche propose une [visite des 29 communes à sept époques](versions/controles/Epoques/). Elle s’ouvre au [Ralliement en 1925](versions/controles/Epoques/1925.md). Déplacez la carte, choisissez **Balade** pour descendre dans la rue ou **Comparer** pour explorer deux dates en même temps. Le bouton **Plans IGN** montre les documents géoréférencés et leur date. Le paquet Android de test se distingue de la version stable ci-dessous.
 
 ## Monplaisir 3.5.0 · la carte et la promenade
 

@@ -36,6 +36,11 @@ internal val series = listOf(
         "Le fond IGN est antérieur à 1900. La carte d’état-major montre le territoire au XIXᵉ siècle."
     ),
     Epoque(
+        1925, "1925", "Sépia 1923–26 · gris 1949",
+        "$ORTHO.1950-1965", 0, 18,
+        "Le modèle 3D restitue 1925. Sur le plan, les zones sépia utilisent les vols de 1923 et 1926. Les zones grises proviennent de juin 1949. Le calage des négatifs est approximatif.", true
+    ),
+    Epoque(
         1950, "1950", "Photos · juin 1949",
         "$ORTHO.1950-1965", 0, 18,
         "Les vols des 29 centres datent de juin 1949 dans la série IGN 1950–1965.", true

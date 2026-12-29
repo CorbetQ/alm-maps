@@ -11,7 +11,7 @@ const lire=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)))
 const source=lire('../outils/chrono/disparus.json')
 const communes=lire('../app/src/main/assets/atlas/data/territoire.json').cities
 const vues=lire('./disparus_vues.json')
-const annees=[1900,1950,1965,1980,2000,2010,0]
+const annees=[1900,1925,1950,1965,1980,2000,2010,0]
 const sites=disparus(plane)
 assert.equal(source.length,sites.length)
 assert.equal(new Set(sites.map(s=>s.id)).size,sites.length)

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angers en 1925 · Carnet des 29 communes</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--papier:#f6f4ea;--texte:#142f30;--gris:#466060;--trait:#c6d0c4;--vert:#005d50;--blanc:#fffefa}
+body{background:var(--papier);color:var(--texte);margin:0 auto;padding:clamp(12px,3vw,40px);max-width:1450px;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer,.ligne{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--trait)}
+h1,h2{font:600 clamp(26px,3.8vw,50px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:4px 0}
+h2{font-size:clamp(26px,3vw,40px)}.sur{font-weight:750;color:var(--vert);font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+small,.gris{color:var(--gris)}small{font-size:14px}a{color:var(--vert);font-weight:650;text-underline-offset:.2em}
+button,select{cursor:pointer;border:1px solid var(--trait);background:var(--blanc);color:var(--texte);border-radius:11px;font:600 15px system-ui;min-height:46px;padding:8px 13px;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--vert);color:var(--blanc);border-color:var(--vert)}
+:focus-visible{outline:3px solid #c76523;outline-offset:3px}
+nav{display:grid;grid-template-columns:46px minmax(0,320px) 46px;gap:6px;max-width:100%}
+nav button{font-size:21px;padding:0}
+.ligne{justify-content:space-between;margin:20px 0 16px}.ligne .sur{margin-bottom:5px}
+figure{margin:0;position:relative;min-width:0}figure>button{display:block;width:100%;padding:0;overflow:hidden;border:none;position:relative;border-radius:16px}
+figure img{display:block;width:100%;aspect-ratio:14/13;object-fit:cover}figure img#photo{object-fit:contain;background:#203333}
+figcaption{margin-bottom:9px;font-weight:700;font-size:15px}
+figure button:after{content:'⤢';background:var(--blanc);color:var(--texte);position:absolute;bottom:10px;right:10px;font-size:23px;border-radius:10px;line-height:34px;width:34px}
+.photos{display:grid;gap:15px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.photos.glisse{grid-template-columns:1.55fr 1fr}.glisse #avantBloc{display:none}
+#masque{position:absolute;inset:0;display:none}
+.glisse #masque{display:block}.glisse figure>button{position:relative}
+#limite{position:absolute;top:0;bottom:0;border-left:3px solid white;box-shadow:0 0 6px #0006;display:none}.glisse #limite{display:block}
+input{width:100%;accent-color:var(--vert);min-height:34px}
+.info{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;padding-top:22px}
+p{margin:6px 0 14px}.chiffres{background:var(--blanc);padding:16px 21px;border-radius:15px}
+.chiffres strong{font:600 29px Georgia,serif;margin-right:5px}
+footer{justify-content:space-between;margin:25px 0 10px;padding-top:14px;border-top:1px solid var(--trait);font-size:14px}
+dialog{background:var(--blanc);color:var(--texte);border:none;border-radius:16px;padding:12px;max-width:96vw}dialog::backdrop{background:#0b1d1dea}dialog img{max-width:89vw;max-height:75vh;display:block;margin:auto}dialog .ligne{margin:0 0 10px}
+@media(max-width:800px){.photos{grid-template-columns:1fr 1fr;gap:12px}.photos.glisse,.info{grid-template-columns:1fr}.photos figure:last-child{grid-column:1/-1}.photos figure:last-child img{max-height:50vh}.info{gap:15px}nav{width:100%;grid-template-columns:46px minmax(0,1fr) 46px}header{padding-bottom:12px}figcaption{font-size:14px}.ligne{margin:13px 0}.modes{display:flex;width:100%;gap:5px}.modes button{flex:1;padding:7px}.chiffres{padding:12px}}
+@media(prefers-color-scheme:dark){:root{--papier:#102325;--texte:#ebf5ed;--gris:#b4c9c6;--trait:#456362;--vert:#8de4c8;--blanc:#1b3435}}
+</style>
+<header><div><div class="sur">Angers Loire Carte &nbsp; / &nbsp; 1925</div><h1>Les 29 communes</h1></div>
+<nav aria-label="Choisir le lieu"><button id="prev" aria-label="Commune précédente">←</button><select id="liste" aria-label="Commune"></select><button id="next" aria-label="Commune suivante">→</button></nav></header>
+<main><div class="ligne"><div aria-live="polite"><div class="sur" id="numero"></div><h2 id="titre"></h2></div>
+<div class="modes"><button aria-pressed="true" id="double">Côte à côte</button> <button aria-pressed="false" id="compare">Superposer</button></div></div>
+<section class="photos" id="photos" aria-label="Rendus à caméra identique et photographie de référence">
+<figure id="avantBloc"><figcaption>Avant · ancien modèle</figcaption><button><img id="avant" alt=""></button></figure>
+<figure><figcaption id="caption">Après · 1925 en 3D</figcaption><button><img id="apres" alt=""><img id="masque" alt=""><span id="limite"></span></button><div id="regle" hidden><label for="part">Avant à gauche, après à droite</label><input id="part" type="range" min="0" max="100" value="50"></div></figure>
+<figure><figcaption id="leg"></figcaption><button><img id="photo" alt=""></button></figure>
+</section>
+<div class="info"><article><div id="doc" class="sur"></div><p id="lecture"></p><a id="url" target="_blank" rel="noopener">Ouvrir la source IGN ↗</a>
+<p class="gris"><small id="coords"></small></p></article>
+<aside class="chiffres"><div class="sur">Bâti de la commune en 1925</div><p><strong id="dates"></strong> empreintes datées<br><strong id="estim"></strong> présences estimées</p><small>Inventaire issu de l’atlas actuel, hors volumes disparus ajoutés à la main. Les nombres couvrent la commune entière.</small></aside></div>
+<details><summary>Comment lire les images</summary><p>Les deux rendus montrent le même lieu dans l’ancienne option 1925 et la reconstitution mise à jour. Le premier reprenait les bâtiments de 1900. Certains secteurs ont peu changé. Les photos aériennes, orientées au nord, ont un cadrage différent et permettent d’observer les emprises. Les hauteurs, le relief, les matériaux et les façades restent en partie interprétés.</p>
+<p>Douze lieux disposent ici d’un cliché de 1923 ou 1926. Les dix-sept autres sont rapprochés d’une photographie de juin 1949, postérieure à la guerre. Elle ne prouve pas à elle seule qu’un bâtiment existait en 1925. Les limites et les noms des communes sont actuels.</p></details>
+</main><footer><span>© IGN · Photothèque nationale, BD ORTHO historique · Licence ouverte 2.0</span><span>© contributeurs OpenStreetMap · BDNB · ALM</span></footer>
+<dialog id="zoom"><div class="ligne"><strong id="larger"></strong><button id="fermer">Fermer</button></div><img id="plein" alt=""></dialog>
+<script>
+const villes=__VILLES__,el=id=>document.getElementById(id)
+const liste=el('liste'),nf=new Intl.NumberFormat('fr-FR')
+for(const v of villes)liste.add(new Option(v.nom,v.code))
+function maj(){
+ const p=+el('part').value
+ el('limite').style.left=p+'%'
+ el('masque').style.clipPath='inset(0 '+(100-p)+'% 0 0)'
+}
+function voir(i){
+ i=(i+villes.length)%villes.length
+ liste.selectedIndex=i
+ const v=villes[i]
+ const texte=(k,t)=>el(k).textContent=t
+ texte('numero',String(i+1).padStart(2,'0')+' / 29  ·  '+v.nom)
+ texte('titre',v.site)
+ texte('leg','IGN · '+v.date)
+ texte('doc',v.mission+(v.numero?' · cliché '+v.numero:' · repère postérieur'))
+ texte('lecture',v.legende)
+ texte('coords',v.lat.toFixed(5)+'° N   ·   '+Math.abs(v.lon).toFixed(5)+'° O')
+ texte('dates',nf.format(v.datees))
+ texte('estim',nf.format(v.estimees))
+ el('url').href=v.url
+ for(const [id,t] of [['avant','Ancien rendu'],['apres','Reconstitution 1925'],['photo','Vue IGN de '+v.date]]){
+  const img=el(id)
+  img.src=v[id]
+  img.alt=t+' · '+v.site
+  img.parentNode.setAttribute('aria-label','Agrandir · '+img.alt)
+  img.parentNode.onclick=()=>{el('plein').src=img.src;el('plein').alt=img.alt;texte('larger',img.alt);el('zoom').showModal()}
+ }
+ el('masque').src=v.avant
+}
+function mode(actif){
+ el('photos').classList.toggle('glisse',actif)
+ el('caption').textContent=actif?'Avant / après':'Après · 1925 en 3D'
+ el('compare').setAttribute('aria-pressed',String(actif))
+ el('double').setAttribute('aria-pressed',String(!actif))
+ el('regle').hidden=!actif;maj()
+}
+el('fermer').onclick=()=>el('zoom').close()
+el('prev').onclick=()=>voir(liste.selectedIndex-1)
+el('next').onclick=()=>voir(liste.selectedIndex+1)
+liste.onchange=()=>voir(liste.selectedIndex)
+el('double').onclick=()=>mode(false)
+el('compare').onclick=()=>mode(true)
+el('part').oninput=maj
+voir(Math.max(0,villes.findIndex(v=>v.code===(location.hash.slice(1)||'49020'))))
+mode(matchMedia('(max-width:650px)').matches)
+</script></html>

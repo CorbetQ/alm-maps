@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Angers • Six époques sur les rails</title>
+<title>Angers • Sept époques sur les rails</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;background:#f5f4ee;color:#12383b;font:16px/1.42 system-ui,sans-serif;--vert:#006355;--bord:#ccd5cc}
 main{max-width:1330px;padding:24px 3%;margin:auto}header,.bar,.leg,.mapbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header{justify-content:space-between;margin-bottom:18px}h1,h2,p{margin:0}h1{font:600 clamp(26px,3vw,40px)/1.2 Georgia,serif;letter-spacing:-.7px}small,.k{font-size:12px;font-weight:750;letter-spacing:1.6px;color:var(--vert);text-transform:uppercase}
 h2{font-size:18px;line-height:1.25;letter-spacing:-.4px}button,select{cursor:pointer;min-height:44px;background:white;border:1px solid var(--bord);border-radius:11px;padding:8px 14px;font:inherit;font-weight:650;color:inherit}select{max-width:100%;width:100%}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bb6322;outline-offset:3px}button:hover{background:#e2eee8}button[aria-pressed=true]{background:var(--vert);color:white;border-color:var(--vert)}
-#dates{border:1px solid var(--bord);border-radius:16px;padding:4px;display:grid;grid-template-columns:repeat(6,1fr);background:white}
+#dates{border:1px solid var(--bord);border-radius:16px;padding:4px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:white}
 #dates button{border:0;font-variant-numeric:tabular-nums}section{border:1px solid var(--bord);border-radius:19px;background:white;overflow:hidden}
 .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}.bar{padding:12px 15px;justify-content:space-between}.bar div{display:flex;gap:5px}.bar button{font-size:14px;padding:7px 10px}
 .map{position:relative;background:#f3f0e2}.mapbar{position:absolute;bottom:14px;right:14px;gap:5px}.mapbar button{box-shadow:0 2px 6px #15324924;min-width:44px;font-size:21px;padding:4px 10px}canvas{touch-action:none;width:100%;height:clamp(370px,54vh,630px);display:block;cursor:grab}canvas:active{cursor:grabbing}
@@ -16,30 +16,38 @@ h2{font-size:18px;line-height:1.25;letter-spacing:-.4px}button,select{cursor:poi
 dialog{background:white;border:0;border-radius:18px;color:inherit;width:min(1140px,96vw);padding:0;max-height:96dvh}dialog::backdrop{background:#07272de3}figure{padding:0;margin:0}figure img{display:block;width:100%;height:auto;border-radius:10px}figcaption{font-weight:700;font-size:14px;margin-bottom:6px}.pair{display:grid;padding:0 16px;grid-template-columns:1fr 1fr;gap:12px}#desc{padding:14px 18px;font-size:15px}
 @media(max-width:890px){.grid{grid-template-columns:1fr}#dates{width:100%}#dates button{padding:6px 1px;font-size:14px}main{padding:14px 10px}.bar,.leg{padding:10px;gap:5px 9px}.mapbar{bottom:8px;right:8px}.bar button{padding:6px 8px}canvas{height:46vh;min-height:315px}header{margin-bottom:10px}.texts{padding:0 10px 10px}#info{font-size:14px;padding:10px}.pictures{padding:2px 10px 12px;gap:9px}.tile span{font-size:13px}.leg{font-size:12px}}
 @media(max-width:610px){.pair{grid-template-columns:1fr}dialog .bar{position:sticky;top:0;background:white;z-index:2}dialog h2{max-width:75%}}
+.grid{align-items:start}.bar .k{letter-spacing:.8px}.tile{min-width:0}.tile img{display:block}.tile:hover img{filter:saturate(1.15)}
+#dates button{min-width:0}#modes{flex-wrap:wrap}#info{overflow-wrap:anywhere}#tour,#sujets{background:#e8f4ee;color:#124c42;border:1px solid #b2d8ca}#tour:hover,#sujets:hover{background:#cee8e0}
+#sujets[aria-pressed=true]{background:var(--vert);color:white}#close{min-width:44px;font-size:21px;padding:4px}#tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 16px 16px}#tools button{font-size:14px}
+#desc{padding-bottom:10px}#locate{margin-left:auto}#recit{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#3a5153}
+@media(min-width:1050px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(max-width:890px){#dates{gap:2px}.grid{gap:10px}.bar h2{font-size:17px}}
+@media(max-width:360px){#dates button{font-size:12px}.bar button{font-size:13px}.leg{font-size:11px}}
 </style></head>
 <body><main>
-<header><div><small>Angers Loire Carte &nbsp; / &nbsp; Atlas historique</small><h1>Six époques sur les rails</h1></div><nav id="dates" aria-label="Année de visite"></nav></header>
+<header><div><small>Angers Loire Carte &nbsp; / &nbsp; Atlas historique</small><h1>Sept époques sur les rails</h1></div><nav id="dates" aria-label="Année de visite"></nav></header>
 <div class="grid"><section><div class="bar"><h2 id="titre"></h2><div id="modes"></div></div>
 <div class="map"><canvas tabindex="0" aria-label="Carte des transports, flèches pour naviguer, plus et moins pour le zoom"></canvas>
 <div class="mapbar"><button aria-label="Zoom arrière" id="moins">−</button><button aria-label="Recentrer" id="reset">◎</button><button aria-label="Zoom avant" id="plus">+</button></div></div>
-<div class="leg"><span><i style="color:#293e78"></i>Train</span><span><i style="color:#09796c;border-top-style:dashed"></i>Fret</span><span><i style="color:#bf3043"></i>Tram</span><span><i style="color:#bd570c;border-top-style:dashed"></i>Travaux</span><label><input id="old" type="checkbox">Anciennes emprises</label></div>
-<div class="texts"><select id="lines" aria-label="Zoom sur une ligne"></select><p id="info" aria-live="polite"></p></div>
+<div class="leg"><span><i style="color:#293e78"></i>Train</span><span><i style="color:#09796c;border-top-style:dashed"></i>Fret</span><span><i style="color:#bf3043"></i>Tram</span><span><i style="color:#bd570c;border-top-style:dashed"></i>Travaux</span><span id="stations"><i style="width:10px;height:10px;border:2px solid #153265"></i>Gare</span><label><input id="old" type="checkbox">Anciennes emprises</label></div>
+<div class="texts"><select id="lines" aria-label="Zoom sur une ligne ou une gare"></select><p id="info" aria-live="polite"></p></div>
 </section>
-<section><div class="bar"><h2>Vues 3D</h2><button id="tour">Boucle de 1925</button><button id="sujets" aria-pressed="false">15 virages du tram</button><span class="k" id="an3d"></span></div><p id="summary"></p><div class="pictures" id="views"></div></section></div>
-<footer>Les tracés couvrent les portions étudiées dans l’agglomération. Le gris pointillé signale une emprise désaffectée ou un tracé déposé. Cliquer sur une vue pour comparer les versions du modèle à la même date. Les hauteurs et certains parcours sont estimés. Limites et eaux actuelles données pour le repérage. © contributeurs OpenStreetMap · IGN · SNCF Réseau · Archives municipales d’Angers · AAPA.</footer>
-<dialog id="detail"><div class="bar"><h2 id="place"></h2><button id="close" aria-label="Fermer">×</button></div><div class="pair"><figure><figcaption>Avant correction</figcaption><img id="pre" alt="Ancienne version"></figure><figure><figcaption>Après correction</figcaption><img id="post" alt="Version révisée"></figure></div><p id="desc"></p></dialog>
+<section><div class="bar"><h2>Vues 3D</h2><button id="tour">Le tour du Ralliement</button><button id="sujets" aria-pressed="false">15 virages du tram</button><span class="k" id="an3d"></span></div><p id="summary"></p><div class="pictures" id="views"></div></section></div>
+<footer>Les tracés couvrent les portions étudiées dans l’agglomération. Le gris pointillé signale une emprise désaffectée ou un tracé déposé. En 1925, les vues comparent deux époques depuis le même point. Les autres années montrent les corrections du modèle à date fixe. Les images, le plan et ses notices sont disponibles hors ligne. Les liens vers les archives nécessitent Internet. Les hauteurs et certains parcours sont estimés. Limites et eaux actuelles données pour le repérage. © contributeurs OpenStreetMap · IGN · SNCF Réseau · Archives municipales d’Angers · AAPA.</footer>
+<dialog id="detail"><div class="bar"><h2 id="place"></h2><button id="close" aria-label="Fermer">×</button></div><div class="pair"><figure><figcaption>Avant correction</figcaption><img id="pre" alt="Ancienne version"></figure><figure><figcaption>Après correction</figcaption><img id="post" alt="Version révisée"></figure></div><p id="desc"></p><div id="tools"><button id="angle">Changer d’angle</button><button id="locate">Situer sur le plan</button></div></dialog>
 </main><script>
 const data=/*DONNEES*/
 const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d')
 const textes={
 1900:'Les huit lignes de tramway de fin 1900, dont une à deux branches, desservent Angers et sa périphérie. Le Petit Anjou rejoint déjà Trélazé.',
+1925:'Depuis 1923, deux lignes relient la Doutre aux quartiers de l’autre rive en faisant le tour du Ralliement. Choisissez Train ou Tram pour comparer six autres lieux en 1900 et en 1925.',
 1950:'Le dernier tramway a circulé le 30 avril 1949. Le Petit Anjou franchit encore le pont de Pruniers pour le fret.',
 1965:'Aucun tramway en service. Les voies de Saint-Serge accueillent des marchandises. Le Petit Anjou a cessé de circuler.',
 1980:'Aucun tramway en service. Le raccordement au nord et le fret de Saint-Serge figurent encore sur la carte.',
 2000:'Aucun tramway en service. La reconversion de Saint-Serge a effacé les anciens faisceaux de la gare. Les axes de Saint-Laud restent actifs.',
 2010:'Les essais du tramway ont commencé à Avrillé le 7 mai. La ligne A est représentée en travaux. Son ouverture au public aura lieu le 25 juin 2011.'}
 const sites={
- ralliement:['Ralliement','La ligne ancienne dessert la place en 1900. L’emprise de la nouvelle voie unique réapparaît avec le chantier de 2010.'],
+ ralliement:['Ralliement','En 1900, les voyageurs entre les deux terminus traversent la place à pied. La boucle aménagée en 1923 réunit les lignes. Le chantier de la ligne A transforme à nouveau la place en 2010.'],
  laud:['Gare Saint-Laud','Le grand axe est conservé. Les corrections portent sur la visibilité des voies et sur le parvis avant son réaménagement.'],
  serge:['Gare Saint-Serge','Les emprises ferroviaires et les voies de service sont reconstituées en partie. Le terminus recule au fil des transformations du quartier.'],
  segre:['Pont de Segré','Du trafic voyageurs au fret, puis à la désaffectation. Le franchissement voisin de l’A11 n’est visible qu’à compter de la visite de 2010.'],
@@ -61,6 +69,20 @@ const rues={
  'detail-marengo':['Place Marengo','Le parcours depuis le Génie s’incurve vers le nord.'],
  'detail-laiterie':['La Doutre','La ligne IV traverse la Doutre en direction de la place Lionnaise.'],
  'detail-talot':['Rue de la Gare','Raccordement entre le parvis et la rue qui mène à Talot.']}
+const angles={
+ 'angles-roe':['Roë et Lenepveu','Les voies de la Roë rejoignent la boucle à proximité de la rue Lenepveu. Le croisement est estimé.'],
+ 'angles-moliere':['Place Molière','Les lignes de la Doutre rejoignent le quai National par la Roë. Le parcours de 1900 passe par Plantagenêt.'],
+ 'angles-monprofit':['Place Monprofit','En 1925, le tram de la route de Nantes prend le boulevard de Laval vers le pont de Verdun. En 1900, il poursuit vers la Basse-Chaîne.'],
+ 'angles-laval':['Boulevard de Laval','La voie de Descazeaux se partage entre les directions de la place Lionnaise et de la route de Nantes.'],
+ 'angles-alsace':['Rue d’Alsace','Le raccordement des lignes en octobre 1923 ajoute une courbe vers la Mairie et la route de Paris.'],
+ 'angles-nantes':['Route de Nantes','Après le prolongement de 1906, la ligne dessert le secteur de la rue Montesquieu. Le terminus exact de l’octroi est incertain.']}
+const gares={
+ 'gare-loire':['La Loire','La ligne de Loudun franchit la Loire. Le tracé s’appuie sur le cliché aérien IGN n° 167 de 1926.'],
+ 'gare-martin':['Saint-Martin-du-Fouilloux','Le Petit Anjou dessert le bourg sur le parcours vers La Possonnière et Beaupréau. La gare est placée près du chemin d’accès.'],
+ 'gare-roche':['La Roche','La jonction du Petit Anjou vers Candé est présentée au voisinage de Saint-Jean-de-Linières.'],
+ 'gare-maitre':['Maître-École','Les voies du Mans et de Tours se séparent au voisinage de la gare. Une partie du faisceau marchandises est schématisée.'],
+ 'gare-pyramide':['La Pyramide','La gare de la ligne de Loudun se situe au nord de l’Authion. Son bâtiment est interprété.'],
+ 'gare-montreuil':['Montreuil-Belfroy','Le site ferroviaire de Montreuil-Belfroy apparaît au nord d’Angers, dans l’actuelle commune de Montreuil-Juigné.']}
 let lieux=sites
 $('#sujets').onclick=()=>{
  lieux=lieux===sites?rues:sites
@@ -68,10 +90,10 @@ $('#sujets').onclick=()=>{
  else mode='tous'
  update()
 }
-let an=1900,mode='tous',choix='',ox=0,oy=0,k=.025,w=0,h=0
+let an=1925,mode='tous',choix='',ox=0,oy=0,k=.025,w=0,h=0
 const couleur=l=>retire(l)?'#756964':l.statut==='fret'?'#09796c':l.statut==='chantier'?'#bd570c':l.type==='tram'?'#bf3043':'#293e78'
 const retire=l=>['désaffectée','déposée'].includes(l.statut)
-const visibles=()=>data.trains[an].filter(l=>(mode==='tous'||mode===l.type)&&($('#old').checked||!retire(l)))
+const visibles=()=>data.trains[an].filter(l=>(mode==='tous'||mode===l.type||mode==='train'&&l.type==='gare')&&($('#old').checked||!retire(l)))
 const action=(id,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(id).append(b);return b}
 for(const a of Object.keys(textes))action('#dates',a,()=>{an=+a;update()})
 for(const [m,t] of [['tous','Ensemble'],['train','Train'],['tram','Tram']])action('#modes',t,()=>{mode=m;update()}).dataset.mode=m
@@ -79,53 +101,67 @@ function legendes(a,b){
  const t=document.querySelectorAll('figcaption')
  t[0].textContent=a;t[1].textContent=b
 }
-let cote=''
-$('#tour').onclick=()=>{
- $('#place').textContent='Le Ralliement · 1900 et vers 1925'
- $('#desc').textContent='En 1900, le triangle de manœuvre et la voie en tiroir sont séparés. Les travaux commencés en 1923 permettent de faire le tour de la place. Seules les voies changent sur ce décor de 1900. L’emplacement des rails est estimé. '
- const angle=document.createElement('button')
- angle.textContent='Changer d’angle'
- angle.onclick=()=>{cote=cote?'':'bis';afficher()}
- $('#desc').append(angle)
- legendes('1900 · Deux terminus','Vers 1925 · Boucle')
- function afficher(){[$('#pre').src,$('#post').src]=data.photos['place'+cote]}
- afficher();$('#detail').showModal();$('#detail').scrollTop=0
+let cote='',courant='',repere=null
+function paire(cle,nom,desc,dates,angle){
+ courant=cle
+ legendes(...(dates?['1900 · Avant la réorganisation','1925 · Après les fusions']:['Avant correction','Après correction']))
+ $('#place').textContent=nom+(dates?' · 1900 et 1925':' · '+an)
+ $('#desc').textContent=desc+(data.identiques.includes(cle)?' Ces deux captures sont identiques.':'')
+ $('#angle').hidden=!angle
+ ;[$('#pre').src,$('#post').src]=data.photos[cle]
+ $('#pre').alt=nom+(dates?' en 1900':' avant correction')
+ $('#post').alt=nom+(dates?' en 1925':' après correction')
+ if(!$('#detail').open)$('#detail').showModal()
+ $('#detail').scrollTop=0
 }
+function tour(){
+ paire('place'+cote+'-1925','Le Ralliement','En 1900, le triangle de manœuvre et la voie en tiroir sont séparés. Les travaux entrepris en 1923 permettent de faire le tour de la place. Géométrie des aiguilles estimée.',true,true)
+}
+$('#tour').onclick=tour
+$('#angle').onclick=()=>{cote=cote?'':'bis';tour()}
 function vue(n){
- legendes('Avant correction','Après correction')
  const [nom,desc]=lieux[n]
- $('#place').textContent=nom+' · '+an
- $('#desc').textContent=desc
- ;[$('#pre').src,$('#post').src]=data.photos[n+'-'+an]
- $('#detail').showModal();$('#detail').scrollTop=0
+ paire(n+'-'+an,nom,desc,an===1925,false)
 }
 $('#close').onclick=()=>$('#detail').close()
+$('#locate').onclick=()=>{
+ $('#detail').close()
+ if(courant.startsWith('place')){an=1925;mode='tram';update()}
+ repere=data.centres[courant]
+ choix='';$('#lines').value=''
+ ;[ox,oy]=repere
+ k=Math.min(2.7,w/(courant.startsWith('place')?155:350))
+ $('#info').textContent=$('#place').textContent+' · '+$('#desc').textContent
+ dessiner();cv.focus();cv.scrollIntoView({block:'center'})
+}
 function update(){
- if(an!==1900)lieux=sites
+ if(an!==1900||lieux!==rues)lieux=an===1925&&mode==='train'?gares:an===1925&&mode==='tram'?angles:sites
  $('#sujets').hidden=an!==1900
- $('#tour').hidden=an!==1900
+ $('#tour').hidden=an!==1900&&an!==1925
  $('#sujets').setAttribute('aria-pressed',lieux===rues)
  $('#sujets').textContent=lieux===rues?'Retour aux 6 sites':'15 virages du tram'
  choix=''
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',+b.textContent===an)
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
  $('#titre').textContent='Angers · '+an
- $('#an3d').textContent='Avant / Après  ·  '+an
- $('#summary').textContent=lieux===rues?'Sélectionnez un virage pour voir les rails avant et après correction. Les rayons sont estimés à partir des alignements de rues.':textes[an]
+ $('#an3d').textContent=an===1925?'1900 → 1925':'Avant / Après  ·  '+an
+ $('#summary').textContent=lieux===angles?'Six bifurcations à comparer de la Roë jusqu’aux portes de la ville. Les itinéraires et les terminus sont reconstitués.':lieux===gares?'Gares et ouvrages du Petit Anjou et du grand réseau. Sélectionnez une gare sur le plan ou dans la liste pour consulter sa notice.':lieux===rues?'Sélectionnez un virage pour voir les rails avant et après correction. Les rayons sont estimés à partir des alignements de rues.':textes[an]
  $('#views').replaceChildren()
  for(const [id,[nom]] of Object.entries(lieux)){
   const b=action('#views','',()=>vue(id)),im=new Image(),txt=document.createElement('span')
   b.className='tile';im.src=data.photos[id+'-'+an][1];im.alt='';txt.textContent=nom;b.append(im,txt)
  }
  const ls=visibles()
- $('#lines').replaceChildren(new Option(ls.length?'Cadrer une ligne…':'Aucune ligne en service',''))
- for(const l of ls)$('#lines').add(new Option((l.type==='tram'?'Tram '+l.id:'Train')+' · '+l.nom+'  /  '+l.statut,l.id))
+ $('#stations').style.display=ls.some(l=>l.type==='gare')?'flex':'none'
+ $('#lines').replaceChildren(new Option(ls.length?'Choisir une ligne ou une gare…':'Aucune ligne en service',''))
+ for(const l of ls)$('#lines').add(new Option((l.type==='tram'?'Tram '+l.id:l.type==='gare'?'Gare':'Train')+' · '+l.nom+'  /  '+l.statut,l.id))
  $('#lines').disabled=!ls.length
  cadrer()
 }
 $('#old').onchange=update
 $('#lines').onchange=e=>{choix=e.target.value;cadrer()}
 function cadrer(){
+ repere=null
  const ls=visibles().filter(l=>!choix||l.id===choix)
  const pts=ls.flatMap(l=>l.points)
  const xx=pts.map(p=>p[0]),yy=pts.map(p=>p[1])
@@ -137,7 +173,10 @@ function cadrer(){
   const l=ls[0],a=document.createElement('a');a.textContent='Consulter la source';a.href=l.source;a.rel='noopener noreferrer';a.target='_blank'
   p.textContent=l.precision+' ';p.append(a)
  }else if(!ls.length)p.textContent=textes[an]
- else p.textContent=ls.filter(l=>!retire(l)).length+' tronçons ou parcours actifs ou en travaux. '+(mode==='tram'&&an===1900?'Sélectionnez une ligne pour distinguer les branches du centre-ville.':'Sélectionnez un tracé pour afficher sa source et son degré de précision.')
+ else{
+  const gares=ls.filter(l=>l.type==='gare').length
+  p.textContent=ls.filter(l=>l.type!=='gare'&&!retire(l)).length+' tracés actifs ou en travaux'+(gares?' et '+gares+' gares repérées':'')+'. '+(mode==='tram'&&an<=1925?'Sélectionnez une ligne pour distinguer les branches du centre-ville.':'Sélectionnez un tracé pour afficher sa source et son degré de précision.')
+ }
  dessiner()
 }
 const projet=([x,y])=>[(x-ox)*k+w/2,(y-oy)*k+h/2]
@@ -155,7 +194,12 @@ function dessiner(){
  c.fillStyle='#a5d6e0'
  for(const r of data.eau){c.beginPath();r.forEach(chemin);c.fill('evenodd')}
  const lignes=visibles().sort((a,b)=>(a.id===choix)-(b.id===choix)||retire(b)-retire(a))
+ if(an===1925&&mode!=='train'){
+  c.beginPath();for(const p of data.anneau)chemin(p)
+  c.strokeStyle='#fffef6';c.lineWidth=6;c.stroke();c.strokeStyle='#bf3043';c.lineWidth=3.6;c.stroke()
+ }
  for(const l of lignes){
+  if(l.type==='gare')continue
   c.globalAlpha=choix&&l.id!==choix?.18:1;c.beginPath();chemin(l.points)
   const ep=retire(l)?2.4:l.type==='tram'?3.6:4.2
   c.strokeStyle='#fffef6';c.lineWidth=ep+2.6;c.stroke();c.lineWidth=ep;c.strokeStyle=couleur(l)
@@ -166,6 +210,12 @@ function dessiner(){
   }
  }
  c.globalAlpha=1
+ const stations=lignes.filter(l=>l.type==='gare')
+ for(const l of stations){
+  const [x,y]=projet(l.centre),r=choix===l.id?6:3.3
+  c.fillStyle='#153265';c.fillRect(x-r-1,y-r-1,2*r+2,2*r+2)
+  c.fillStyle='#fff';c.fillRect(x-r+1,y-r+1,2*r-2,2*r-2)
+ }
  const pris=[]
  function etiquette(n,p,style){
   const [x,y]=projet(p),fort=style===2
@@ -178,28 +228,46 @@ function dessiner(){
   c.fillStyle=fort?'#102f3a':style===1?'#253655':'#495d50';c.fillText(n,xx,yy)
  }
  if(k>.048)etiquette('Ralliement',[240,-133],1)
- if(mode==='tram'&&an===1900){
+ for(const l of stations.slice().reverse())if(choix===l.id||k>.032)etiquette(l.nom,l.centre,0)
+ if(mode==='tram'&&an<=1925){
   for(const l of lignes)etiquette(l.nom.split(' – ').at(-1),l.points.at(-1),0)
-  etiquette('Génie',[-628,1286],0)
+  for(const l of lignes)if(!['T','É'].includes(l.id))etiquette(l.nom.split(' – ')[0],l.points[0],0)
  }
- etiquette('Saint-Laud',[-133,626],1)
- if(k>.036||an<2000)etiquette('Saint-Serge',[376,-867],1)
- if(k>.026)etiquette('Maître-École',[1887,240],1)
+ if(!stations.length)etiquette('Saint-Laud',[-133,626],1)
+ if(!stations.length&&(k>.036||an<2000))etiquette('Saint-Serge',[376,-867],1)
+ if(!stations.length&&k>.026)etiquette('Maître-École',[1887,240],1)
  if(mode!=='tram'&&k>.02)etiquette('Pruniers',[-3100,2864],1)
  if(mode!=='tram'&&k>.022)etiquette('Pont de Segré',[889,-2479],1)
  if(k>.043&&an===2010)etiquette('Confluences',[224,-1188],1)
  for(const [n,p] of data.communes)etiquette(n,p,n==='Angers'?2:0)
+ if(repere){
+  const [x,y]=projet(repere)
+  c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.strokeStyle='#fff';c.lineWidth=6;c.stroke()
+  c.strokeStyle='#0c3f3c';c.lineWidth=3;c.stroke()
+ }
  const m=[10,20,50,100,200,500,1000,2000,5000,10000].filter(q=>q*k<Math.min(110,w*.33)).pop()||10
  c.fillStyle='#fffef6e8';c.fillRect(10,h-43,m*k+18,33);c.fillStyle='#124641';c.font='bold 11px system-ui';c.fillText(m>=1000?m/1000+' km':m+' m',18,h-26)
  c.fillRect(18,h-20,m*k,3)
 }
-function zoom(f,x=w/2,y=h/2){const n=Math.min(1.7,Math.max(.006,k*f));ox+=(x-w/2)*(1/k-1/n);oy+=(y-h/2)*(1/k-1/n);k=n;dessiner()}
+function zoom(f,x=w/2,y=h/2){const n=Math.min(4,Math.max(.006,k*f));ox+=(x-w/2)*(1/k-1/n);oy+=(y-h/2)*(1/k-1/n);k=n;dessiner()}
 $('#moins').onclick=()=>zoom(.67);$('#plus').onclick=()=>zoom(1.5);$('#reset').onclick=cadrer
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:1/1.18,e.offsetX,e.offsetY)}
 let drag
-cv.onpointerdown=e=>{drag=e;cv.setPointerCapture(e.pointerId)}
+let origine
+cv.onpointerdown=e=>{drag=origine=e;cv.setPointerCapture(e.pointerId)}
 cv.onpointermove=e=>{if(!drag)return;ox-=(e.clientX-drag.clientX)/k;oy-=(e.clientY-drag.clientY)/k;drag=e;dessiner()}
-cv.onpointerup=cv.onpointercancel=()=>drag=null
+cv.onpointerup=e=>{
+ drag=null
+ if(!origine||Math.hypot(e.clientX-origine.clientX,e.clientY-origine.clientY)>6)return
+ let gare,ecart=16
+ for(const l of visibles()){
+  if(l.type!=='gare')continue
+  const [x,y]=projet(l.centre),d=Math.hypot(x-e.offsetX,y-e.offsetY)
+  if(d<ecart){gare=l;ecart=d}
+ }
+ if(gare){choix=$('#lines').value=gare.id;cadrer()}
+}
+cv.onpointercancel=()=>{drag=origine=null}
 cv.onkeydown=e=>{
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
  if(d){e.preventDefault();ox+=d[0]*80/k;oy+=d[1]*80/k;dessiner()}

@@ -1,4 +1,4 @@
-import {disparus,recouvert} from './disparus-temps.js'
+import {disparus,recouvert,bourgs1925} from './disparus-temps.js'
 // Géométrie commune à la scène piétonne et au tampon 3D du survol.
 // Les mesures, les documents de référence et les incertitudes sont indiqués
 // dans versions/controles/Epoques/Patrimoine.md. Longueurs en mètres.
@@ -489,7 +489,7 @@ const noyau=[
 // Les nouveaux sites ont leur propre liste d'intersections précises.
 // Ne pas retirer une aile existante à partir du rectangle d'une cour.
 const anciens=disparus(plan)
-const sites=[...noyau,...anciens]
+const sites=[...noyau,...anciens,...bourgs1925(plan)]
 const ilotsVerts=new Map()
 for(const site of anciens){
  const [x,y]=site.xy,r=site.r+3
@@ -623,7 +623,7 @@ function reseau(lignes){
    }
    s+=l
   }
-  if(voie.length&&!ligne.fixe)axes.push({id:ligne.id,voie,l:s,circuit:ligne.circuit})
+  if(voie.length&&!ligne.fixe)axes.push({an:ligne.an,id:ligne.id,voie,l:s,circuit:ligne.circuit})
  }
  const obj={axes,segments:[...segments.values()],supports}
  reseaux.set(lignes,obj)
@@ -758,7 +758,7 @@ function abscisse(voie,s){
 export function motricesTemps(z,lignes,secondes=0){
  if(!lignes?.length||z.m?.layers?.trams===false)return
  const utilise=[]
- for(const {id,voie,l,circuit} of reseau(lignes).axes)for(const d of departs[id]||(circuit?[l*.18,l*.63]:[l*.5])){
+ for(const {id,an,voie,l,circuit} of reseau(lignes).axes)for(const d of an===1925?[l*.18,l*.72]:departs[id]||(circuit?[l*.18,l*.63]:[l*.5])){
   const t=(Math.min(d,l)+secondes*3.2)%(circuit?l:2*l),retour=t>l,s=retour?2*l-t:t
   const [a,b]=abscisse(voie,circuit?(s+l-1)%l:s-1),[u,v]=abscisse(voie,circuit?(s+1)%l:s+1)
   const x=(a+u)/2,y=(b+v)/2
@@ -775,7 +775,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
   z.code=0
   if(z.m?.layers?.buildings!==false){
    z.protege=!!z.m?.layers?.labels
-   if(an===1900)mobilierPlace(z)
+   if(an===1900||an===1925)mobilierPlace(z)
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){
     const [x,y]=s.xy
@@ -784,7 +784,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
    }
   }
   z.protege=false
-  if(an===1900&&lignes?.length&&z.m?.layers?.trams!==false){
+  if((an===1900||an===1925)&&lignes?.length&&z.m?.layers?.trams!==false){
    voieFerree(z,lignes)
    if(mobiles)motricesTemps(z,lignes,secondes)
   }

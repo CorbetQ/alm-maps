@@ -21,7 +21,8 @@ internal data class CleAncienne(val an:Int,val z:Int,val x:Int,val y:Int){
         require(niveau in 0..z)
         return CleAncienne(an,niveau,x shr (z-niveau),y shr (z-niveau))
     }
-    val chemin get()="chrono/fonds/$an/$z/$x/$y.img"
+    val anFond get()=if(an==1925)1950 else an
+    val chemin get()="chrono/fonds/${anFond}/$z/$x/$y.img"
 }
 
 internal data class Chambre(val cible:Geo,val niveau:Double=16.0,val angle:Double=0.0,val volumes:Boolean=false) {
@@ -55,6 +56,8 @@ internal data class Chambre(val cible:Geo,val niveau:Double=16.0,val angle:Doubl
         val rx=(abs(cos(angle))*w+abs(sin(angle))*h/pente)/echelle(densite)*.5
         val ry=(abs(sin(angle))*w+abs(cos(angle))*h/pente)/echelle(densite)*.5
         while(z>epoque.minZoom&&(2*rx/coteTuile(z)+2)*(2*ry/coteTuile(z)+2)>54)z--
+        // Les calages de l’entre-deux-guerres sont disponibles à ces trois niveaux.
+        if(epoque.an==1925)z=when{z>=15->15;z>=13->13;else->11}
         val step=coteTuile(z)
         val cx=centre.x/step;val cy=centre.y/step
         return buildList{

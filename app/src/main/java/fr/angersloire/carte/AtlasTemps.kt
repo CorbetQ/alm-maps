@@ -25,7 +25,7 @@ private class EvenementsTemps(private val web:WebView,private val recevoir:(Stri
 // seule source de vérité, y compris au retour d'une promenade.
 @SuppressLint("SetJavaScriptEnabled")
 @Composable internal fun AtlasTemps(m:CarteModel,cam:Chambre,dates:PaireTemps,part:Float,
-    tram:Boolean,ligne:String?,anime:Boolean,rue:Boolean,
+    tram:Boolean,selection:Map<Int,String>,anime:Boolean,rue:Boolean,
     etat:(String)->Unit,retour:(Geo?)->Unit){
     val ctx=LocalContext.current
     val owner=LocalLifecycleOwner.current
@@ -45,8 +45,8 @@ private class EvenementsTemps(private val web:WebView,private val recevoir:(Stri
         webViewClient=object:WebViewClient(){
             override fun shouldOverrideUrlLoading(v:WebView,r:WebResourceRequest)=true
             override fun shouldInterceptRequest(v:WebView,r:WebResourceRequest):WebResourceResponse{
-                if(r.method=="GET"&&r.url.toString()=="$ORIGINE/tram1900.json")
-                    return WebResourceResponse("application/json","utf-8",m.app.assets.open("chrono/tram1900.json"))
+                if(r.method=="GET"&&r.url.toString() in listOf("$ORIGINE/tram1900.json","$ORIGINE/tram1925.json"))
+                    return WebResourceResponse("application/json","utf-8",m.app.assets.open("chrono/${r.url.lastPathSegment}"))
                 return local.shouldInterceptRequest(v,r)
             }
             override fun onRenderProcessGone(v:WebView,d:RenderProcessGoneDetail):Boolean{
@@ -98,12 +98,12 @@ private class EvenementsTemps(private val web:WebView,private val recevoir:(Stri
     LaunchedEffect(pret){
         if(!pret){kotlinx.coroutines.delay(30000);if(!pret)statut("Réessayer")}
     }
-    LaunchedEffect(pret,cam,dates,part,tram,ligne,anime,rue){
+    LaunchedEffect(pret,cam,dates,part,tram,selection,anime,rue){
         if(pret){
             val vue=JSONObject().put("lon",cam.cible.lon).put("lat",cam.cible.lat)
                 .put("zoom",cam.niveau).put("angle",cam.angle).put("volume",cam.volumes)
                 .put("an",dates.gauche).put("autre",if(dates.comparer)dates.droite else -1)
-                .put("part",part.toDouble()).put("tram",tram).put("ligne",ligne).put("anime",anime).put("rue",rue)
+                .put("part",part.toDouble()).put("tram",tram).put("lignes",JSONObject(selection.mapKeys{it.key.toString()})).put("anime",anime).put("rue",rue)
             w.evaluateJavascript("window.vision($vue)",null)
         }
     }

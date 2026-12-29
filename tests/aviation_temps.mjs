@@ -14,6 +14,7 @@ function dates(an){
  return sites.filter(s=>an>=s.debut&&an<s.fin).map(s=>s.id)
 }
 assert(!dates(1900).includes('avrille-hangar-nord'))
+assert(dates(1925).includes('avrille-club')&&!dates(1925).includes('avrille-ecole'))
 assert(dates(1950).includes('avrille-hangar-nord'))
 assert(!dates(1965).includes('avrille-aerogare'))
 assert(dates(1980).includes('avrille-aerogare'))
@@ -49,7 +50,7 @@ class Essai extends Formes{
   this.n++
  }
 }
-for(const an of [0,1900,1950,1965,1980,2000,2010]){
+for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
  sol(an)
  for(const detail of [0,1,2])for(const survol of [true,false]){
   const z=new Essai(survol),g={z,detail,p:(...p)=>p,box:z.box.bind(z),bar:z.bar.bind(z),nom(){},socle(){}}

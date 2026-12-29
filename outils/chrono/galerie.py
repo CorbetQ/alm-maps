@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATES = [1900, 1950, 1965, 1980, 2000, 2010, 0]
+DATES = [1900, 1925, 1950, 1965, 1980, 2000, 2010, 0]
 
 
 def lire(f):

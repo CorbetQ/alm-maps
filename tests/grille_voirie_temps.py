@@ -47,9 +47,12 @@ def prepare():
     x0, y0 = min(x), min(y)
     w, h = max(x)+1-x0, max(y)+1-y0
     values = bytearray(w*h)
+    occupation = []
     for (x, y), years in dates.items():
         # Au moins un huitième des empreintes datables dans une maille.
         date = sorted(years)[(len(years)-1)//8]
+        if 1900 < date <= 1925:
+            occupation.append((y-y0)*w+x-x0)
         values[(y-y0)*w+x-x0] = 1 + bisect_left(YEAR, date)
     packed = bytearray()
     for val, group in groupby(values):
@@ -59,7 +62,8 @@ def prepare():
             packed.append((step-1)*8 + val)
             n -= step
     txt = textwrap.fill(base64.b64encode(packed).decode(), 108)
-    return f'const grille=[{x0},{y0},{w},{h},{STEP}]\nconst series=`\n{txt}\n`'
+    delta = ','.join(map(str, sorted(occupation)))
+    return f'const secteurs25=[{delta}]\nconst grille=[{x0},{y0},{w},{h},{STEP}]\nconst series=`\n{txt}\n`'
 
 
 if __name__ == '__main__':
@@ -68,7 +72,7 @@ if __name__ == '__main__':
     file = ATLAS / "voirie-temps.js"
     src = file.read_text(encoding="utf-8")
     grid = prepare()
-    check = re.sub(r'const grille=\[[^\]]+\]\nconst series=`[^`]*`', grid, src, count=1)
+    check = re.sub(r'(?:const secteurs25=\[[^\]]+\]\n)?const grille=\[[^\]]+\]\nconst series=`[^`]*`', grid, src, count=1)
     if grid not in check:
         raise ValueError("Bloc de données introuvable")
     if args.parse_args().ecrire:

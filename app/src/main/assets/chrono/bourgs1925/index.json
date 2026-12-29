@@ -1,0 +1,292 @@
+[
+ {
+  "code": "49007",
+  "nom": "Angers",
+  "site": "Grand Théâtre et Ralliement",
+  "numero": "0020",
+  "date": "21 août 1923",
+  "mission": "1522-0401",
+  "legende": "Le dôme du théâtre, la place et les départs de rues sont lisibles sur la prise verticale. Le dessin des rails s’appuie aussi sur les cartes postales.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0401/IGNF_PVA_1-0__1923-08-21__C1522-0401_1923_NP11_0020.tif"
+ },
+ {
+  "code": "49015",
+  "nom": "Avrillé",
+  "site": "Château de la Perrière",
+  "numero": "0061",
+  "date": "août 1923",
+  "mission": "1522-0411",
+  "legende": "Deux cours se distinguent au nord de la route. Le dessin des allées et les arbres d’alignement sont interprétés.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0061.tif"
+ },
+ {
+  "code": "49020",
+  "nom": "Beaucouzé",
+  "site": "Église Saint-Gilles",
+  "numero": "0036",
+  "date": "août 1923",
+  "mission": "1522-0411",
+  "legende": "L’ancienne voie borde le haut du village. Le toit allongé se reconnaît au sud du croisement et les jardins s’étendent à l’ouest.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0036.tif"
+ },
+ {
+  "code": "49028",
+  "nom": "Béhuard",
+  "site": "Sanctuaire Notre-Dame",
+  "numero": "0112",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "Le sanctuaire est pris dans le noyau de maisons entre deux rues. Les abords de la rive restent difficiles à lire.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0112.tif"
+ },
+ {
+  "code": "49035",
+  "nom": "Bouchemaine",
+  "site": "Église Saint-Symphorien",
+  "numero": "0094",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "Le corps de l’église domine le virage au-dessus du quai. Les maisons proches du fleuve ont évolué.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0094.tif"
+ },
+ {
+  "code": "49048",
+  "nom": "Briollay",
+  "site": "Église Saint-Marcel",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La nef et sa tour latérale se distinguent près de la rue en biais. La date fiscale de 2009 aurait fait disparaître ce volume. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.50975792&y=47.56357185&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49055",
+  "nom": "Cantenay-Épinard",
+  "site": "Église Saint-Hilaire",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le long toit est déjà visible à la rencontre des rues. La date du groupe immobilier, 2017, ne décrit pas l’origine de l’édifice. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.56923476&y=47.53078392&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49129",
+  "nom": "Écouflant",
+  "site": "Église Saint-Jean-Baptiste",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le plan en croix se lit à côté de la bifurcation. Le front de parcelles côté rivière reste incertain. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.53002996&y=47.52808289&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49130",
+  "nom": "Écuillé",
+  "site": "Château du Plessis-Bourré",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La cour fermée, les quatre tours et les douves correspondent à l’organisation déjà indiquée sur la carte d’état-major. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.54432796&y=47.60088896&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49135",
+  "nom": "Feneu",
+  "site": "Château de Montriou",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le logis borde le dégagement du domaine. Les annexes derrière les arbres sont difficiles à isoler. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.59459841&y=47.61227057&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49200",
+  "nom": "Longuenée-en-Anjou",
+  "site": "Château du Plessis-Macé",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le long corps et ses tours dominent le fossé. Les communs et le jardin ne sont pas attestés travée par travée. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.67535008&y=47.54447232&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49214",
+  "nom": "Montreuil-Juigné",
+  "site": "Château de la Thibaudière",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La photographie confirme la disposition du château dans le parc. Les dépendances restent moins bien datées. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.63741184&y=47.54264945&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49223",
+  "nom": "Mûrs-Erigné",
+  "site": "Église Saint-Pierre d’Érigné",
+  "numero": "0049",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "La couverture des arbres masque une partie du chevet. Les voies et la nef permettent d’écarter la date récente de 2015.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0049.tif"
+ },
+ {
+  "code": "49241",
+  "nom": "Le Plessis-Grammoire",
+  "site": "Église Saint-Étienne",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La croisée et le chœur se distinguent dans le centre, entourés d’un bâti plus serré qu’aujourd’hui. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.43027057&y=47.50064288&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49246",
+  "nom": "Les Ponts-de-Cé",
+  "site": "Église Saint-Aubin",
+  "numero": "0151",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "La grande rue et la rue latérale bordent l’édifice. Le contraste insuffisant au chevet ne permet pas de confirmer tous les volumes.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0151.tif"
+ },
+ {
+  "code": "49267",
+  "nom": "Saint-Barthélemy-d'Anjou",
+  "site": "Église Saint-Barthélemy",
+  "numero": "0078",
+  "date": "août 1923",
+  "mission": "1522-0411",
+  "legende": "La nef barre la parcelle triangulaire. Plus au nord, deux ailes anciennes longent les cultures.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0078.tif"
+ },
+ {
+  "code": "49271",
+  "nom": "Saint-Clément-de-la-Place",
+  "site": "Église Saint-Clément",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La nef est orientée en oblique par rapport à la place. Le cliché montre le dessin du transept et l’alignement voisin. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.74531545&y=47.5251955&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49278",
+  "nom": "Sainte-Gemmes-sur-Loire",
+  "site": "Église Sainte-Gemme",
+  "numero": "0161",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "Le toit longe le décrochement de la rue et fait face à un dégagement. La végétation et les clôtures sont approximatives.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0161.tif"
+ },
+ {
+  "code": "49294",
+  "nom": "Saint-Lambert-la-Potherie",
+  "site": "Église Saint-Lambert",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le long corps de l’église marque le carrefour. Les parcelles postérieures à l’ouest ne sont pas reprises en bloc. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.67778919&y=47.48342599&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49298",
+  "nom": "Saint-Léger-de-Linières",
+  "site": "Église de Saint-Léger-des-Bois",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le volume en croix longe la route diagonale à proximité de la bifurcation. Le clocher domine la façade occidentale. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.70931478&y=47.45930995&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49306",
+  "nom": "Saint-Martin-du-Fouilloux",
+  "site": "Église Saint-Martin",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le toit se trouve déjà au sud du croisement. L’année 2023 associée au groupe ne peut dater son implantation. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.70459828&y=47.43128063&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49307",
+  "nom": "Loire-Authion",
+  "site": "Église de Saint-Mathurin-sur-Loire",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le grand volume, achevé au XIXe siècle, est presque perpendiculaire à la levée. L’emprise de la place est interprétée. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.3200342&y=47.40968186&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49323",
+  "nom": "Verrières-en-Anjou",
+  "site": "Église de Saint-Sylvain-d’Anjou",
+  "numero": "0048",
+  "date": "août 1923",
+  "mission": "1522-0411",
+  "legende": "La toiture très claire forme une croix entre deux voies. Les champs au sud se sont urbanisés depuis le cliché.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0048.tif"
+ },
+ {
+  "code": "49326",
+  "nom": "Sarrigné",
+  "site": "Église Notre-Dame",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le bâtiment occupe le triangle entre les rues. Le retour au sud est visible, la silhouette de la tour est interprétée. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.38373423&y=47.50150007&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49329",
+  "nom": "Savennières",
+  "site": "Église Saint-Pierre et Saint-Romain",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le sanctuaire s’inscrit dans le noyau ancien déjà figuré sur la carte d’état-major. Les cours attenantes restent approximatives. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.65677393&y=47.38290346&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49338",
+  "nom": "Soulaines-sur-Aubance",
+  "site": "Église Notre-Dame",
+  "numero": "0043",
+  "date": "23 juin 1926",
+  "mission": "1522-0391",
+  "legende": "La nef longe la rue en diagonale. Le bâtiment apparaît bien avant la date fiscale de 1989. Une ancienne carte postale montre également la tour.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0043.tif"
+ },
+ {
+  "code": "49339",
+  "nom": "Soulaire-et-Bourg",
+  "site": "Église de Soulaire",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "La nef et la tour forment un décrochement au sud de la rue. L’état précis de l’enclos est incertain. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.54998873&y=47.57879102&z=17&layer=pva&year=1949&rayon=3"
+ },
+ {
+  "code": "49353",
+  "nom": "Trélazé",
+  "site": "Église Saint-Pierre",
+  "numero": "0106",
+  "date": "août 1923",
+  "mission": "1522-0411",
+  "legende": "La nef et les deux bras du transept s’ouvrent sur le parvis. À l’est, les jardins apparaissent encore peu bâtis.",
+  "url": "https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0106.tif"
+ },
+ {
+  "code": "49377",
+  "nom": "Rives-du-Loir-en-Anjou",
+  "site": "Église de Villevêque",
+  "numero": "",
+  "date": "juin 1949",
+  "mission": "BD ORTHO historique",
+  "legende": "Le long toit et sa tour en décalage sont lisibles au croisement des rues. La silhouette de la flèche reste une estimation. Sans cliché local de 1925, le rapprochement avec la carte d’état-major reste une hypothèse.",
+  "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.42221333&y=47.56058257&z=17&layer=pva&year=1949&rayon=3"
+ }
+]

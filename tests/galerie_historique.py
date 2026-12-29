@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         page.route("**/*", lambda r: r.continue_() if r.request.url == url else r.abort())
         page.goto(url)
         assert page.locator('#lieu option').count() == total
-        debut,fin=('Avant','Après') if sites else ('1900','0')
+        debut,fin=('Avant','Après') if sites else ('1925','0')
         assert page.locator('#a').input_value() == debut and page.locator('#b').input_value() == fin
         page.screenshot(path=html.with_name(html.stem+'-'+palette+'.png'), full_page=True)
         page.locator('#curseur').press('ArrowRight')
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
           }
           return count
         }""")
-        assert nb == (total*2 if sites else total*7) and not erreurs, (nb, erreurs)
+        assert nb == (total*2 if sites else total*8) and not erreurs, (nb, erreurs)
         print(largeur, palette, nb, 'vues lisibles')
         page.close()
     navigateur.close()

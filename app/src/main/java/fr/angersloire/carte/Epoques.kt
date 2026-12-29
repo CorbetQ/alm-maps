@@ -36,7 +36,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
     var rue by remember{mutableStateOf(false)}
     var statut by remember{mutableStateOf("Chargement 3D…")}
     androidx.activity.compose.BackHandler(rue){rue=false}
-    var dates by remember{mutableStateOf(PaireTemps(gauche=1900))}
+    var dates by remember{mutableStateOf(PaireTemps(gauche=1925))}
     var part by rememberSaveable{mutableFloatStateOf(.5f)}
     var droite by rememberSaveable{mutableStateOf(false)}
     var fiche by remember{mutableStateOf<Reperage?>(null)}
@@ -54,18 +54,24 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
             app.assets.open("chrono/visites-temps.json").bufferedReader().use{lireVisites(it.readText())}
         }
     }
-    val tram by produceState<List<Desserte>>(emptyList()){
+    val reseaux by produceState<Map<Int,List<Desserte>>>(emptyMap()){
         value=withContext(Dispatchers.IO){
-            app.assets.open("chrono/tram1900.json").bufferedReader().use{lireTram1900(it.readText())}
+            listOf(1900,1925).associateWith{an->
+                app.assets.open("chrono/tram$an.json").bufferedReader().use{lireTram1900(it.readText())}
+            }
         }
     }
+    val anneesTram=listOf(dates.gauche,dates.droite).filter{(it==1900||it==1925)&&dates.visible(it)}
+    var menuTram by rememberSaveable{mutableIntStateOf(1900)}
+    val tram=reseaux[menuTram].orEmpty()
     var montrerTram by rememberSaveable{mutableStateOf(true)}
     var animerTram by rememberSaveable{mutableStateOf(!m.quiet)}
-    var ligne by rememberSaveable{mutableStateOf<String?>(null)}
+    var selection by rememberSaveable{mutableStateOf<Map<Int,String>>(emptyMap())}
     val rails=remember{Traits1900()}
-
-    val traces=remember(tram,ligne,montrerTram){
-        tram.filter{montrerTram&&(ligne==null||it.id==ligne)}
+    val traces=remember(reseaux,selection,montrerTram){
+        reseaux.mapValues{(an,lignes)->
+            lignes.filter{montrerTram&&(selection[an]==null||it.id==selection[an])}
+        }
     }
     val g=series.first{it.an==dates.gauche}
     val r=series.first{it.an==dates.droite}
@@ -101,9 +107,9 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
         documents=false
         rue=false
         part=.5f
-        if(site.an==1900){
+        if(site.an==1900||site.an==1925){
             montrerTram=true
-            ligne=site.tram.takeIf{it.isNotEmpty()}
+            selection=if(site.tram.isEmpty())selection-site.an else selection+(site.an to site.tram)
         }
         cam=Chambre(site.point,site.zoom,site.angle,true)
         panneau=null
@@ -121,10 +127,15 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
         }
         ici(repere.point,17.0);fiche=repere;panneau=FenetreTemps.FICHE
     }
-    var ralliement by rememberSaveable{mutableStateOf(false)}
-    if(ralliement){
-        RalliementTemps(m,animerTram&&!m.quiet){ralliement=false}
-        return
+    fun boucle(){
+        dates=PaireTemps(1900,1925,true)
+        cam=Chambre(Geo(47.471181,-.551815),18.6,.82,true)
+        documents=false
+        rue=false
+        part=.5f
+        panneau=null
+        montrerTram=true
+        selection=emptyMap()
     }
     val loupe=remember{Paint(Paint.ANTI_ALIAS_FLAG)}
     val urbain=plan&&dates.visible(1900)&&(historique?.contient(cam.cible)==true || historique!=null&&distance(cam.cible,Geo(47.471181,-.551815))<1080)&&cam.niveau>=13
@@ -142,7 +153,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
             Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xffded8c9)).clipToBounds()
                 .onSizeChanged{taille=it}){
                 if(!documents)key(recharge){
-                    AtlasTemps(m,cam,dates,part,montrerTram,ligne,animerTram&&!m.quiet,rue,{statut=it}){centre->
+                    AtlasTemps(m,cam,dates,part,montrerTram,selection,animerTram&&!m.quiet,rue,{statut=it}){centre->
                         if(centre!=null)cam=cam.copy(cible=centre)
                         rue=false
                     }
@@ -185,7 +196,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
                             if(documents){
                                 fonds.dessiner(c,taille,cam,d,cases)
                                 if(an==1900&&plan&&cam.niveau>=13)historique?.dessiner(c,taille,cam,d)
-                                if(an==1900&&traces.isNotEmpty())rails.dessiner(c,taille,cam,d,traces)
+                                traces[an]?.takeIf{it.isNotEmpty()}?.let{rails.dessiner(c,taille,cam,d,it)}
                             }
                             if(marqueurs&&cam.niveau>=14.5)for(rep in bornes){
                                 if(!rep.couvre(an))continue
@@ -204,9 +215,9 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
                         if(dates.comparer)cote(r.an,coupe,size.width,listeD)
                     }
                 }
-                if(documents&&animerTram&&!m.quiet&&cam.niveau>=14&&traces.isNotEmpty()&&dates.visible(1900)&&panneau==null&&
+                if(documents&&animerTram&&!m.quiet&&cam.niveau>=14&&montrerTram&&anneesTram.isNotEmpty()&&panneau==null&&
                     distance(cam.cible,Geo(47.449,-.535))<13500){
-                    Motrices1900(cam,d,traces,dates,part)
+                    for(an in anneesTram)traces[an]?.takeIf{it.isNotEmpty()}?.let{MotricesTemps(an,cam,d,it,dates,part)}
                 }
                 if(dates.comparer)SeparateurTemps(part,taille.width){part=it}
                 Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically,
@@ -283,8 +294,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
                     if(!documents)Token(if(dates.comparer)"Balade · ${g.nom}" else "Balade",R.drawable.i_footprints){
                         if(statut.isEmpty())rue=true else if(statut=="Réessayer"){statut="Chargement 3D…";recharge++}
                     }
-                    if(dates.visible(1900))Token(if(montrerTram&&ligne!=null)"Tram · $ligne" else "Tram 1900",
-                        R.drawable.i_train_front,montrerTram){panneau=FenetreTemps.TRAM}
+                    for(an in anneesTram)Token(if(montrerTram&&selection[an]!=null)"$an · ${selection[an]}" else "Tram $an",
+                        R.drawable.i_train_front,montrerTram){menuTram=an;panneau=FenetreTemps.TRAM}
                     Token(if(documents)"Ville 3D" else "Plans IGN",R.drawable.i_map,documents){
                         documents=!documents
                         cam=cam.copy(volumes=!documents)
@@ -297,7 +308,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
             }
         }
         if(panneau!=null)PanneauTemps(when(panneau){
-            FenetreTemps.TRAM -> "Tramway de 1900"
+            FenetreTemps.TRAM -> "Tramway de $menuTram"
             FenetreTemps.COMMUNES -> "Les 29 communes"
             FenetreTemps.RESEAUX -> "Trains et tramways"
             FenetreTemps.ARCHIVES -> "Archives et visites"
@@ -315,10 +326,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
                     }
                 }
                 FenetreTemps.TRAM -> if(tram.isNotEmpty()){
-                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","Comparer les voies de 1900 et de 1925"){panneau=null;ralliement=true}
-                    MenuTram1900(tram,montrerTram,ligne,animerTram,m.quiet,{montrerTram=it},{animerTram=it}){id->
+                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","Comparer les voies de 1900 et de 1925"){boucle()}
+                    MenuTramTemps(menuTram,tram,montrerTram,selection[menuTram],animerTram,m.quiet,{montrerTram=it},{animerTram=it}){id->
                         montrerTram=true
-                        ligne=id?.takeUnless{it=="centre"}
+                        val ligne=id?.takeUnless{it=="centre"}
+                        selection=if(ligne==null)selection-menuTram else selection+(menuTram to ligne)
                         val choix=tram.filter{ligne==null||it.id==ligne}
                         cam=if(id=="centre")Chambre(Geo(47.471181,-.551815),18.3,-.24,!documents)
                             else cadrer1900(choix,taille.width/d,taille.height/d).copy(volumes=!documents)
@@ -330,7 +342,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, D
                 FenetreTemps.COMMUNES -> VisitesCommunes(visites,::visiter)
                 FenetreTemps.RESEAUX -> VisitesReseaux(visites,dates.gauche,::visiter)
                 FenetreTemps.ARCHIVES -> {
-                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","1900 et vers 1925 · voies de la place"){panneau=null;ralliement=true}
+                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","Comparer les deux villes en 1900 et 1925"){boucle()}
                     Item(R.drawable.i_box,"Les 29 communes","Comparer le bâti, les routes et le relief"){panneau=FenetreTemps.COMMUNES}
                     Item(R.drawable.i_train_front,"Trains et tramways","Explorer les lignes de 1900 à 2010"){panneau=FenetreTemps.RESEAUX}
                     Heading("Sites historiques en 3D")

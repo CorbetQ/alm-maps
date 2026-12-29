@@ -1,3 +1,4 @@
+import {bati1925} from './disparus-temps.js'
 import {place1925} from './ralliement-1925.js'
 import {reseauxTemps} from './reseaux-temps.js'
 import {chargerRelief,reliefHistorique} from './relief-temps.js'
@@ -28,7 +29,7 @@ function erreur(e){
 }
 
 const echelle=2**24/(40075016.6856*Math.cos(47.47*Math.PI/180))
-let gauche,droite,ressources,reseau,tons
+let gauche,droite,ressources,reseau,reseau25,tons
 const noop=()=>{}
 
 // Les tracés sont dessinés dans le même repère métrique que la chaussée.
@@ -106,10 +107,15 @@ function construireEpoque(an,lignes,anime){
    }
    if(!F.bati)return
    F.bati=F.bati.filter(f=>{
+    if(an===1925&&trains.remplace(f))return false
     if(f.p.ilot)return an<f.p.ilot
     // Le bâtiment triangulaire de la place Molière est absent avant la rénovation.
     if(f.id===44279305&&an<2000||f.id===19824700&&an<2023)return false
     if(parcelles.contient(f.X,f.Y))return false
+    if(an===1925){
+     const temoin=bati1925(f.id)
+     if(temoin!==undefined)return temoin&&!patrimoine.remplace(f,an)
+    }
     const date=anneeBati(f)
     if(date?date>an:!plausible(f.X,f.Y,an)||absentPhoto(f.id,an))return false
     return !patrimoine.remplace(f,an)
@@ -155,15 +161,15 @@ function nouvelle(id){
 }
 
 function cadrer(m,an,v){
- const ligne=an===1900&&v.tram?(v.ligne||'*'):''
+ const ligne=(an===1900||an===1925)&&v.tram?(v.lignes?.[an]||v.ligne||'*'):''
  const millesime=[an,ligne,v.anime].join('_')
  const changement=m.layers.millesime!==millesime
  if(changement){
-  const chemins=an===1925?place1925:ligne?reseau.filter(l=>ligne==='*'||ligne===l.id):[]
+  const chemins=ligne?(an===1925?reseau25:reseau).filter(l=>ligne==='*'||ligne===l.id):[]
+  if(an===1925&&chemins.length)chemins.unshift(place1925[0])
   const annexes=chemins.find(l=>l.aiguilles)?.aiguilles
-  if(annexes)for(const points of annexes)chemins.push({points,id:'triangle',fixe:true})
-  // Comparaison locale du plan de voies uniquement. Le quartier garde son décor de 1900.
-  m.temps=an?construireEpoque(an===1925?1900:an,chemins,v.anime):null
+  if(annexes)for(const points of annexes)chemins.push({points,id:an===1925?'aiguille':'triangle',fixe:true})
+  m.temps=an?construireEpoque(an,chemins,v.anime):null
   m.transit=an?{ground:(carte=m)=>m.temps?.sol(carte),hit:()=>false,paint:noop,close:noop}:null
   m.annee=an
   m.model.niveaux()
@@ -218,12 +224,13 @@ async function charger(){
   if(!r.ok)throw Error(path+' '+r.status)
   return r.json()
  }
- const [territoire,plan,bati,teintes,lignes]=await Promise.all([
+ const [territoire,plan,bati,teintes,lignes,lignes25]=await Promise.all([
   ...['territoire','plan/index','bati/index','regards/tons'].map(n=>json('./data/'+n+'.json')),
   json(location.hostname==='appassets.androidplatform.net'?'./tram1900.json':'../chrono/tram1900.json'),
+  json(location.hostname==='appassets.androidplatform.net'?'./tram1925.json':'../chrono/tram1925.json'),
   chargerMillesimes(),chargerTerres(),chargerIndices(),chargerRelief()
  ])
- ressources={territoire,plan,bati};tons=teintes;reseau=lignes
+ ressources={territoire,plan,bati};tons=teintes;reseau=lignes;reseau25=lignes25.map(l=>({...l,an:1925}))
  for(const e of document.querySelectorAll('[data-i]'))
   e.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+(icons[e.dataset.i]||'')+'</svg>'
  gauche=nouvelle('gauche')

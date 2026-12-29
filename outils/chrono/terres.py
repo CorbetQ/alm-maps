@@ -43,13 +43,15 @@ def emprise():
             if s.intersects(box(x, y, x+1, y+1))}
 
 
-def grille():
+def grille(an=None):
     # Même indicateur d'occupation de 90 m que la voirie et le bâti non daté.
     js = (A/'voirie-temps.js').read_text()
     spec = json.loads(re.search(r'const grille=(\[.*?\])', js)[1])
     paquet = base64.b64decode(js.split('const series=`')[1].split('`')[0])
     octets = np.frombuffer(paquet, dtype=np.uint8)
     brut = np.repeat(octets & 7, (octets >> 3)+1)
+    if an == 1925:
+        brut[json.loads(js.split("const secteurs25=")[1].splitlines()[0])] = 1
     return spec, brut.reshape(spec[3], spec[2])
 
 
@@ -89,6 +91,15 @@ def calculer(an, cache, zone):
             if an_photo >= 2000:
                 clair -= np.clip(g-r, -24, 24)*1.8
             val[j:j+256,i:i+256] = clair
+    if an == 1925:
+        # Bandes d'août 1923 et juin 1926 calées par mosaique1925.py.
+        # Hors couverture des négatifs, conserver la référence de juin 1949.
+        with np.load(cache/'calage.npz') as ancien:
+            assert int(ancien['x0'])==tx*4 and int(ancien['y0'])==ty*4
+            photo=ancien['val']
+            assert photo.shape==val.shape
+            masque=(photo>20)&np.isfinite(val)
+            val[masque]=photo[masque]
     valid = np.isfinite(val)
     seuils = np.percentile(val[valid], [8,20,37,57,74,89])
     if not np.all(np.diff(seuils)>0):
@@ -96,7 +107,7 @@ def calculer(an, cache, zone):
     val[~valid] = seuils[2]
     tons = np.digitize(gaussian_filter(val, .82), seuils).astype('uint8')
     # Protéger les centres bâtis, atténuer la transition campagne/ville.
-    (gx,gy,nx,ny,pas), dates = grille()
+    (gx,gy,nx,ny,pas), dates = grille(an)
     e = 2*math.pi*6378137*math.cos(math.radians(47.47))/8192
     ox,oy = uv([-.555,47.47])
     xx = ((np.arange(w)+.5)/256+tx-ox)*e
@@ -105,7 +116,7 @@ def calculer(an, cache, zone):
     occ = dates[np.clip(j,0,ny-1)[:,None],np.clip(i,0,nx-1)]
     occ[(j<0)|(j>=ny),:] = 0
     occ[:,(i<0)|(i>=nx)] = 0
-    urbain = (occ>0)&(occ<=EPOQUES.index(an)+1)
+    urbain = (occ>0)&(occ<=(1 if an==1925 else EPOQUES.index(an)+1))
     bati = gaussian_filter(maximum_filter(urbain, size=6).astype('float32'), 2.75)
     opacite = np.clip(np.rint(6*(1-bati)), 0, 6).astype('uint8')
     # Réduire les bords aux limites du carroyage de l'atlas.

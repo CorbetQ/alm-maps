@@ -1,4 +1,4 @@
-// Validation des six visites sur les 29 communes. Aucun réseau ni DOM requis.
+// Validation des sept visites sur les 29 communes. Aucun réseau ni DOM requis.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
@@ -7,7 +7,7 @@ import {changements,carrefours} from '../app/src/main/assets/atlas/routes-temps.
 const dossier=new URL('../versions/controles/Epoques/',import.meta.url)
 const data=nom=>readFileSync(new URL('../app/src/main/assets/atlas/data/'+nom,import.meta.url))
 const communes=JSON.parse(data('territoire.json')).cities
-const epochs=[1900,1950,1965,1980,2000,2010]
+const epochs=[1900,1925,1950,1965,1980,2000,2010]
 const prises=JSON.parse(readFileSync(new URL('Routes.json',dossier)))
 assert.equal(communes.length,29)
 assert.equal(prises.length,29+carrefours.length)
@@ -57,7 +57,7 @@ assert.equal(mesures.size,axes.size)
 assert.equal([...mesures.values()].filter(([c])=>c<0).length,26)
 const lignes=['insee,commune,visite,axes_sources,km_sources,axes_conserves,km_conserves,axes_masques,km_masques,consignes_retrait,indices_presence,carrefours_restitues,branches_restituees,metres_restitues']
 for(const [i,an]of epochs.entries()){
- const ep=i+1
+ const ep=i===0?1:i
  const F=voirieTemps({highways:{flat:original,model:[]}},an)
  const gardes=new Map(F.highways.flat.map(r=>[r.id,r]))
  const bouts=new Set(F.highways.flat.filter(r=>axes.has(r.id)).flatMap(r=>[r.xy[0].join(','),r.xy.at(-1).join(',')]))
@@ -101,7 +101,7 @@ for(const [i,an]of epochs.entries()){
  const tot=bilan.reduce((s,m)=>s.map((v,k)=>v+m[k]),Array(11).fill(0))
  console.log(an,tot[2],'conservés,',tot[4],'masqués,',tot[8],'carrefours,',tot[9],'branches,',Math.round(tot[10]),'m rétablis')
 }
-assert.equal(lignes.length,175)
+assert.equal(lignes.length,204)
 const fichier=new URL('Routes.csv',dossier)
 const csv=lignes.join('\n')+'\n'
 if(process.argv.includes('--ecrire'))writeFileSync(fichier,csv)

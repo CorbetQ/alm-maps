@@ -30,10 +30,10 @@ private fun portail(pt:Geo,an:Int)="${IGN_TEMPS}?x=${pt.lon}&y=${pt.lat}&z=15&la
 
 private data class Vol(val point:Geo,val date:String,val mission:String,val id:String,
                        val ir:Boolean,val couvre:Boolean){
-    fun lien()=portail(point,1965)+"&mission=$mission&image=$id"
+    fun lien()=portail(point,date.take(4).toInt())+"&mission=$mission&image=$id"
 }
-private fun photo1965(ctx:Context,centre:Geo):Vol?{
-    val docs=ctx.assets.open("chrono/pva1965.json").bufferedReader().use{JSONArray(it.readText())}
+private fun photoAncienne(ctx:Context,centre:Geo,an:Int):Vol?{
+    val docs=ctx.assets.open("chrono/pva$an.json").bufferedReader().use{JSONArray(it.readText())}
     return List(docs.length()){i->
         val r=docs.getJSONObject(i)
         val a=r.getJSONArray("anneau")
@@ -105,8 +105,14 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
                     openLink(ctx,"https://archive.org/details/northernfrance00karl/page/n358/mode/2up")
                 }
             }
-            if(e.an==1965){
-                val photo by produceState<Vol?>(null,cible){value=withContext(Dispatchers.IO){photo1965(ctx,cible)}}
+            if(e.an==1925){
+                Label("Le point de vue et la date de chaque prise de vue sont ceux du catalogue de l’IGN. Les limites des clichés sont approximatives. Le tramway suit la réorganisation de 1923.")
+                Item(R.drawable.i_external_link,"Archives municipales","Le tramway angevin du Génie à la place Ney"){
+                    openLink(ctx,ARCHIVES_TRAM)
+                }
+            }
+            if(e.an==1965||e.an==1925){
+                val photo by produceState<Vol?>(null,cible,e.an){value=withContext(Dispatchers.IO){photoAncienne(ctx,cible,e.an)}}
                 photo?.let{v->
                     val type=if(v.ir)" · infrarouge" else ""
                     val detail=if(v.couvre)"Le centre de la carte est couvert." else

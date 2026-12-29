@@ -84,12 +84,12 @@ function dates(){
  el('commune').textContent=v.commune
  el('titre').textContent=v.nom
  el('info').textContent=v.texte
- const liste=['Avant','Après','1900','1950','1965','1980','2000','2010','0'].filter(y=>y in v.photos)
+ const liste=['Avant','Après','1900','1925','1950','1965','1980','2000','2010','0'].filter(y=>y in v.photos)
  for(const s of [a,b]){
   const choisi=v.choix?String(v.choix[s===a?0:1]):s.value
   s.replaceChildren()
   liste.forEach(y=>s.add(new Option(nom(y),y)))
-  s.value=liste.includes(choisi)?choisi:(s===a?liste[0]:liste.at(-1))
+  s.value=liste.includes(choisi)?choisi:(s===a?(liste.includes('1925')?'1925':liste[0]):liste.at(-1))
  }
  if(a.value===b.value)b.value=a.value===liste[0]?liste.at(-1):liste[0]
  afficher()

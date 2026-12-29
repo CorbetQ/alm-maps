@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {tileFeatures,plane} from '../app/src/main/assets/atlas/atlas.js'
+import {mvt} from '../app/src/main/assets/atlas/vendor/mvt.js'
+import {inside,Scene} from '../app/src/main/assets/atlas/scene.js'
+import {patrimoineTemps} from '../app/src/main/assets/atlas/patrimoine-temps.js'
+import {bourgs1925,bati1925,disparus} from '../app/src/main/assets/atlas/disparus-temps.js'
+
+const lire=p=>readFileSync(new URL(p,import.meta.url))
+const data=p=>lire('../app/src/main/assets/atlas/data/'+p)
+const villes=JSON.parse(data('territoire.json')).cities
+const temoins=JSON.parse(lire('../versions/controles/Epoques/Temoins1925.json'))
+const embarque=p=>lire('../app/src/main/assets/chrono/bourgs1925/'+p)
+assert.deepEqual(JSON.parse(embarque('index.json')),temoins.map(({image,...notice})=>notice))
+const vues=JSON.parse(lire('sites_1925.json'))
+assert.deepEqual(temoins.map(t=>t.code),vues.map(v=>v[0]))
+assert.deepEqual(new Set(temoins.map(t=>t.code)),new Set(villes.map(v=>v.code)))
+assert.equal(vues.length,29)
+for(const [i,t] of temoins.entries()){
+ const [code,xy,an]=vues[i]
+ assert.equal(an,1925)
+ assert.equal(embarque(code+'.webp').toString('ascii',8,12),'WEBP')
+ assert(t.site&&t.legende&&/^\w+\.jpg$/.test(t.image))
+ assert(/^https:\/\/(remonterletemps\.ign\.fr|data\.geopf\.fr)\//.test(t.url))
+ const [x,y]=plane(xy)
+ const ville=villes.find(v=>v.code===code)
+ assert(ville.border.some(ring=>inside(x,y,ring.map(pt=>{const [x,y]=plane(pt);return {x,y}}))),code)
+}
+assert.equal(temoins.filter(t=>t.numero).length,12)
+assert.equal(disparus(plane).filter(s=>s.debut<=1925&&s.fin>1925).length,11)
+for(const id of [44384214,44604258,44620689,44501526,44317516])assert.equal(bati1925(id),true)
+assert.equal(bati1925(44503342),undefined)
+
+const sites=bourgs1925(plane)
+const tours=sites.filter(s=>s.id.startsWith('clocher-'))
+assert.equal(tours.length,17)
+// La tour doit rester dans sa propre nef, même quand son pied est décentré.
+const rad=Math.PI/180,R=6378137*Math.cos(47.47*rad),U=2*Math.PI*R
+const cx=R*(-.555)*rad,cy=-R*Math.asinh(Math.tan(47.47*rad))
+for(const {xy:[x,y],id} of tours){
+ const i=Math.floor((x+U/2+cx)/U*16384),j=Math.floor((y+U/2+cy)/U*16384)
+ const layer=mvt(gunzipSync(data('bati/'+i+'/'+j+'.bin'))).batiments
+ const host=tileFeatures(layer,14,i,j).find(f=>f.id===Number(id.slice(8)))
+ assert(host&&inside(x,y,host.lines[0]),id)
+}
+for(const {xy:[x,y],id} of sites)for(const an of [0,1900,1925,1950]){
+ const z=Object.assign(Object.create(Scene.prototype),{
+  x,y,n:0,R:50,va:new Float32Array(810),m:{layers:{buildings:true,trams:false}},
+  F:{bati:[]},code:187,protege:true,level:()=>0,
+  footprint:()=>{},close:(X,Y)=>Math.hypot(X-x,Y-y)<.01
+ })
+ patrimoineTemps(z,an,[])
+ assert.equal(z.n>0,an===1925,id+' en '+an)
+ assert.equal(z.n%27,0)
+ assert(z.va.subarray(0,z.n).every(Number.isFinite))
+}
+console.log('29 vues et sources, 17 clochers dans leurs nefs, 11 volumes disparus et visibilité vérifiés.')

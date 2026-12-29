@@ -8,6 +8,8 @@ import {anneeBati,chargerMillesimes} from '../app/src/main/assets/atlas/millesim
 import {plausible} from '../app/src/main/assets/atlas/voirie-temps.js'
 import {remplace} from '../app/src/main/assets/atlas/patrimoine-temps.js'
 import {absentPhoto,chargerIndices} from '../app/src/main/assets/atlas/indices-temps.js'
+import {bati1925} from '../app/src/main/assets/atlas/disparus-temps.js'
+import {reseauxTemps} from '../app/src/main/assets/atlas/reseaux-temps.js'
 import {terrains} from '../app/src/main/assets/atlas/terrains-temps.js'
 import {plane} from '../app/src/main/assets/atlas/atlas.js'
 import {ilots} from '../app/src/main/assets/atlas/ilots-temps.js'
@@ -21,7 +23,9 @@ try{
  await chargerIndices()
 }finally{globalThis.fetch=ancien}
 
-const annees=[1900,1950,1965,1980,2000,2010]
+const detail=process.argv.includes('--1925')
+const annees=detail?[1900,1925,1950]:[1900,1950,1965,1980,2000,2010]
+const gares=detail?reseauxTemps(1925,plane):null
 const secteurs=annees.map(an=>terrains(plane,an))
 const insee=new Map(unzip(file(new URL('../docs/saint-aubin/controle/inventaire.csv.gz',import.meta.url)))
  .toString().trim().split(/\r?\n/).slice(1).map(l=>{
@@ -54,10 +58,12 @@ for(const tuile of JSON.parse(lire('data/bati/index.json'))){
   commune.n++
   if(date)commune.dates++
   for(const [j,an] of annees.entries()){
-   if(date?date>an:!plausible(X,Y,an)||absentPhoto(id,an))continue
+   if(an===1925&&gares.remplace(f))continue
+   const document=an===1925?bati1925(id):undefined
+   if(document!==undefined?!document:date?date>an:!plausible(X,Y,an)||absentPhoto(id,an))continue
    if(secteurs[j].contient(X,Y))continue
    if(remplace(f,an)||id===44279305&&an<2000||id===19824700)continue
-   commune.compte[j][date?0:1]++
+   commune.compte[j][date&&date<=an?0:1]++
   }
  }
 }

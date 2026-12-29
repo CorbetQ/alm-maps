@@ -1,4 +1,4 @@
-"""Contrôle du moteur de production sur les sept dates et les 29 centres.
+"""Contrôle du moteur de production sur les huit dates et les 29 centres.
 
 Lancer avec Python 3, Playwright et Chromium. Le serveur lit uniquement les
 assets locaux. Les captures n'ont pas de contrôles Compose, testés sur AVD.
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 ASSETS = Path(__file__).resolve().parents[1] / 'app/src/main/assets'
 TERRITOIRE = json.loads((ASSETS / 'atlas/data/territoire.json').read_text())
-ANNEES = [1900, 1950, 1965, 1980, 2000, 2010, 0]
+ANNEES = [1900, 1925, 1950, 1965, 1980, 2000, 2010, 0]
 HALLES = [-.55553, 47.47260]
 GARE = [-.556748, 47.464512]
 RALLIEMENT = [-.551815, 47.471181]
@@ -30,6 +30,7 @@ def controles(browser, url, sortie, communes, serie, sites, parcours=False):
     page = browser.new_page(viewport=viewport, device_scale_factor=1)
     erreurs, mesures = [], []
     page.on('pageerror', lambda e: erreurs.append(str(e)))
+    page.on('response', lambda r: erreurs.append(str(r.status)+' '+r.url) if r.status>=400 else None)
     page.on('console', lambda m: erreurs.append(m.text) if m.type == 'error' else None)
     page.add_init_script('window.Voyage={message:s=>(window.evenements??=[]).push(s)}')
 
@@ -124,7 +125,7 @@ def controles(browser, url, sortie, communes, serie, sites, parcours=False):
     vue('avrille-actuel', TERRITOIRE['cities'][1]['center'], zoom=17, an=0)
     for an in ANNEES:
         etat = vue('halles-'+str(an or 'actuel'), HALLES, an=an, zoom=18.4)
-        if an in [1900, 1950, 1965]:
+        if an in [1900, 1925, 1950, 1965]:
             assert etat['triangles'] > 0, etat
     vue('partage', HALLES, zoom=18.4, autre=0)
     vue('inverse', HALLES, zoom=18.4, an=0, autre=1900, part=.31)
@@ -135,16 +136,27 @@ def controles(browser, url, sortie, communes, serie, sites, parcours=False):
         if 1900 <= an <= 2000:
             assert gare['triangles']>0
     vue('ralliement', RALLIEMENT, angle=1.5)
-    page.evaluate('v=>vision(v)', dict(lat=RALLIEMENT[1], lon=RALLIEMENT[0],
-                   an=1900, autre=-1, zoom=18.3, angle=1.5, volume=True,
-                   part=.5, rue=True, tram=True, anime=True))
-    page.wait_for_function('walk.open && eye.width>300 && !document.getElementById("w-message").textContent',
-                           timeout=90000)
-    page.wait_for_timeout(1700)
-    page.screenshot(path=sortie/'balade.png', timeout=60000)
-    page.locator('#w-back').click(timeout=60000)
-    page.wait_for_function('evenements.some(s=>s.startsWith("retour "))')
-    assert not erreurs, erreurs
+    vue('partage-1925', RALLIEMENT, an=1900, autre=1925, zoom=18.6, angle=.82)
+    vue('retour-1925', RALLIEMENT, an=1925, autre=1900, zoom=18.6, angle=.82)
+    for service in ('I','IV','V','T','É','*'):
+        page.evaluate('v=>vision(v)',dict(lat=RALLIEMENT[1], lon=RALLIEMENT[0],
+                      an=1925, autre=-1, zoom=18.3, angle=1.5, volume=True,
+                      part=.5, rue=False, tram=True, lignes={'1925':service}, anime=False))
+        page.wait_for_function('''s=>atlasgauche.layers.millesime==='1925_'+s+'_false'
+            &&atlasgauche.model.key===atlasgauche.model.viewKey()&&!atlasgauche.model.job''',
+            arg=service,timeout=90000)
+    for an in (1900,1925):
+        page.evaluate('evenements.length=0')
+        page.evaluate('v=>vision(v)', dict(lat=RALLIEMENT[1], lon=RALLIEMENT[0],
+                       an=an, autre=-1, zoom=18.3, angle=1.5, volume=True,
+                       part=.5, rue=True, tram=True, anime=True))
+        page.wait_for_function('walk.open && eye.width>300 && !document.getElementById("w-message").textContent',
+                               timeout=90000)
+        page.wait_for_timeout(1700)
+        page.screenshot(path=sortie/('balade.png' if an==1900 else 'balade-1925.png'), timeout=60000)
+        page.locator('#w-back').click(timeout=60000)
+        page.wait_for_function('evenements.some(s=>s.startsWith("retour "))')
+        assert not erreurs, erreurs
     if communes:
         villes = TERRITOIRE['cities']
         assert len(villes) == 29
@@ -161,7 +173,7 @@ def main():
     parser.add_argument('sortie', type=Path)
     parser.add_argument('--communes', action='store_true')
     parser.add_argument('--serie', action='store_true',
-                        help="Capturer chaque centre aux sept dates, dans un dossier vide pour un contrôle complet")
+                        help="Capturer chaque centre aux huit dates, dans un dossier vide pour un contrôle complet")
     parser.add_argument('--parcours',action='store_true',help="Vérifier et photographier les visites à chaque date")
     parser.add_argument('--sites', type=Path, help="Fichier de cadrages pour comparer les versions")
     args = parser.parse_args()

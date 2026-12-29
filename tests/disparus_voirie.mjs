@@ -10,7 +10,7 @@ import {voirieTemps} from '../app/src/main/assets/atlas/voirie-temps.js'
 
 const lire=p=>readFileSync(new URL(p,import.meta.url))
 const data=p=>lire('../app/src/main/assets/atlas/data/'+p)
-const annees=[1900,1950,1965,1980,2000,2010]
+const annees=[1900,1925,1950,1965,1980,2000,2010]
 const lots=JSON.parse(lire('../outils/chrono/disparus.json'))
 const rad=Math.PI/180,R=6378137*Math.cos(47.47*rad),U=2*Math.PI*R
 const cx=R*(-.555)*rad,cy=-R*Math.asinh(Math.tan(47.47*rad))
@@ -92,4 +92,4 @@ for(const an of annees){
  }
 }
 assert(axes.has(1254647866)&&cycles.has(1313774320)&&cycles.has(1313774321))
-console.log(lots.length+' emprises, 6 dates et 3 zooms sans traversée de chaussée ou piste cyclable. Nord de Vaucanson conservé.')
+console.log(lots.length+' emprises, 7 dates et 3 zooms sans traversée de chaussée ou piste cyclable. Nord de Vaucanson conservé.')

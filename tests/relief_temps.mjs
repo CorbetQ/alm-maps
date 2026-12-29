@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {Paysage} from '../app/src/main/assets/atlas/paysage.js'
 import {chargerRelief,reliefHistorique} from '../app/src/main/assets/atlas/relief-temps.js'
 const read=name=>readFileSync(new URL('../app/src/main/assets/atlas/'+name,import.meta.url))
-const files=['relief-temps.bin','plateformes.bin']
+const files=['relief-temps.bin','plateformes.bin','prairie.bin']
 globalThis.fetch=async url=>{
  assert(files.includes(url.slice(2)))
  return new Response(read(url.slice(2)))
@@ -32,7 +32,7 @@ function tuile(src,k,n,d){
  modele.heightKeys.add(key)
  return g
 }
-const dates=[1900,1950,1965,1980,2000,2010,0]
+const dates=[1900,1925,1950,1965,1980,2000,2010,0]
 let bords=0
 for(const src of ['deniveles','terrain']){
  const meta=JSON.parse(read(src==='deniveles'?'deniveles/grilles.json':'data/terrain/terrain.json'))
@@ -77,7 +77,7 @@ function profil(an){
  return points.map(p=>+modele.get(...p).toFixed(1))
 }
 const niveaux=new Map()
-for(const an of [0,1900,2010,1965,1980,2000,1950]){
+for(const an of [0,1900,1925,2010,1965,1980,2000,1950]){
  const v=profil(an)
  console.log(an||'LiDAR',v.join(' '))
  niveaux.set(an,v)
@@ -85,6 +85,7 @@ for(const an of [0,1900,2010,1965,1980,2000,1950]){
 assert.deepEqual(profil(0),niveaux.get(2010))
 assert.deepEqual(profil(1900),niveaux.get(1965))
 assert.deepEqual(profil(1900),niveaux.get(1950))
+assert.deepEqual(profil(1925),niveaux.get(1950))
 assert.deepEqual(profil(1980).slice(0,2),profil(0).slice(0,2))
 for(const [key,g] of modele.heightCache)assert.deepEqual(g.data,master.get(key))
 console.log(index.length,'blocs,',bords,'bords vérifiés')

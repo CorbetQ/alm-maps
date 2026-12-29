@@ -25,9 +25,9 @@ async function chargerBlocs(nom){
 }
 export async function chargerRelief(){
  if(parCle)return
- const [general,detail]=await Promise.all(['./plateformes.bin','./relief-temps.bin'].map(chargerBlocs))
+ const [general,detail,prairie]=await Promise.all(['./plateformes.bin','./relief-temps.bin','./prairie.bin'].map(chargerBlocs))
  // Les coupes documentées localement priment toujours sur le traitement général.
- for(const [cle,blocs] of detail)general.set(cle,[...general.get(cle)||[],...blocs])
+ for(const [cle,blocs] of [...prairie,...detail])general.set(cle,[...general.get(cle)||[],...blocs])
  parCle=general
 }
 

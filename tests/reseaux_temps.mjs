@@ -6,17 +6,19 @@ import {mvt} from '../app/src/main/assets/atlas/vendor/mvt.js'
 import {plane,tileFeatures} from '../app/src/main/assets/atlas/atlas.js'
 import {Scene} from '../app/src/main/assets/atlas/scene.js'
 import {construireSurvol,projeterSurvol} from '../app/src/main/assets/atlas/survol.js'
-import {lignesTemps,reseauxTemps} from '../app/src/main/assets/atlas/reseaux-temps.js'
+import {garesTemps,lignesTemps,reseauxTemps} from '../app/src/main/assets/atlas/reseaux-temps.js'
 const lire=nom=>readFileSync(new URL('../app/src/main/assets/'+nom,import.meta.url))
 const tram=JSON.parse(lire('chrono/tram1900.json'))
+const tram25=JSON.parse(lire('chrono/tram1925.json'))
+const initial25=JSON.stringify(tram25)
 const moderne=JSON.parse(gunzipSync(lire('atlas/data/ouvrages.bin')))
 const avant=JSON.stringify(tram)
-const annees=[1900,1950,1965,1980,2000,2010]
-const chemin=(an,id)=>lignesTemps(an,tram).find(l=>l.id===id)
+const annees=[1900,1925,1950,1965,1980,2000,2010]
+const chemin=(an,id)=>lignesTemps(an,an===1925?tram25:tram).find(l=>l.id===id)
 const etats=id=>annees.map(an=>chemin(an,id)?.statut)
 assert.deepEqual(lignesTemps(0,tram),[])
-assert.deepEqual(etats('seg'),['voyageurs','fret','fret','fret','désaffectée','désaffectée'])
-assert.deepEqual(etats('pruniers'),[undefined,'fret',...Array(4).fill('déposée')])
+assert.deepEqual(etats('seg'),['voyageurs','voyageurs','fret','fret','fret','désaffectée','désaffectée'])
+assert.deepEqual(etats('pruniers'),[undefined,'voyageurs','fret',...Array(4).fill('déposée')])
 assert.equal(chemin(1950,'T').statut,'désaffectée')
 assert.equal(chemin(1950,'É'),undefined)
 assert.equal(chemin(1900,'A'),undefined)
@@ -27,16 +29,16 @@ for(const [u,v] of [[255,-130],[21,-475],[245,-720],[195,-1160],[-3090,-4629]])
  assert(A.some(([x,y])=>Math.hypot(x-u,y-v)<135))
 assert(!A.some(([x,y])=>x>550&&y< -260),'pas de déviation moderne par la mairie')
 for(const an of annees){
- const lignes=lignesTemps(an,tram)
+ const lignes=lignesTemps(an,an===1925?tram25:tram)
  assert.equal(new Set(lignes.map(l=>l.id)).size,lignes.length)
  const t=lignes.filter(l=>l.type==='tram')
- assert.equal(t.length,an===1900?tram.length:an===1950||an===2010?1:0)
- assert.equal(t.some(l=>l.statut==='voyageurs'),an===1900)
+ assert.equal(t.length,an===1900?tram.length:an===1925?tram25.length:an===1950||an===2010?1:0)
+ assert.equal(t.some(l=>l.statut==='voyageurs'),an===1900||an===1925)
  assert.equal(t.some(l=>l.statut==='chantier'),an===2010)
  for(const l of lignes){
   assert(l.nom&&l.source.startsWith('https://')&&l.precision&&l.statut)
   assert.equal(l.an,an)
-  assert(l.points.length>1&&l.points.every(([x,y])=>x>-.75&&x<-.29&&y>47.32&&y<47.64))
+  assert(l.points.length>1&&l.points.every(([x,y])=>x>-.75&&x<-.268&&y>47.32&&y<47.64))
  }
  const lignes3D=reseauxTemps(an,plane)
  const F={rail:[{X:3050,Y:-790},{X:2800,Y:-4200}],highways:{model:moderne,flat:moderne}}
@@ -55,9 +57,48 @@ for(const an of annees){
   return z.n
  }
  assert.equal(scene(254,-130)>0,an===2010,'la motrice de 1900 est traitée par patrimoine-temps')
- assert.equal(scene(-3100,2864)>0,an===1950)
+ assert.equal(scene(-3100,2864)>0,an===1925||an===1950)
  assert.equal(scene(341,-814)>0,an<=1965||an===2010,'Le chantier A traverse en partie l’ancienne gare')
  assert(scene(890,-2480)>0)
+ assert.equal(scene(3389,5730)>0,an===1900||an===1925)
+ assert.equal(scene(-10789,4177)>0,an===1925,'branche de La Roche vers Beaupréau')
+ for(const id of [21321162,44598587]){
+  assert.equal(lignes3D.remplace({id}),an===1925)
+  const F={bati:[{id},{id:44283673}]}
+  lignes3D.filtrer(F,true)
+  assert.deepEqual(F.bati.map(f=>f.id),an===1925?[44283673]:[id,44283673])
+ }
+ // Un arbre isolé des tuiles actuelles pousse sur un ancien appui en Loire.
+ const source=[{X:3360.9,Y:5845.8},{X:1100,Y:880}],groupe={tree:source}
+ lignes3D.filtrer(groupe)
+ assert.equal(groupe.tree.length,an===1900||an===1925?1:2)
+ assert.equal(source.length,2)
+ const stations=garesTemps(an)
+ if(an===1925){
+  assert.equal(stations.length,34)
+  assert.equal(new Set(stations.map(v=>v.id)).size,stations.length)
+  assert.deepEqual(t.map(v=>v.id),tram25.map(v=>v.id))
+  assert(t.every((v,i)=>v.points===tram25[i].points))
+  for(const g of stations){
+   const [x,y]=plane(g.centre)
+   assert(g.nom&&g.source.startsWith('https://')&&g.precision&&Number.isFinite(x+y))
+   if(['gare-laud','gare-serge','gare-anjou'].includes(g.id))continue
+   assert(scene(x,y)>0,g.id)
+   assert(lignes3D.sansArbre(x,y),g.id)
+  }
+  assert(!lignes3D.remplace({X:1300,Y:-420}))
+  const [xt,yt]=plane(stations.find(g=>g.id==='gare-trelaze').centre)
+  assert(Math.abs(Math.hypot(xt-6497.25,yt-1936.10)-418)<8,'PK 336,537 de 1849 et 336,119 de 2018')
+  const l=id=>chemin(an,id).points
+  assert(l('corps').map(plane).some(([x,y])=>Math.hypot(x-2404,y+3207)<3))
+  assert(l('fleche').map(plane).some(([x,y])=>Math.hypot(x-9890,y+7160)<35))
+  assert(l('fleche').map(plane).some(([x,y])=>x>11500&&y< -9300))
+  assert.deepEqual(l('loire')[0],l('loudun').at(-1))
+  assert.deepEqual(l('pruniers').at(-1),l('cande')[0])
+  assert.deepEqual(l('cande')[0],l('beaupreau')[0])
+  assert(l('noyant').map(plane).some(([x,y])=>Math.hypot(x-6190,y-3735)<8))
+  assert(l('noyant').map(plane).some(([x,y])=>x>15700&&y<0))
+ }else assert.deepEqual(stations,[])
  // Le survol du pont ferroviaire doit produire des triangles et des pixels.
  const X=890,Y=-2480,w=340,h=220,T=440,s=3.4,cp=.61
  const m={ca:1,sa:0,cp,sp:Math.sqrt(1-cp*cp),s,w,h,X,Y,exaggeration:1,model:{get(){return 0}},
@@ -70,6 +111,7 @@ for(const an of annees){
  console.log(an,lignes.length,'fiches, dont',t.length,'tram')
 }
 assert.equal(JSON.stringify(tram),avant)
+assert.equal(JSON.stringify(tram25),initial25)
 
 // Pruniers en 1900. Ne pas conserver les deux réservations de piles dans
 // le polygone d'eau, ni polluer la même tuile utilisée en vis-à-vis.

@@ -30,10 +30,14 @@ internal class FondsTemps(private val app:Context){
     private val vide=Paint().apply{color=0xffded8c9.toInt()}
     var etat by mutableStateOf(ChargeTemps());private set
     private var revision by mutableIntStateOf(0)
-    private fun local(k:CleAncienne)=File(detail,"${k.an}-${k.z}-${k.x}-${k.y}.img")
-    private fun embarque(k:CleAncienne):Bitmap?=try{
-        app.assets.open(k.chemin).use{BitmapFactory.decodeStream(it)}
-    }catch(_:Exception){null}
+    private fun local(k:CleAncienne)=File(detail,"${k.anFond}-${k.z}-${k.x}-${k.y}.img")
+    private fun tuileLocale(chemin:String):Bitmap?=try{
+        app.assets.open(chemin).use{BitmapFactory.decodeStream(it)}
+    }catch(_:java.io.IOException){null}
+    private fun embarque(k:CleAncienne):Bitmap?{
+        if(k.an==1925)tuileLocale("chrono/vols1925/${k.z}-${k.x}-${k.y}.webp")?.let{return it}
+        return tuileLocale(k.chemin)
+    }
     private fun decode(bytes:ByteArray):Bitmap? {
         val opt=BitmapFactory.Options().apply{inJustDecodeBounds=true}
         BitmapFactory.decodeByteArray(bytes,0,bytes.size,opt)

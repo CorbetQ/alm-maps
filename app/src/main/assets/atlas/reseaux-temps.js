@@ -1,11 +1,14 @@
 // Réseau historique hors ligne. Les axes ferroviaires encore exploités restent
 // ceux du moteur. Seules les portions disparues ont un second tracé en 3D.
 import * as axes from './axes-temps.js'
+import {garesTemps,installationsTemps} from './gares-temps.js'
+export {garesTemps}
 
-const dates=[1900,1950,1965,1980,2000,2010]
+const dates=[1900,1925,1950,1965,1980,2000,2010]
 const etats={V:'voyageurs',F:'fret',C:'chantier',D:'désaffectée',X:'déposée'}
 const sncf='https://ressources.data.sncf.com/explore/dataset/lignes-par-statut/'
-const musee='https://www.petit-anjou.fr/'
+const musee='https://umap.openstreetmap.fr/fr/map/reseau-du-petit-anjou_479412'
+const ponts='https://data.geopf.fr/telechargement/download/pva/1522-0391/IGNF_PVA_1-0__1926-06-23__C1522-0391_1926_NP2_P_0167.tif'
 const archives='https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/'
 const tram=archives+'pages-histoire-co-2019/l-autobus-succede-au-tramway/index.html'
 const serge=archives+'1989-1995/saint-serge-et-son-quartier/index.html'
@@ -13,22 +16,25 @@ const ign='https://remonterletemps.ign.fr/'
 const R=6378137*Math.cos(47.47*Math.PI/180),U=Math.PI/180,Y=Math.asinh(Math.tan(47.47*U))
 const coord=([x,y])=>[x/R/U-.555,Math.atan(Math.sinh(Y-y/R))/U]
 const serie=[
- ['std','Tours – Saint-Nazaire · Saint-Laud','VVVVVV',[-133,626],sncf,'Axe SNCF 515 000, voies et quais anciens approximatifs.'],
- ['lm','Le Mans – Angers-Maître-École','VVVVVV',[1887,240],sncf,'Axe SNCF 450 000, hors détail des aiguilles.'],
- ['seg','Montreuil-Belfroy – pont de Segré','VFFFDD',[889,-2479],sncf,'SNCF 518 000. Fret repris en 1950 puis arrêté en 1995. Voie inactive en 2000 et 2010.'],
- ['ouest','Vers Segré · au-delà de Montreuil','VFXXXX',[-6235,-7760],ign,'Extrait du couloir observé en 1949. Fret interrompu en 1951.'],
- ['ancienne','Courbe du pont de Segré vers Saint-Serge','VFFXXX',[1065,-2092],ign,'Courbe ancienne avant la restructuration du marché de gros.'],
- ['gare','Faisceau de la gare Saint-Serge','VFFFXX',[376,-867],serge,'Accès ancien et voies de débord schématisés. Après 1944 le bâtiment voyageurs disparaît.'],
- ['corps','Raccordement de Saint-Serge à la ligne du Mans','VFFFDD',[1320,-2170],ign,'Accès fret après-guerre. Fin de desserte mal datée, fermeture administrative en 2008.'],
- ['raccord','Raccordement nord vers Écouflant','---FDD',[1492,-2430],sncf,'Nouvelle courbe restituée d’après les vues IGN de 1992 et les emprises ferroviaires.'],
- ['loudun','Maître-École – La Pyramide · vers Loudun','VDXXXX',[3975,3516],sncf,'Voie interrompue au sud après la destruction du pont sur la Loire. Limite de dépose incertaine.'],
- ['fleche','Saint-Barthélemy – vers La Flèche','VFXXXX',[4180,0],ign,'Axe approché jusqu’au secteur de Villevêque. Fret vers Durtal jusqu’en 1951.'],
- ['noyant','Petit Anjou · Angers – Trélazé vers Baugé','VDXXXX',[6190,1844],musee,'Voie métrique à partir de 1893. Service arrêté en 1948. Position relative aux voies principales estimée.'],
- ['pruniers','Petit Anjou · Angers – Pruniers vers Bécon','-FXXXX',[-3100,2864],musee,'Ligne de 1909. Seul le fret de Bécon subsiste en 1950, jusqu’en 1955. Tracé partiel.'],
- ['A','Ligne A · Roseraie – Avrillé-Ardenne','-----C',[258,-732],'https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html','Essais à Avrillé le 7 mai 2010. Tracé inaugural via le Ralliement. Ouverture le 25 juin 2011.']
+ ['std','Tours – Saint-Nazaire · Saint-Laud','VVVVVVV',[-133,626],sncf,'Axe SNCF 515 000, voies et quais anciens approximatifs.'],
+ ['lm','Le Mans – Angers-Maître-École','VVVVVVV',[1887,240],sncf,'Axe SNCF 450 000, hors détail des aiguilles.'],
+ ['seg','Montreuil-Belfroy – pont de Segré','VVFFFDD',[889,-2479],sncf,'SNCF 518 000. Fret repris en 1950 puis arrêté en 1995. Voie inactive en 2000 et 2010.'],
+ ['ouest','Vers Segré · au-delà de Montreuil','VVFXXXX',[-8530,-9035],ign,'Corridor vers La Membrolle sur les cartes et clichés du milieu du XXᵉ siècle. Fret interrompu en 1951.'],
+ ['ancienne','Courbe du pont de Segré vers Saint-Serge','VVFFXXX',[1065,-2092],ign,'Courbe ancienne avant la restructuration du marché de gros.'],
+ ['gare','Faisceau de la gare Saint-Serge','VVFFFXX',[376,-867],serge,'Accès ancien et voies de débord schématisés. Après 1944 le bâtiment voyageurs disparaît.'],
+ ['corps','Raccordement de Saint-Serge à la ligne du Mans','VVFFFDD',[1371,-2307],ign,'Accès fret après-guerre. Fin de desserte mal datée, fermeture administrative en 2008.'],
+ ['raccord','Raccordement nord vers Écouflant','----FDD',[1492,-2430],sncf,'Nouvelle courbe restituée d’après les vues IGN de 1992 et les emprises ferroviaires.'],
+ ['loudun','Maître-École – La Pyramide · vers Loudun','VVDXXXX',[3975,3516],sncf,'Voie interrompue au sud après la destruction du pont sur la Loire. Limite de dépose incertaine.'],
+ ['fleche','Saint-Barthélemy – vers La Flèche','VVFXXXX',[4180,0],ign,'Axe approché jusqu’au secteur de Villevêque. Fret vers Durtal jusqu’en 1951.'],
+ ['loire','Ligne de Loudun · traversée de la Loire','VVXXXXX',[3389,5730],ponts,'Le cliché IGN n° 167 de 1926 montre trois passages successifs. Le pont principal détruit en 1944 ne sera pas reconstruit.'],
+ ['noyant','Petit Anjou · Angers – Trélazé – Corné','VVDXXXX',[6190,3735],musee,'Voie métrique ouverte en 1893. Trajet par Saint-Léonard et Malacquais vers Baugé et Noyant. Service interrompu en 1948.'],
+ ['pruniers','Petit Anjou · Angers – Pruniers – La Roche','-VFXXXX',[-3100,2864],musee,'Ligne de 1909 franchissant la Maine par le pont de Pruniers. À La Roche, elle se sépare vers Candé et Beaupréau.'],
+ ['cande','Petit Anjou · La Roche vers Candé','-VFXXXX',[-10350,405],musee,'Voyageurs en 1925. Le fret vers Bécon-les-Granits se poursuit après la fermeture commerciale de 1947, jusqu’en 1955.'],
+ ['beaupreau','Petit Anjou · La Roche vers Beaupréau','-VXXXXX',[-10790,4177],musee,'Jonction avec le réseau du sud de la Loire ouverte en 1910. Le tracé se limite à la traversée de l’agglomération.'],
+ ['A','Ligne A · Roseraie – Avrillé-Ardenne','------C',[258,-732],'https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html','Essais à Avrillé le 7 mai 2010. Tracé inaugural via le Ralliement. Ouverture le 25 juin 2011.']
 ]
 const geometries=new Map()
-export function lignesTemps(an,tram1900=[]){
+export function lignesTemps(an,tramAncien=[]){
  const i=dates.indexOf(an)
  if(i<0)return []
  const lignes=[]
@@ -39,11 +45,11 @@ export function lignesTemps(an,tram1900=[]){
   lignes.push({an,id,nom,statut,type:id==='A'?'tram':'train',centre:coord(vue),
    source,precision,points:geometries.get(id)})
  }
- for(const v of tram1900){
-  if(an!==1900&&!(an===1950&&v.id==='T'))continue
-  lignes.push({an,id:v.id,nom:v.nom,type:'tram',statut:an===1900?'voyageurs':'désaffectée',
-   centre:v.points[Math.floor(v.points.length/2)],points:v.points,source:tram,
-   precision:an===1900?'Tracé de fin 1900, parcours et terminus reconstitués.':
+ for(const v of tramAncien){
+  if(v.fixe||an!==1900&&an!==1925&&!(an===1950&&v.id==='T'))continue
+  lignes.push({an,id:v.id,nom:v.nom,type:'tram',statut:an<1950?'voyageurs':'désaffectée',
+   centre:v.points[Math.floor(v.points.length/2)],points:v.points,source:an===1925?archives+'1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html':tram,
+   precision:an===1925?'Service de 1925 après la réorganisation de 1923. Parcours reconstitué.':an===1900?'Tracé de fin 1900, parcours et terminus reconstitués.':
    'Dernière desserte le 30 avril 1949. Tracé de 1900 affiché pour comparaison, sans circulation en 1950.'})
  }
  return lignes
@@ -70,7 +76,16 @@ function pruniers1900(f){
 const visible=(z,x,y,r)=>z.aerial?z.inView(x,y,r,8):z.close(x,y,z.R+r+8)
 // Profils NGF échantillonnés dans ouvrages.bin. Le relief du lit de la Maine
 // ne peut pas servir d'appui aux rails sur les tabliers. Raccord sur les rives.
+// Les hauteurs des franchissements disparus sont des hypothèses en NGF.
+const passages=[
+ ['loudun',[[3906,4338,23.4],[3893,4408,23.4]],2],
+ ['loudun',[[3547,5308,25],[3490,5394,25]],2],
+ ['loire',[[3427,5570,25.8],[3351,5889,25.8]],7],
+ ['loire',[[3324,6139,24.5],[3340,6249,24.5]],2]
+]
 const tabliers={
+ loudun:[passages[0][1],passages[1][1],passages[2][1]],
+ loire:[passages[2][1],passages[3][1]],
  seg:[[[843.76,-2527.23,22.94],[890.1,-2477.55,22.99],[932.41,-2432.19,22.98]]],
  pruniers:[[[-3175.51,2834.5,26.41],[-3109.72,2862.62,25.46],[-3035.72,2894.26,24.5]]],
  A:[[[352.02,-1092.83,24.75],[339.26,-1099.63,25.17],[328.56,-1105.05,25.64],[316.94,-1110.21,26.15],
@@ -115,7 +130,7 @@ function voies(an,plane){
   if(statut==='désaffectée'&&id!=='seg'&&!(id==='corps'&&an===2000))continue
   let xy=points.map(plane)
   if(id==='gare'&&an>=1980)xy=xy.slice(0,3)
-  const k=id==='A'?'chantier':statut==='désaffectée'?'abandon':id==='pruniers'||id==='noyant'?'metrique':'train'
+  const k=id==='A'?'chantier':statut==='désaffectée'?'abandon':['pruniers','noyant','cande','beaupreau'].includes(id)?'metrique':'train'
   lignes.push({xy,k,id})
   if(id==='gare')lignes.push(...faisceau(an))
  }
@@ -196,33 +211,43 @@ function construireSegment(z,e,gros){
 }
 export function reseauxTemps(an,plane){
  const segments=voies(an,plane).flatMap(decouper)
+ const gares=installationsTemps(an,visible)
  // Petites cellules de 64 m. Un test local par arbre, sans balayage du réseau.
  const index=new Map()
  for(const e of segments){
-  const n=Math.ceil(e.l/50)
+  const n=Math.ceil(e.l/50),r=6
   for(let i=0;i<n;i++){
    const x=e.x+i*(e.u-e.x)/n,y=e.y+i*(e.v-e.y)/n
    const u=x+(e.u-e.x)/n,v=y+(e.v-e.y)/n
-   for(let a=(Math.min(x,u)-6)>>6;a<=((Math.max(x,u)+6)>>6);a++)
-    for(let b=(Math.min(y,v)-6)>>6;b<=((Math.max(y,v)+6)>>6);b++){
+   for(let a=(Math.min(x,u)-r)>>6;a<=((Math.max(x,u)+r)>>6);a++)
+    for(let b=(Math.min(y,v)-r)>>6;b<=((Math.max(y,v)+r)>>6);b++){
      const cle=a*65536+b
      if(!index.has(cle))index.set(cle,new Set())
      index.get(cle).add(e)
     }
   }
  }
+ // Deux volumes génériques non datés recouvrent le tracé à Saint-Laud
+ // et près de Villevêque. Masque par id stable, partagé avec l’inventaire.
+ const remplace=f=>gares.remplace(f)||an===1925&&(f.id===21321162||f.id===44598587)
+ function sansArbre(x,y){
+  if(gares.clairiere(x,y))return true
+  const cellule=index.get((x>>6)*65536+(y>>6))
+  if(!cellule)return false
+  for(const e of cellule){
+   const dx=x-e.x,dy=y-e.y,t=Math.max(0,Math.min(e.l,dx*e.c+dy*e.d))
+   if((dx-e.c*t)**2+(dy-e.d*t)**2<(e.travail?28:12))return true
+  }
+  return false
+ }
  let chemins
  return {
-  sansArbre(x,y){
-   const cellule=index.get((x>>6)*65536+(y>>6))
-   if(!cellule)return false
-   for(const e of cellule){
-    const dx=x-e.x,dy=y-e.y,t=Math.max(0,Math.min(e.l,dx*e.c+dy*e.d))
-    if((dx-e.c*t)**2+(dy-e.d*t)**2<(e.travail?28:12))return true
-   }
-   return false
-  },
-  filtrer(F){
+  remplace,sansArbre,
+  filtrer(F,bati=false){
+   if(bati){if(F.bati)F.bati=F.bati.filter(f=>!remplace(f));return}
+   // Les arbres isolés des tuiles MVT sont traités à part dans le
+   // survol. Leurs positions doivent respecter la même emprise que le LiDAR.
+   if(F.tree&&an)F.tree=F.tree.filter(f=>!sansArbre(f.X,f.Y))
    if(an>=1965||!an)return
    if(an===1900&&F.water)F.water=F.water.map(pruniers1900)
    if(F.rail)F.rail=F.rail.filter(v=>!industriel(v))
@@ -255,6 +280,7 @@ export function reseauxTemps(an,plane){
     c.lineWidth=Math.max(.82/s,chantier?2:1.28)
     c.stroke(p);c.setLineDash([])
    }
+   gares.sol(c,s)
    c.restore()
   },
   construire(z){
@@ -263,8 +289,49 @@ export function reseauxTemps(an,plane){
    try{
     z.code=0;z.protege=false
     const gros=!z.aerial||z.m.s>=3
+    if(an===1900||an===1925)for(const pont of passages)construirePont(z,pont,gros)
     for(const e of segments)construireSegment(z,e,gros)
+    gares.construire(z,gros)
    }finally{z.code=code;z.protege=protege}
+  }
+ }
+}
+
+// Tablier à poutres métalliques et piles de maçonnerie. Les appuis du
+// bras principal sont visibles sur la prise IGN n° 167 de 1926.
+function construirePont(z,[id,[[x,y],[u,v]],n],detail){
+ const dx=u-x,dy=v-y,l=Math.hypot(dx,dy),c=dx/l,d=dy/l
+ if(!visible(z,(x+u)/2,(y+v)/2,l/2+10))return
+ const a=Math.atan2(d,c),h=auSol(z,x,y,id),H=auSol(z,u,v,id)
+ const pt=(t,r,b)=>[x+c*t-d*r,y+d*t+c*r,h+(H-h)*t/l+b]
+ const bloc=(t,r,b,L,D,Z,k)=>z.box(...pt(t,r,b),L,D,Z,k,a)
+ for(let i=0;i<=n;i++){
+  const t=i*l/n
+  if(!visible(z,x+c*t,y+d*t,14))continue
+  const cul=i===0||i===n
+  bloc(t,0,-18,cul?4.7:2.2,cul?6.6:5.7,16.9,0xa69579)
+  bloc(t,0,-1.62,cul?5:2.6,cul?6.86:5.96,.57,0xe2d6be)
+  if(!cul)for(const s of [-1,1]){
+   z.bar(pt(t,2.8*s,-17),pt(t,2.8*s,-1.58),1.07,0xb7a586,8,.95)
+   z.bar(pt(t,2.8*s,-1.62),pt(t,2.8*s,-1.05),1.26,0xd7c9ae,8)
+  }
+ }
+ const pas=l/n
+ for(let i=0;i<n;i++){
+  const t=pas*i
+  if(!visible(z,x+c*(t+pas/2),y+d*(t+pas/2),pas/2+8))continue
+  bloc(t+pas/2,0,-1.08,pas+.025,4.35,1.08,0x615e56)
+  for(const s of [-1,1]){
+   const r=2.06*s
+   bloc(t+pas/2,r,-1.28,pas,.28,1.49,acier)
+   bloc(t+pas/2,r,1.56,pas,.24,.18,0x354550)
+   const m=detail?Math.ceil(pas/3.6):Math.ceil(pas/6)
+   for(let j=0;j<m;j++){
+    const l=t+j*pas/m,b=l+pas/m
+    z.bar(pt(l,r,.1),pt(b,r,1.63),.115,acier,4)
+    z.bar(pt(l,r,1.63),pt(b,r,.1),.115,acier,4)
+    bloc(l,r,-1.21,.17,.35,2.87,acier)
+   }
   }
  }
 }

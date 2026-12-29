@@ -106,3 +106,19 @@ export function disparus(plan){
    empreintes:[[0,0,w,d]],dessiner:g=>construire(site,murs,g)}
  })
 }
+
+// Dates fiscales de travaux postérieurs sur les églises déjà en place.
+// Indices et contrôle des emprises dans versions/controles/Epoques/Bourgs1925.md.
+const attestes1925=new Set([44502822,44502823,44502827,44502821,44804215,44927800,44646030,44139947,44499817,21319967,44186976,44649195,44599224,44384214,44604258,44620689,44501526,44317516,
+ // Beaucouzé, aile et annexes au sud de Saint-Gilles, maison en retour.
+ 44502824,44502825,44502826,44502677,
+ // Mûrs-Érigné, groupe à cour contre Saint-Pierre et petit corps à l'ouest.
+ 12252289,44621033,
+ // Soulaines-sur-Aubance, dépendances au nord-ouest du sanctuaire.
+ 44317411,44317489,44317490,44317443,
+ // Trélazé, couverture en équerre et annexe à l'ouest de l'église.
+ 44649138,44649250])
+export function bati1925(id){
+ return attestes1925.has(id)?true:undefined
+}
+export {bourgs1925} from './bourgs-1925.js'

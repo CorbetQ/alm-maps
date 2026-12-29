@@ -16,7 +16,9 @@ export async function chargerIndices(){
 }
 export function absentPhoto(id,an){
  if(!index||!id)return false
- const bit=an===1900?1:an===1950?2:an===1965?4:an===1980?8:an===2000?16:an===2010?32:0
+ // Pour 1925 on peut écarter un volume encore absent en 1949.
+ // Son existence en 1949 seule ne suffit pas pour l'afficher.
+ const bit=an===1900?1:an===1925||an===1950?2:an===1965?4:an===1980?8:an===2000?16:an===2010?32:0
  if(!bit)return false
  let l=0,r=index.length
  while(l<r){
