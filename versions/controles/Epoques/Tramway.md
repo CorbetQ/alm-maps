@@ -8,14 +8,14 @@ Le parcours de la ligne V change en juillet. L’ancien trajet cesse le 6 novemb
 
 | Ligne | Parcours retenu | Longueur dessinée, arrondie |
 | --- | --- | ---: |
-| I | Génie, gare Saint-Laud, Ralliement, place Ney | 3,29 km |
-| I, seconde branche | Même départ, puis Carnot et gare Saint-Serge | 3,22 km |
-| II | Gare Saint-Laud, boulevards, gare Saint-Serge | 1,96 km |
-| III | Gare Saint-Laud, Pélican, octroi de la route de Paris | 2,89 km |
-| IV | Ralliement, pont du Centre, place Lionnaise | 1,77 km |
+| I | Génie, gare Saint-Laud, Ralliement, place Ney | 3,23 km |
+| I, seconde branche | Même départ, puis Carnot et gare Saint-Serge | 3,15 km |
+| II | Gare Saint-Laud, boulevards, gare Saint-Serge | 1,93 km |
+| III | Gare Saint-Laud, Pélican, octroi de la route de Paris | 2,85 km |
+| IV | Ralliement, pont du Centre, place Lionnaise | 1,75 km |
 | V | Ralliement, pont de la Basse-Chaîne, église Saint-Jacques | 1,80 km |
-| VI | Ralliement, Bressigny, Madeleine | 1,91 km |
-| Trélazé | Ralliement, André-Leroy, Volney, Justices, La Pyramide, bourg | 8,37 km |
+| VI | Ralliement, Bressigny, Madeleine | 1,87 km |
+| Trélazé | Ralliement, André-Leroy, Volney, Justices, La Pyramide, bourg | 8,35 km |
 | Érigné | Ralliement, André-Leroy, Rabelais, Les Ponts-de-Cé, rive sud du Louet | 8,09 km |
 
 Les deux branches de I partagent un long tronc commun. Leurs longueurs ne s’additionnent pas pour mesurer le réseau. « I bis », « T » et « É » sont des identifiants internes. Les archives donnent 4,2 km pour I en 1906, 2,1 km pour IV et 1,8 km pour VI. Les écarts restent à instruire, notamment la position précise des terminus. Les changements de nom, la reconstruction des quais et des ponts et la disparition de certaines voies limitent le calage. Le tracé représente un axe par desserte. Aiguillages, évitements, arrêts intermédiaires, sens d’exploitation, horaires et nombre de voitures ne sont pas restitués. Le mouvement des symboles est illustratif.
@@ -23,6 +23,10 @@ Les deux branches de I partagent un long tronc commun. Leurs longueurs ne s’ad
 Le fichier [tram1900.json](../../../app/src/main/assets/chrono/tram1900.json) est une base géographique dérivée des axes actuels © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Les couples de coordonnées sont en longitude, latitude WGS 84. Les scans de l’ouvrage de Karl Baedeker, *Northern France*, [1899, plan gravé et imprimé par Wagner & Debes](https://archive.org/details/northernfrance00karl/page/n358/mode/2up), proviennent de l’exemplaire numérisé de la bibliothèque de l’Université de Toronto. Les feuillets sont géoréférencés séparément. Le pli manquant reste ouvert sur le fond IGN.
 
 [Repères et plan de 1899](Archives.md) · [Fonds IGN](IGN.md)
+
+## Courbes et aiguillages
+
+La [comparaison du Ralliement](Itineraires1900.md) sépare les deux terminus en 1900 et la boucle vers 1925. Le point géographique de la place ne contraint plus tous les services à passer par son centre. Le contrôle des [couloirs de passage](../../../tests/couloirs_tram.mjs) couvre les neuf parcours, les aiguilles du triangle et l’extrait local de 1925.
 
 ## Les rues et les terminus
 
@@ -72,7 +76,7 @@ Les lignes sont des axes de lecture reconstruits à partir des itinéraires publ
 
 | Branche | Ordre de grandeur indiqué par les Archives | Longueur calculée ici |
 | --- | ---: | ---: |
-| Ralliement – Trélazé | 8,2 km | 8,37 km |
+| Ralliement – Trélazé | 8,2 km | 8,35 km |
 | Ralliement – Érigné | 8,0 km | 8,09 km |
 
 Les longueurs sont estimées en additionnant les segments en projection locale. Les chiffres des Archives portent sur l’histoire de chaque ligne, sans millésime précis pour la mesure. Leur proximité ne valide pas l’emplacement exact des terminus. Les deux branches partagent les mêmes coordonnées entre le Ralliement et André-Leroy. Les aiguillages, évitements, remises, horaires et positions des rames en 1900 ne sont pas documentés dans ce fichier.

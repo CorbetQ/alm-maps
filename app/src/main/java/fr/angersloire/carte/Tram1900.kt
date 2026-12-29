@@ -42,6 +42,11 @@ internal class Traits1900 {
                 val x=x0+xy.x.toFloat();val y=y0+xy.y.toFloat()
                 if(i==0)trace.moveTo(x,y) else trace.lineTo(x,y)
             }
+            for(voie in l.aiguilles)for((i,pt) in voie.withIndex()){
+                val xy=cam.versEcran(pt,d)
+                if(i==0)trace.moveTo(x0+xy.x.toFloat(),y0+xy.y.toFloat())
+                else trace.lineTo(x0+xy.x.toFloat(),y0+xy.y.toFloat())
+            }
             trait.color=if(fond)CREME else if(l.banlieue)PETROLE else CARMIN
             trait.strokeWidth=m*(epaisseur+if(fond)2.6f else 0f)
             c.drawPath(trace,trait)
@@ -124,7 +129,7 @@ internal class Traits1900 {
         val code=if(l.banlieue)"Banlieue" else if(l.id=="I bis")"I" else l.id
         Item(if(selection==l.id)R.drawable.i_check else R.drawable.i_train_front,"$code · ${l.nom}",l.via){choisir(l.id)}
     }
-    Label("Les rues et les terminus sont documentés. Les chemins de rails sont reconstitués, en particulier aux ponts et sur les places remaniées. Les teintes et les symboles sont des conventions de lecture.",15,c=dim)
+    Label("Les parcours suivent les rues documentées. Les courbes, les aiguillages et la position précise des rails sont estimés. Les teintes et les symboles sont des conventions de lecture.",15,c=dim)
     Label("© contributeurs OpenStreetMap · ODbL. Géométrie indicative sur les axes actuels.",14,c=dim)
     Item(R.drawable.i_external_link,"Archives municipales d’Angers","Sylvain Bertoldi, Les joies du tramway, novembre 2000"){
         openLink(ctx,ARCHIVES_TRAM)

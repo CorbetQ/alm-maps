@@ -1,3 +1,4 @@
+import {disparus,recouvert} from './disparus-temps.js'
 // Géométrie commune à la scène piétonne et au tampon 3D du survol.
 // Les mesures, les documents de référence et les incertitudes sont indiqués
 // dans versions/controles/Epoques/Patrimoine.md. Longueurs en mètres.
@@ -412,7 +413,62 @@ function secondeGare(g,extension){
 
 const puits=ardoisieres(plan)
 const port=ligny(plan)
-const sites=[
+// Le Ralliement, vers 1900. L'aubette sur le haut de la place et les quatre
+// bancs circulaires sont attestés. Implantation métrique et couleurs estimées.
+function aubette({box,toit,bar,nom,socle,detail}){
+ const vert=0x205249,bord=0x173b38,ocre=0xc69659
+ socle(corners(0,0,6.6,2.4))
+ box(0,0,-.17,6.8,2.64,.35,stone)
+ box(0,0,.18,6.38,2.14,.86,vert)
+ box(0,0,1.04,6.31,2.08,1.24,glass)
+ box(0,0,2.28,6.8,2.55,.37,bord)
+ toit(0,0,2.65,7.36,3.18,1.24,0x597369)
+ if(!detail)return
+ for(const s of signs){
+  box(0,1.09*s,.96,6.46,.11,.092,ocre)
+  box(0,s*1.35,2.55,7.15,.12,.1,ocre)
+  for(let i=-3;i<=3;i++){
+   const x=i*1.05
+   box(x,s*1.08,.2,.11,.12,2.2,bord)
+   if(detail===2&&i<3){
+    box(x+.525,s*1.07,1.07,.04,.05,1.2,vert)
+    box(x+.525,s*1.1,.38,.77,.04,.4,0x396854)
+   }
+  }
+  for(const t of signs){
+   bar([3.16*t,1.08*s,1.91],[3.57*t,1.5*s,2.65],.055,bord,5)
+   bar([3.61*t,1.52*s,.18],[3.61*t,1.52*s,2.68],.065,vert,6)
+  }
+  nom('TRAMWAYS',0,s*1.29,2.39,s<0?pi:0,3.3,.28)
+  box(s*3.2,0,.21,.08,.92,2.05,bord)
+  box(s*3.25,0,1.08,.05,.74,1.05,0x89aba6)
+  bar([s*2.28,0,3.72],[s*2.28,0,4.27],.07,brass,6)
+ }
+}
+function mobilierPlace(z){
+ if(!lod(z)||!near(z,240,-130,44))return
+ for(const [x,y] of [[229,-157],[253,-139],[216,-141],[233,-111]]){
+  const {bar,box,detail}=repere(z,x,y,0,ground(z,x,y))
+  bar([0,0,-.1],[0,0,.64],.31,iron,8)
+  bar([0,0,.6],[0,0,4.7],.105,iron,7)
+  const n=detail===2?18:12
+  for(let i=0;i<n;i++){
+   const a=2*pi*i/n,u=Math.cos(a),v=Math.sin(a)
+   box(1.13*u,1.13*v,.45,.48,2.38*Math.tan(pi/n),.09,wood,a)
+   if(detail===2&&i%3===0)box(u,v,0,.12,.14,.45,iron,a)
+  }
+  for(const s of [0,1,-1]){
+   const h=s?4.28:4.89,d=.67*s
+   if(s)bar([0,0,3.78],[d,0,h],.05,iron,5)
+   bar([d,0,h-.15],[d,0,h],.15,iron,5)
+   bar([d,0,h],[d,0,h+.42],.18,0xffe6a2,6)
+   bar([d,0,h+.42],[d,0,h+.53],.24,iron,6)
+   if(detail===2)bar([d,0,h+.53],[d,0,h+.7],.056,brass,5)
+  }
+ }
+}
+const noyau=[
+ {id:'aubette',xy:[237,-118],a:-46,r:6,fin:1949,empreintes:[[0,0,6.8,2.64]],dessiner:aubette},
  ...port,...usines(plan),...aviation(plan),...puits,
  {id:'cirque',xy:plan([-.55531,47.47411]),a:-30,r:35,fin:1962,
   empreintes:[[0,0,19],[-21,0,16,11],[23,0,20,13]],dessiner:cirque},
@@ -430,6 +486,20 @@ const sites=[
  {id:'saint-serge',xy:plan([-.550684,47.477040]),a:30,r:113,fin:1944,
   empreintes:[[0,0,61,14],[-40,0,19,8],[32,-14,11,29],[0,-55,49,96]],dessiner:g=>gare(g,false)}
 ]
+// Les nouveaux sites ont leur propre liste d'intersections précises.
+// Ne pas retirer une aile existante à partir du rectangle d'une cour.
+const anciens=disparus(plan)
+const sites=[...noyau,...anciens]
+const ilotsVerts=new Map()
+for(const site of anciens){
+ const [x,y]=site.xy,r=site.r+3
+ for(let j=Math.floor((y-r)/256);j<=Math.floor((y+r)/256);j++)
+  for(let i=Math.floor((x-r)/256);i<=Math.floor((x+r)/256);i++){
+   const k=i+j*512
+   if(!ilotsVerts.has(k))ilotsVerts.set(k,[])
+   ilotsVerts.get(k).push(site)
+  }
+}
 // En vue verticale, reprendre les socles de la maquette. Les rectangles
 // d'exclusion des constructions récentes comprennent aussi les cours.
 const soclesPlan=new Map()
@@ -489,6 +559,8 @@ const recouvre=new Map([
  [44279848,[1944,1998]]
 ])
 export function clairiere(x,y,an){
+ const voisins=ilotsVerts.get(Math.floor(x/256)+Math.floor(y/256)*512)
+ if(voisins?.some(s=>an>=s.debut&&an<s.fin&&emprise({X:x,Y:y},s,an,1)))return true
  if(an>=1900&&an<=1965&&x>-580&&x<-135&&y>-340&&y<0)return port.some(s=>emprise({X:x,Y:y},s,an,2.4))
  if(an<1950||x<3650||y<850||x>7200||y>3500)return false
  return puits.some(s=>an>=s.debut&&an<s.fin&&emprise({X:x,Y:y},s,an,1.8))
@@ -496,11 +568,12 @@ export function clairiere(x,y,an){
 
 export function remplace(f,an){
  if(!an||an<1900)return false
+ if(recouvert(f.id,an))return true
  const dates=recouvre.get(f.id)
  if(dates&&(an<dates[0]||an<dates[1]))return true
  // Les nouveaux millésimes de l’atlas peuvent introduire d’autres identifiants.
  if(an>2010||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
- for(const s of sites)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s,an))return true
+ for(const s of noyau)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s,an))return true
  return false
 }
 
@@ -514,6 +587,17 @@ function reseau(lignes){
  const poteaux=new Map()
  for(const ligne of lignes){
   const pts=ligne.points.map(plan)
+  // À chaque joint, les deux profils se rencontrent sur la même bissectrice.
+  // Le facteur de projection préserve l'écartement de la voie dans la courbe.
+  const normales=pts.map(([x,y],i)=>{
+   const [a,b]=pts[Math.max(0,i-1)], [u,v]=pts[Math.min(pts.length-1,i+1)]
+   const L=Math.hypot(x-a,y-b),M=Math.hypot(u-x,v-y)
+   if(!L&&!M)return [0,0]
+   if(!L)return [(y-v)/M,(u-x)/M]
+   if(!M)return [(b-y)/L,(x-a)/L]
+   const f=Math.max(.5,1+((x-a)*(u-x)+(y-b)*(v-y))/(L*M))
+   return [((b-y)/L+(y-v)/M)/f,((x-a)/L+(u-x)/M)/f]
+  })
   let s=0,suivant=14
   const voie=[]
   for(let i=1;i<pts.length;i++){
@@ -524,7 +608,7 @@ function reseau(lignes){
    voie.push({x,y,c,d,s,l})
    const a=ligne.points[i-1].join(','),b=ligne.points[i].join(','),cle=a<b?a+'/'+b:b+'/'+a
    const nouveau=!segments.has(cle)
-   if(nouveau)segments.set(cle,{x,y,u,v,c,d,l})
+   if(nouveau)segments.set(cle,{x,y,u,v,c,d,l,depart:normales[i-1],fin:normales[i]})
    while(suivant<s+l){
     const X=x+(suivant-s)*c,Y=y+(suivant-s)*d
     // Ne pas multiplier les portées au niveau d'un embranchement.
@@ -539,7 +623,7 @@ function reseau(lignes){
    }
    s+=l
   }
-  if(voie.length)axes.push({id:ligne.id,voie,l:s})
+  if(voie.length&&!ligne.fixe)axes.push({id:ligne.id,voie,l:s,circuit:ligne.circuit})
  }
  const obj={axes,segments:[...segments.values()],supports}
  reseaux.set(lignes,obj)
@@ -551,16 +635,17 @@ function voieFerree(z,lignes){
  const detail=lod(z)
  // La planimétrie prend le relais quand l'écartement métrique est sous le pixel.
  if(!detail)return
- for(const {x,y,u,v,c,d,l} of segments){
+ for(const {x,y,u,v,c,d,l,depart,fin:arrivee} of segments){
   if(!near(z,(x+u)/2,(y+v)/2,l/2+2))continue
   const n=Math.ceil(l/7.5)
   let a=x,b=y,h=ground(z,a,b)
   for(let i=1;i<=n;i++){
    const X=x+(u-x)*i/n,Y=y+(v-y)*i/n,H=ground(z,X,Y)
    if(near(z,(X+a)/2,(Y+b)/2,7)){
+    const [nx,ny]=i===1?depart:[-d,c],[mx,my]=i===n?arrivee:[-d,c]
+    const cote=(w,t)=>[a+nx*w,b+ny*w,h+t],fin=(w,t)=>[X+mx*w,Y+my*w,H+t]
     for(const s of signs){
      // Rail à gorge, champignon et âme en relief sur voie pavée.
-     const cote=(w,t)=>[a-d*w,b+c*w,h+t],fin=(w,t)=>[X-d*w,Y+c*w,H+t]
      const q=s*.5
      z.quad(cote(q-.079,.078),cote(q+.079,.078),fin(q+.079,.078),fin(q-.079,.078),iron)
      if(detail===2){
@@ -572,8 +657,7 @@ function voieFerree(z,lignes){
      }
     }
     if(detail===2)z.bar([a,b,h+fil],[X,Y,H+fil],.023,shadow,4)
-    else z.quad([a-d*.05,b+c*.05,h+fil],[a+d*.05,b-c*.05,h+fil],
-                [X+d*.05,Y-c*.05,H+fil],[X-d*.05,Y+c*.05,H+fil],iron)
+    else z.quad(cote(.05,fil),cote(-.05,fil),fin(-.05,fil),fin(.05,fil),iron)
    }
    a=X;b=Y;h=H
   }
@@ -658,17 +742,29 @@ function motrice(z,x,y,a,h,id){
 // Distances choisies pour montrer le matériel sur plusieurs quartiers.
 // Il ne s'agit pas d'horaires, d'affectations ou d'un parc reconstitué.
 const departs={'I':[2640],'I bis':[3158],II:[21],III:[1540],IV:[367],V:[11],
- VI:[1509],T:[2740,4830,7290],É:[982,3941,6510]}
+ VI:[16,1509],T:[2740,4830,7290],É:[982,3941,6510]}
+// Position par abscisse curviligne. Les essieux donnent le cap de la caisse,
+// sans saut à chaque segment. Empattement indicatif de 2 m.
+function abscisse(voie,s){
+ let i=0,j=voie.length-1
+ while(i<j){
+  const k=(i+j+1)>>1
+  if(voie[k].s<=s)i=k
+  else j=k-1
+ }
+ const e=voie[i],t=Math.min(e.l,Math.max(0,s-e.s))
+ return [e.x+e.c*t,e.y+e.d*t]
+}
 export function motricesTemps(z,lignes,secondes=0){
  if(!lignes?.length||z.m?.layers?.trams===false)return
  const utilise=[]
- for(const {id,voie,l} of reseau(lignes).axes)for(const d of departs[id]||[l*.5]){
-  const t=(Math.min(d,l)+secondes*3.2)%(2*l),retour=t>l,s=retour?2*l-t:t
-  const e=voie.find(e=>e.s+e.l>=s)||voie[voie.length-1]
-  const x=e.x+e.c*(s-e.s),y=e.y+e.d*(s-e.s)
+ for(const {id,voie,l,circuit} of reseau(lignes).axes)for(const d of departs[id]||(circuit?[l*.18,l*.63]:[l*.5])){
+  const t=(Math.min(d,l)+secondes*3.2)%(circuit?l:2*l),retour=t>l,s=retour?2*l-t:t
+  const [a,b]=abscisse(voie,circuit?(s+l-1)%l:s-1),[u,v]=abscisse(voie,circuit?(s+1)%l:s+1)
+  const x=(a+u)/2,y=(b+v)/2
   if(!near(z,x,y,8)||utilise.some(([u,v])=>Math.hypot(x-u,y-v)<10))continue
   utilise.push([x,y])
-  motrice(z,x,y,Math.atan2(e.d,e.c)+(retour?pi:0),ground(z,x,y)+.082,id)
+  motrice(z,x,y,Math.atan2(v-b,u-a)+(retour?pi:0),ground(z,x,y)+.082,id)
  }
 }
 
@@ -679,6 +775,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
   z.code=0
   if(z.m?.layers?.buildings!==false){
    z.protege=!!z.m?.layers?.labels
+   if(an===1900)mobilierPlace(z)
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){
     const [x,y]=s.xy

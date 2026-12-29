@@ -124,3 +124,20 @@ for(const a of [0,.82,2.4]){
  survol(ralliement,a,8,true)
 }
 console.log('Patrimoine, 4 sites, 7 périodes, 66 projections, 2 modes de visite et rails partagés vérifiés.')
+
+// Les deux motrices de la boucle franchissent la couture dans le même sens.
+// Une révolution entière revient à la position de départ, sans rebroussement.
+const {place1925}=await import('../app/src/main/assets/atlas/ralliement-1925.js')
+const boucle=place1925[0].points.map(plane)
+const longueur=boucle.slice(1).reduce((s,[x,y],i)=>s+Math.hypot(x-boucle[i][0],y-boucle[i][1]),0)
+function voitures(t){
+ const z=rue(ralliement,1900,[],false).z
+ motricesTemps(z,place1925,t*longueur/3.2)
+ assert(contientMotrice(z))
+ return z.va.slice(0,z.n)
+}
+const ecart=(a,b)=>a.reduce((d,v,i)=>Math.max(d,Math.abs(v-b[i])),0)
+assert(ecart(voitures(.12),voitures(1.12))<.001)
+assert(ecart(voitures(.12),voitures(.18))>1)
+assert(ecart(voitures(.81999),voitures(.82001))<.02)
+console.log('Tour complet du Ralliement, continuité de la trajectoire et des motrices vérifiés.')

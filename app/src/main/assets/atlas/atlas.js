@@ -653,7 +653,7 @@ export class Atlas {
   if(!F.highways){area('bridge');roads(groups[1],true)}
   if(s>.03)each(F.rail,f=>{
    if(F.highways&&f.p.b||f.p.t&&!f.gare||(!f.p.k&&s<.1))return
-   if(f.gare&&(masquerGare(this,volume)||(!volume&&!this.eye&&this.pitch<=.005&&s>.36&&!(s>1.5&&F.street)&&!this.layers.photo&&!this.layers.groundPhoto&&!this.layers.recorded)))return
+   if(f.gare&&!this.temps&&(masquerGare(this,volume)||(!volume&&!this.eye&&this.pitch<=.005&&s>.36&&!(s>1.5&&F.street)&&!this.layers.photo&&!this.layers.groundPhoto&&!this.layers.recorded)))return
    if(!f.p.k&&s>=.92&&this.layers.trams&&!this.layers.photo&&(this.tramGround||this.transit?.sim?.rails?.length))return
    if(f.p.k&&s>1.5&&F.street){layTrack(c,f,s);return}
    c.strokeStyle=f.p.k?'#b1b1af':'#cabec0';c.lineWidth=f.p.k?Math.max(1.35/s,2):Math.max(.95/s,1.1);c.stroke(f.path)

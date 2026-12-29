@@ -6,6 +6,18 @@ Cette édition de test d’Angers Loire Carte s’ouvre place du Ralliement en 1
 
 [Le relief au fil du temps · PDF](Relief.pdf) · [Profils et altitudes](Relief.md) · [Photos aériennes et bâti](Indices.md)
 
+## Révision des 29 communes et du tramway
+
+Dans **Archives**, **Les 29 communes** propose 108 points de comparaison. **Trains et tramways** donne accès aux axes voyageurs, au fret et aux chantiers des six visites. Les notices distinguent les données documentées des interprétations.
+
+- [Bâtiments disparus](Disparus.md) · 68 volumes répartis sur les 29 communes. Huit propositions pour 1900 restent hypothétiques.
+- [Routes](Routes.md) · 32 702 tronçons attribués, 21 carrefours redessinés et 29 dessertes de référence.
+- [Relief](Plateformes.md) · estimations de pente et résultats par commune et par époque.
+- [Trains et tramways](Reseaux.md) · six dates, y compris les périodes sans tramway en service.
+- [Ralliement et courbes du tramway](Itineraires1900.md) · **Tram 1900 → La boucle du Ralliement** ou **Archives → La boucle du Ralliement**. La comparaison vers 1925 est limitée aux voies de la place, sur le décor de 1900.
+
+Les contrôles géométriques et les comparaisons portent sur le modèle. La couverture des 29 communes ne garantit pas la restitution de chaque rue ou bâtiment disparu.
+
 ## Visiter la ville
 
 1. Choisissez **1900**, **1950**, **1965**, **1980**, **2000**, **2010** ou **Vue récente**. Déplacez la carte, zoomez et pivotez avec deux doigts. La vue démarre en 3D.

@@ -102,7 +102,21 @@ class VoyageTest {
         val lignes=t.associateBy{it.id}
         assertEquals(setOf("I","I bis","II","III","IV","V","VI","T","É"),lignes.keys)
         val place=Geo(47.471181,-.551815).projeterAncien()
-        assertTrue(t.count{place in it.points}>=7)
+        // En 1900 deux terminus distincts de part et d'autre de la place.
+        val tiroir=lignes.getValue("IV").points.first()
+        val triangle=lignes.getValue("VI").points.first()
+        assertEquals(tiroir,lignes.getValue("V").points.first())
+        assertTrue(distance(tiroir.geo(),triangle.geo()) in 42.0..69.0)
+        for(id in listOf("VI","T","É")){
+            val l=lignes.getValue(id)
+            assertEquals(triangle,l.points.first())
+            assertEquals(2,l.aiguilles.size)
+            assertTrue(l.aiguilles.first().first() in l.points)
+        }
+        for(id in listOf("I","I bis")){
+            val ecart=lignes.getValue(id).points.minOf{distance(it.geo(),place.geo())}
+            assertTrue(ecart in 18.0..55.0)
+        }
         fun p(id:String)=lignes.getValue(id).points
         assertEquals(p("I").first(),p("I bis").first())
         assertNotEquals(p("I").last(),p("I bis").last())

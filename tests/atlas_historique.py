@@ -98,8 +98,8 @@ def controles(browser, url, sortie, communes, serie, sites, parcours=False):
         return
     if sites:
         ouvrir()
-        for nom,centre,an,zoom,angle in json.loads(sites.read_text()):
-            vue(nom,centre,an=an,zoom=zoom,angle=angle)
+        for nom,centre,an,zoom,angle,*autre in json.loads(sites.read_text()):
+            vue(nom,centre,an=an,zoom=zoom,angle=angle,autre=autre[0] if autre else -1)
         (sortie/'controle.json').write_text(json.dumps(mesures, indent=2)+'\n')
         page.close()
         return

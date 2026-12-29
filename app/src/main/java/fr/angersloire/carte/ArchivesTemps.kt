@@ -56,7 +56,7 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
                 Heading(titre,Modifier.weight(1f).padding(start=8.dp))
                 Tool(R.drawable.i_x,"Fermer",click=fermer)
             }
-            Column(Modifier.fillMaxWidth().weight(1f,fill=false).verticalScroll(rememberScrollState()).padding(6.dp),
+            Column(Modifier.fillMaxWidth().weight(1f,fill=false).verticalScroll(key(titre){rememberScrollState()}).padding(6.dp),
                 verticalArrangement=Arrangement.spacedBy(8.dp),content=contenu)
         }
     }

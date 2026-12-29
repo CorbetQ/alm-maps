@@ -1,7 +1,9 @@
 // Périodes du réseau angevin. Chaque appel ne modifie que la collecte de
 // l'image courante. Les tracés, profils, fiches et tuiles en cache restent
 // réutilisables immédiatement de l'autre côté du comparateur.
+import {axeRecouvert,voieRecouverte,vaucanson} from './disparus-voirie.js'
 import {preparerOuvrages} from './raccords-ouvrages.js'
+import {changements,carrefours} from './routes-temps.js'
 
 const annees=[1900,1950,1965,1980,2000,2010]
 const noms=new Map([
@@ -156,9 +158,49 @@ function ouverture(k,name,ref,x,y,kind,link){
  if(k===7||link&&k>=6)return 1971
  return 0
 }
-function filtrer(an,m,ep,x,y,k,nom,ref,kind,link,rail,round,ouvrage){
+// Tuiles vectorielles sans identifiant OSM. Les comparer par classe et
+// centre d'emprise sans matérialiser tous les sommets de chaque Trace.
+// Les listes de points sont en mètres dans le repère local de l'atlas.
+const parAxe=new Map(),parZone=new Map(),secteurs=new Map()
+const cellule=(x,y)=>Math.floor(x/128)*1024+Math.floor(y/128)
+function indexer(table,x,y,rayon,v){
+ for(let a=Math.floor((x-rayon)/128);a<=Math.floor((x+rayon)/128);a++){
+  for(let b=Math.floor((y-rayon)/128);b<=Math.floor((y+rayon)/128);b++){
+   const h=a*1024+b
+   if(!table.has(h))table.set(h,[])
+   table.get(h).push(v)
+  }
+ }
+}
+for(const v of changements){
+ const [id,,x,y,code]=v
+ parAxe.set(id,code)
+ indexer(parZone,x,y,4,v)
+}
+for(const [i,[,[x,y],r]] of carrefours.entries())indexer(secteurs,x,y,r+26,i)
+function jonction(ep,x,y,marge){
+ const proches=secteurs.get(cellule(x,y))
+ if(proches)for(const i of proches){
+  const [,[a,b],rayon,fin]=carrefours[i]
+  if(ep<=fin&&(a-x)**2+(b-y)**2<=(rayon+marge)**2)return i
+ }
+ return -1
+}
+function indicePlan(x,y,k){
+ const proches=parZone.get(cellule(x,y))
+ if(!proches)return 0
+ let d=10,code=0
+ for(const [,classe,a,b,c]of proches){
+  if(classe!==k)continue
+  const dl=(x-a)**2+(y-b)**2
+  if(dl<d){code=c;d=dl}
+ }
+ return code
+}
+function filtrer(an,m,ep,x,y,k,nom,ref,kind,link,rail,round,ouvrage,code=0){
  if(rail==='tram')return false
  if(rail==='rail')return true
+ if(code>=ep&&!ouvrage&&!rail)return false
  // Rétablir la traversée de Cholet avant l'échangeur et le nouveau pont.
  if(an<2002&&dedans(x,y,871,8420,1290,8900)&&
     (round||!nom&&(k===5||k===6||ouvrage&&k===0)))return false
@@ -178,6 +220,9 @@ function filtrer(an,m,ep,x,y,k,nom,ref,kind,link,rail,round,ouvrage){
  // Les anciens faubourgs et routes intercommunales traversent souvent
  // des quartiers récents. On réserve ce second filtre aux voies locales.
  if(k<=3&&!ouvrage){
+  // Un alignement clair reconnu sur deux séries de photographies prime
+  // sur la seule datation des maisons voisines pour les voies locales.
+  if(code<0&&ep>=-code&&!round&&!rail)return true
   if((round||k===1&&!nom)&&an<1965)return false
   if(recent(m,ep,x,y))return false
  }
@@ -248,8 +293,8 @@ function plan(v){
    return p
   }}
 }
-function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775){
- if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775)return
+function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens){
+ if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775&&!anciens.size)return
  const g=ancienReseau()
  function ajouter(r){
   const pont=r.kind==='bridge'
@@ -291,6 +336,15 @@ function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775){
   [-9969.44,509.63],[-10022,535],[-10082,564],[-10180,611],[-10253,646],
   [-10333,685],[-10374,706],[-10405,721],[-10432,732],[-10452.35,738.83]
  ],8,8),ref:'A 11',one:true,n:2})
+ // Une seule restitution par carrefour, même s'il est coupé en tuiles.
+ for(const i of anciens){
+  const [,pivot,,,branches]=carrefours[i]
+  for(const [j,[k,p,debut]]of branches.entries()){
+   if(an<annees[debut-1])continue
+   const w=k<=1?3.5:k===3?4.6:k===4?5.5:k===5?6.4:7.3
+   ajouter(voie(-30000-i*16-j,'',[p,pivot],w,k))
+  }
+ }
  if(vuMurs){
   for(const r of g.cholet)ajouter(r)
   if(an>=1980)for(const r of g.deviation)ajouter(r)
@@ -306,8 +360,9 @@ function rues(f,admis,transposer,an,m,ep){
  const ancien=an<1965,avantAuto=an<1980
  const g={...f,all:f.all.filter(admis).map(transposer),roads:f.roads.filter(admis).map(transposer)}
  const proche=v=>{
+  if(axeRecouvert(v,an))return false
   const [x,y]=centre(v)
-  return !(an<2008&&echangeur775(x,y)||an<1961&&basse(x,y)||an<1951&&haute(x,y)
+  return !(jonction(ep,x,y,6)>=0||an<2008&&echangeur775(x,y)||an<1961&&basse(x,y)||an<1951&&haute(x,y)
    ||an<1978&&bord(x,y)&&Math.abs(x+.63*y+510)<55
    ||an<2019&&dedans(x,y,-265,-510,-110,-411)
    ||an<2010&&dedans(x,y,42,-1240,389,-1040)
@@ -330,7 +385,10 @@ export function voirieTemps(F,an){
  if(!ep||!F)return F
  const m=urbanisation(),ancien=an<1965
  let vuBasse=false,vuHaute=false,vuQuais=false,vuMurs=false,vuNantes=false,vu775=false
+ const anciens=new Set()
  function secteur(x,y){
+  const lieu=jonction(ep,x,y,26)
+  if(lieu>=0)anciens.add(lieu)
   if(an<2008&&(echangeur775(x,y)||detour775(x,y)))vu775=true
   if(an===2000&&dedans(x,y,-10700,250,-9620,1020))vuNantes=true
   if(an<2002&&dedans(x,y,805,8240,1590,8925))vuMurs=true
@@ -340,11 +398,21 @@ export function voirieTemps(F,an){
  }
  if(F.road){
   const traces=[]
-  for(const f of F.road){
+  for(const original of F.road){
+   if(voieRecouverte(original,an))continue
+   const f=vaucanson(original,an)
    const {p,X:x,Y:y}=f
    secteur(x,y)
    if(an<2008&&p.k===7&&echangeur775(x,y))continue
-   if(!filtrer(an,m,ep,x,y,p.k,p.name,'',p.t?'tunnel':'road',false,null,false,!!p.b))continue
+   // Dans le plan, tous les arcs d’un anneau sont souvent fusionnés.
+   const i=jonction(ep,x,y,0)
+   if(i>=0&&p.k>=3&&!p.b){
+    const [,,r,,,[a,b]]=carrefours[i]
+    if((a-x)**2+(b-y)**2<16)continue
+    // Un dernier arc peut rester isolé à la jointure de deux tuiles.
+    if(f.b&&f.b[0]>=a-r&&f.b[2]<=a+r&&f.b[1]>=b-r&&f.b[3]<=b+r)continue
+   }
+   if(!filtrer(an,m,ep,x,y,p.k,p.name,'',p.t?'tunnel':'road',false,null,false,!!p.b,indicePlan(x,y,p.k)))continue
    const name=ancienNom(p.name,an,x,y)
    const nationale=an<2002&&p.k===8&&rnMurs(x,y)
    if(name===p.name&&!nationale)traces.push(f)
@@ -360,10 +428,11 @@ export function voirieTemps(F,an){
  const rete=new Map(),copie=new Map()
  function admis(r){
   if(rete.has(r))return rete.get(r)
+  if(axeRecouvert(r,an))return false
   const [x,y]=centre(r)
   secteur(x,y)
   const garde=filtrer(an,m,ep,x,y,r.k||0,r.name,r.ref,r.kind,r.link,r.rail,r.round,
-   r.kind==='bridge'||r.kind==='deck'||r.kind==='apron')
+   r.kind==='bridge'||r.kind==='deck'||r.kind==='apron',r.kind==='road'?parAxe.get(r.id):0)
   rete.set(r,garde)
   return garde
  }
@@ -441,7 +510,7 @@ export function voirieTemps(F,an){
   if(an<2010&&/terra botanica/i.test(v.p.name||''))return false
   return v.p.k==='water'||v.p.k==='wood'||!recent(m,ep,v.X,v.Y)
  })
- historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775)
+ historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens)
  return F
 }
 

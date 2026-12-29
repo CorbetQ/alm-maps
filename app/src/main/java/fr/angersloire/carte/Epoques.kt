@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.*
 import kotlin.math.*
 
-private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
+private enum class FenetreTemps { LIEUX, ARCHIVES, COMMUNES, RESEAUX, SOURCES, DATES, TRAM, FICHE }
 
 @Composable internal fun Epoques(m:CarteModel){
     val appContext=LocalContext.current
@@ -48,6 +48,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
     var historique by remember{mutableStateOf<PlanBaedeker?>(null)}
     val archives by produceState<List<Reperage>>(emptyList()){
         value=withContext(Dispatchers.IO){lireReperes(app)}
+    }
+    val visites by produceState<List<VisiteTemps>>(emptyList()){
+        value=withContext(Dispatchers.IO){
+            app.assets.open("chrono/visites-temps.json").bufferedReader().use{lireVisites(it.readText())}
+        }
     }
     val tram by produceState<List<Desserte>>(emptyList()){
         value=withContext(Dispatchers.IO){
@@ -91,6 +96,18 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
         bouger(pas*(-est*cos(cam.angle)-nord*sin(cam.angle)),
             pas*cam.pente*(-est*sin(cam.angle)+nord*cos(cam.angle)))
     }
+    fun visiter(site:VisiteTemps){
+        dates=site.dates()
+        documents=false
+        rue=false
+        part=.5f
+        if(site.an==1900){
+            montrerTram=true
+            ligne=site.tram.takeIf{it.isNotEmpty()}
+        }
+        cam=Chambre(site.point,site.zoom,site.angle,true)
+        panneau=null
+    }
     fun maquette(site:Edifice){
         dates=site.visite(dates)
         documents=false
@@ -103,6 +120,11 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             if(an!=null)dates=dates.changer(an,false)
         }
         ici(repere.point,17.0);fiche=repere;panneau=FenetreTemps.FICHE
+    }
+    var ralliement by rememberSaveable{mutableStateOf(false)}
+    if(ralliement){
+        RalliementTemps(m,animerTram&&!m.quiet){ralliement=false}
+        return
     }
     val loupe=remember{Paint(Paint.ANTI_ALIAS_FLAG)}
     val urbain=plan&&dates.visible(1900)&&(historique?.contient(cam.cible)==true || historique!=null&&distance(cam.cible,Geo(47.471181,-.551815))<1080)&&cam.niveau>=13
@@ -276,6 +298,8 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
         }
         if(panneau!=null)PanneauTemps(when(panneau){
             FenetreTemps.TRAM -> "Tramway de 1900"
+            FenetreTemps.COMMUNES -> "Les 29 communes"
+            FenetreTemps.RESEAUX -> "Trains et tramways"
             FenetreTemps.ARCHIVES -> "Archives et visites"
             FenetreTemps.SOURCES -> "Sources et gestes"
             FenetreTemps.LIEUX -> "Où aller ?"
@@ -291,6 +315,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                     }
                 }
                 FenetreTemps.TRAM -> if(tram.isNotEmpty()){
+                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","Comparer les voies de 1900 et de 1925"){panneau=null;ralliement=true}
                     MenuTram1900(tram,montrerTram,ligne,animerTram,m.quiet,{montrerTram=it},{animerTram=it}){id->
                         montrerTram=true
                         ligne=id?.takeUnless{it=="centre"}
@@ -302,7 +327,12 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                 } else Label("Chargement du réseau…")
                 FenetreTemps.LIEUX -> LieuxTemps(m,cam.cible){ici(it)}
                 FenetreTemps.SOURCES -> SourcesTemps(cam.cible,dates,plan,{plan=it},marqueurs,{marqueurs=it})
+                FenetreTemps.COMMUNES -> VisitesCommunes(visites,::visiter)
+                FenetreTemps.RESEAUX -> VisitesReseaux(visites,dates.gauche,::visiter)
                 FenetreTemps.ARCHIVES -> {
+                    Item(R.drawable.i_arrow_right_left,"La boucle du Ralliement","1900 et vers 1925 · voies de la place"){panneau=null;ralliement=true}
+                    Item(R.drawable.i_box,"Les 29 communes","Comparer le bâti, les routes et le relief"){panneau=FenetreTemps.COMMUNES}
+                    Item(R.drawable.i_train_front,"Trains et tramways","Explorer les lignes de 1900 à 2010"){panneau=FenetreTemps.RESEAUX}
                     Heading("Sites historiques en 3D")
                     Label("Touchez un lieu pour le visiter. Les dates indiquent la période de restitution. Les hauteurs et les matériaux sont en partie estimés.",15,c=dim)
                     for(site in Edifice.entries){

@@ -4,7 +4,8 @@ import org.json.JSONArray
 import kotlin.math.*
 
 /** Les désignations servent à la sélection dans la carte, sans présumer des girouettes de 1900. */
-internal data class Desserte(val id:String,val nom:String,val via:String,val points:List<PlanAncien>){
+internal data class Desserte(val id:String,val nom:String,val via:String,val points:List<PlanAncien>,
+    val aiguilles:List<List<PlanAncien>> = emptyList()){
     val banlieue=id=="T"||id=="É"
     private val distances=DoubleArray(points.size).apply{
         for(i in 1 until size){
@@ -19,22 +20,36 @@ internal data class Desserte(val id:String,val nom:String,val via:String,val poi
         val s=(secondes*9.0)% (total*2)
         val retour=s>total
         val z=if(retour)2*total-s else s
-        val k=distances.binarySearch(z).let{if(it<0)-it-1 else it}.coerceIn(1,points.lastIndex)
-        val a=points[k-1];val b=points[k]
-        val f=(z-distances[k-1])/(distances[k]-distances[k-1]).coerceAtLeast(.0001)
-        return PlanAncien(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f) to
-            (atan2(b.y-a.y,b.x-a.x)+if(retour)PI else 0.0)
+        fun position(sur:Double):PlanAncien {
+            val k=distances.binarySearch(sur).let{if(it<0)-it-1 else it}.coerceIn(1,points.lastIndex)
+            val a=points[k-1];val b=points[k]
+            val f=(sur-distances[k-1])/(distances[k]-distances[k-1]).coerceAtLeast(.0001)
+            return PlanAncien(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)
+        }
+        // Même direction que la caisse 3D, à partir de deux points espacés de 2 m.
+        val unite=16777216.0/(40075016.6856*cos(Math.toRadians(47.47)))
+        val a=position(max(0.0,z-unite))
+        val b=position(min(total,z+unite))
+        return position(z) to (atan2(b.y-a.y,b.x-a.x)+if(retour)PI else 0.0)
     }
 }
 internal fun lireTram1900(texte:String):List<Desserte>{
     val lignes=JSONArray(texte)
     return List(lignes.length()){n->
         val r=lignes.getJSONObject(n);val coords=r.getJSONArray("points")
+        val annexes=r.optJSONArray("aiguilles")
+        val branches=if(annexes==null)emptyList() else List(annexes.length()){j->
+            val v=annexes.getJSONArray(j)
+            List(v.length()){i->
+                val p=v.getJSONArray(i)
+                Geo(p.getDouble(1),p.getDouble(0)).also{require(it.inRegion())}.projeterAncien()
+            }
+        }
         Desserte(r.getString("id"),r.getString("nom"),r.getString("via"),
             List(coords.length()){i->
                 val p=coords.getJSONArray(i)
                 Geo(p.getDouble(1),p.getDouble(0)).also{require(it.inRegion())}.projeterAncien()
-            }.filterIndexed{i,_->i==0||coords.getJSONArray(i).toString()!=coords.getJSONArray(i-1).toString()})
+            }.filterIndexed{i,_->i==0||coords.getJSONArray(i).toString()!=coords.getJSONArray(i-1).toString()},branches)
     }
 }
 

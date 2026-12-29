@@ -5,14 +5,16 @@ import assert from 'node:assert/strict'
 import {Paysage} from '../app/src/main/assets/atlas/paysage.js'
 import {chargerRelief,reliefHistorique} from '../app/src/main/assets/atlas/relief-temps.js'
 const read=name=>readFileSync(new URL('../app/src/main/assets/atlas/'+name,import.meta.url))
-const bin=read('relief-temps.bin')
+const files=['relief-temps.bin','plateformes.bin']
 globalThis.fetch=async url=>{
- assert.equal(url,'./relief-temps.bin')
- return new Response(bin)
+ assert(files.includes(url.slice(2)))
+ return new Response(read(url.slice(2)))
 }
 await chargerRelief()
-const raw=gunzipSync(bin)
-const index=JSON.parse(raw.subarray(4,4+raw.readUInt32LE(0)))
+const index=files.flatMap(path=>{
+ const raw=gunzipSync(read(path))
+ return JSON.parse(raw.subarray(4,4+raw.readUInt32LE(0)))
+})
 const modele=Object.assign(Object.create(Paysage.prototype),{map:{},heightKeys:new Set(),heightCache:new Map()})
 const master=new Map()
 function tuile(src,k,n,d){

@@ -1,3 +1,5 @@
+import {place1925} from './ralliement-1925.js'
+import {reseauxTemps} from './reseaux-temps.js'
 import {chargerRelief,reliefHistorique} from './relief-temps.js'
 import {chargerIndices,absentPhoto} from './indices-temps.js'
 import {terrains} from './terrains-temps.js'
@@ -31,12 +33,12 @@ const noop=()=>{}
 
 // Les tracés sont dessinés dans le même repère métrique que la chaussée.
 // Aux grandes échelles, rails, perches et véhicules sont de vrais maillages.
-function solEpoque(lignes,an,parcelles){
+function solEpoque(lignes,an,parcelles,trains){
  const rails=new Path2D(),urbain=new Path2D(),banlieue=new Path2D(),bouts=new Path2D()
- for(const {points,id} of lignes){
+ for(const {points,id,circuit,fixe} of lignes){
   const [a,...suite]=points.map(plane)
   const famille=id==='T'||id==='É'?banlieue:urbain
-  for(const p of [a,suite[suite.length-1]]){bouts.moveTo(...p);bouts.lineTo(...p)}
+  if(!circuit&&!fixe)for(const p of [a,suite[suite.length-1]]){bouts.moveTo(...p);bouts.lineTo(...p)}
   for(const chemin of [rails,famille]){
    chemin.moveTo(...a)
    for(const p of suite)chemin.lineTo(...p)
@@ -45,6 +47,7 @@ function solEpoque(lignes,an,parcelles){
  return ({c,s})=>{
   parcelles.sol(c)
   solAviation(an,c,s)
+  trains.sol(c,s)
   if(!lignes.length)return
   c.save()
   c.lineJoin=c.lineCap='round'
@@ -71,13 +74,14 @@ function maison({xy,h,fin},i){
 }
 function construireEpoque(an,lignes,anime){
  const parcelles=terrains(plane,an)
- const sol=solEpoque(lignes,an,parcelles)
+ const trains=reseauxTemps(an,plane)
+ const sol=solEpoque(lignes,an,parcelles,trains)
  const maisons=an<1971?ilots.map(maison):[]
  return {
   an,terres:paysageRural(an),
   relief:g=>reliefHistorique(g,an),
   plan:m=>patrimoine.empreintesPlan(m,an),
-  sansArbre:(x,y)=>parcelles.contient(x,y)||patrimoine.clairiere(x,y,an),
+  sansArbre:(x,y)=>trains.sansArbre(x,y)||parcelles.contient(x,y)||patrimoine.clairiere(x,y,an),
   ajouter([x0,y0,x1,y1],F){
    for(const f of maisons){
     const [l,t,r,b]=f.b
@@ -87,9 +91,13 @@ function construireEpoque(an,lignes,anime){
   filtrer(F,bati){
    if(!bati){
     voirieTemps(F,an)
+    trains.filtrer(F)
     parcelles.nettoyer(F)
+    if(an<2000&&F.water)F.water=F.water.filter(v=>
+     !(v.p.s===211&&Math.abs(v.X+147)<12&&Math.abs(v.Y-536)<12))
     // Le bassin contemporain de la place du Ralliement n'existe pas encore.
     if(an<=2010&&F.street?.plazas)F.street.plazas=F.street.plazas.filter(f=>{
+     if(an<2000&&(f.uid===88773||f.uid>=88861&&f.uid<=88871||f.uid>=89486&&f.uid<=89491))return false
      if(!['fountain','planter','platform'].includes(f.type)||!f.xy?.length)return true
      const [x,y]=f.xy[0]
      return Math.hypot(x-239.67,y+131.47)>72
@@ -113,6 +121,7 @@ function construireEpoque(an,lignes,anime){
   },
   sol,
   construire(z){
+   trains.construire(z)
    if(!z.aerial||z.m.s>=.72)jardins(z)
    const pieton=anime&&lignes.length&&!z.aerial
    patrimoine.patrimoineTemps(z,an,lignes,0,!pieton)
@@ -150,8 +159,11 @@ function cadrer(m,an,v){
  const millesime=[an,ligne,v.anime].join('_')
  const changement=m.layers.millesime!==millesime
  if(changement){
-  const chemins=ligne?reseau.filter(l=>ligne==='*'||ligne===l.id):[]
-  m.temps=an?construireEpoque(an,chemins,v.anime):null
+  const chemins=an===1925?place1925:ligne?reseau.filter(l=>ligne==='*'||ligne===l.id):[]
+  const annexes=chemins.find(l=>l.aiguilles)?.aiguilles
+  if(annexes)for(const points of annexes)chemins.push({points,id:'triangle',fixe:true})
+  // Comparaison locale du plan de voies uniquement. Le quartier garde son décor de 1900.
+  m.temps=an?construireEpoque(an===1925?1900:an,chemins,v.anime):null
   m.transit=an?{ground:(carte=m)=>m.temps?.sol(carte),hit:()=>false,paint:noop,close:noop}:null
   m.annee=an
   m.model.niveaux()
