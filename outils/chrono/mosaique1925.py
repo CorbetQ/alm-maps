@@ -59,7 +59,21 @@ def faire(k):
  if ok.sum()>=10 and .68<scale<1.65 and percent>.09 and delta<205:
   M[:,2]+=cen
   return k,dict(M=M.tolist(),p=A[ok].tolist(),q=(C[ok]+cen).tolist())
-def assembler(ok):
+def provenance(dest,pieces,x0,y0):
+ # Chaque ligne encode des intervalles horizontaux [gauche,droite[ au zoom 15.
+ # La valeur est le rang du négatif dans le catalogue embarqué, à partir de 1.
+ # Stocker les transitions plutôt qu’une image de plusieurs centaines de Mo.
+ import struct
+ h,w=pieces.shape
+ assert max(h,w)<65536
+ with (dest/'sources1925.bin').open('wb') as f:
+  f.write(struct.pack('>4i',x0*256,y0*256,w,h))
+  for row in pieces:
+   debut=np.r_[0,np.flatnonzero(row[:-1]!=row[1:])+1]
+   f.write(struct.pack('>H',len(debut)))
+   f.write(np.stack((debut,row[debut]),axis=1).astype('>u2').tobytes())
+
+def assembler(ok,indirect=()):
  from terres import A,emprise
  zone=emprise()
  x0=min(i for i,j in zone)*4
@@ -69,9 +83,11 @@ def assembler(ok):
  # Les 90 m de la grille urbaine sont indépendants du pas de 3,23 m de cette mosaïque.
  image=np.zeros((h,w),np.uint8)
  score=np.zeros_like(image)
- pieces=np.zeros_like(image)
  controle=[]
- for n,(k,a) in enumerate(sorted(ok.items()),1):
+ catalogue={t['id']:n for n,t in enumerate(json.loads((A.parent/'chrono/pva1925.json').read_text()),1)}
+ pieces=np.zeros((h,w),np.uint16)
+ for k,a in sorted(ok.items(),key=lambda item:(item[0] in indirect,item[0])):
+  n=catalogue[photos[k]['properties']['image_identifier']]
   M=np.array(a['M']).reshape(2,3).round(9)
   if 'p' in a:
    p=np.array(a['p'])
@@ -98,12 +114,17 @@ def assembler(ok):
   if R<=L or B<=T:continue
   M[:,2]-=[L,T]
   d=cv.warpAffine(poids,M,(R-L,B-T))
+  # Les liaisons par recouvrement ne peuvent remplacer un calage direct.
   m=d>score[T:B,L:R]
+  if k in indirect:m &= score[T:B,L:R]==0
+  pieces[T:B,L:R][m]=n
   score[T:B,L:R][m]=d[m]
   image[T:B,L:R][m]=cv.warpAffine(gris,M,(R-L,B-T))[m]
-  pieces[T:B,L:R][m]=n
   controle.append([k,nb,mediane,[round(x,9) for x in np.array(a['M']).flatten()]])
  # Le masque évite de graver des bâtiments ou du texte dans le paysage.
+ provenance(A.parent/'chrono',pieces,x0,y0)
+ print(len(np.unique(pieces))-1,'négatifs contribuent à la mosaïque')
+ del pieces
  mini=cv.resize(image,(w//4,h//4),interpolation=cv.INTER_AREA)
  (z/'terres').mkdir(exist_ok=True)
  np.savez_compressed(z/'terres/calage.npz',val=mini,x0=x0,y0=y0)
@@ -143,6 +164,8 @@ if __name__=='__main__':
   (z/'refine.json').write_text(json.dumps(ok))
  if '--recalculer' in sys.argv or '--importer' in sys.argv:
   assembler(json.loads((z/'refine.json').read_text()))
+  suivi=Path(__file__).resolve().parents[2]/'versions/controles/Epoques/Indirect1925.json'
+  suivi.write_text('[]\n')
  else:
   suivi=Path(__file__).resolve().parents[2]/'versions/controles/Epoques/Calage1925.json'
-  assembler({k:dict(nb=n,mediane=e,M=m) for k,n,e,m in json.loads(suivi.read_text())})
+  assembler({k:dict(nb=n,mediane=e,M=m) for k,n,e,m in json.loads(suivi.read_text())},set(json.loads(suivi.with_name('Indirect1925.json').read_text())))

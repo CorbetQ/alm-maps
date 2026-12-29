@@ -30,12 +30,39 @@ assert all(t['anneau'][0]==t['anneau'][-1] and t['date'][:4]in ('1923','1926')fo
 selection=lire(d/'Selection1925.json')
 assert set(selection.values())<={t['id'] for t in vues}
 calage=lire(d/'Calage1925.json')
-assert len(selection)==176 and len(calage)==120
+assert len(selection)==len(set(selection.values()))==315 and len(calage)==292
 for k,n,e,m in calage:
     assert k in selection and n>=10 and 0<=e<=15 and len(m)==6
-assert sum(n for k,n,e,m in calage)==2835
+assert sum(n for k,n,e,m in calage)==13174
+directs={k for k,n,e,m in calage}
+indirects=set(lire(d/'Indirect1925.json'))
+assert indirects<directs and len(directs-indirects)==229
+assert all(n>=40 for k,n,e,m in calage if k in indirects)
+def taux(path):
+    return {r['code']:float(r['part_pourcent']) for r in csv.DictReader(path.read_text().splitlines(), delimiter=';')}
+avant=taux(d/'CouverturePhotos1925-v4.csv')
+apres=taux(d/'CouverturePhotos1925.csv')
+assert set(avant)==set(apres)==communes
+assert all(avant[k]<=apres[k]<=100 for k in communes)
+assert sum(avant[k]<apres[k]for k in communes)==16
+assert {k:f"{v:.2f}".replace('.',',')for k,v in apres.items()}==lire(c/'couverture1925.json')
+import struct
+rangs=set()
+with (c/'sources1925.bin').open('rb') as index:
+    x0,y0,w,h=struct.unpack('>4i',index.read(16))
+    assert 0<w<65536 and 0<h<65536
+    for _ in range(h):
+        n=struct.unpack('>H',index.read(2))[0]
+        bord=-1
+        for i,(x,r) in enumerate(struct.iter_unpack('>2H',index.read(n*4))):
+            assert bord<x<w and (i or not x) and r<=len(vues)
+            bord=x
+            if r:rangs.add(vues[r-1]['id'])
+        assert bord>=0
+    assert not index.read()
+assert len(rangs)==249 and rangs.issubset({selection[k]for k in directs})
 photographies=list((c/'vols1925').glob('*.webp'))
-assert len(photographies)==395 and {int(f.name[:2]) for f in photographies}=={11,13,15}
+assert len(photographies)==401 and {int(f.name[:2]) for f in photographies}=={11,13,15}
 for f in photographies:
     with Image.open(f) as im:
         im.load()
@@ -46,9 +73,9 @@ for x,y in lire(sols/'index.json'):
         im.load()
         assert im.size==(256,256) and im.mode=='P'
 visites=[v for v in lire(c/'visites-temps.json') if v[3]==1925]
-assert len(visites)==83
+assert len(visites)==111
 assert {v[7] for v in visites if len(v)>7}==communes
 assert len([v for v in visites if v[1].startswith('Gare · ')])==34
 assert len([v for v in visites if v[1].startswith('Train · ')])==14
 assert len([v for v in visites if v[1].startswith('Tramway · ')])==5
-print('1925 · 29 communes, 83 points de visite et 395 tuiles documentaires vérifiés')
+print('1925 · 29 communes, 111 points de visite et 401 tuiles documentaires vérifiés')

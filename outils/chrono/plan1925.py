@@ -2,7 +2,7 @@
 from pathlib import Path
 import math,json,sys,base64,io,shutil
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright
 z=Path(sys.argv[1])
 root=Path(__file__).resolve().parents[2]
@@ -19,6 +19,30 @@ def uv(p):
 def chemin(r):
     return 'M'+' '.join('%.1f,%.1f'%uv(p)for p in r)+'Z'
 couleur=np.stack([y+44,y+24,y-12,255*(y>20)],axis=2).clip(0,255).astype('uint8')
+limites=Image.new('1',(w,h))
+dessin=ImageDraw.Draw(limites)
+for c in villes:
+    for r in c['border']:
+        if len(r)>2:dessin.polygon([uv(pt)for pt in r],fill=1)
+alm=np.asarray(limites).astype(bool)
+pas=(40075016.6856*math.cos(math.radians(47.47))/2097152)**2/1e6
+def fmt(v):
+    return f'{v:.2f}'.replace('.',',')
+def mesure(m):
+    return fmt((m&alm).sum()*100/alm.sum())
+apres=y>20
+legende='Les photos en sépia couvrent '+mesure(apres)+' % du territoire. Le gris indique les secteurs sans cliché recalé.'
+if len(sys.argv)>2:
+    ref=np.load(Path(sys.argv[2])/'terres/calage.npz')
+    assert all(src[k]==ref[k]for k in ('x0','y0'))
+    ancien=ref['val']>20
+    plus=apres&~ancien
+    moins=ancien&~apres
+    print('Avant, après, gains et pertes en km²',*(fmt((m&alm).sum()*pas) for m in (ancien,apres,plus,moins)))
+    couleur[plus]=[0,135,118,255]
+    couleur[moins]=[162,48,36,255]
+    legende=('Sépia · 4.0.0 ('+mesure(ancien)+' %) &nbsp; <b style="color:#006654;border:none;font-size:18px">Vert · +'+fmt((plus&alm).sum()*pas)+' km²</b> &nbsp; Total · '+mesure(apres)+' % &nbsp; Gris · sans photo recalée de ces vols')
+    if (moins&alm).any():legende+=' &nbsp; Rouge · perte'
 out=io.BytesIO()
 Image.fromarray(couleur).save(out,'PNG')
 img=base64.b64encode(out.getvalue()).decode()
@@ -50,7 +74,7 @@ li{display:flex;align-items:center;height:31px;gap:10px;white-space:nowrap}b,em{
 footer{padding-top:14px;border-top:1px solid #aeb8af;font-size:16px;color:#455654}
 </style><aside>Angers Loire Carte &nbsp; / &nbsp; 1925 &nbsp; · &nbsp; Sources IGN</aside>
 <h1>Les vues aériennes de 1923 et 1926</h1>
-<h2>Les photographies en sépia couvrent 28,2 % du territoire. Dans les zones grises, le modèle s’appuie sur d’autres sources.</h2>
+<h2>'''+legende+'''</h2>
 <h2>Pour chaque commune, un numéro indique la date de la photo présentée dans l’album. &nbsp; <span style="color:#005849">● 1923 ou 1926</span> &nbsp; ○ Juin 1949</h2>
 <article>'''+vue+'<ul>'+notices+'</ul></article><footer>Nord en haut &nbsp; · &nbsp; Limites communales actuelles &nbsp; · &nbsp; © IGN, missions 1522-0391, 1522-0401 et 1522-0411 &nbsp; · &nbsp; Calage indicatif</footer></html>'
 with sync_playwright() as p:

@@ -1,3 +1,6 @@
+import {nord1925} from './nord-1925.js'
+import {est1925,recouvertEst} from './est-1925.js'
+import {ouest1925,eglisesOuest} from './ouest-1925.js'
 import {disparus,recouvert,bourgs1925} from './disparus-temps.js'
 // Géométrie commune à la scène piétonne et au tampon 3D du survol.
 // Les mesures, les documents de référence et les incertitudes sont indiqués
@@ -488,8 +491,18 @@ const noyau=[
 ]
 // Les nouveaux sites ont leur propre liste d'intersections précises.
 // Ne pas retirer une aile existante à partir du rectangle d'une cour.
-const anciens=disparus(plan)
+const precisions1925=[...nord1925(plan),...est1925(plan),...ouest1925(plan)]
+const substitues1925=new Set(precisions1925.map(s=>s.batiId).filter(Boolean))
+const anciens=[...disparus(plan),...precisions1925]
 const sites=[...noyau,...anciens,...bourgs1925(plan)]
+// Les tours intégrées aux nouvelles maquettes remplacent aussi leur volume
+// indépendant en vue verticale. Les autres millésimes le conservent.
+function visible(site,an){
+ if(an<(site.debut||1900)||an>=site.fin)return false
+ if(an!==1925||!site.id.startsWith('clocher-'))return true
+ const id=Number(site.id.slice(8))
+ return !eglisesOuest.has(id)&&!recouvertEst(id,an)
+}
 const ilotsVerts=new Map()
 for(const site of anciens){
  const [x,y]=site.xy,r=site.r+3
@@ -521,7 +534,7 @@ export function empreintesPlan(m,an){
  c.save()
  c.fillStyle='#b8c2c8';c.strokeStyle='#677e89';c.lineWidth=.85/m.s
  for(const site of sites){
-  if(an<(site.debut||1900)||an>=site.fin)continue
+  if(!visible(site,an))continue
   if(Math.abs(m.X-site.xy[0])>d+site.r||Math.abs(m.Y-site.xy[1])>d+site.r)continue
   for(const trace of socles(site,an)){
    c.beginPath()
@@ -568,6 +581,8 @@ export function clairiere(x,y,an){
 
 export function remplace(f,an){
  if(!an||an<1900)return false
+ // Donjon du Plessis-Macé, églises occidentales et repères du Val.
+ if(an===1925&&substitues1925.has(f.id))return true
  if(recouvert(f.id,an))return true
  const dates=recouvre.get(f.id)
  if(dates&&(an<dates[0]||an<dates[1]))return true
@@ -779,7 +794,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){
     const [x,y]=s.xy
-    if(an<(s.debut||1900)||an>=s.fin||!near(z,x,y,s.r))continue
+    if(!visible(s,an)||!near(z,x,y,s.r))continue
     s.dessiner(repere(z,x,y,s.a*rad,z.level(x,y)),an)
    }
   }

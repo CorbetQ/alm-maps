@@ -37,6 +37,8 @@ internal fun lireVisites(texte:String):List<VisiteTemps>{
             val base="chrono/bourgs1925"
             val liste=ctx.assets.open("$base/index.json").bufferedReader().use{JSONArray(it.readText())}
             val texte=(0 until liste.length()).map{liste.getJSONObject(it)}.first{it.getString("code")==code}
+            val parts=ctx.assets.open("chrono/couverture1925.json").bufferedReader().use{org.json.JSONObject(it.readText())}
+            texte.put("couverture",parts.getString(code))
             val vue=ctx.assets.open("$base/$code.webp").use{BitmapFactory.decodeStream(it)}
             if(vue!=null)texte to vue else null
         }
@@ -46,6 +48,10 @@ internal fun lireVisites(texte:String):List<VisiteTemps>{
         val mission=texte.getString("mission")
         val numero=texte.getString("numero")
         val source=if(numero.isBlank())mission else "$mission · n° $numero"
+        Heading("Sources de la commune")
+        val part=texte.getString("couverture")
+        Label(if(part=="0,00")"Aucun cliché de 1923 ou 1926 recalé sur cette commune. La vue de 1949 est un repère postérieur."
+              else "Les photographies de 1923 et 1926 couvrent environ $part % du territoire communal actuel. La photo ci-dessous porte sa propre date.")
         Heading("Photographie IGN · $date")
         Image(vue.asImageBitmap(),"Vue aérienne de ${site.titre} en $date",Modifier.fillMaxWidth())
         Label(texte.getString("legende"),15,c=dim)

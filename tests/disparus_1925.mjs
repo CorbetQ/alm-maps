@@ -1,3 +1,6 @@
+import {ouest1925,eglisesOuest} from '../app/src/main/assets/atlas/ouest-1925.js'
+import {nord1925} from '../app/src/main/assets/atlas/nord-1925.js'
+import {est1925,recouvertEst} from '../app/src/main/assets/atlas/est-1925.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
@@ -33,6 +36,7 @@ for(const id of [44384214,44604258,44620689,44501526,44317516])assert.equal(bati
 assert.equal(bati1925(44503342),undefined)
 
 const sites=bourgs1925(plane)
+const modeles=[...ouest1925(plane),...est1925(plane),...nord1925(plane)]
 const tours=sites.filter(s=>s.id.startsWith('clocher-'))
 assert.equal(tours.length,17)
 // La tour doit rester dans sa propre nef, même quand son pied est décentré.
@@ -44,7 +48,12 @@ for(const {xy:[x,y],id} of tours){
  const host=tileFeatures(layer,14,i,j).find(f=>f.id===Number(id.slice(8)))
  assert(host&&inside(x,y,host.lines[0]),id)
 }
-for(const {xy:[x,y],id,debut,fin} of sites)for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
+for(const {xy,id,debut,fin} of sites)for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
+ const hote=id.startsWith('clocher-')?Number(id.slice(8)):0
+ const remplace=an===1925&&(eglisesOuest.has(hote)||recouvertEst(hote,an))
+ const remplacement=remplace?modeles.find(s=>s.batiId===hote&&s.debut<=an&&s.fin>an):null
+ if(remplace)assert(remplacement&&Math.hypot(remplacement.xy[0]-xy[0],remplacement.xy[1]-xy[1])<remplacement.r,id)
+ const [x,y]=remplacement?.xy??xy
  const z=Object.assign(Object.create(Scene.prototype),{
   x,y,n:0,R:50,va:new Float32Array(810),m:{layers:{buildings:true,trams:false}},
   F:{bati:[]},code:187,protege:true,level:()=>0,

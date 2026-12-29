@@ -1,3 +1,6 @@
+import {ouest1925} from '../app/src/main/assets/atlas/ouest-1925.js'
+import {nord1925} from '../app/src/main/assets/atlas/nord-1925.js'
+import {est1925} from '../app/src/main/assets/atlas/est-1925.js'
 // Les identifiants sont ceux des témoins, dans l’ordre des communes du carnet.
 import assert from 'node:assert/strict'
 import {readFileSync as file} from 'node:fs'
@@ -28,6 +31,7 @@ const cx=R*(-.555)*rad,cy=-R*Math.asinh(Math.tan(47.47*rad))
 const dates=[1900,1925,1950,1965,1980,2000,2010]
 const secteurs=dates.map(an=>terrains(plane,an))
 const sites=bourgs1925(plane)
+const modeles=[...ouest1925(plane),...est1925(plane),...nord1925(plane)]
 const cas=dates.map(()=>0)
 let corriges=0
 for(const [i,id] of ids.entries()){
@@ -42,7 +46,12 @@ for(const [i,id] of ids.entries()){
  for(const [j,an]of dates.entries()){
   const ordinaire=d?d<=an:plausible(f.X,f.Y,an)&&!absentPhoto(id,an)
   const verdict=batiBourgs(id,an)
-  const present=(verdict??ordinaire)&&!remplace(f,an)&&!secteurs[j].contient(f.X,f.Y)
+  const specifique=modeles.find(s=>s.batiId===id&&s.debut<=an&&an<s.fin)
+  if(specifique){
+   assert.equal(an,1925)
+   assert(remplace(f,an)&&Math.hypot(f.X-specifique.xy[0],f.Y-specifique.xy[1])<specifique.r)
+  }
+  const present=!!specifique||((verdict??ordinaire)&&!remplace(f,an)&&!secteurs[j].contient(f.X,f.Y))
   if(an!==1900||code!=='49223')assert(present,code+' · '+an)
   if(present)cas[j]++
   if(present&&!ordinaire&&an!==1925)corriges++

@@ -29,11 +29,12 @@ private fun portail(pt:Geo,an:Int)="${IGN_TEMPS}?x=${pt.lon}&y=${pt.lat}&z=15&la
     if(an==1900)"cartes_anciennes&collection=ETATMAJOR&rayon=3" else "pva&year=$an&rayon=3"
 
 private data class Vol(val point:Geo,val date:String,val mission:String,val id:String,
-                       val ir:Boolean,val couvre:Boolean){
+                       val ir:Boolean,val couvre:Boolean,val utilise:Boolean){
     fun lien()=portail(point,date.take(4).toInt())+"&mission=$mission&image=$id"
 }
 private fun photoAncienne(ctx:Context,centre:Geo,an:Int):Vol?{
     val docs=ctx.assets.open("chrono/pva$an.json").bufferedReader().use{JSONArray(it.readText())}
+    val rang=if(an==1925)source1925(ctx.assets.open("chrono/sources1925.bin"),centre) else null
     return List(docs.length()){i->
         val r=docs.getJSONObject(i)
         val a=r.getJSONArray("anneau")
@@ -45,8 +46,8 @@ private fun photoAncienne(ctx:Context,centre:Geo,an:Int):Vol?{
                 (centre.lat-lat)*(q.getDouble(0)-p.getDouble(0))/(autre-lat))interieur=!interieur
         }
         Vol(Geo(r.getDouble("lat"),r.getDouble("lon")),r.getString("date"),
-            r.getString("mission"),r.getString("id"),r.getBoolean("ir"),interieur)
-    }.minByOrNull{(if(it.couvre)0 else 1000000)+(if(it.ir)300 else 0)+distance(it.point,centre)}
+            r.getString("mission"),r.getString("id"),r.getBoolean("ir"),interieur,i==rang)
+    }.minByOrNull{if(it.utilise) -1.0 else (if(it.couvre)0 else 1000000)+(if(it.ir)300 else 0)+distance(it.point,centre)}
 }
 @Composable internal fun PanneauTemps(titre:String,fermer:()->Unit,contenu:@Composable ColumnScope.()->Unit){
     Dialog(onDismissRequest=fermer,properties=DialogProperties(usePlatformDefaultWidth=false)){
@@ -112,10 +113,12 @@ private fun photoAncienne(ctx:Context,centre:Geo,an:Int):Vol?{
                 }
             }
             if(e.an==1965||e.an==1925){
-                val photo by produceState<Vol?>(null,cible,e.an){value=withContext(Dispatchers.IO){photoAncienne(ctx,cible,e.an)}}
+                val photo by produceState<Vol?>(null,cible,e.an){value=null; value=withContext(Dispatchers.IO){photoAncienne(ctx,cible,e.an)}}
                 photo?.let{v->
                     val type=if(v.ir)" · infrarouge" else ""
-                    val detail=if(v.couvre)"Le centre de la carte est couvert." else
+                    val detail=if(v.utilise)"Négatif utilisé au centre du plan détaillé. N° "+v.id.substringAfterLast('_')+"."
+                        else if(e.an==1925)"Fond de juin 1949 au centre. Cliché voisin du catalogue à "+metres(distance(cible,v.point))+"."
+                        else if(v.couvre)"Le centre de la carte est couvert." else
                         "Hors emprise. Le centre de cette photo est à ${metres(distance(cible,v.point))}."
                     Item(R.drawable.i_camera,"Cliché IGN · ${v.date}$type",detail+" Mission "+v.mission){
                         openLink(ctx,v.lien())

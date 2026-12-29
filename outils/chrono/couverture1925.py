@@ -29,4 +29,6 @@ for v in villes:
     assert total>0
     resultats.append(';'.join([v['code'],v['name'],f'{total*pas:.2f}',f'{part*pas:.2f}',f'{part*100/total:.2f}',dates[v['code']]]))
 (doc/'CouverturePhotos1925.csv').write_text('\n'.join(resultats)+'\n')
+parts={r.split(';')[0]:r.split(';')[4].replace('.',',') for r in resultats[1:]}
+(racine/'app/src/main/assets/chrono/couverture1925.json').write_text(json.dumps(parts,indent=1)+'\n')
 print('km² totaux, couverts et pourcentage', [round(float(i),2)for i in [union.sum()*pas,(union&calage).sum()*pas,(union&calage).sum()*100/union.sum()]])

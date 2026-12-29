@@ -1,30 +1,30 @@
 code;commune;surface_km2;recalage_km2;part_pourcent;temoin
-49007;Angers;44.66;32.78;73.39;21 août 1923
-49015;Avrillé;16.09;13.10;81.40;août 1923
-49020;Beaucouzé;18.07;14.14;78.25;août 1923
-49028;Béhuard;2.26;1.09;48.09;23 juin 1926
-49035;Bouchemaine;20.69;17.19;83.09;23 juin 1926
+49007;Angers;44.66;42.69;95.57;21 août 1923
+49015;Avrillé;16.09;14.97;93.03;août 1923
+49020;Beaucouzé;18.07;14.24;78.81;août 1923
+49028;Béhuard;2.26;1.09;48.17;23 juin 1926
+49035;Bouchemaine;20.69;17.42;84.17;23 juin 1926
 49048;Briollay;14.63;0.00;0.00;juin 1949
-49055;Cantenay-Épinard;16.72;2.49;14.90;juin 1949
-49129;Écouflant;17.76;3.37;18.96;juin 1949
+49055;Cantenay-Épinard;16.72;2.51;15.01;juin 1949
+49129;Écouflant;17.76;4.17;23.47;juin 1949
 49130;Écuillé;12.74;0.00;0.00;juin 1949
 49135;Feneu;26.17;0.00;0.00;juin 1949
 49200;Longuenée-en-Anjou;55.24;0.91;1.65;juin 1949
 49214;Montreuil-Juigné;14.56;0.00;0.00;juin 1949
-49223;Mûrs-Erigné;17.48;16.07;91.94;23 juin 1926
+49223;Mûrs-Erigné;17.48;17.48;100.00;23 juin 1926
 49241;Le Plessis-Grammoire;9.57;2.68;28.02;juin 1949
-49246;Les Ponts-de-Cé;19.61;16.07;81.96;23 juin 1926
-49267;Saint-Barthélemy-d'Anjou;14.79;12.91;87.33;août 1923
+49246;Les Ponts-de-Cé;19.61;18.48;94.26;23 juin 1926
+49267;Saint-Barthélemy-d'Anjou;14.79;14.58;98.59;août 1923
 49271;Saint-Clément-de-la-Place;33.77;0.00;0.00;juin 1949
-49278;Sainte-Gemmes-sur-Loire;14.77;13.44;91.00;23 juin 1926
+49278;Sainte-Gemmes-sur-Loire;14.77;14.77;100.00;23 juin 1926
 49294;Saint-Lambert-la-Potherie;14.30;0.50;3.52;juin 1949
 49298;Saint-Léger-de-Linières;24.59;0.00;0.00;juin 1949
 49306;Saint-Martin-du-Fouilloux;15.01;0.00;0.00;juin 1949
-49307;Loire-Authion;115.03;6.20;5.39;juin 1949
-49323;Verrières-en-Anjou;25.84;13.51;52.30;août 1923
+49307;Loire-Authion;115.03;6.91;6.01;juin 1949
+49323;Verrières-en-Anjou;25.84;15.89;61.49;août 1923
 49326;Sarrigné;3.14;0.00;0.00;juin 1949
-49329;Savennières;21.40;2.07;9.68;juin 1949
-49338;Soulaines-sur-Aubance;12.95;12.78;98.73;23 juin 1926
+49329;Savennières;21.40;2.20;10.26;juin 1949
+49338;Soulaines-sur-Aubance;12.95;12.91;99.76;23 juin 1926
 49339;Soulaire-et-Bourg;18.56;0.00;0.00;juin 1949
-49353;Trélazé;12.29;10.73;87.36;août 1923
+49353;Trélazé;12.29;10.78;87.74;août 1923
 49377;Rives-du-Loir-en-Anjou;48.42;0.00;0.00;juin 1949

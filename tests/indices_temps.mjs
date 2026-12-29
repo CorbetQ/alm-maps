@@ -67,3 +67,16 @@ assert(plan(1965)>16)
 assert.equal(plan(2000),0)
 assert.equal(plan(0),0)
 for(const an of dates)assert(plan(an,-.555,47.47,.125)+plan(an,-.4966915,47.4516023,.125)>0, "socles de "+an)
+
+// Exclusions locales du survol 1925 sur deux clichés indépendants.
+const controle=nom=>file(new URL('../versions/controles/Epoques/'+nom,import.meta.url),'utf8')
+const calages=new Set(JSON.parse(controle('Calage1925.json')).map(v=>v[0]))
+const parcelles=controle('Parcelles1925.csv').trim().split('\n').slice(1).map(l=>l.split(';'))
+assert.equal(new Set(parcelles.map(v=>v[1])).size,87)
+for(const [code,id,lon,lat,a,b] of parcelles){
+ assert(calages.has(a)&&calages.has(b)&&a!==b&&+code>49000)
+ assert(+lon<0&&+lat>47)
+ assert.equal(anneeBati({id:+id}),0)
+ assert(absentPhoto(+id,1925)&&!absentPhoto(+id,1950))
+}
+console.log('87 emprises sans date comparées à deux négatifs pour 1925.')

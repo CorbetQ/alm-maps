@@ -16,6 +16,8 @@ const temoins=Object.fromEntries(json('versions/controles/Epoques/Temoins1925.js
 for(const [code,xy,an,z,r] of json('tests/sites_1925.json'))
  sites.push([noms[code],temoins[code],xy,an,z,r,'',code])
 sites.push(['Avrillé','Champ d’aviation',[-.579378605,47.49943069],1925,16.75,-.4,''])
+for(const [,code,titre,xy,an,z,r,ajouter] of json('tests/cadrages_archives1925.json'))
+ if(ajouter)sites.push([noms[code],titre,xy,an,z,r,''])
 for(const [f,t] of [['disparus_vues','Bâtiment disparu'],['cadrages_plateformes','Relief avant travaux']]){
  for(const [code,xy,an,z,r] of json('tests/'+f+'.json'))sites.push([noms[code],t,xy,an,z,r,''])
 }
