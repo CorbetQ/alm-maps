@@ -6,7 +6,7 @@ Les photographies de l’IGN apportent une information que l’âge du voisinage
 
 Le [recensement des 29 communes](Couverture.csv) retient 165 383 empreintes issues des tuiles vectorielles. Parmi elles, 93 752 bénéficient d’une année de référence. Les dates connues ont priorité. Pour les autres, la carte commence par vérifier l’urbanisation dans un rayon de 90 m. Elle applique ensuite un indice d’absence issu des fonds historiques. **1 093 bâtiments sans date** sont exclus pour une ou plusieurs des visites. Les effectifs changent dans 28 communes. Les bâtiments contemporains restent disponibles en vue récente.
 
-| Visite | Bâtiments de contexte retirés du décompte antérieur | Contexte encore retenu |
+| Visite | Bâtiments de contexte retirés du décompte antérieur | Contexte avant les corrections 4.0.0 |
 | --- | ---: | ---: |
 | 1900 | 134 | 25 946 |
 | 1950 | 356 | 31 777 |
@@ -15,7 +15,7 @@ Le [recensement des 29 communes](Couverture.csv) retient 165 383 empreintes issu
 | 2000 | 305 | 56 847 |
 | 2010 | 86 | 60 368 |
 
-Un même bâtiment peut être absent à plusieurs dates. Ce décompte précède les remplacements par des maquettes et le choix du niveau de détail.
+Le [décompte actualisé](Couverture.csv) intègre les sept dates et les corrections des bourgs et des gares. Les valeurs du tableau isolent l’effet de la campagne photographique initiale. Un même bâtiment peut être absent à plusieurs dates. Ce décompte précède les remplacements par des maquettes et le choix du niveau de détail.
 
 ## Ce que les photographies permettent de conclure
 

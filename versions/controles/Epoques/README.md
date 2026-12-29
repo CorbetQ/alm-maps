@@ -58,7 +58,7 @@ La scène utilise le [même atlas](../../../app/src/main/assets/atlas/epoques.js
 
 Sur **165 409 volumes** de l’atlas, **93 756** disposent d’une année de référence ou de la borne haute d’une période de construction. Le [rapprochement géométrique](Appariement.md) associe les contours actuels au [référentiel de datation](Bati.md). Une date ancienne ne garantit ni la forme du toit ni l’apparence de la façade à cette date. Les **71 653 volumes sans date** sont retenus comme contexte uniquement lorsque le voisinage immédiat indique déjà une occupation à l’époque retenue.
 
-Le [tableau des 29 communes](Couverture.csv) recense les **165 383** volumes en tuiles, dont **93 752** datés. Il exclut les 26 compléments OpenStreetMap et les maquettes historiques. Pour 1900, la sélection initiale porte sur **18 246** volumes datés et **25 946** estimés après application des [indices photographiques](Indices.md). Les remplacements locaux et le niveau de détail à l’écran modifient ensuite cette sélection.
+Le [tableau des 29 communes](Couverture.csv) recense les **165 383** volumes en tuiles, dont **93 752** datés. Il exclut les 26 compléments OpenStreetMap et les maquettes historiques. Pour 1900, la sélection initiale porte sur **18 246** volumes datés et **25 949** estimés après application des [indices photographiques](Indices.md). Les remplacements locaux et le niveau de détail à l’écran modifient ensuite cette sélection.
 
 La [voirie](Voirie.md) combine des corrections documentées, notamment en bord de Maine, et des hypothèses basées sur le développement des quartiers. Hors des [zones retravaillées](Relief.md), le relief reste contemporain. Des rues et des toponymes actuels subsistent. Les constructions démolies restent largement absentes hors des secteurs étudiés. Les vues servent à explorer des hypothèses historiques. Elles ne constituent pas un relevé exhaustif de chaque époque.
 
@@ -68,7 +68,13 @@ Les [teintes des sols non bâtis](../../../outils/chrono/terres.py) proviennent 
 
 Les tests de l’atlas contrôlent la disponibilité des tuiles, les dates, les couches de voirie, la synchronisation des caméras, le partage et le passage en balade. Les 232 rendus de la révision 1925 correspondent à un cadrage par commune et par date. Ce contrôle automatique ne valide pas individuellement chaque bâtiment. La [procédure Android](../../../.github/workflows/epoques.yml) couvre aussi les gestes et commandes de l’application sur un émulateur Android 15.
 
+La version 4.0.0 propose un [cahier par commune](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/Angers-Loire-Carte-4.0.0-29-communes.pdf). Le comparateur réunit les 29 centres, 29 sites de référence et deux vues d’Angers. Chaque lieu comporte les sept millésimes et une vue récente, soit 480 images. Les fiches recoupent la photo datée avec le filtre du bâti et le bilan de voirie. Les galeries seules ne mesurent pas la précision historique.
+
+### Contrôle antérieur
+
 Le [parcours sur Android 15](https://github.com/CorbetQ/alm-maps/actions/runs/52394022611) a réussi pour la révision `d238920`. Cette ancienne compilation locale a validé 76 tests unitaires dans 12 suites. Les 203 vues ont chargé leurs tuiles de carte et de sol ainsi que la voirie. Les 273 images de la galerie étendue ont été décodées en mode sombre sur 360 pixels de large et en mode clair sur 1 180 pixels. Les deux galeries de versions comparent en plus 27 cadrages patrimoniaux et 26 cadrages du terrain, avant et après intervention. La nouvelle compilation de test a réutilisé les bibliothèques Android natives existantes. Les contrôles visuels de cette révision portent sur le moteur de carte sous Chromium. Aucun nouvel essai sur émulateur ou téléphone physique n’a été réalisé.
+
+### Reproduire les contrôles de la version 4.0.0
 
 Depuis la racine du dépôt, avec Node.js 22.12 ou ultérieur, Chromium et Python 3 avec Playwright, utiliser des dossiers de sortie vides pour un nouveau contrôle complet. La galerie HTML intègre ses 273 captures et se consulte hors connexion.
 
@@ -82,10 +88,14 @@ node tests/ligny_temps.mjs
 node tests/indices_temps.mjs
 node tests/relief_temps.mjs
 node tests/voirie-temps.mjs
-node tests/inventaire_historique.mjs > couverture.csv
+node tests/bourgs_temps.mjs
+node tests/routes_croisements.mjs
+node tests/inventaire_historique.mjs | cmp - versions/controles/Epoques/Couverture.csv
 python3 tests/atlas_historique.py captures --communes
 python3 tests/atlas_historique.py communes --serie
-python3 tests/atlas_historique.py parcours --parcours
-python3 outils/chrono/galerie.py captures communes comparaisons.html --parcours parcours
-python3 tests/galerie_historique.py comparaisons.html --parcours
+python3 tests/atlas_historique.py bourgs --bourgs
+python3 outils/chrono/galerie.py captures communes comparaisons.html --bourgs bourgs
+python3 tests/galerie_historique.py comparaisons.html --bourgs
+# Pour le cahier, installer aussi ReportLab, Pillow et les polices Open Sans
+python3 outils/chrono/cahier.py bourgs communes.pdf
 ```

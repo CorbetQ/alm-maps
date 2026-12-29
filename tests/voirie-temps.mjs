@@ -49,6 +49,21 @@ for(const an of annees){
  assert.equal(axes.some(v=>v.ref==='A 87'),an>=2002)
  // Route de Cholet, raccordement de la RN 260 puis échangeur A87.
  const axe=id=>axes.find(r=>r.id===id)
+ // À la Perraudière les deux branches anciennes finissent à
+ // l'ouest du futur giratoire, au bord de la route de Nantes.
+ const nord=axe(164493822),sud=axe(-19492),profil=works.find(v=>v.id===164493822)
+ assert.equal(!!sud,an<=2000)
+ assert.equal(!!axe(610855545),an>2000)
+ assert.equal(profil.xy.length,profil.z.length)
+ assert.equal(nord.xy.length,nord.z.length)
+ if(sud){
+  assert.deepEqual(sud.xy[0],axe(624029384).xy.at(-1))
+  assert.deepEqual(sud.xy.at(-1),axe(625236547).xy[1])
+  assert.deepEqual(nord.xy[3],profil.xy[0])
+  const [x,y]=nord.xy[0],[a,b]=axe(625236547).xy[1],[c,d]=axe(625236547).xy[2]
+  assert(x<c&&x>a||x>c&&x<a)
+  assert(Math.abs(y-b-(x-a)*(d-b)/(c-a))<.001)
+ }
  // D 775 et D 323, chemin de 1949, puis deux axes sans le giratoire de 2008.
  assert.equal(!!axe(-19491),an<2008)
  assert.equal(!!axe(142270766),an>=2008)

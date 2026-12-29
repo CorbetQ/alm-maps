@@ -25,7 +25,7 @@ class Assets(SimpleHTTPRequestHandler):
         pass
 
 
-def controles(browser, url, sortie, communes, serie, sites, parcours=False):
+def controles(browser, url, sortie, communes, serie, sites, parcours=False, bourgs=False):
     viewport = {'width': 420, 'height': 390} if serie else {'width': 560, 'height': 520}
     page = browser.new_page(viewport=viewport, device_scale_factor=1)
     erreurs, mesures = [], []
@@ -106,15 +106,20 @@ def controles(browser, url, sortie, communes, serie, sites, parcours=False):
         return
     if serie:
         villes = TERRITOIRE['cities']
-        assert len(villes) == 29
+        cadres={v['code']:(v['center'],16.95,-.24) for v in villes}
+        if bourgs:
+            sites_bourgs=json.loads(Path(__file__).with_name('sites_1925.json').read_text())
+            cadres={code:(centre,zoom,angle) for code,centre,_,zoom,angle in sites_bourgs}
+        assert len(villes)==len(cadres)==29
         for i, ville in enumerate(villes):
             fichier = sortie/(ville['code']+'.json')
             if fichier.exists():
                 continue
             if i % 4 == 0 or not mesures:
                 ouvrir()
+            centre,zoom,angle=cadres[ville['code']]
             for an in ANNEES:
-                vue(f"{ville['code']}-{an}", ville['center'], an=an, zoom=16.95)
+                vue(f"{ville['code']}-{an}", centre, an=an, zoom=zoom, angle=angle)
             fichier.write_text(json.dumps(mesures[-len(ANNEES):], indent=2)+'\n')
         page.close()
         return
@@ -176,7 +181,10 @@ def main():
                         help="Capturer chaque centre aux huit dates, dans un dossier vide pour un contrôle complet")
     parser.add_argument('--parcours',action='store_true',help="Vérifier et photographier les visites à chaque date")
     parser.add_argument('--sites', type=Path, help="Fichier de cadrages pour comparer les versions")
+    parser.add_argument('--bourgs', action='store_true',help="Capturer les 29 repères aux huit dates")
     args = parser.parse_args()
+    if args.bourgs and (args.sites or args.parcours or args.communes):
+        parser.error("Les repères nécessitent une sortie indépendante.")
     args.sortie.mkdir(exist_ok=True, parents=True)
     with ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Assets, directory=ASSETS)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -184,7 +192,7 @@ def main():
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=shutil.which('chromium'),
                                   args=['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'])
-            controles(b, url, args.sortie, args.communes, args.serie, args.sites, args.parcours)
+            controles(b, url, args.sortie, args.communes, args.serie or args.bourgs, args.sites, args.parcours, args.bourgs)
             b.close()
         server.shutdown()
 

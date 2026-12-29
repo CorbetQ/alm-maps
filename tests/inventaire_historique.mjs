@@ -24,7 +24,7 @@ try{
 }finally{globalThis.fetch=ancien}
 
 const detail=process.argv.includes('--1925')
-const annees=detail?[1900,1925,1950]:[1900,1950,1965,1980,2000,2010]
+const annees=detail?[1900,1925,1950]:[1900,1925,1950,1965,1980,2000,2010]
 const gares=annees.map(an=>reseauxTemps(an,plane))
 const secteurs=annees.map(an=>terrains(plane,an))
 const insee=new Map(unzip(file(new URL('../docs/saint-aubin/controle/inventaire.csv.gz',import.meta.url)))

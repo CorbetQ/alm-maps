@@ -531,16 +531,41 @@ function ancienReseau(){
   ]
  }
 }
-function plan(v){
- const lines=[v.xy.map(([x,y])=>({x,y}))],xs=v.xy.map(p=>p[0]),ys=v.xy.map(p=>p[1])
+function plan(v,suite=[]){
+ const lines=[v.xy.map(([x,y])=>({x,y})),...suite]
+ const points=lines.flat(),xs=points.map(p=>p.x),ys=points.map(p=>p.y)
  const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]
  return {id:v.id,p:{c:'road',name:v.name,k:v.k,b:v.kind==='bridge'},type:2,lines,b,
   X:(b[0]+b[2])/2,Y:(b[1]+b[3])/2,
   get path(){
    const p=new Path2D()
-   for(const [i,[x,y]] of v.xy.entries())if(i)p.lineTo(x,y);else p.moveTo(x,y)
+   for(const ligne of lines)for(const [i,t] of ligne.entries())if(i)p.lineTo(t.x,t.y);else p.moveTo(t.x,t.y)
    return p
   }}
+}
+// Saint-Martin-du-Fouilloux. Les prises de vue de 1949 à 2002 montrent
+// un débouché décalé à l'ouest du giratoire. Le coude moderne de la D 126
+// ne rejoint pas cet axe. Les points communs sont en mètres dans l'atlas.
+const saintLeger=[[-10998,3639.94],[-11019,3625],[-11048,3590],[-11070.62,3554.5]]
+const pointe=[[-10874.89,3856.86],[-10881.4,3843.13],[-10901.2,3801.36],[-10920.08,3758.41],
+ [-10933.03,3723.14],[-10951,3678],[-10974.39,3622.77]]
+function perraudiere(f){
+ const nord=f.p.name==='Route de Saint-Léger-des-Bois'
+ if(!nord&&f.p.name!=='Route de la Pointe')return f
+ const t=f.lines?.[0]
+ if(!t?.length)return f
+ // À chacun des trois zooms MVT, garder les autres parties de la tuile.
+ let xy
+ if(nord&&Math.hypot(t[0].x+10890.49,t[0].y-3488.34)<3){
+  const i=t.findIndex(p=>p.x< -11080)
+  if(i<0)return f
+  xy=[...saintLeger,...t.slice(i).map(p=>[p.x,p.y])]
+ }else if(!nord&&Math.hypot(t.at(-1).x+10840.81,t.at(-1).y-3584.68)<3){
+  const i=t.findIndex(p=>p.y<3857)
+  if(i<1)return f
+  xy=[...t.slice(0,i).map(p=>[p.x,p.y]),...pointe]
+ }else return f
+ return plan(voie(f.id,f.p.name,xy,5.5,f.p.k),f.lines.slice(1))
 }
 function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens){
  if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775&&!anciens.size)return
@@ -658,7 +683,7 @@ export function voirieTemps(F,an){
   const traces=[]
   for(const original of F.road){
    if(voieRecouverte(original,an))continue
-   const f=vaucanson(original,an)
+   const f=an<=2000&&original.p.k===4&&dedans(original.X,original.Y,-11040,2460,-10500,4260)?perraudiere(original):vaucanson(original,an)
    const {p,X:x,Y:y}=f
    secteur(x,y)
    if(an<2008&&p.k===7&&echangeur775(x,y))continue
@@ -693,6 +718,7 @@ export function voirieTemps(F,an){
   }
   F.road=traces
  }
+ let vuPointe=false
  const rete=new Map(),copie=new Map()
  function admis(r){
   if(rete.has(r))return rete.get(r)
@@ -700,6 +726,7 @@ export function voirieTemps(F,an){
    simples.add(anneaux.get(r.id))
    return false
   }
+  if(an<=2000&&r.id===610855545)vuPointe=true
   if(axeRecouvert(r,an))return false
   const [x,y]=centre(r)
   secteur(x,y)
@@ -714,6 +741,17 @@ export function voirieTemps(F,an){
    return copie.get(v)
   }
   if(v.kind!=='road'||v.rail)return v
+  if(an<=2000&&v.id===164493822){
+   if(!copie.has(v)){
+    const i=v.xy.findIndex(([x,y])=>x===-11070.62&&y===3554.5)
+    if(i<0)return v
+    const xy=[...saintLeger,...v.xy.slice(i+1)]
+    const z=v.z?[v.z[i],v.z[i],v.z[i],...v.z.slice(i)]:undefined
+    const junctions=[0,...v.junctions.filter(j=>j>=i).map(j=>j-i+saintLeger.length-1)]
+    copie.set(v,{...v,xy,z,junctions,bounds:[-11464.58,1377.39,-10998,3639.94],marking:false,n:1,nKnown:false})
+   }
+   return copie.get(v)
+  }
   if(!ancien&&an>=1980){
    const nom=ancienNom(v.name,an,...centre(v))
    return nom===v.name?v:{...v,name:nom}
@@ -747,7 +785,16 @@ export function voirieTemps(F,an){
    if(r.kind==='wall'&&an<1978&&bord(...centre(r)))return false
    return admis(r)
   }
-  F.highways={...F.highways,flat:flat.filter(admis).map(transposer),model:model.filter(ouvrage).map(r=>an<2002&&(r.ref==='A 87'||r.k===8&&rnMurs(...centre(r)))?transposer(r):r)}
+  // Un profil d’approche remonte toute la D 126. Arrêter son relief
+  // au dernier point commun, la portion ancienne épouse le terrain.
+  function profil(r){
+   if(an<=2000&&r.id===164493822&&r.z){
+    const i=r.xy.findIndex(([x,y])=>x===-11070.62&&y===3554.5)
+    if(i>0)return {...r,xy:r.xy.slice(i),z:r.z.slice(i),junctions:r.junctions.filter(j=>j>=i).map(j=>j-i)}
+   }
+   return an<2002&&(r.ref==='A 87'||r.k===8&&rnMurs(...centre(r)))?transposer(r):r
+  }
+  F.highways={...F.highways,flat:flat.filter(admis).map(transposer),model:model.filter(ouvrage).map(profil)}
  }
  if(F.street)F.street=rues(F.street,admis,transposer,an,m,ep)
  if(F.rail)F.rail=F.rail.filter(v=>!!v.p.k)
@@ -787,6 +834,11 @@ export function voirieTemps(F,an){
   return v.p.k==='water'||v.p.k==='wood'||!recent(m,ep,v.X,v.Y)
  })
  historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens)
+ if(vuPointe){
+  const r=voie(-19492,'Route de la Pointe',pointe,5.5)
+  if(F.highways)F.highways.flat.push(r)
+  if(F.street){F.street.roads.push(r);F.street.all.push(r)}
+ }
  for(const i of simples){
   const [centre,,,bras]=croisements[i]
   if(bras.filter(([,,actif])=>actif&jour).length<2)continue
