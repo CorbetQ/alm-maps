@@ -182,10 +182,31 @@ function paint(c,t,scale){
   c.restore()
  }
 }
+// Plages minérales relevées sur les orthos 221 et 224. Les dessiner
+// sous les bassins en un passage pour conserver toutes les lignes de nage.
+function plages(c,m,range){
+ if(m.temps)return
+ for(const [x,y,a,l,d]of [
+  [5185.4,-359.9,.48727,42,32],[5173,-341.4,.48727,38,23],
+  [-4657.64,-7279.02,1.79353,35,23],[-4653.4,-7302.5,1.79353,16,18]
+ ]){
+  if(Math.hypot(m.X-x,m.Y-y)>range+32)continue
+  c.save();c.translate(x,y);c.rotate(a)
+  c.fillStyle='#efe5d2';c.fillRect(-l/2,-d/2,l,d)
+  if(m.s>=1.55){
+   c.fillStyle='#c9bdaa'
+   for(let b=2;b<l;b+=2)c.fillRect(b-l/2,-d/2,.055,d)
+   for(let b=2;b<d;b+=2)c.fillRect(-l/2,b-d/2,l,.055)
+  }
+  c.restore()
+ }
+}
+
 export function terrains(c,m){
  if(!active(m))return
  aquaPlan(c,m)
  const range=Math.hypot(m.w,m.h/Math.max(.24,m.cp||1))*.51/m.s+12
+ plages(c,m,range)
  proches(m,range,t=>{
   if(Math.max(t[5],t[6])*m.s<2.1)return
   c.save();paint(c,t,m.s);c.restore()

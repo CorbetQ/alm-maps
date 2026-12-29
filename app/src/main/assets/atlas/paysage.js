@@ -1,3 +1,4 @@
+import {ajouterLisieres} from './lisieres.js'
 import {ombresRapides,profondeurRapide,lumiereRapide,batiRapide,empriseRapide,sondeRapide,contoursRapides} from './finition.js'
 import {chaineNative} from './chaine-native.js'
 import {terrainRendu} from './terrain-vulkan.js'
@@ -541,7 +542,7 @@ export class Paysage{
    this.sourceArbres=this.trees
    this.anArbres=m.temps?.an
    const hors=m.temps?.sansArbre
-   this.arbresVisibles=hors?this.trees.filter(([x,y])=>!hors(x/10,y/10)):this.trees
+   this.arbresVisibles=hors?this.trees.filter(([x,y])=>!hors(x/10,y/10)):m.temps?this.trees:ajouterLisieres(this.trees)
   }
   if(!this.worker){
    // Certains WebView refusent le worker de module sur une origine locale.

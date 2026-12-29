@@ -7,7 +7,7 @@ import {gunzipSync} from 'node:zlib'
 import {tileFeatures,plane} from '../app/src/main/assets/atlas/atlas.js'
 import {mvt} from '../app/src/main/assets/atlas/vendor/mvt.js'
 import {inside,Scene} from '../app/src/main/assets/atlas/scene.js'
-import {patrimoineTemps} from '../app/src/main/assets/atlas/patrimoine-temps.js'
+import {patrimoineTemps,abordsBourgs} from '../app/src/main/assets/atlas/patrimoine-temps.js'
 import {bourgs1925,bati1925,disparus} from '../app/src/main/assets/atlas/disparus-temps.js'
 
 const lire=p=>readFileSync(new URL(p,import.meta.url))
@@ -50,8 +50,8 @@ for(const {xy:[x,y],id} of tours){
 }
 for(const {xy,id,debut,fin} of sites)for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
  const hote=id.startsWith('clocher-')?Number(id.slice(8)):0
- const remplace=an===1925&&(eglisesOuest.has(hote)||recouvertEst(hote,an))
- const remplacement=remplace?modeles.find(s=>s.batiId===hote&&s.debut<=an&&s.fin>an):null
+ const remplace=an===1925&&(eglisesOuest.has(hote)||recouvertEst(hote,an))||an>=1900&&[44501526,44186976].includes(hote)||an>=1925&&hote===44139947
+ const remplacement=remplace?modeles.find(s=>s.batiId===hote):null
  if(remplace)assert(remplacement&&Math.hypot(remplacement.xy[0]-xy[0],remplacement.xy[1]-xy[1])<remplacement.r,id)
  const [x,y]=remplacement?.xy??xy
  const z=Object.assign(Object.create(Scene.prototype),{
@@ -60,8 +60,31 @@ for(const {xy,id,debut,fin} of sites)for(const an of [0,1900,1925,1950,1965,1980
   footprint:()=>{},close:(X,Y)=>Math.hypot(X-x,Y-y)<.01
  })
  patrimoineTemps(z,an,[])
- assert.equal(z.n>0,an>=debut&&an<fin,id+' en '+an)
+ // En 2010 seules l'aire et la lisière sont visibles à la Perrière.
+ const parking=id==='cour-perriere'&&an===2010
+ assert.equal(z.n>0,an>=debut&&an<fin||parking,id+' en '+an)
+ if(parking){
+  const n=z.n
+  z.n=0;abordsBourgs(z,an);assert.equal(z.n,n)
+ }
  assert.equal(z.n%27,0)
  assert(z.va.subarray(0,z.n).every(Number.isFinite))
 }
 console.log('29 vues et sources, 17 clochers dans leurs nefs, 11 volumes disparus et visibilité vérifiés.')
+
+for(const [ll,dates] of [
+ [[-.58001058,47.50919379],[2010]],
+ [[-.63741184,47.54264945],[1950,1965,1980]],
+ [[-.5342961,47.4001358],[1980,2000]]
+]){
+ const [x,y]=plane(ll)
+ for(const an of [0,1900,1925,1950,1965,1980,2000,2010])for(const trees of [false,true]){
+  const z=Object.assign(Object.create(Scene.prototype),{
+   x,y,n:0,R:50,va:new Float32Array(810),m:{layers:{trees}},level:(u,v)=>.05*(u-x)+.03*(v-y),
+   close:(u,v)=>Math.hypot(u-x,v-y)<.01
+  })
+  abordsBourgs(z,an)
+  assert.equal(z.n>0,dates.includes(an)&&(trees||dates[0]!==1980))
+  assert(z.va.subarray(0,z.n).every(Number.isFinite))
+ }
+}

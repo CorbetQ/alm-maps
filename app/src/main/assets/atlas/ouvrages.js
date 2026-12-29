@@ -280,7 +280,7 @@ export function roadworks({works,m,W,H,T,s,sx,sy,Z,src,ref,get,exag,hex}){
     }
     return
    }
-   if(m.layers.recorded&&m.layers.streets&&m.s>=.76||!medium||r.marking===false||r.k<3||access&&length<2.1)return
+   if(m.layers.recorded||!medium||r.marking===false||r.k<3||access&&length<2.1)return
    marquesPont(r,a,b,s,(A,B,C,D,k)=>quad(A,B,C,D,k,1,.05),top,under)
   }
 

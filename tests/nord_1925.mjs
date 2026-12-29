@@ -24,7 +24,7 @@ for(const {id,xy:[x,y],r,debut,fin,batiId} of sites){
  if(batiId){
   masques.push(batiId)
   for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
-   assert.equal(remplace({X:x,Y:y,id:batiId},an),an===1925,id+' en '+an)
+   assert.equal(remplace({X:x,Y:y,id:batiId},an),an>=1900,id+' en '+an)
   }
   assert.equal(remplace({X:x,Y:y,id:-1},1925),false,id)
  }

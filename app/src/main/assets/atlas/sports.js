@@ -239,7 +239,7 @@ export function sports3D(z){
   if(done.size)z.F.bati=z.F.bati.filter(f=>!done.has(f.id))
   if(z.aerial)z.code=0
   for(const [id,x,y,a,l,h,pool]of salles){
-   if(id===17961197)continue
+   if(id===17961197||id===4169699)continue
    if(m.selected===id||!(z.aerial?z.inView(x,y,l*.45,22):z.close(x,y,114)))continue
    const {box}=local(z,x,y,a,z.level(x,y)),length=Math.min(l*.74,25),top=Math.min(h*.71,5.6)
    // Les volumes des salles sont conservés. Une lame claire protège le bandeau vitré.

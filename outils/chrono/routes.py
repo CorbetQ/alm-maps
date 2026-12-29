@@ -234,8 +234,11 @@ CARREFOURS = {
 AJOUTS = {974932414+q:2000 for q in (2,3,4,5,8)}
 AJOUTS.update({162045419:2000,610855545:2000,37773502:1965,589889382:2000})
 # Continuités et branches contrôlées directement sur les planches de carrefours.
-ANCIENS={153266029,126467539,47370980,119086665,27049248,27044854}
-BRAS_DES={582152552:1980,252864840:2000,152742152:1980,153189082:1980}
+ANCIENS=dict.fromkeys((153266029,126467539,119086665,27049248,27044854),1900)
+# Pruniers, IGN 1949. Les parcelles du Petit Vivier ne sont pas encore
+# traversées par la rue. La rue Merveille y aboutit à partir de la vue 1965.
+ANCIENS[47370980]=1965
+BRAS_DES={144033546:1965,144033548:1965,582152552:1980,252864840:2000,152742152:1980,153189082:1980}
 # Deux branches qui aboutissent à des prolongements non présents sur les vues.
 SANS_BRAS = {1188361397:{625236533,625236544},142270717:{153192077},119873045:{119873044,37773502},1427346891:{1337679621},1300060597:{589889382}}
 
@@ -291,7 +294,7 @@ def ecrire(cache):
     for i,r in enumerate(axes):
         if r['id'] in ANCIENS:
             depart[i]=0
-            visible[i]=1
+            visible[i]=AN.index(ANCIENS[r['id']])+1
         if r['id'] in AJOUTS:
             depart[i]=AN.index(AJOUTS[r['id']])+1
             visible[i]=0

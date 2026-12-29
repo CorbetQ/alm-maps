@@ -97,3 +97,14 @@ assert(present[3]-intermediaire[3]>7)
 assert(ancien[4]-present[4]>4)
 assert.equal(profil(1980)[4],present[4])
 assert(intermediaire[5]-present[5]>4&&intermediaire[6]-present[6]>6)
+
+// ALC-020. La levée au sud de Vrigné ne doit pas survivre à la chaussée.
+// Les repères de 2000 et 2010 doivent retrouver la grille source, y compris
+// après consultation de la variante dans le comparateur.
+const vrigne=proj(-.4562169,47.5057603)
+for(const an of [0,1925,1980,2000,1950,1965,1900,2010,0]){
+ profil(an)
+ const z=modele.get(...vrigne)
+ if(an&&an<=1980)assert(z>34&&z<36,'remblai conservé en '+an)
+ else assert(Math.abs(z-38.46)<.15,'profil contemporain altéré en '+an)
+}

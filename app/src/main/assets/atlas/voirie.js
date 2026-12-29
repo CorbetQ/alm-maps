@@ -467,7 +467,7 @@ export function drawRoads(c,lines,s,volume,options={}){
   drawAsphalt(c,options.street,s,ink,surfaceRoads,!cut&&!options.recorded)
   const rail=surfaceRoads.filter(a=>a.r.rail)
   if(rail.length)surface(c,rail,s,false,col,ink,false,true)
- }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street)
+ }else surface(c,surfaceRoads,s,false,col,ink,moving,options.street||options.recorded)
  if(s>.66&&!moving&&!cut&&!options.recorded)corridors(c,s,surfaceRoads,options.street?.paints,ink)
  options.after?.()
  if(s>.66&&!cut&&!options.recorded&&surfaceRoads.some(a=>auNordEst.has(a.r.id)))bretelle(c,s,ink)

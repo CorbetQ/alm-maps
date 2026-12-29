@@ -1,3 +1,4 @@
+import {ajouterLisieres} from './lisieres.js'
 import {arbresProches} from './arbres-proches.js'
 import {debutVent,feuillage,branchage} from './saisons.js'
 import {luminaireTram} from './lampes-irigo.js'
@@ -104,7 +105,7 @@ export function streetObjects(z){
  // Même sans paquet de mobilier, conserver les arbres de la carte.
  const points=f?(f.extra||[]).filter(r=>r.type!=='front').concat(f.equipment):[]
  const treePts=[]
- for(const t of z.aerial||z.m.layers.trees===false?[]:arbresProches(z.m.model.trees,z.x,z.y,117)){
+ for(const t of z.aerial||z.m.layers.trees===false?[]:arbresProches(z.m.temps?z.m.model.trees:ajouterLisieres(z.m.model.trees),z.x,z.y,117)){
   const x=t[0]*.1,y=t[1]*.1
   if(z.close(x,y,117))treePts.push([x,y,t[2]*.1,t[3]*.1,Math.abs(t[0]+t[1])])
  }

@@ -33,6 +33,16 @@ const serie=[
  ['beaupreau','Petit Anjou · La Roche vers Beaupréau','-VXXXXX',[-10790,4177],musee,'Jonction avec le réseau du sud de la Loire ouverte en 1910. Le tracé se limite à la traversée de l’agglomération.'],
  ['A','Ligne A · Roseraie – Avrillé-Ardenne','------C',[258,-732],'https://archives.angers.fr/aide-memoire/angers-en-dates/almanach-d-angers/2008-2013/index.html','Essais à Avrillé le 7 mai 2010. Tracé inaugural via le Ralliement. Ouverture le 25 juin 2011.']
 ]
+function precisionTram(an,id){
+ if(an===1950)return 'Dernière desserte le 30 avril 1949. Tracé de 1900 affiché pour comparaison, sans circulation en 1950.'
+ const base=an===1925?'Service de 1925 après la réorganisation de 1923.':'Itinéraire de la fin de 1900.'
+ let note='Tracé et terminus reconstitués.'
+ if(id==='I')note='Axe reconstitué de 3,23 km. La distance publiée de 4,2 km se rapporte à 1906.'
+ if(an===1900&&id==='IV')note='Axe de 1,75 km. Les 2,1 km cités par les archives restent à expliquer.'
+ if(an===1925&&id==='V')note='Axe de 4,99 km. Les archives citent 5,6 km. La position des deux octrois reste incertaine.'
+ if(id==='T'||id==='É')note='Même point de retournement estimé en 1900 et en 1925. La position des aiguilles reste inconnue.'
+ return base+' '+note
+}
 const geometries=new Map()
 export function lignesTemps(an,tramAncien=[]){
  const i=dates.indexOf(an)
@@ -42,16 +52,20 @@ export function lignesTemps(an,tramAncien=[]){
   const statut=etats[chrono[i]]
   if(!statut)continue
   if(!geometries.has(id))geometries.set(id,axes[id].map(coord))
+  // IGN 21/08/1923, mission 1522-0401, cliché 0021. On distingue
+  // des files de rails devant le U. Une seule liaison est interprétée,
+  // sans ajouter de desserte ni la prolonger après les destructions.
+  const parvis=id==='pruniers'&&an===1925
   const min=id==='gare'&&an===1980
   lignes.push({an,id,nom,statut,type:id==='A'?'tram':'train',centre:coord(min?[774,-1520]:vue),
-   source,precision,points:min?geometries.get(id).slice(0,3):geometries.get(id)})
+   source,precision,points:parvis?[coord(axes.noyant[0]),...geometries.get(id)]:
+    min?geometries.get(id).slice(0,3):geometries.get(id)})
  }
  for(const v of tramAncien){
   if(v.fixe||an!==1900&&an!==1925&&!(an===1950&&v.id==='T'))continue
   lignes.push({an,id:v.id,nom:v.nom,type:'tram',statut:an<1950?'voyageurs':'désaffectée',
    centre:v.points[Math.floor(v.points.length/2)],points:v.points,source:an===1925?archives+'1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html':tram,
-   precision:an===1925?'Service de 1925 après la réorganisation de 1923. Parcours reconstitué.':an===1900?'Tracé de fin 1900, parcours et terminus reconstitués.':
-   'Dernière desserte le 30 avril 1949. Tracé de 1900 affiché pour comparaison, sans circulation en 1950.'})
+   precision:precisionTram(an,v.id)})
  }
  return lignes
 }
@@ -159,14 +173,25 @@ function auSol(z,x,y,id){
 const argent=0xbfc6bf,acier=0x46525b,bois=0x705543
 const quai=0xd6c6a9
 function faisceau(an){
- const lignes=[]
- for(const n of [1,2,3,4]){
-  // La gare est déplacée au nord lors de l'aménagement du MIN.
-  const x=343-10*n,y=-813-5.8*n
-  const voie=[[532,-1123],[477,-1039],[440-6*n,-973-2*n],[x,y]]
-  lignes.push({xy:an<1980?voie:[[925,-1729],[846-3*n,-1615],[774-5*n,-1520],[682-6*n,-1376]],k:'garage'})
- }
- return lignes
+ // La voie « gare » porte déjà le tronc commun. On en détache les
+ // garages successivement, en commençant par le plus éloigné. Les
+ // tangentes sont parallèles à la voie à l’aiguille et au butoir.
+ const min=an>=1980
+ const [[x,y],[u,v]]=min?axes.gare:axes.gare.slice(3)
+ const fin=axes.gare[min?2:6],longueur=Math.hypot(u-x,v-y)
+ const c=(u-x)/longueur,d=(v-y)/longueur
+ return [1,2,3,4].map(n=>{
+  const depart=(5-n)*(min?26:20)
+  const X=x+depart*c,Y=y+depart*d
+  const ecart=n*(min?6:9.5),retrait=min?140:4
+  const A=fin[0]-retrait*c-ecart*d,B=fin[1]-retrait*d+ecart*c
+  const s=(A-X)*c+(B-Y)*d,r=(B-Y)*c-(A-X)*d
+  const xy=Array.from({length:25},(_,i)=>{
+   const t=i/24,h=r*t*t*(3-2*t)
+   return [X+c*s*t-d*h,Y+d*s*t+c*h]
+  })
+  return {xy,k:'garage'}
+ })
 }
 function voies(an,plane){
  const lignes=[]
@@ -208,7 +233,9 @@ function decouper({xy,k,id}){
 function construireSegment(z,e,gros){
  const {x,y,u,v,c,d,l,travail,voieUnique,k,debut}=e
  if(!visible(z,(x+u)/2,(y+v)/2,l/2+8))return
- const n=Math.ceil(l/6),ecart=k==='metrique'?.5:.7175
+ // L’écartement nominal est mesuré entre les faces intérieures des
+ // champignons. L’élargissement du pied au survol ne change pas l’axe.
+ const n=Math.ceil(l/6),tete=.036,ecart=(k==='metrique'?.5:.7175)+tete
  // Éviter la disparition des rails obliques sous le pixel du survol.
  const rail=z.aerial?Math.min(.33,Math.max(.084,.68/z.m.s)):.084
  const support=travail?0xc1bba8:k==='abandon'?0x928368:0x9d9586
@@ -233,11 +260,11 @@ function construireSegment(z,e,gros){
   }
   for(const r of [-ecart,ecart]){
    bande(r,rail,.085,k==='abandon'?bois:acier)
-   if(gros)bande(r,.036,.10,k==='abandon'?0x8d6650:argent)
+   if(gros)bande(r,tete,.10,k==='abandon'?0x8d6650:argent)
    if(travail&&!voieUnique){
     const A=r+2*separ(a),B=r+2*separ(b)
     z.quad(pos(a,A-rail,.085),pos(a,A+rail,.085),pos(b,B+rail,.085),pos(b,B-rail,.085),acier)
-    if(gros)z.quad(pos(a,A-.036,.1),pos(a,A+.036,.1),pos(b,B+.036,.1),pos(b,B-.036,.1),argent)
+    if(gros)z.quad(pos(a,A-tete,.1),pos(a,A+tete,.1),pos(b,B+tete,.1),pos(b,B-tete,.1),argent)
    }
   }
   if(travail){

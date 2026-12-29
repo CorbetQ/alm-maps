@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
+import {roadworks} from '../app/src/main/assets/atlas/ouvrages.js'
 import {mvt} from '../app/src/main/assets/atlas/vendor/mvt.js'
 import {voirieTemps, plausible} from '../app/src/main/assets/atlas/voirie-temps.js'
 import {liaison,preparerOuvrages,profilPlan} from '../app/src/main/assets/atlas/raccords-ouvrages.js'
@@ -49,6 +50,29 @@ for(const an of annees){
  assert.equal(axes.some(v=>v.ref==='A 87'),an>=2002)
  // Route de Cholet, raccordement de la RN 260 puis échangeur A87.
  const axe=id=>axes.find(r=>r.id===id)
+ // Vérifier le retour des ouvrages et l'absence de doublons à chaque date.
+ assert.equal(!!axe(-50100),an<=2000)
+ assert.equal(!!axe(-50120),an<=2000)
+ assert.equal(!!axe(-50105),an===1980)
+ assert.equal(!!axe(-50130),an<=1965)
+ assert.equal(!!axe(-50143),an<=1965)
+ assert.equal(!!axe(-50150),an<=2000)
+ assert.equal(!!axe(-50170),an<=1980)
+ assert.equal(!!axe(781500608),an>1980)
+ assert.equal(!!axe(229069281),an>2000)
+ assert(axe(-50102))
+ assert.equal(!!axe(-50180),an<=1965)
+ assert.equal(!!axe(-50181),an===1980||an===2000)
+ assert.equal(!!axe(-50190),an<=1980)
+ assert.equal(present(627269525),an>=2000)
+ assert.equal(present(627269528),an>=2000)
+ assert.equal(!!axe(410652724),an>=1980)
+ for(const id of [553290892,553290888,553290897,935486597])assert(!present(id))
+ if(an<=2000){
+  assert.deepEqual(axe(-50100).xy[0],axe(436688428).xy.at(-1))
+  assert.deepEqual(axe(-50101).xy[0],axe(-50100).xy[11])
+ }
+
  // À la Perraudière les deux branches anciennes finissent à
  // l'ouest du futur giratoire, au bord de la route de Nantes.
  const nord=axe(164493822),sud=axe(-19492),profil=works.find(v=>v.id===164493822)
@@ -108,6 +132,21 @@ for(const an of annees){
  if(an<1965)assert(G.street.roads.every(r=>r.kind!=='road'||r.marking===false))
  console.log(an,'chaussées et franchissements',axes.length,'profils',works.length,'trottoirs (tuile 0_0)',G.street.sidewalks.length)
 }
+// À 0,67 pixel par mètre, le pont de l'avenue Pasteur retrouvait
+// ses bandes blanches entre deux niveaux de zoom historiques.
+function bandes(recorded,s=.67){
+ const r=structuredClone(model.find(r=>r.id===4966341&&r.kind==='bridge'))
+ const i=r.xy.length>>1,[X,Y]=r.xy[i],ref=r.z?.[i]||30
+ const W=192,T=320,H=176
+ const m={X,Y,s,sa:0,ca:1,sp:.6,cp:.8,layers:{recorded,streets:true}}
+ const rendu=roadworks({works:[r],m,W,H,T,s,sx:W/2-X*s,sy:T/2-Y*s,
+  Z:new Float32Array(W*T),src:new Uint8ClampedArray(W*T*4),ref,get:()=>ref-5,exag:1,hex:k=>k})
+ const pixels=new Uint32Array(W*H)
+ rendu.paint(pixels,pixels.slice(),new Float32Array(W*H).fill(-1e6))
+ return pixels.includes(0xfff8e6)
+}
+for(const s of [.56,.67,.9])assert(!bandes(true,s))
+assert(bandes(false))
 assert.equal(JSON.stringify(lignes),empreinte)
 assert.equal(JSON.stringify(streets),d0)
 

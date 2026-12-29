@@ -419,6 +419,6 @@ export function recouvertEst(id,an){return an===1925&&remplaces.has(id)}
 export function est1925(plan){
  return sites.map(([id,batiId,position,a,r,empreintes,dessiner])=>({
   id:'est-'+id,batiId,xy:plan(position),a,r,debut:1925,fin:1926,empreintes,
-  dessiner(g){dessiner(g);abords(g,id)}
+  dessiner(g,an=1925){dessiner(g);if(an===1925)abords(g,id)}
  }))
 }

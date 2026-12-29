@@ -33,11 +33,11 @@ const sites=[
  ['savennieres','Savennières – Béhuard','std',-7492,9842,1,'gare',sncf,'Station de la ligne de Nantes au pied du bourg de Savennières.'],
  ['avrille','Avrillé','seg',-2330,-4200,-1,'gare',segre,'Ancienne gare de la ligne de Segré, avant la coupure de 1944.'],
  ['montreuil','Montreuil-Belfroy','seg',-4705,-6171,-1,'gare',sncf,'La voie se prolonge vers La Membrolle et Segré. Après la guerre, le fret est limité à Montreuil.'],
- ['membrolle','La Membrolle','ouest',-9570,-9820,-1,'gare',segre,'Au sud du bourg, sur le couloir vers Segré du SCAN 50 historique.'],
+ ['membrolle','La Membrolle','ouest',-8890,-9716,-1,'gare',segre,'Au sud du bourg, entre les deux passages routiers. Axe et emprise du faisceau repérés sur le SCAN 50 et les vues IGN de 1950–1965. Côté du quai estimé.'],
  ['pyramide','La Pyramide','loudun',3898,3171,1,'gare',sncf,'Gare de la ligne de Loudun, au nord de l’Authion.'],
  ['ponts','Les Ponts-de-Cé','loudun',3675,5110,1,'halte',ign,'Secteur de l’ancienne ligne de Loudun en amont des ouvrages sur la Loire. Position à confirmer.'],
  ['barthelemy','Saint-Barthélemy','fleche',4320,-135,-1,'gare',fleche,'Ligne de La Flèche. Position approchée à partir du point kilométrique 4,126.'],
- ['plessis','Le Plessis-Grammoire','fleche',8290,-4170,1,'gare',fleche,'Ligne de La Flèche. Position approchée, au point kilométrique 10,517.'],
+ ['plessis','Le Plessis-Grammoire','fleche',8387,-4280,-1,'gare','https://data.geopf.fr/telechargement/download/pva/1522-0411/IGNF_PVA_1-0__1923-08__C1522-0411_1923_NP11_0011.tif','Implantation estimée côté ouest du faisceau au nord du passage à niveau sur le cliché IGN d’août 1923. Le PK 10,517 reste à vérifier.'],
  ['villeveque','Villevêque – Corzé','fleche',11399,-9270,-1,'halte',fleche,'Dernier secteur représenté avant la limite orientale. Implantation du quai incertaine.'],
  ['anjou','Angers · Petit Anjou',null,-135,560,0,'repere',petit,'Desserte métrique près de Saint-Laud. Les installations exactes de correspondance restent à identifier.'],
  ['noyers','Angers-Noyers','noyant',1170,445,1,'halte',petit,'Halte de la branche de Noyant. Position indicative.'],
@@ -106,6 +106,7 @@ function etat(p,an,i){
  const abri=halte&&!fret&&an>=1980
  let centre=halte&&!p.grande?coord(p.pos(0,p.ecart+1.4)):p.fiche.centre
  let precision=p.fiche.precision
+ if(id==='anjou'&&an===1925)precision='La vue IGN du 21 août 1923 montre des voies sur le parvis. Une liaison de 51 m est proposée entre les deux faisceaux. Aiguilles et manœuvres non documentées.'
  if(id==='laud'&&an>=1950){
   precision=an===1950?'Le bâtiment des arrivées est réparé après les bombardements de 1944.':
    an<2010?'Gare de 1956'+(an===2000?' avec son extension.':'.'):'La gare inaugurée en 2001 remplace le bâtiment de 1956.'

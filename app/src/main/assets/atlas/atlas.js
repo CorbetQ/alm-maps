@@ -1,3 +1,5 @@
+import {lisieres} from './lisieres.js'
+import {arbresProches} from './arbres-proches.js'
 import {preparerGeometrie,geometries,lignes,gesteNatif,transitionNative} from './geometrie.js'
 import {couvreEcran} from './plan-couvert.js'
 import {sol,feuillage,hiverPlan} from './saisons.js'
@@ -717,6 +719,11 @@ export class Atlas {
    if(s>1.8){c.fillStyle='#ffffff38';c.beginPath();c.arc(x-.28*r,y-.32*r,.55*r,0,2*pi);c.fill()}
   }
   if(!this.temps)bergesPlan(this,F)
+  if(!this.temps){
+   const rayon=Math.hypot(this.w,this.h)/(2*s)+10
+   for(const [x,y] of arbresProches(lisieres,this.X,this.Y,rayon))
+    tree(x/10,y/10,Math.abs(x*73+y))
+  }
   each(F.tree,f=>tree(f.X,f.Y,f.id))
   each(F.alley,f=>{for(let line of f.lines){
    let total=0

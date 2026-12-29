@@ -170,3 +170,64 @@ for(const cle of ['12/2041/1433','14/8164/5732']){
  assert.equal(compte({water}),source)
  assert.deepEqual(avant.water.map(f=>f.lit),water.map(f=>f.lit))
 }
+
+// Déblais et arrondis calculés hors ligne. Contrôler les coordonnées réellement
+// consommées par le plan et la 3D, y compris les segments très courts.
+for(const id of ['ouest','noyant','pruniers','cande','beaupreau','loudun']){
+ const xy=chemin(1925,id).points.map(plane)
+ let ancien
+ for(let i=1;i<xy.length;i++){
+  const [x,y]=xy[i-1],[u,v]=xy[i],l=Math.hypot(u-x,v-y)
+  assert(l>.08,id+' contient un tronçon trop court')
+  const c=(u-x)/l,d=(v-y)/l
+  if(ancien)assert(ancien[0]*c+ancien[1]*d>=Math.cos(4*Math.PI/180),id+' présente une rupture de tangente')
+  ancien=[c,d]
+ }
+}
+// Passages routiers qui encadrent la gare sur la mosaïque IGN 1950–1965.
+const ouest=chemin(1925,'ouest').points.map(plane)
+for(const [x,y] of [[-8980,-9733],[-8670,-9670]]){
+ assert(ouest.some(([u,v])=>Math.hypot(x-u,y-v)<16),'voie à La Membrolle')
+}
+const [gx,gy]=plane(gare(1925,'membrolle').centre)
+assert(Math.hypot(gx+8890,gy+9716)<18,'emprise de la gare de La Membrolle')
+
+// Lire les faces des rails dans le maillage, plutôt que leur seul entraxe.
+function maillage(an,x,y){
+ const bandes=[],bases=new Set()
+ const z={aerial:false,m:{layers:{}},R:12,z:()=>0,level:()=>0,
+  close:(u,v,r)=>Math.hypot(x-u,y-v)<r,
+  box(){},tri(){},bar(){},quad(a,b,c,d,k){
+   if(k===0xbfc6bf)bandes.push([a,b,c,d])
+   if(k!==0x9d9586)return
+   const cle=[a,b,c,d].map(p=>p.map(t=>t.toFixed(5)).join(',')).sort().join('/')
+   assert(!bases.has(cle),'ballast superposé à Saint-Serge')
+   bases.add(cle)
+  }}
+ reseauxTemps(an,plane).construire(z)
+ assert(bandes.length>=2)
+ return bandes
+}
+for(const an of [1900,1925,1950,1965])maillage(an,512,-1091)
+for(const [an,x,y,nominal] of [[1925,-3893,2730,1],[1950,-9500,630,1],[1925,-8890,-9716,1.435],[1980,890,-2480,1.435]]){
+ const q=maillage(an,x,y)
+ for(let i=0;i<q.length;i+=2){
+  const [,b,c]=q[i],[a,,,d]=q[i+1]
+  const u=c[0]-b[0],v=c[1]-b[1]
+  const milieu=(j)=>(a[j]+d[j]-b[j]-c[j])/2
+  const largeur=Math.abs(milieu(0)*v-milieu(1)*u)/Math.hypot(u,v)
+  assert(Math.abs(largeur-nominal)<.001,'écartement intérieur au millimètre')
+ }
+}
+// Le passage devant le U ancien de Saint-Laud appartient à 1925 seulement.
+assert.deepEqual(chemin(1925,'pruniers').points[0],chemin(1925,'noyant').points[0])
+assert.deepEqual(chemin(1925,'pruniers').points[1],chemin(1950,'pruniers').points[0])
+const [sx,sy]=plane([-.556748,47.464512]),angle=Math.PI/20
+for(const id of ['noyant','pruniers']){
+ for(const p of chemin(1925,id).points){
+  const [x,y]=plane(p),u=(x-sx)*Math.cos(angle)-(y-sy)*Math.sin(angle)
+  const v=(x-sx)*Math.sin(angle)+(y-sy)*Math.cos(angle)
+  if(u>=-76&&u<=-51)assert(v< -60,'pavillon ouest de Saint-Laud')
+  if(u>=65&&u<=95)assert(v< -40,'aile est de Saint-Laud')
+ }
+}

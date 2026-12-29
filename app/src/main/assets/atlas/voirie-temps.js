@@ -1,3 +1,4 @@
+import {avantBassin,restituerChamps} from './bassins-temps.js'
 // Périodes du réseau angevin. Chaque appel ne modifie que la collecte de
 // l'image courante. Les tracés, profils, fiches et tuiles en cache restent
 // réutilisables immédiatement de l'autre côté du comparateur.
@@ -567,8 +568,153 @@ function perraudiere(f){
  }else return f
  return plan(voie(f.id,f.p.name,xy,5.5,f.p.k),f.lines.slice(1))
 }
-function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens){
- if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775&&!anciens.size)return
+// Les dates désignent les dernières vues de la série à restituer, pas
+// des dates d'inauguration. Repérage dans les orthophotos IGN 1949, 2002,
+// 2008. Les tracés proposés suivent les axes visibles à chaque campagne.
+// Les largeurs historiques sont estimées, en mètres comme les coordonnées.
+// Les accès au Vernusson sont construits sur la mission 2000-2005.
+const vernusson=new Set([201119142,201119407,201119143,627269527,627269526,201119141,201119410,
+ 252720996,252720995,252720997,1424954055,989877282,1424954056])
+const reprises=[
+ // Les Ponts-de-Cé. Les deux chaussées traversent l'ancien pré
+ // sans le giratoire et les ponts de la zone d'activités.
+ {fin:1980,zone:[950,4370,1038,4492],
+  ids:[627269525,627269528,627269518,627269519,627269520,201119406,1083320134,1083320135,1083320131],
+  plan:(x,y,k,nom,b)=>b||k===5,
+  voies:[voie(-50190,'',[[966.75,4465.17],[1026.88,4439.34]],6.5,5),
+   voie(-50191,'',[[982.55,4472.75],[1031.18,4450.65]],6.5,5)]},
+ // Avrillé. La desserte ancienne longe le terrain d'aviation,
+ // sans la diagonale moderne. Plus tard elle dessert le hangar.
+ {fin:2000,zone:[-2020,-3170,-1695,-2530],
+  ids:[142749768,359792382,359792381,119234919,119234920,369651579,1548948873,359787295,359787293,359783965,359561359],
+  plan:(x,y,k,nom)=>k===5&&(nom==='Rue Élise Deroche'||
+   nom==='Avenue Pierre Mendès France'&&y> -2613&&x-.537*y> -342),
+  voies:an=>[an<=1965?
+   voie(-50180,'',[[-2010.43,-3167.17],[-1980,-3110],[-1922,-3006],[-1867,-2894],[-1812,-2813],
+    [-1751,-2712],[-1681,-2591],[-1705.47,-2531.2]],4.3,3):
+   voie(-50181,'',[[-2010.43,-3167.17],[-1964,-3092],[-1904,-3002],[-1850.38,-2948.19]],4.1,3)]},
+ // Trélazé. L'avenue traverse les jardins sans îlot en 1949 et
+ // le long du stade sur la mission 1980-1995.
+ {fin:1980,zone:[4077,2427,4146,2497],
+  ids:[188871150,781500608,47358733,781500609,781500610],
+  plan:(x,y,k)=>k===4,
+  voies:an=>[voie(-50170,'Avenue de la République',[[4082.31,2434.74],[4099,2459],[4115.85,2486.43]],6.4),
+   voie(-50171,'',[[4085.63,2475.16],[4099,2459]],3.8,3)].slice(0,an===1900?1:2)},
+ // Pruniers. En 1949, les deux rues en diagonale traverseraient des
+ // parcelles cultivées. Le Chemin de la Moncellière reste traversant.
+ {fin:1950,zone:[-4600,2110,-3820,2760],ids:[47370980,47370979,550946431],
+  plan:(x,y,k,nom)=>/Petit Vivier|Reinettes/.test(nom)||nom==='Rue Merveille'&&x> -3894},
+ // Le contournement par la Perrière n'existe pas encore en 2002.
+ // Le chemin des Raffoux est quant à lui traversant au droit des cultures.
+ {fin:2000,zone:[-1120,-3975,-712,-3230],
+  ids:[978212060,978212061,978212059,978212062,1466621282,1466621284,
+   550255421,550255422,142752283,142752284,142752293,1327178639,1327178638,1327178640,1327178641],
+  plan:(x,y,k,nom)=>k===5||nom==='Chemin Rural des Raffoux'&&x>=-1115&&x< -1051&&y< -3880,
+  voies:[voie(-50103,'Chemin Rural des Raffoux',[[-1120.97,-3880.56],[-1081,-3917],[-1051.43,-3945.64]],4.7,3),
+   voie(-50104,'',[[-1101.79,-3970.7],[-1114,-3926],[-1120.97,-3880.56]],4.6,3)]},
+ // Le double boulevard s'ouvre en fuseau. Réunir ses deux directions
+ // sur le carrefour de la route du sud, sans l'anneau Churchill.
+ {fin:1965,zone:[-380,2150,-178,2265],
+  ids:[671602381,606828305,671602378,74559146,1386561255],
+  plan:(x,y,k,nom)=>k===6&&(!nom||x< -285),
+  voies:[
+   voie(-50110,'',[[-374.18,2186.52],[-320,2223],[-304,2234],[-288,2240],[-270,2241],[-241,2236],[-176.7,2220.14]],7.2,6),
+   voie(-50111,'',[[-274.61,2189.53],[-258,2190],[-230.88,2197.58]],7.2,6)
+  ]},
+ // À Avrillé le tracé au nord du pont demeure visible en 2002.
+ // La voie rapide et les accès de la zone d'activités sont postérieurs.
+ {fin:2000,zone:[-5120,-5490,-4590,-3540],
+  ids:[149931272,745958132,149931304,149931255,762442045,762442044,
+   186516586,26973044,107160831,107160829,107160825,107160823,
+   107160832,107160824,107160828,49674320,745958131,229069281,4761122,1423387265,1423387263],
+  plan:(x,y,k,nom,b)=>k===7||k===3&&(nom==='Route du Fléchet'||b||dedans(x,y,-4750,-5260,-4720,-5210)),
+  voies:[voie(-50120,'Route du Fléchet',[[-5245.16,-5247.24],[-5194,-5238],[-5100,-5234],[-5057,-5237],
+   [-5010.02,-5236.82],[-4942,-5232],[-4909,-5238],[-4845,-5260],[-4819,-5262],
+   [-4779,-5256],[-4713.76,-5241.92],[-4628,-5222],[-4555.99,-5201.66]],5.2,3)]},
+ // Pruillé. Raccorder le chemin de la Chesnaie à Treize Vents,
+ // non aux deux bretelles du giratoire. La route des Rongeonnières
+ // prolonge la traversée du bourg sur le tracé antérieur à la D 775.
+ {fin:1965,zone:[-9260,-10950,-9095,-10760],
+  ids:[152094987,344716420,344714635,152094980,192944234,320891954],
+  plan:(x,y,k)=>k===4||k===5,
+  voies:[voie(-50130,'Route de la Chesnaie',[[-9112.23,-10971.76],[-9080,-10933],[-9063,-10893],
+   [-9061,-10855],[-9064,-10810],[-9059,-10736],[-9043,-10646],[-9020,-10561],
+   [-9004,-10503],[-8953.68,-10382.9]],4.9,3),
+   voie(-50131,'',[[-9267.34,-10760.22],[-9259.87,-10710.98]],5.9,4)]},
+ // À Saint-Barthélemy la rue du Hanipet rejoint la rue des Cordelles
+ // par les champs de Malmouche, avant les bretelles de la rocade.
+ {fin:1965,zone:[2625,80,2705,157],
+  ids:[188961778,188961779,47371900,1000331039,1000331037,1000331040,850574750,1000331036],
+  plan:(x,y,k)=>k>=4,
+  voies:[
+   voie(-50140,'',[[2656.69,96.66],[2661,110],[2671,132],[2686.96,153.93]],5.8),
+   voie(-50141,'',[[2673.18,93.94],[2661,110],[2631.59,143.11]],4.5,3),
+   voie(-50142,'',[[2661,110],[2715.46,102.32]],3.8,3),
+   voie(-50143,'',[[2793.81,244.8],[2838,257],[2907,276],[2938,285],[3005,311],
+    [3025,320],[3052,325],[3081.2,331.19]],5.1)
+  ]},
+ // Saint-Lambert-la-Potherie. Avant le chantier, la chaussée ne
+ // remonte pas au nord vers le giratoire de Saint-Clément-de-la-Place.
+ {fin:2000,zone:[-8690,-1868,-8070,-1630],ids:[162045419],
+  plan:(x,y,k,nom)=>k===5&&!nom,
+  voies:[voie(-50150,'Rue des Potiers',[[-8663.22,-1667.06],[-8600,-1679],[-8508,-1694],
+   [-8412,-1701],[-8328,-1701],[-8244,-1692],[-8141,-1674],[-8094,-1668],[-8009,-1663],[-7940.71,-1653.46]],5.3)]},
+ // Saint-Jean avant l'ouverture de la rocade. La branche moderne
+ // doublée et les deux moitiés d'accès partagent les mêmes champs.
+ {fin:1965,zone:[4620,-490,7690,-92],
+  ids:[625276920,48218170,556056783,611620989,625276916,625276924,625276932,625276927,
+   354796191,647417764,647417763,647417765,647417766,556056782,354793900,590523278,354793901],
+  plan:(x,y,k)=>k===6},
+ // La bretelle de Belle-Beille n'est pas visible en 1949. Avant 1980,
+ // appliquer la même décision à la géométrie des rues et au profil.
+ {fin:1965,zone:[-3560,0,-3450,74],ids:[410652724],
+  plan:(x,y,k,nom)=>!nom&&k===3},
+ // D 107. Le franchissement ferroviaire du chemin du Port de l'Île
+ // reste en place. La route d'Épinard passe ensuite à l'est des futurs
+ // giratoires de Jacqueline-Auriol et dessert la rue des Bretonnières.
+ {fin:2000,zone:[-800,-3230,-582,-2350],
+  ids:[197492689,747920992,79797371,550255430,550255431,550255429,
+   550255432,79797393,550253439,550253440,142749765,550253441,550253442,248858462,
+   851615844,851615846,851615848,851615845,851615847,550255427,550255428,
+   550255425,32335126,550255426,125566379,436688443,120874113],
+  plan:(x,y,k,nom)=>k===5&&y< -2600||k===3&&dedans(x,y,-762,-3182,-717,-3134)||
+   nom==="Route d'Épinard"&&y< -2350,
+  voies:[
+   voie(-50100,"Route d'Épinard",[[-708.22,-3194.43],[-718,-3154],[-729,-3105],[-736,-3054],
+    [-737,-3020],[-734,-3001],[-723,-2973],[-716,-2946],[-706,-2896],
+    [-698,-2854],[-687,-2816],[-675,-2786],[-658,-2738],[-632,-2661],
+    [-605,-2554],[-599,-2514],[-594.28,-2471.06],[-592.04,-2408.25],[-586.83,-2334.26]],5.8),
+   voie(-50101,'Rue des Bretonnières',[[-675,-2786],[-622,-2773],[-572.99,-2762.52]],4.5,3)
+  ]},
+ // Le demi-anneau est classé en chaussée ordinaire. Les passages piétons
+ // accolés sont dépourvus de nom dans les tuiles simplifiées du plan.
+ {fin:1980,zone:[545,-2260,739,-2060],ids:[629275882,188954621,629275886],
+  plan:(x,y,k,nom,b)=>b&&k===0||k===5&&x>690&&y> -2110,
+  debut:1980,voies:[voie(-50105,'',[[731.57,-2098.43],[734,-2089],[731,-2082],[723.01,-2078.6],[711.57,-2073.8]],6.5,5)]},
+ // Le chemin de Provins et la traverse entre la route de Paris et le
+ // Petit Bois sont visibles en 1949 et 2008, avant les dessertes modernes.
+ {fin:2010,zone:[3590,-2700,3970,-2330],
+  ids:[189189015,553290228,553290888,553290890,553290891,553290892,553290893,553289879,
+   553290896,553296888,553290897,935486597,1339423945,1302314956,1302314955,1302314953,1302314954],
+  plan:(x,y,k,nom,b)=>b||k<1||/Colonel Léon Faye|Juliette Greco|Camille Claudel|Elsa Triolet|Impasse Arletty/.test(nom),
+  voies:[voie(-50102,'',[[3885.72,-2446.19],[3832,-2489],[3794.98,-2516.18],[3782,-2525],[3675,-2590],[3638.17,-2594.72]],4.4,3)]},
+ {fin:1965,zone:[-8210,-5140,-8160,-5090],ids:[486581898],
+  plan:(x,y,k,nom,b)=>b&&k===3},
+ {fin:1950,zone:[3910,-1750,3960,-1700],ids:[547987403],
+  plan:(x,y,k,nom,b)=>b&&k===3}
+]
+const repriseParId=new Map(),repriseParZone=new Map()
+for(const site of reprises){
+ const [x,y,a,b]=site.zone
+ for(const id of site.ids)repriseParId.set(id,site)
+ indexer(repriseParZone,(a+x)/2,(b+y)/2,Math.max(a-x,b-y)/2,site)
+}
+function reprisePlan(an,x,y,p){
+ const sites=repriseParZone.get(cellule(x,y))
+ return sites?.find(v=>an<=v.fin&&dedans(x,y,...v.zone)&&v.plan(x,y,p.k,p.name,!!p.b))
+}
+function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens,sites){
+ if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775&&!anciens.size&&!sites.size)return
  const g=ancienReseau()
  function ajouter(r){
   const pont=r.kind==='bridge'
@@ -578,6 +724,11 @@ function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens){
    if(pont)F.highways.model.push(r)
   }
   if(F.street&&!pont){F.street.roads.push(r);F.street.all.push(r)}
+ }
+ for(const site of sites){
+  if(site.debut&&an<site.debut)continue
+  const voies=typeof site.voies==='function'?site.voies(an):site.voies
+  for(const r of voies||[])ajouter(r)
  }
  // Chemin rural coudé visible en 1949 et encore en 2002. La voie
  // rapide impose ensuite un passage inférieur visible dès 1992.
@@ -667,7 +818,7 @@ export function voirieTemps(F,an){
   return [copie]
  })
  let vuBasse=false,vuHaute=false,vuQuais=false,vuMurs=false,vuNantes=false,vu775=false
- const anciens=new Set(),simples=new Set()
+ const anciens=new Set(),simples=new Set(),sites=new Set()
  const jour=an<=1965?1<<(an===1900?0:an===1925?1:ep):0
  function secteur(x,y){
   const lieu=jonction(ep,x,y,26)
@@ -686,6 +837,16 @@ export function voirieTemps(F,an){
    const f=an<=2000&&original.p.k===4&&dedans(original.X,original.Y,-11040,2460,-10500,4260)?perraudiere(original):vaucanson(original,an)
    const {p,X:x,Y:y}=f
    secteur(x,y)
+   if(an<=2010&&p.name==='Chemin de Provins'&&dedans(x,y,3500,-2930,4160,-2200)){
+    traces.push(f)
+    continue
+   }
+   if(an===2000&&p.k===3&&dedans(x,y,820,4140,1120,4450)){
+    traces.push(f)
+    continue
+   }
+   const site=reprisePlan(an,x,y,p)
+   if(site){sites.add(site);continue}
    if(an<2008&&p.k===7&&echangeur775(x,y))continue
    // Dans le plan, tous les arcs d’un anneau sont souvent fusionnés.
    if(jour&&p.k>=3&&!p.b){
@@ -722,6 +883,10 @@ export function voirieTemps(F,an){
  const rete=new Map(),copie=new Map()
  function admis(r){
   if(rete.has(r))return rete.get(r)
+  if(an===2000&&vernusson.has(r.id))return true
+  const site=repriseParId.get(r.id)
+  if(site&&an<=site.fin&&!r.rail){sites.add(site);return false}
+  if(an===1980&&r.id===410652724||an<=2010&&r.id===97241448)return true
   if(jour&&r.round&&anneaux.has(r.id)){
    simples.add(anneaux.get(r.id))
    return false
@@ -815,11 +980,13 @@ export function voirieTemps(F,an){
  // Les deux bassins de la D 775 sont absents des mosaïques de
  // 1949, 1992 et 2002. Vérifier la surface ET la position dans le plan.
  // Ne pas confondre ces pièces d'eau avec le réseau hydrographique.
+ restituerChamps(F,an)
  if(an<2008&&F.water){
   const champs=[],prairies=[],reste=[]
   for(const v of F.water){
    const {X:x,Y:y,p:{s}}=v
-   if(an<1978&&(s===1043377||s===56893)&&dedans(x,y,-3200,350,-1600,2300))prairies.push(v)
+   if(avantBassin(s,x,y,an))prairies.push(v)
+   else if(an<1978&&(s===1043377||s===56893)&&dedans(x,y,-3200,350,-1600,2300))prairies.push(v)
    else if(s===2198&&dedans(x,y,-5300,-2770,-5210,-2705)||
            s===2549&&dedans(x,y,-5030,-2605,-4950,-2510))champs.push(v)
    else reste.push(v)
@@ -829,11 +996,12 @@ export function voirieTemps(F,an){
   if(prairies.length)F.meadow=[...F.meadow||[],...prairies]
  }
  if(F.landmark)F.landmark=F.landmark.filter(v=>{
+  if(an<=1950&&/sablières/i.test(v.p.name||'')&&dedans(v.X,v.Y,2800,-7410,3700,-6750))return false
   if(an<1978&&/lac de maine/i.test(v.p.name||''))return false
   if(an<2010&&/terra botanica/i.test(v.p.name||''))return false
   return v.p.k==='water'||v.p.k==='wood'||!recent(m,ep,v.X,v.Y)
  })
- historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens)
+ historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens,sites)
  if(vuPointe){
   const r=voie(-19492,'Route de la Pointe',pointe,5.5)
   if(F.highways)F.highways.flat.push(r)

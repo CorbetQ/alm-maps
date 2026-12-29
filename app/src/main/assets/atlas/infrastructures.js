@@ -75,7 +75,7 @@ export class Roads {
   if(!F.highways)return
   const m=this.m
   if(F.street)m.streets.base(ctx,F.street)
-  drawRoads(ctx,F.highways.flat,m.s,volume,{tramDetails:!!(m.layers.trams&&!m.layers.photo&&m.s>=.92&&(m.tramGround||m.transit?.sim?.rails?.length)),model:F.highways.model,street:F.street,recorded:m.layers.recorded&&!!F.street,after:F.street?()=>m.streets.paint(ctx,F.street,volume):null,cut:m.layers.cutaway,bridges:F.bridge||[],moving:m.moving,materials:m.layers.textures&&m.model.materials})
+  drawRoads(ctx,F.highways.flat,m.s,volume,{tramDetails:!!(m.layers.trams&&!m.layers.photo&&m.s>=.92&&(m.tramGround||m.transit?.sim?.rails?.length)),model:F.highways.model,street:F.street,recorded:m.layers.recorded,after:F.street?()=>m.streets.paint(ctx,F.street,volume):null,cut:m.layers.cutaway,bridges:F.bridge||[],moving:m.moving,materials:m.layers.textures&&m.model.materials})
  }
  // A tram car samples its own position at each articulation. Use the same
  // vertical datum as the bridge renderer, fading to the track at either end.

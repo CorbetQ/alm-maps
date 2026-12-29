@@ -79,7 +79,7 @@ for(const [i,s] of sites.entries()){
  const f=batiment(s)
  for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
   assert.equal(an>=s.debut&&an<s.fin,an===1925)
-  assert.equal(remplace(f,an),an===1925,s.id+' · remplacement '+an)
+  assert.equal(remplace(f,an),an===1925||an>=1900&&[44501526,44192768].includes(s.batiId)||an>=1925&&s.batiId===44139947,s.id+' · remplacement '+an)
  }
  const [loin,moyen,pres,rue]=[.5,2,7,0].map(t=>sonde(s,f,t))
  for(const vue of [moyen,pres,rue])assert.deepEqual(vue.socles,loin.socles)

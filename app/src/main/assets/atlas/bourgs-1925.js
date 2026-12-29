@@ -24,9 +24,9 @@ const clochers=
  [44599224,[-0.42223327,47.56053773],20,4.7,18,11,"fleche",10]
 ]
 // Seuils de représentation, pas des dates de construction. Le symbole
-// d’état-major est insuffisant pour prolonger les trois tours ci-dessous
+// d’état-major est insuffisant pour prolonger les deux tours ci-dessous
 // en 1900. Voir versions/controles/Epoques/Bourgs.md.
-const apres1900=new Set([44620689,44139947,21319967])
+const apres1900=new Set([44139947,21319967])
 const debutTour=id=>apres1900.has(id)?1925:1900
 const reperes=new Map(clochers.map(([id])=>[id,debutTour(id)]))
 for(const id of [
@@ -39,6 +39,10 @@ for(const id of [
  // Couverture en équerre et annexe à l’ouest de Saint-Pierre de Trélazé.
  44649138,44649250
 ])reperes.set(id,1925)
+// Saint-Pierre d’Érigné. Le relevé du groupe reconstruit en 2015 ne
+// date pas la nef ancienne. Presbytère à cour restitué par analogie
+// avec le cliché 1522-0391 n°49. L'annexe ouest reste limitée à 1925+.
+reperes.set(12252289,1900)
 
 export function batiBourgs(id,an){
  const debut=reperes.get(id)

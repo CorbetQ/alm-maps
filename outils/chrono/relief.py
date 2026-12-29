@@ -155,6 +155,11 @@ def champ(zones,eaux,pas,conserver=()):
                 dessin.polygon(pixels(map(proj,anneau)),1)
             for u,v,a,b in [(-5288,-2761,-5225,-2716),(-5016,-2594,-4961,-2522)]:
                 dessin.rectangle(pixels([(u-4,v-4),(a+4,b+4)]),1)
+            # ALC-002. L’ancienne route longeait des parcelles rurales.
+            # Interpoler aussi le fond des bassins et les deux giratoires.
+            for u,v,a,b in [(-811,-3018,-765,-2912),(-737,-2994,-702,-2958),
+                            (-717,-2769,-683,-2735)]:
+                dessin.rectangle(pixels([(u,v),(a,b)]),1)
             noyau|=np.asarray(plateaux)
         vides=ndi.binary_fill_holes(noyau)&~noyau
         ids,n=ndi.label(vides)
@@ -208,7 +213,8 @@ def traiter(cache,entrees):
         # Les formes 2198 et 2549 sont des bassins de l'échangeur de la
         # D 775. Eux aussi sont postérieurs à la mosaïque IGN de 2002.
         u,v=(min(x)+max(x))/2,(min(y)+max(y))/2
-        if (surface==2198 and -5300<u<-5210 and -2770<v<-2705 or
+        if (surface==2105 and -813<u<-764 and -3021<v<-2910 or
+            surface==2198 and -5300<u<-5210 and -2770<v<-2705 or
             surface==2549 and -5030<u<-4950 and -2605<v<-2510):
             continue
         eaux.append(((min(x),min(y),max(x),max(y)),rings))
@@ -280,6 +286,6 @@ def ecrire(operations,cache,sortie='relief-temps.bin',statistiques='relief.csv')
 if __name__=='__main__':
     args=argparse.ArgumentParser()
     args.add_argument('cache',type=Path)
-    args.add_argument('zones',nargs='*',default=['a11','berges','chantier'])
+    args.add_argument('zones',nargs='*',default=['a11','berges','chantier','vrigne'])
     a=args.parse_args()
     traiter(a.cache,a.zones)

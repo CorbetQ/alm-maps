@@ -1,6 +1,5 @@
-import {nord1925} from './nord-1925.js'
-import {est1925,recouvertEst} from './est-1925.js'
-import {ouest1925,eglisesOuest} from './ouest-1925.js'
+import {arbreBlender} from './reperes-blender.js'
+import {repere,maquettes,remplaceParMaquette} from './patrimoine-durable.js'
 import {disparus,recouvert,bourgs1925} from './disparus-temps.js'
 // Géométrie commune à la scène piétonne et au tampon 3D du survol.
 // Les mesures, les documents de référence et les incertitudes sont indiqués
@@ -21,44 +20,6 @@ const near=(z,x,y,r)=>z.aerial?z.inView(x,y,r,25):z.close(x,y,z.R+r+8)
 const ground=(z,x,y)=>z.z?z.z(x,y):z.level(x,y)
 const lod=z=>!z.aerial||z.m?.s>=3?2:z.m?.s>=1.15?1:0
 const corners=(u,v,a,b)=>[[u-a/2,v-b/2],[u+a/2,v-b/2],[u+a/2,v+b/2],[u-a/2,v+b/2]]
-
-function repere(z,X,Y,A,H){
- const co=Math.cos(A),si=Math.sin(A),detail=lod(z)
- const p=(u,v,h=0)=>[X+u*co-v*si,Y+u*si+v*co,H+h]
- const box=(u,v,h,l,d,t,k,a=0)=>z.box(...p(u,v,h),l,d,t,k,A+a)
- const quad=(k,a,b,c,d,uv)=>z.quad(p(...a),p(...b),p(...c),p(...d),k,uv)
- const bar=(a,b,r,k,n=5)=>z.bar(p(...a),p(...b),r,k,n)
- const socle=ring=>z.footprint?.(ring.map(([x,y])=>p(x,y)))
- // L'orientation des UV suit la face. Les couleurs de repli restent lisibles
- // quand le budget des textures est atteint ou que les textures sont coupées.
- function plaque(x,y,h,a,w,height,k,uv){
-  const u=Math.cos(a)*w*.5,v=Math.sin(a)*w*.5
-  quad(uv?[1,1,1]:k,[x-u,y-v,h],[x+u,y+v,h],[x+u,y+v,h+height],[x-u,y-v,h+height],uv)
- }
- function nom(text,x,y,h,a,w,height){
-  if(detail<2)return
-  const uv=z.page?.piece('temps:'+text,384,56,(c,W,H)=>{
-   c.fillStyle='#213f49';c.fillRect(0,0,W,H)
-   c.strokeStyle='#d5bc8b';c.lineWidth=2;c.strokeRect(3,3,W-6,H-6)
-   c.font='bold 34px serif';c.textAlign='center';c.textBaseline='middle'
-   c.fillStyle='#fff0ce';c.fillText(text,W/2,H/2,W-16)
-  })
-  if(uv)plaque(x,y,h,a,w,height,iron,uv)
- }
- // Pavillons à quatre versants et nefs à deux pans avec pignons fermés.
- function toit(u,v,h,l,d,rise,k=slate,hip=true){
-  const e=l*.5,f=d*.5,g=hip?Math.max(.22,e-Math.min(e*.48,f*.88)):e
-  const a=p(u-e,v-f,h),b=p(u+e,v-f,h),c=p(u+e,v+f,h),d0=p(u-e,v+f,h)
-  const l0=p(u-g,v,h+rise),r0=p(u+g,v,h+rise)
-  z.quad(a,b,r0,l0,color(k,.86));z.quad(d0,c,r0,l0,color(k,1.15))
-  z.tri(a,d0,l0,color(k,.73));z.tri(b,c,r0,color(k,1.02))
-  if(detail){
-   z.bar(l0,r0,.105,zinc,4)
-   if(hip&&detail===2)for(const t of [a,b,c,d0])z.bar(t,t===a||t===d0?l0:r0,.06,zinc,4)
-  }
- }
- return {z,p,box,bar,quad,socle,nom,plaque,toit,detail}
-}
 
 function halles(g){
  const {z,box,bar,socle,plaque,toit,detail,nom}=g
@@ -491,17 +452,17 @@ const noyau=[
 ]
 // Les nouveaux sites ont leur propre liste d'intersections précises.
 // Ne pas retirer une aile existante à partir du rectangle d'une cour.
-const precisions1925=[...nord1925(plan),...est1925(plan),...ouest1925(plan)]
-const substitues1925=new Set(precisions1925.map(s=>s.batiId).filter(Boolean))
-const anciens=[...disparus(plan),...precisions1925]
+const anciens=[...disparus(plan),...maquettes]
 const sites=[...noyau,...anciens,...bourgs1925(plan)]
 // Les tours intégrées aux nouvelles maquettes remplacent aussi leur volume
 // indépendant en vue verticale. Les autres millésimes le conservent.
 function visible(site,an){
+ if(site.id==='nord-soulaire'&&an>=1950&&an<=2010)return true
  if(an<(site.debut||1900)||an>=site.fin)return false
- if(an!==1925||!site.id.startsWith('clocher-'))return true
+ if(!site.id.startsWith('clocher-'))return true
  const id=Number(site.id.slice(8))
- return !eglisesOuest.has(id)&&!recouvertEst(id,an)
+ // Écouflant et Villevêque ont un porche, la tour reste indépendante.
+ return id===44927800||id===44599224||!remplaceParMaquette(id,an)
 }
 const ilotsVerts=new Map()
 for(const site of anciens){
@@ -582,7 +543,7 @@ export function clairiere(x,y,an){
 export function remplace(f,an){
  if(!an||an<1900)return false
  // Donjon du Plessis-Macé, églises occidentales et repères du Val.
- if(an===1925&&substitues1925.has(f.id))return true
+ if(remplaceParMaquette(f.id,an))return true
  if(recouvert(f.id,an))return true
  const dates=recouvre.get(f.id)
  if(dates&&(an<dates[0]||an<dates[1]))return true
@@ -661,10 +622,10 @@ function voieFerree(z,lignes){
     const cote=(w,t)=>[a+nx*w,b+ny*w,h+t],fin=(w,t)=>[X+mx*w,Y+my*w,H+t]
     for(const s of signs){
      // Rail à gorge, champignon et âme en relief sur voie pavée.
-     const q=s*.5
+     const tete=.032,q=s*(.5+tete) // 1 m entre les faces intérieures
      z.quad(cote(q-.079,.078),cote(q+.079,.078),fin(q+.079,.078),fin(q-.079,.078),iron)
      if(detail===2){
-      z.quad(cote(q-.032,.09),cote(q+.032,.09),fin(q+.032,.09),fin(q-.032,.09),0xbfc4c1)
+      z.quad(cote(q-tete,.09),cote(q+tete,.09),fin(q+tete,.09),fin(q-tete,.09),0xbfc4c1)
       for(const r of signs){
        const w=q+r*.079
        z.quad(cote(w,.002),cote(w,.078),fin(w,.078),fin(w,.002),shadow)
@@ -783,6 +744,58 @@ export function motricesTemps(z,lignes,secondes=0){
  }
 }
 
+// Orthophotos IGN, calage local WMTS 17 autour des témoins des bourgs.
+// Silhouettes des bosquets et limites des sols, sans inventaire individuel
+// des arbres ou des voitures. Les points sont en mètres est/sud.
+const parcPerriere=plan([-.58001058,47.50919379])
+const parcLogis=plan([-.63741184,47.54264945])
+const talusErigne=plan([-.5342961,47.4001358])
+export function abordsBourgs(z,an){
+ if(!z.level)return
+ const bosquet=([x,y],sujets)=>{
+  if(z.m?.layers?.trees===false||z.aerial&&z.m?.s<.65)return
+  let i=0
+  for(const [u,v,r] of sujets){
+   const h=z.level(x+u,y+v)
+   arbreBlender(z,x+u,y+v,h,2.1*r,r,++i*1.77,i%2?0x699653:0x528356)
+  }
+ }
+ // Rubans subdivisés pour épouser le terrain même en dévers.
+ const bande=([x,y],a,b,c,d,teinte)=>{
+  const ligne=t=>[a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1]),b[0]+t*(d[0]-b[0]),b[1]+t*(d[1]-b[1])]
+  const sol=([u,v,s,t],r)=>{
+   const X=x+u+r*(s-u),Y=y+v+r*(t-v)
+   return [X,Y,z.level(X,Y)+.105]
+  }
+  const n=Math.ceil(Math.max(Math.hypot(a[0]-c[0],a[1]-c[1]),Math.hypot(b[0]-d[0],b[1]-d[1]))/4)
+  const m=Math.ceil(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(c[0]-d[0],c[1]-d[1]))/4)
+  for(let i=0;i<n;i++){
+   const l=ligne(i/n),r=ligne((i+1)/n)
+   for(let j=0;j<m;j++)z.quad(sol(l,j/m),sol(l,(j+1)/m),sol(r,(j+1)/m),sol(r,j/m),teinte)
+  }
+ }
+ if(an===2010&&near(z,...parcPerriere,85)){
+  // Le parc de stationnement de 2008 occupe le sud-ouest de la cour.
+  bande(parcPerriere,[-40,29],[-4,10],[-21,63],[15,44],0xb3ada1)
+  bosquet(parcPerriere,[[-46,24,5],[-45,33,6],[-40,40,5],[-36,48,5],[-33,56,4.7],[-28,61,5]])
+ }
+ if(an>=1950&&an<=1980&&near(z,...parcLogis,84)){
+  // Cour et départ des allées. L'image de 1949 renseigne les dégagements
+  // des deux côtés du logis, pas le revêtement précis ni les plantations.
+  const k=0xe0d5bf
+  bande(parcLogis,[-5,-31],[3,-27],[-23,13],[-15,17],k)
+  bande(parcLogis,[13,-23],[21,-19],[-5,22],[3,26],k)
+  bande(parcLogis,[-23,13],[3,26],[-25,19],[1,32],k)
+  bande(parcLogis,[-25,15],[-23,19],[-63,24],[-62,28],k)
+  bande(parcLogis,[15,-14],[17,-10],[69,-19],[69,-15],k)
+ }
+ if((an===1980||an===2000)&&near(z,...talusErigne,56)){
+  // Deux franges arborées de 1992 et 2002. Le dégagement central reste libre.
+  bosquet(talusErigne,[[9,20,5],[13,26,6],[9,32,5],[16,38,5],[19,31,5],
+   [23,23,5],[30,18,6],[36,21,5],[43,22,4],[-28,15,4],[-35,18,5],[-43,16,5]])
+ }
+}
+
 export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
  if(!(an>=1900&&an<=2010))return
  const code=z.code,protege=z.protege
@@ -790,6 +803,7 @@ export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
   z.code=0
   if(z.m?.layers?.buildings!==false){
    z.protege=!!z.m?.layers?.labels
+   abordsBourgs(z,an)
    if(an===1900||an===1925)mobilierPlace(z)
    if(z.F.bati)z.F.bati=z.F.bati.filter(f=>!remplace(f,an))
    for(const s of sites){

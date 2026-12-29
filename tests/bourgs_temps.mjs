@@ -1,6 +1,4 @@
-import {ouest1925} from '../app/src/main/assets/atlas/ouest-1925.js'
-import {nord1925} from '../app/src/main/assets/atlas/nord-1925.js'
-import {est1925} from '../app/src/main/assets/atlas/est-1925.js'
+import {maquettes as modeles} from '../app/src/main/assets/atlas/patrimoine-durable.js'
 // Les identifiants sont ceux des témoins, dans l’ordre des communes du carnet.
 import assert from 'node:assert/strict'
 import {readFileSync as file} from 'node:fs'
@@ -31,7 +29,7 @@ const cx=R*(-.555)*rad,cy=-R*Math.asinh(Math.tan(47.47*rad))
 const dates=[1900,1925,1950,1965,1980,2000,2010]
 const secteurs=dates.map(an=>terrains(plane,an))
 const sites=bourgs1925(plane)
-const modeles=[...ouest1925(plane),...est1925(plane),...nord1925(plane)]
+
 const cas=dates.map(()=>0)
 let corriges=0
 for(const [i,id] of ids.entries()){
@@ -48,20 +46,20 @@ for(const [i,id] of ids.entries()){
   const verdict=batiBourgs(id,an)
   const specifique=modeles.find(s=>s.batiId===id&&s.debut<=an&&an<s.fin)
   if(specifique){
-   assert.equal(an,1925)
+   if(an!==1925)assert([21319457,44501526,44611992,44927800,44599224,44139947,44186976,44192768].includes(id),code)
    assert(remplace(f,an)&&Math.hypot(f.X-specifique.xy[0],f.Y-specifique.xy[1])<specifique.r)
   }
   const present=!!specifique||((verdict??ordinaire)&&!remplace(f,an)&&!secteurs[j].contient(f.X,f.Y))
-  if(an!==1900||code!=='49223')assert(present,code+' · '+an)
+  assert(present,code+' · '+an)
   if(present)cas[j]++
   if(present&&!ordinaire&&an!==1925)corriges++
   const tour=sites.find(s=>s.id==='clocher-'+id)
   if(tour&&an>=tour.debut&&an<tour.fin)assert(present,code+' · tour sans nef')
  }
 }
-assert.deepEqual(cas,[28,29,29,29,29,29,29])
-assert.deepEqual(dates.map(an=>sites.filter(s=>an>=s.debut&&an<s.fin).length),[14,20,20,20,20,17,17])
+assert.deepEqual(cas,[29,29,29,29,29,29,29])
+assert.deepEqual(dates.map(an=>sites.filter(s=>an>=s.debut&&an<s.fin).length),[15,20,20,20,20,17,17])
 assert.equal(batiBourgs(44503342,2010),undefined)
-assert.equal(batiBourgs(12252289,1900),undefined)
+assert.equal(batiBourgs(12252289,1900),true)
 assert.equal(batiBourgs(44958426,1980),undefined)
 console.log('203 contrôles sur 29 communes, '+cas.join('/')+' témoins visibles, '+corriges+' rétablis hors 1925.')

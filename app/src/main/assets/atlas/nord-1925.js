@@ -100,8 +100,9 @@ function epinard(g){
  for(const x of signes)for(const y of signes)pointe(g,2.41*x,2.41*y,19.05,.63,2.6,4)
  fleuron(g,0,0,29.7)
 }
-function soulaire(g){
+function soulaire(g,an=1925){
  const {box,bar,detail}=g
+ if(an===1925){
  // Rives de la nef et chaînages de la tour au-dessus du croisillon sud.
  for(const s of signes)for(const x of [-21.9,-16,-10.6,-5.1,-.2,5.1]){
   const y=s*4.85-.22
@@ -116,6 +117,12 @@ function soulaire(g){
  }
  pointe(g,11,4.13,15.2,5.01,5.45,4)
  fleuron(g,11,4.13,20.65)
+ }
+ // Emprise du petit enclos au sud. La répartition individuelle est indicative.
+ for(const s of signes){
+  box(-8.5,12.4+s*5.2,-.68,25,.4,1.52,0xc3b39c)
+  box(-8.5+s*12.3,12.4,-.68,.4,10.4,1.52,0xc3b39c)
+ }
  if(!detail)return
  // Le cimetière touche directement le mur sud.
  for(let i=0;i<7;i++)for(let j=0;j<3;j++){
@@ -456,7 +463,7 @@ export function nord1925(plan){
   const [X,Y]=plan(ll),u=Math.cos(a*pi/180),v=Math.sin(a*pi/180)
   return (id,x,y,r,dessin,rotation=0)=>sites.push({
    id:'nord-'+id,batiId:remplacements[id],xy:[X+u*x-v*y,Y+v*x+u*y],a:a+rotation,r,
-   debut:1925,fin:1926,empreintes:[],dessiner:g=>{if(g.z.level||dessin!==soulaire)dessin(g)}
+   debut:1925,fin:1926,empreintes:[],dessiner:(g,an)=>{if(dessin!==soulaire)dessin(g);else if(g.z.level)soulaire(g,an)}
   })
  }
  const thi=repere([-.63741184,47.54264945],24)

@@ -1,3 +1,5 @@
+import {edificesReleves} from './edifices-releves.js'
+import {patrimoineActuel,remplaceParMaquette} from './patrimoine-durable.js'
 import {debutVent} from './saisons.js'
 import {entreeDediee} from './frontons.js'
 import {histoireBlender} from './reperes-blender.js'
@@ -317,12 +319,14 @@ function details(z,q){
  }
 }
 export function edifices(z){
+ patrimoineActuel(z)
+ edificesReleves(z)
  histoireBlender(z)
  const done=new Set()
  for(const q of sites)if(z.close(...q.pos,107)){
-   if(z.m.temps&&!z.m.temps.detail(z,q))continue
+   if(z.m.temps?!z.m.temps.detail(z,q):remplaceParMaquette(q.bid,0))continue
    if((q.type==='arc'||q.type==='pont')&&(z.deck||z.aerial))continue
-   if(q.bid===17961197||q.bid===44279820&&done.has(q.bid))continue
+   if(q.bid===4169699||q.bid===17961197||q.bid===44279820&&done.has(q.bid))continue
    if(z.aerial){z.code=z.codes.get(q.bid)||0;if(q.bid&&q.bid===z.m.selected)continue}
    done.add(q.bid);details(z,q)
  }
