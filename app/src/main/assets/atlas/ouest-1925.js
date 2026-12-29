@@ -5,7 +5,7 @@ const ardoise=0x465978,pierre=0xe5d1ac,tuffeau=0xffebc6,schiste=0x887567,
       ombre=0x233440,bois=0x814537,verre=0x456071,zinc=0x9ba8a6
 const pi=Math.PI,sens=[-1,1]
 const rectangle=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]]
-function chantier(g){
+export function chantier(g){
  const {z,box,p,bar,quad,detail,socle,toit}=g
  // Un seul échantillon de couverture, orienté sur le fil des rampants.
  const uv=detail===2&&z.page?.piece('temps:ardoise-ouest',288,96,(c,w,h)=>{

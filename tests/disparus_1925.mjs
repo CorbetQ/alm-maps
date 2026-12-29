@@ -88,3 +88,19 @@ for(const [ll,dates] of [
   assert(z.va.subarray(0,z.n).every(Number.isFinite))
  }
 }
+for(const [ll,dates,avecSol]of [
+ [[-.46470087,47.44613867],[1950,1965,1980,2000,2010],true],
+ [[-.46910884,47.51954918],[1950,1965,1980,2000,2010],false],
+ [[-.55910082,47.42053475],[2000,2010],true]
+]){
+ const [x,y]=plane(ll)
+ for(const an of [0,1900,1925,1950,1965,1980,2000,2010])for(const trees of [false,true]){
+  const z=Object.assign(Object.create(Scene.prototype),{
+   x,y,n:0,R:50,va:new Float32Array(810),m:{layers:{trees}},level:(u,v)=>.05*(u-x)+.03*(v-y),
+   close:(u,v)=>Math.hypot(u-x,v-y)<.01
+  })
+  abordsBourgs(z,an)
+  assert.equal(z.n>0,dates.includes(an)&&(trees||avecSol))
+  assert(z.va.subarray(0,z.n).every(Number.isFinite))
+ }
+}

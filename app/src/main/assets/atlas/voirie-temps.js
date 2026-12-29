@@ -3,7 +3,7 @@ import {avantBassin,restituerChamps} from './bassins-temps.js'
 // l'image courante. Les tracés, profils, fiches et tuiles en cache restent
 // réutilisables immédiatement de l'autre côté du comparateur.
 import {axeRecouvert,voieRecouverte,vaucanson} from './disparus-voirie.js'
-import {preparerOuvrages} from './raccords-ouvrages.js'
+import {preparerOuvrages,varianteOuvrage} from './raccords-ouvrages.js'
 import {changements,carrefours} from './routes-temps.js'
 
 const annees=[1900,1950,1965,1980,2000,2010]
@@ -575,7 +575,84 @@ function perraudiere(f){
 // Les accès au Vernusson sont construits sur la mission 2000-2005.
 const vernusson=new Set([201119142,201119407,201119143,627269527,627269526,201119141,201119410,
  252720996,252720995,252720997,1424954055,989877282,1424954056])
+// Orthophotos IGN 1949, 1965–1980, 1980–1995 et 2002. Ces accès sont
+// visibles avant les immeubles voisins. Conserver les deux côtés du pont.
+const accesAnciens=[
+ {fin:1950,zone:[1949,-567,2661,-478],nom:'Rue du Daguenet',
+  ids:[1137022597,1137022596,31056268,119103050,31056273,201281719]},
+ {fin:1965,zone:[5260,-12155,5440,-12090],ids:[785404004]},
+ {fin:1965,zone:[1090,8885,1320,9670],ids:[251149904]},
+ {fin:1900,zone:[3980,970,4030,1015],nom:'Rue du 8 Mai 1945',ids:[918630213]},
+ {fin:1980,zone:[8265,3665,8360,4020],ids:[47354013]},
+ {fin:2000,zone:[3290,697,3400,750],nom:'Rue de la Paperie',
+  ids:[775370376,775370377,1084720300,844647441,844647437]},
+ {fin:1980,debut:1980,zone:[-1480,1380,-1370,1472],k:1,ids:[978321681,978390962,978391008]},
+ {fin:1950,zone:[2370,-2260,2440,-2210],nom:'Boulevard de Monplaisir',ids:[189184040]}
+]
+const accesParId=new Map(),accesParZone=new Map()
+for(const site of accesAnciens){
+ const [x,y,a,b]=site.zone
+ for(const id of site.ids)accesParId.set(id,site)
+ indexer(accesParZone,(a+x)/2,(b+y)/2,Math.max(a-x,b-y)/2,site)
+}
+const actif=(site,an)=>site&&an<=site.fin&&(!site.debut||an>=site.debut)
+// Le long de la Maine, les deux chaussées suivent l'ancienne voie rapide
+// vers l'est. Le viaduc autoroutier de 2008 et ses bretelles restent absents.
+// On réemploie le profil du franchissement seulement là où il est commun.
+const penetrationEst=new Set([565956786,565956787,565956797,565956794,772853712,986864265,986864262,
+ 986864263,986864264,19784360,83405809,19784358,19784359,19784357,119102139,119102129,119102135,
+ 242692065,623123225,173972951,767867801,772853713])
+const tronconEst=(r,an)=>an>=1980&&an<=2000&&penetrationEst.has(r.id)
 const reprises=[
+ // Avant le lac de Maine, ces tabliers et leurs trottoirs se trouvent
+ // dans les champs, de part et d'autre du futur échangeur.
+ {fin:1965,zone:[-2600,-25,-2525,156],
+  ids:[5412378,5412380,526415073,526415074,526415076,503595183,243898096,
+   503595342,243898108,503595398,747909287,747909288,747909289],
+  plan:(x,y,k,nom,b)=>b||k===4&&!nom},
+ // La rue de la Liberté traverse encore le lotissement en ligne droite
+ // sur le cliché 2002. Les vues antérieures à 1980 ont déjà leur raccord.
+ {premiere:1980,fin:2000,zone:[-8655,617,-8630,644],ids:[776039365],
+  plan:(x,y,k)=>k===5,
+  voies:[voie(-50237,'Rue de la Liberté',[[-8653.05,628.68],[-8635.85,635.96]],6.1,5)]},
+ // Pont des Gaubourgs, jusqu'au raccord estimé sur la route de Bouchemaine.
+ {fin:1965,zone:[-1412,2318,-1371,2357],ids:[611777596,31058005],
+  plan:(x,y,k,nom)=>nom==='Rue des Champs St Martin',
+  voies:[voie(-50217,'',[[-1406.05,2328.07],[-1387,2338],[-1378.91,2354.4]],5.1,3)]},
+ // Entre Dumesnil et la Basse-Chaîne avant le boulevard Foulques Nerra.
+ {premiere:1965,fin:1980,zone:[-851,-311,-802,-248],ids:[189654475,344483119],
+  plan:(x,y,k,nom)=>nom==='Avenue Yolande d’Aragon',
+  voies:[voie(-50211,'',[[-813.75,-300.86],[-787,-272],[-750,-230],[-727,-199],[-716.61,-175.5]],6.6,5)]},
+ {premiere:1965,fin:1980,zone:[-730,-120,-713,-96],ids:[629103822],
+  plan:(x,y,k,nom)=>nom==='Boulevard Foulques Nerra',
+  voies:an=>[voie(-50212,'',[[-717.38,-102.67],[-720.05,-104.21],[-724,-109],
+   ...(an===1965?[[-730,-132],[-725,-155],[-706.96,-173.05]]:[[-741.32,-104.53]])],6.1,4)]},
+ // Avant la jonction d'autoroute, les deux courbes divergent autour des
+ // anciens accès et rejoignent la section commune à hauteur du Doyenné.
+ {premiere:1980,fin:2000,zone:[864,-2370,1370,-2270],ids:[772907708,533262561],
+  plan:(x,y,k)=>k===8,
+  voies:[
+   {...voie(-50207,'',[[1383.62,-2348.87],[1359.98,-2344.74],[1328,-2339],[1281,-2336],[1220,-2349],
+    [1162,-2359],[1110,-2362],[1044,-2361],[990,-2355],[949,-2343],[917,-2328],[885.47,-2310.63]],7.3,7),one:true,n:2},
+   {...voie(-50208,'',[[933.18,-2282.73],[973,-2291],[1015,-2294],[1087,-2292],
+    [1141,-2291],[1201,-2296],[1261,-2306],[1302,-2324],[1335.5,-2330.78],[1359.25,-2334.2]],7.3,7),one:true,n:2}
+  ]},
+ // L'échangeur de Gatignolles est représenté en 1980 sur ses liaisons
+ // vers l'axe nord-sud. Le prolongement vers Paris apparaît plus tard.
+ {premiere:1980,fin:1980,zone:[3420,-3840,3970,-3430],ids:[540493445,623123226],
+  plan:(x,y,k,nom)=>k===8&&nom==='L’Océane',
+  voies:[
+   {...voie(-50209,'',[[3529.19,-3505.77],[3600,-3521],[3662,-3530],[3707,-3524],
+    [3758,-3502],[3811,-3479],[3859,-3463],[3902,-3456],[3954.1,-3458.9]],5.8,7),one:true,link:true},
+   {...voie(-50210,'',[[3890.96,-3817.69],[3890,-3773],[3881,-3757],[3860,-3744],[3810,-3728],
+    [3785,-3712],[3767,-3689],[3755,-3662],[3745,-3628],[3730,-3608],[3701,-3587],
+    [3671,-3575],[3550.93,-3535.12],[3486.66,-3511.46],[3430.98,-3484.06]],5.8,7),one:true,link:true}
+  ]},
+ // Le pont Jean-Moulin dessert la voie sur berge avant le contournement.
+ {premiere:2000,fin:2000,zone:[713,-2302,864,-2135],ids:[4751871],
+  plan:(x,y,k)=>k===8,
+  voies:[{...voie(-50214,'',[[781.55,-2195.62],[765,-2183],[750,-2171],[737.41,-2157.07],
+    [721.92,-2138.74]],4.7,7),one:true,link:true}]},
  // Les Ponts-de-Cé. Les deux chaussées traversent l'ancien pré
  // sans le giratoire et les ponts de la zone d'activités.
  {fin:1980,zone:[950,4370,1038,4492],
@@ -711,7 +788,7 @@ for(const site of reprises){
 }
 function reprisePlan(an,x,y,p){
  const sites=repriseParZone.get(cellule(x,y))
- return sites?.find(v=>an<=v.fin&&dedans(x,y,...v.zone)&&v.plan(x,y,p.k,p.name,!!p.b))
+ return sites?.find(v=>an<=v.fin&&(!v.premiere||an>=v.premiere)&&dedans(x,y,...v.zone)&&v.plan(x,y,p.k,p.name,!!p.b))
 }
 function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775,anciens,sites){
  if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775&&!anciens.size&&!sites.size)return
@@ -845,6 +922,8 @@ export function voirieTemps(F,an){
     traces.push(f)
     continue
    }
+   const conservation=accesParZone.get(cellule(x,y))?.find(v=>actif(v,an)&&dedans(x,y,...v.zone)&&
+    p.k===(v.k||3)&&(!v.nom||v.nom===p.name))
    const site=reprisePlan(an,x,y,p)
    if(site){sites.add(site);continue}
    if(an<2008&&p.k===7&&echangeur775(x,y))continue
@@ -866,8 +945,8 @@ export function voirieTemps(F,an){
     // Un dernier arc peut rester isolé à la jointure de deux tuiles.
     if(f.b&&f.b[0]>=a-r&&f.b[2]<=a+r&&f.b[1]>=b-r&&f.b[3]<=b+r)continue
    }
-   if(!filtrer(an,m,ep,x,y,p.k,p.name,'',p.t?'tunnel':'road',false,null,false,!!p.b,indicePlan(x,y,p.k)))continue
-   const name=ancienNom(p.name,an,x,y)
+   if(!conservation&&!filtrer(an,m,ep,x,y,p.k,p.name,'',p.t?'tunnel':'road',false,null,false,!!p.b,indicePlan(x,y,p.k)))continue
+   const name=conservation?.ids.includes(189184040)?'':ancienNom(p.name,an,x,y)
    const nationale=an<2002&&p.k===8&&rnMurs(x,y)
    if(name===p.name&&!nationale)traces.push(f)
    else{
@@ -885,7 +964,8 @@ export function voirieTemps(F,an){
   if(rete.has(r))return rete.get(r)
   if(an===2000&&vernusson.has(r.id))return true
   const site=repriseParId.get(r.id)
-  if(site&&an<=site.fin&&!r.rail){sites.add(site);return false}
+  if(!r.rail&&(tronconEst(r,an)||actif(accesParId.get(r.id),an)))return true
+  if(site&&an<=site.fin&&(!site.premiere||an>=site.premiere)&&!r.rail){sites.add(site);return false}
   if(an===1980&&r.id===410652724||an<=2010&&r.id===97241448)return true
   if(jour&&r.round&&anneaux.has(r.id)){
    simples.add(anneaux.get(r.id))
@@ -901,6 +981,11 @@ export function voirieTemps(F,an){
   return garde
  }
  function transposer(v){
+  if(tronconEst(v,an)){
+   if(!copie.has(v))copie.set(v,varianteOuvrage(v,{ref:'',name:'',k:7}))
+   return copie.get(v)
+  }
+  if(an<=1950&&v.id===189184040)return {...v,name:'',marking:false,n:1,one:false}
   if(an<2002&&(v.ref==='A 87'||v.k===8&&rnMurs(...centre(v)))){
    if(!copie.has(v))copie.set(v,{...v,ref:'',k:6})
    return copie.get(v)
@@ -953,6 +1038,20 @@ export function voirieTemps(F,an){
   // Un profil d’approche remonte toute la D 126. Arrêter son relief
   // au dernier point commun, la portion ancienne épouse le terrain.
   function profil(r){
+   if(tronconEst(r,an)){
+    const to=r.kind==='apron'&&(r.to===293946782?-50207:r.to===44358668?-50208:null)
+    return to?varianteOuvrage(transposer(r),{to}):transposer(r)
+   }
+   if(r.kind==='apron'){
+    const cible=an===2000&&r.to===4751871?-50214:
+     an<=1965&&r.to===611777596?-50217:
+     an<=1980&&r.to===629103822?-50212:
+     an<=2000&&r.to===436688443?-50100:
+     an<=2000&&r.to===142270766?-19491:
+     an<=2000&&r.to===28511732?-19020:
+     an<=2000&&r.to===166391701?-19022:null
+    if(cible)return varianteOuvrage(r,{to:cible})
+   }
    if(an<=2000&&r.id===164493822&&r.z){
     const i=r.xy.findIndex(([x,y])=>x===-11070.62&&y===3554.5)
     if(i>0)return {...r,xy:r.xy.slice(i),z:r.z.slice(i),junctions:r.junctions.filter(j=>j>=i).map(j=>j-i)}
@@ -960,6 +1059,9 @@ export function voirieTemps(F,an){
    return an<2002&&(r.ref==='A 87'||r.k===8&&rnMurs(...centre(r)))?transposer(r):r
   }
   F.highways={...F.highways,flat:flat.filter(admis).map(transposer),model:model.filter(ouvrage).map(profil)}
+ }
+ if(F.road&&F.highways&&an>=1980&&an<=2000){
+  for(const r of F.highways.flat)if(tronconEst(r,an))F.road.push(plan(r))
  }
  if(F.street)F.street=rues(F.street,admis,transposer,an,m,ep)
  if(F.rail)F.rail=F.rail.filter(v=>!!v.p.k)

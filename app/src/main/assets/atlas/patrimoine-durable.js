@@ -1,6 +1,7 @@
 // Les notices de 1925 documentent des maquettes. Les durées ci-dessous
 // portent uniquement sur les volumes permanents recoupés lors de l'audit.
 // Le mobilier, les plantations et les aménagements spécifiques restent datés.
+import {nefsRelevees,toursIndependantes} from './nefs-relevees.js'
 import {bourgs1925} from './bourgs-1925.js'
 import {nord1925} from './nord-1925.js'
 import {est1925} from './est-1925.js'
@@ -76,11 +77,12 @@ export const maquettes=[...nord1925(plan),...est1925(plan),...ouest1925(plan)].m
 // d’après-guerre reste à établir. Conserver le repère initial de 1925.
 maquettes.push({...maquettes.find(s=>s.id==='nord-couronnement'),
  id:'nord-couronnement-1965',debut:1965,fin:2011,actuel:true})
+maquettes.push(...nefsRelevees(plan))
 const actuelles=maquettes.filter(s=>s.actuel||s.id==='nord-soulaire')
 // Les nefs d'Écouflant et de Villevêque ont une tour indépendante.
 // À Érigné le tambour percé est restitué sur le volume existant.
 actuelles.push(...bourgs1925(plan).filter(s=>
- ['clocher-44927800','clocher-44599224','clocher-44620689'].includes(s.id)))
+ s.id.startsWith('clocher-')&&toursIndependantes.has(Number(s.id.slice(8)))))
 const parId=new Map(maquettes.filter(s=>s.batiId).map(s=>[s.batiId,s]))
 export function remplaceParMaquette(id,an){
  const s=parId.get(id)

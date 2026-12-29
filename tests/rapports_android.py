@@ -13,12 +13,12 @@ import xml.etree.ElementTree as ET
 
 APP = "fr.angersloire.carte"
 PICKER = {"com.android.documentsui", "com.google.android.documentsui"}
-PDF = Path("docs/versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf")
-FILENAME = "4.0.0-Tapisserie-de-l-Apocalypse.pdf"
+PDF = Path("docs/versions/4.5.0-Pont-de-Verdun.pdf")
+FILENAME = "4.5.0-Pont-de-Verdun.pdf"
 DEST = "/sdcard/Download/" + FILENAME
 OUTPUT = Path("verification")
 REMOTE = f"/data/local/tmp/alc-rapports-{os.getpid()}.xml"
-DOWNLOAD = "Télécharger le rapport Tapisserie de l’Apocalypse"
+DOWNLOAD = "Télécharger le rapport Pont de Verdun"
 FOLDERS = ("Downloads", "Download", "Téléchargements")
 SAVE = ("Save", "Enregistrer", "Sauvegarder")
 

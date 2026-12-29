@@ -41,14 +41,14 @@ class RapportsTest {
         // Le contrat du catalogue se vérifie indépendamment de la génération des PDF.
         val catalog = File("../docs/rapports.json").readText()
         val reports = reportIndex(catalog) { 1L }
-        assertEquals(32, reports.size)
-        assertEquals("4.0.0-Tapisserie-de-l-Apocalypse.pdf", reports.first().filename)
-        assertEquals(setOf("1.0.0", "1.1.0", "1.2.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "3.0.0", "3.0.1", "3.1.0-alpha02", "3.1.0-alpha03", "3.5.0", "4.0.0"),
+        assertEquals(33, reports.size)
+        assertEquals("4.5.0-Pont-de-Verdun.pdf", reports.first().filename)
+        assertEquals(setOf("1.0.0", "1.1.0", "1.2.0", "2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0", "2.7.0", "2.8.0", "2.9.0", "3.0.0", "3.0.1", "3.1.0-alpha02", "3.1.0-alpha03", "3.5.0", "4.0.0", "4.5.0"),
             reports.filterNot { it.archive }.map { it.version }.toSet())
         assertEquals((1..13).map { "V$it" }.toSet(),
             reports.filter { it.archive }.map { it.version }.toSet())
-        assertEquals(32, reports.map { it.path }.toSet().size)
-        assertEquals(32, reports.map { it.filename }.toSet().size)
+        assertEquals(33, reports.map { it.path }.toSet().size)
+        assertEquals(33, reports.map { it.filename }.toSet().size)
         assertTrue(reports.all { it.summary.isNotBlank() })
     }
 

@@ -106,7 +106,13 @@ function etat(p,an,i){
  const abri=halte&&!fret&&an>=1980
  let centre=halte&&!p.grande?coord(p.pos(0,p.ecart+1.4)):p.fiche.centre
  let precision=p.fiche.precision
- if(id==='anjou'&&an===1925)precision='La vue IGN du 21 août 1923 montre des voies sur le parvis. Une liaison de 51 m est proposée entre les deux faisceaux. Aiguilles et manœuvres non documentées.'
+ // Le repère suit le milieu du raccord du parvis, ou le départ
+ // du seul faisceau présent en 1900 et pendant la desserte fret de 1950.
+ if(id==='anjou'){
+  const est=axes.noyant[0],ouest=axes.pruniers[0]
+  centre=coord(an===1925?est.map((v,i)=>(v+ouest[i])/2):fret?ouest:est)
+ }
+ if(id==='anjou'&&an===1925)precision='La vue IGN du 21 août 1923 montre des voies sur le parvis. Une liaison de 51 m est proposée entre les deux faisceaux. Revêtement interprété, aiguilles et manœuvres non documentées.'
  if(id==='laud'&&an>=1950){
   precision=an===1950?'Le bâtiment des arrivées est réparé après les bombardements de 1944.':
    an<2010?'Gare de 1956'+(an===2000?' avec son extension.':'.'):'La gare inaugurée en 2001 remplace le bâtiment de 1956.'

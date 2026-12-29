@@ -231,3 +231,40 @@ for(const id of ['noyant','pruniers']){
   if(u>=65&&u<=95)assert(v< -40,'aile est de Saint-Laud')
  }
 }
+
+// ALC-143. Le couloir commun figurant sur les clichés IGN 1522-0411
+// de 1923 ne traverse ni le Petit Anjou, ni les parcelles au nord-est.
+for(const an of [1900,1925]){
+ const loudun=chemin(an,'loudun').points.map(plane)
+ const noyant=chemin(an,'noyant').points.map(plane)
+ let partage=0
+ for(const [x,y] of loudun){
+  if(y<1320||y>2015)continue
+  let d=Infinity
+  for(let i=1;i<noyant.length;i++){
+   const [a,b]=noyant[i-1],[u,v]=noyant[i],dx=u-a,dy=v-b
+   const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+   d=Math.min(d,Math.hypot(x-a-dx*t,y-b-dy*t))
+  }
+  assert(d>5,'emprises de Loudun et du Petit Anjou distinctes')
+  if(y>1420&&y<1930){assert(d<6,'couloir commun à Trélazé');partage++}
+ }
+ assert(partage>75)
+}
+// Le marqueur du Petit Anjou suit l’évolution de ses faisceaux.
+const faisceauOuest=chemin(1950,'pruniers').points[0],faisceauEst=chemin(1900,'noyant').points[0]
+assert.deepEqual(gare(1900,'anjou').centre,faisceauEst)
+assert.deepEqual(gare(1950,'anjou').centre,faisceauOuest)
+const [px,py]=plane(gare(1925,'anjou').centre)
+assert(Math.hypot(px+136.107,py-547.8285)<.01)
+for(const an of [1900,1925,1950]){
+ let gorges=0
+ const z={aerial:false,m:{layers:{}},R:12,z:()=>0,level:()=>0,
+  close:(x,y,r)=>Math.hypot(x-px,y-py)<r,
+  box(){},tri(){},bar(){},quad(a,b,c,d,k){
+   if(k===0x34383b)gorges++
+   if(an===1925)assert.notEqual(k,0x705543,'pas de traverses apparentes au milieu du parvis')
+  }}
+ reseauxTemps(an,plane).construire(z)
+ assert.equal(gorges>0,an===1925)
+}

@@ -24,7 +24,7 @@ const serie=[
  ['gare','Faisceau de la gare Saint-Serge','VVFFFXX',[376,-867],serge,'Accès ancien et voies de débord schématisés. Après 1944 le bâtiment voyageurs disparaît.'],
  ['corps','Raccordement de Saint-Serge à la ligne du Mans','VVFFFDD',[1371,-2307],ign,'Accès fret après-guerre. Fin de desserte mal datée, fermeture administrative en 2008.'],
  ['raccord','Raccordement nord vers Écouflant','----FDD',[1492,-2430],sncf,'Nouvelle courbe restituée d’après les vues IGN de 1992 et les emprises ferroviaires.'],
- ['loudun','Maître-École – La Pyramide · vers Loudun','VVDXXXX',[3975,3516],sncf,'Voie interrompue au sud après la destruction du pont sur la Loire. Limite de dépose incertaine.'],
+ ['loudun','Maître-École – La Pyramide · vers Loudun','VVDXXXX',[3975,3516],sncf,'À Trélazé, couloir restitué sur les vues IGN de 1923 (1522-0411, 0087 et 0088, et 1522-0401, 0060). Entraxe interprété, état de 1900 extrapolé. Voie interrompue après la destruction du pont sur la Loire. Limite de dépose incertaine.'],
  ['fleche','Saint-Barthélemy – vers La Flèche','VVFXXXX',[4180,0],ign,'Axe approché jusqu’au secteur de Villevêque. Fret vers Durtal jusqu’en 1951.'],
  ['loire','Ligne de Loudun · traversée de la Loire','VVXXXXX',[3389,5730],ponts,'Le cliché IGN n° 167 de 1926 montre trois passages successifs. Le pont principal détruit en 1944 ne sera pas reconstruit.'],
  ['noyant','Petit Anjou · Angers – Trélazé – Corné','VVDXXXX',[6190,3735],musee,'Voie métrique ouverte en 1893. Trajet par Saint-Léonard et Malacquais vers Baugé et Noyant. Service interrompu en 1948.'],
@@ -41,7 +41,16 @@ function precisionTram(an,id){
  if(an===1900&&id==='IV')note='Axe de 1,75 km. Les 2,1 km cités par les archives restent à expliquer.'
  if(an===1925&&id==='V')note='Axe de 4,99 km. Les archives citent 5,6 km. La position des deux octrois reste incertaine.'
  if(id==='T'||id==='É')note='Même point de retournement estimé en 1900 et en 1925. La position des aiguilles reste inconnue.'
- return base+' '+note
+ // Les prises de vue fixent un repère de voirie, sans suffire à
+ // dater une extension ou à localiser les appareils de retournement.
+ const repere={
+  I:'Place Ney, IGN 1923, 1522-0401, vue 0004.',
+  IV:'Place Lionnaise, IGN 1923, 1522-0401, vue 0026.',
+  V:an===1925?'Routes de Nantes et de Paris, IGN 1923, 1522-0411, vue 0039 et 1522-0401, vue 0066.':'',
+  T:'Trélazé, IGN 1923, 1522-0411, vue 0106.',
+  É:'Érigné, IGN 1926, 1522-0391, vue 0048.'
+ }[id]
+ return base+' '+note+(repere?' Repère de voirie · '+repere:'')
 }
 const geometries=new Map()
 export function lignesTemps(an,tramAncien=[]){
@@ -200,12 +209,12 @@ function voies(an,plane){
   if(statut==='désaffectée'&&id!=='seg'&&!(id==='corps'&&an===2000))continue
   const xy=points.map(plane)
   const k=id==='A'?'chantier':statut==='désaffectée'?'abandon':['pruniers','noyant','cande','beaupreau'].includes(id)?'metrique':'train'
-  lignes.push({xy,k,id})
+  lignes.push({xy,k,id,parvis:an===1925&&(id==='pruniers'||id==='noyant')})
   if(id==='gare')lignes.push(...faisceau(an))
  }
  return lignes
 }
-function decouper({xy,k,id}){
+function decouper({xy,k,id,parvis}){
  const travail=k==='chantier',segments=[]
  let debut=0
  for(let i=1;i<xy.length;i++){
@@ -218,7 +227,7 @@ function decouper({xy,k,id}){
   const voieUnique=entree===0&&sortie===0
   // Un même vecteur de coupe sur les deux côtés de chaque joint.
   // Les rails et la plateforme restent soudés jusque dans les courbes.
-  const courant={x,y,u,v,c,d,l,debut,travail,voieUnique,entree,sortie,id,k,nx:-d,ny:c,ex:-d,ey:c}
+  const courant={x,y,u,v,c,d,l,debut,parvis,travail,voieUnique,entree,sortie,id,k,nx:-d,ny:c,ex:-d,ey:c}
   const avant=segments.at(-1)
   if(avant){
    const f=Math.max(.75,1+avant.c*c+avant.d*d)
@@ -249,8 +258,18 @@ function construireSegment(z,e,gros){
   const bande=(r,w,dz,couleur)=>z.quad(pos(a,r-w,dz),pos(a,r+w,dz),pos(b,r+w,dz),pos(b,r-w,dz),couleur)
   const separ=t=>travail?-1.57*(e.entree+(e.sortie-e.entree)*t/l):0
   const base=travail?1.52:1.41
-  z.quad(pos(a,2*separ(a)-base,.045),pos(a,base,.045),pos(b,base,.045),pos(b,2*separ(b)-base,.045),support)
-  if(gros){
+  // Petit Anjou devant Saint-Laud sur IGN 1923, vues 0021 et 0030.
+  // La chaussée reste continue. Joint et gorges de rail sont interprétés.
+  const X=x+c*(a+b)/2+131,Y=y+d*(a+b)/2-611
+  const pave=e.parvis&&Math.abs(.98769*X-.15643*Y)<87&&Math.abs(.15643*X+.98769*Y+63)<15
+  z.quad(pos(a,2*separ(a)-base,.045),pos(a,base,.045),pos(b,base,.045),pos(b,2*separ(b)-base,.045),pave?0xc6bba6:support)
+  if(pave&&gros){
+   bande(0,ecart-.105,.071,0xccc1aa)
+   for(const r of [-1,1]){
+    bande(.99*r,.415,.071,0xd3c7b1)
+    bande((ecart-.066)*r,.030,.091,0x34383b)
+   }
+  }else if(gros){
    const pas=travail?.82:.68
    for(let j=Math.ceil((a+debut)/pas);j*pas<b+debut;j++){
     const t=j*pas-debut

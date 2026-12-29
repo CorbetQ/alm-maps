@@ -50,6 +50,31 @@ for(const an of annees){
  assert.equal(axes.some(v=>v.ref==='A 87'),an>=2002)
  // Route de Cholet, raccordement de la RN 260 puis échangeur A87.
  const axe=id=>axes.find(r=>r.id===id)
+ // Les cibles historiques sont de véritables chaussées. Exiger que la
+ // rampe atteigne le ruban dessiné, pas seulement un identifiant valide.
+ for(const r of works)if(r.kind==='apron'&&r.to<0){
+  const voie=axe(r.to)
+  assert(voie&&liaison(r),an+' · rampe sans raccord '+r.id)
+  const [x,y]=r.xy.at(-1)
+  let d=Infinity
+  for(let i=1;i<voie.xy.length;i++){
+   const [u,v]=voie.xy[i-1],[a,b]=voie.xy[i],dx=a-u,dy=b-v
+   const t=Math.max(0,Math.min(1,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)))
+   d=Math.min(d,Math.hypot(x-u-t*dx,y-v-t*dy))
+  }
+  assert(d<=voie.w/2,an+' · rampe hors de la chaussée '+r.id)
+ }
+ assert.equal(present(5412378),an>=1980)
+ assert.equal(!!axe(-50217),an<=1965)
+ assert.equal(!!axe(-50237),an===1980||an===2000)
+ assert.equal(!!axe(-50214),an===2000)
+ if(an===1980||an===2000){
+  assert.deepEqual(axe(-50207).xy.at(-1),axe(707999926).xy[0])
+  assert.deepEqual(axe(-50208).xy[0],axe(772907705).xy.at(-1))
+  assert.deepEqual(axe(-50207).xy[0],axe(565956786).xy.at(-1))
+  assert.deepEqual(axe(-50208).xy.at(-1),axe(565956787).xy[0])
+  assert(!present(44358669)&&!present(44358671))
+ }
  // Vérifier le retour des ouvrages et l'absence de doublons à chaque date.
  assert.equal(!!axe(-50100),an<=2000)
  assert.equal(!!axe(-50120),an<=2000)

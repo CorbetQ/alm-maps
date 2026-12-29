@@ -130,3 +130,38 @@ const mur=riveMaine({id:733654337,xy:[[-106.64,-453.52],[-124.85,-425.79],[-148.
 assert.equal(mur.length,2)
 const [a,b]=[mur[0].xy.at(-1),mur[1].xy[0]]
 assert(Math.hypot(a[0]-b[0],a[1]-b[1])>=14.76)
+
+// ALC-147 et 148. Les deux raccords courts sont lissés sur le seul rendu.
+{
+ const {rails,paths}=JSON.parse(readFileSync(new URL('../app/src/main/assets/atlas/tram/circulations.json',import.meta.url)))
+ const fixes=new Set(rails.flatMap(j=>[paths[j][0].join(','),paths[j].at(-1).join(',')]))
+ for(const [id,k] of [[99,9],[211,20]]){
+  const axe=paths[id],[X,Y]=axe[k],lisse=courbeRail(axe,fixes)
+  function deviation(ligne,rayon){
+   let angle=0
+   for(let i=1;i<ligne.length-1;i++){
+    const [x,y]=ligne[i],[a,b]=ligne[i-1],[u,v]=ligne[i+1]
+    if(Math.hypot(X-x,Y-y)>rayon)continue
+    angle=Math.max(angle,Math.abs(Math.atan2((x-a)*(v-y)-(y-b)*(u-x),(x-a)*(u-x)+(y-b)*(v-y))))
+   }
+   return angle*180/Math.PI
+  }
+  assert(deviation(axe,6)>9)
+  assert(deviation(lisse,6)<1.75)
+ }
+ for(const id of rails){
+  const axe=paths[id],lisse=courbeRail(axe,fixes)
+  assert.deepEqual(lisse[0],axe[0])
+  assert.deepEqual(lisse.at(-1),axe.at(-1))
+  for(const [x,y] of lisse){
+   let d=Infinity
+   for(let j=1;j<axe.length;j++){
+    const [a,b]=axe[j-1],[u,v]=axe[j],dx=u-a,dy=v-b
+    if(dx===0&&dy===0)continue
+    const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+    d=Math.min(d,Math.hypot(x-a-dx*t,y-b-dy*t))
+   }
+   assert(d<=.070001)
+  }
+ }
+}

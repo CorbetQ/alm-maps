@@ -118,19 +118,40 @@ function soulaire(g,an=1925){
  pointe(g,11,4.13,15.2,5.01,5.45,4)
  fleuron(g,11,4.13,20.65)
  }
- // Emprise du petit enclos au sud. La répartition individuelle est indicative.
- for(const s of signes){
-  box(-8.5,12.4+s*5.2,-.68,25,.4,1.52,0xc3b39c)
-  box(-8.5+s*12.3,12.4,-.68,.4,10.4,1.52,0xc3b39c)
+ // Relevé du contour de 1965. Le terrain n'est pas horizontal et la
+ // clôture suit la limite oblique au sud, avec une ouverture à l'ouest.
+ const sol=(x,y)=>{
+  const [u,v,h]=g.p(x,y)
+  return g.z.level(u,v)-h
+ }
+ const limites=[[-21.2,12.6],[-21.2,6.45],[5.4,6.45],[5.4,10.27],[23.3,10.27],
+  [23.3,-7.3],[27.2,-7.3],[31.9,16.54],[45.6,18.48],[43.5,35.9],[-21.2,23.5],[-21.2,15.2]]
+ for(let i=1;i<limites.length;i++){
+  const [x,y]=limites[i-1],[u,v]=limites[i]
+  const l=Math.hypot(u-x,v-y),a=Math.atan2(v-y,u-x)
+  const n=Math.ceil(l/2)
+  for(let j=0;j<n;j++){
+   const X=x+(u-x)*(j+.5)/n,Y=y+(v-y)*(j+.5)/n,h=sol(X,Y)
+   box(X,Y,h-.58,l/n+.05,.39,1.42,0xc3b39c,a)
+   if(detail)box(X,Y,h+.84,l/n+.05,.47,.12,0xd4c9b0,a)
+  }
+ }
+ for(const y of [12.56,15.29])box(-21.2,y,sol(-21.2,y)-.42,.65,.65,1.78,blanc)
+ // Desserte, estimée entre les rangées. Pas de noms ou d'emplacements
+ // individuels dans la source aérienne.
+ for(let i=0;i<30;i++){
+  const x=-20.8+i*2,y=13.93+.18*(x+20.8)
+  const q=(u,v)=>[u,v,sol(u,v)+.098]
+  g.quad(0xd5c8ab,q(x-1,y-1),q(x+1,y-.64),q(x+1,y+1),q(x-1,y+.64))
  }
  if(!detail)return
- // Le cimetière touche directement le mur sud.
- for(let i=0;i<7;i++)for(let j=0;j<3;j++){
-  const x=-19+i*3.52,y=9+j*3.32
-  const [u,v,h]=g.p(x,y),b=g.z.level(u,v)-h
-  box(x,y,b,1.95,.96,.29,0xb1a697)
-  bar([x-.83,y,b+.22],[x-.83,y,b+1.32],.074,fer,4)
-  bar([x-.83,y-.33,b+.92],[x-.83,y+.33,b+.92],.067,fer,4)
+ for(let i=0;i<17;i++)for(let j=0;j<4;j++){
+  const x=-19+i*3.52,y=13.93+.18*(x+20.8)+[-5.29,-2.61,2.95,5.87][j]
+  if(x>22&&y<18||x>4&&y<11.46)continue
+  const b=sol(x,y)
+  box(x,y,b-.05,1.95,.96,.29,0xb1a697,.175)
+  bar([x-.83,y-.15,b+.22],[x-.83,y-.15,b+1.32],.074,fer,4)
+  bar([x-.83,y-.48,b+.92],[x-.83,y+.18,b+.92],.067,fer,4)
  }
 }
 
@@ -473,7 +494,7 @@ export function nord1925(plan){
  thi('grange',63.1,-129.3,40,g=>enceinte(g,70,7.8,4.8))
  thi('voliere',62,-98,7,voliere)
  repere([-.56941682,47.53073099],-23)('epinard',0,0,8,epinard)
- repere([-.54998873,47.57879102],14)('soulaire',0,0,30,soulaire)
+ repere([-.54998873,47.57879102],14)('soulaire',0,0,62,soulaire)
  thi('cour',62,-98,21,cour)
  repere([-.67535008,47.54447232],0)('donjon',-89,-2,21,donjon,-27)
  repere([-.59459841,47.61227057],-22)('montriou',-12,-18.48,11,montriou,90)

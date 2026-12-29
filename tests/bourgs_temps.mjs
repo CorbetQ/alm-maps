@@ -46,7 +46,7 @@ for(const [i,id] of ids.entries()){
   const verdict=batiBourgs(id,an)
   const specifique=modeles.find(s=>s.batiId===id&&s.debut<=an&&an<s.fin)
   if(specifique){
-   if(an!==1925)assert([21319457,44501526,44611992,44927800,44599224,44139947,44186976,44192768].includes(id),code)
+   if(an!==1925)assert([21319457,44501526,44611992,44927800,44599224,44139947,44186976,44192768,44193022,44804215,44620689,44589495,21319967,44317516].includes(id),code)
    assert(remplace(f,an)&&Math.hypot(f.X-specifique.xy[0],f.Y-specifique.xy[1])<specifique.r)
   }
   const present=!!specifique||((verdict??ordinaire)&&!remplace(f,an)&&!secteurs[j].contient(f.X,f.Y))

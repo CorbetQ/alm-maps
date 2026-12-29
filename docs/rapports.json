@@ -1,4 +1,5 @@
 [
+  {"version":"4.5.0","nom":"Pont de Verdun","fichier":"versions/4.5.0-Pont-de-Verdun.pdf","pages":5,"resume":"Tracés ferroviaires, raccords de voirie, paysages des 29 communes et nouveau bilan des restitutions de 1925."},
   {"version":"4.0.0","nom":"Tapisserie de l’Apocalypse","fichier":"versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf","pages":5,"resume":"Sept époques en 3D dans les 29 communes, tramways et gares, comparaison avec le présent et limites des sources."},
   {"version":"3.5.0","nom":"Monplaisir","fichier":"versions/3.5.0-Monplaisir.pdf","pages":5,"resume":"Moteur C++, affichage Vulkan, caméra 2D et 3D, essais de performance et limites de la migration."},
   {"version":"3.1.0-alpha03","nom":"Monplaisir 03","fichier":"Monplaisir-alpha03.pdf","pages":6,"resume":"Version de laboratoire. Présentation directe, essais de promenade et calculs de navigation."},

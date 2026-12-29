@@ -141,7 +141,65 @@ export function eau(g){
   if(detail)for(let u=-l*.5;u<l*.5;u+=2.6)box(x+u*Math.cos(a),y+u*Math.sin(a),.18,.089,.51,8.59,0xc0caca,a)
  }
  box(28.7,22.96,8.8,24,30,.46,0x744c43)
+ // Joints de dilatation clairs et baies de toiture visibles dans le
+ // décrochement de la halle orientale, le long de la façade d'accès.
+ for(const y of [6,40,59])box(41.2,y+.68,8.81,41.4,1.32,.19,0xd8d4c8)
+ box(41.69,9.83,8.81,1.38,99.9,.18,0xd8d4c8)
+ if(detail)for(const y of [16.4,24.7,33.2]){
+  box(54.2,y,8.8,9.4,2.47,.24,0x5c6978)
+  for(const x of [51,54.2,57.4])box(x,y,9.04,2.98,2.27,.14,0xa2bdc7)
+ }
  if(detail)for(let j=0;j<13;j++)box(17.2+j*1.89,22.9,9.26,.084,29.9,.047,0x9b7362)
+}
+// Les profils sous le mètre restituent une lecture en perspective des
+// champs apparents sur l'orthophoto. Pentes et épaisseurs indicatives.
+// Au loin le motif peint suffit, aucune géométrie par module.
+function champs(g,h){
+ for(let i=0;i<2;i++)for(let j=0;j<4;j++)for(let m=0;m<4;m++){
+  const u=-106+113*i,y=-103+49*j+m*10
+  // Les deux rives tiennent à l'intérieur du pan rectangulaire principal.
+  for(let t=0;t<10;t++){
+   const x=u+9.92*t,X=x+9.12
+   const haut=h+.34,bas=h+.13
+   g.quad(0x465565,[x,y,haut],[X,y,haut],[X,y+8.7,bas],[x,y+8.7,bas])
+   g.quad(0x727d86,[x,y,h],[X,y,h],[X,y,haut],[x,y,haut])
+   if((m+t)%2===0)g.box(x+4.68,y+1.98,h,1.36,3.8,.43,0xc3cbc9)
+  }
+  g.box(u+49.26,y+4.35,h+.26,98.46,.103,.057,0xa0a7ac)
+ }
+}
+function shedsValeo(g,h){
+ // Champs interrompus par la trame des baies hautes. Le toit reste opaque
+ // entre les travées. Ne pas extrapoler une fonction photovoltaïque.
+ for(let i=-105;i<=96;i+=10){
+  g.box(2.4,i,h,118,.38,.21,0x8996a1)
+  g.box(2.4,i+.36,h,118,.33,.15,0xc7cfd8)
+ }
+ for(let y=-50;y<97;y+=9)for(let x=27;x<=59;x+=9){
+  g.box(x+1,y+1,h,2.13,2.13,.24,0x91a1ac)
+  g.box(x+1,y+1,h+.24,1.91,1.91,.16,0xd5dfe7)
+ }
+}
+function mail(g,h){
+ // Espace Anjou. La ligne courbe rejoint la bande droite avant le
+ // parvis oriental. Éviter la superposition des deux pans.
+ const k=0xc8704b
+ g.box(23,14.5,h,180,11,.72,k)
+ g.box(-40,62.5,h,54,23,.71,0xcc7655)
+ g.box(-8.5,54,h,9,7.63,.65,k)
+ const q=(t,r,z)=>{
+  const u=1-t,x=-5*u**3+75*t*u*u+192*t*t*u+110*t**3
+  const y=54*u**3+162*t*u*u+126*t*t*u+7*t**3
+  const a=Math.atan2(-24*t*u-35*t*t,30*u*u+78*t*u+46*t*t)
+  return [x-r*Math.sin(a),y+r*Math.cos(a),h+z]
+ }
+ for(let i=0;i<30;i++){
+  const a=i/30*.932,b=(i+1)/30*.932
+  g.quad(k,q(a,-3.8,.65),q(a,3.8,.65),q(b,3.8,.65),q(b,-3.8,.65))
+  for(const s of [-3.8,3.8])g.quad(0xa75e3f,q(a,s,0),q(a,s,.65),q(b,s,.65),q(b,s,0))
+  if(g.detail===2)g.bar(q(a,-3.8,.68),q(a,3.8,.68),.039,0xad6242,4)
+ }
+ if(g.detail===2)for(let i=-66;i<112;i+=4)g.box(i,14.5,h+.72,.068,10.94,.04,0xa65d41)
 }
 export function usine(g,id,f,a){
  if(!f)return false
@@ -156,7 +214,11 @@ export function usine(g,id,f,a){
   44290764:[0x59535a,espace]
  }
  const [k,peindre]=choix[id]
- toiture(g,id,r,f.p.h,k,peindre)
+ const h=f.p.h
+ toiture(g,id,r,h,k,peindre)
+ if(id===44290764&&g.detail)mail(g,h)
+ if(id===17961634&&g.detail===2)champs(g,h)
+ if(id===44933814&&g.detail===2)shedsValeo(g,h)
 }
 // Bordure ajourée, extérieure aux retraits techniques des halles de l’Atoll.
 // Laisser les passages ouverts aux deux extrémités.
@@ -170,6 +232,15 @@ export function atoll(g){
   g.quad(0x76828d,A(192,2.5),B(192,2.5),B(192,10.8),A(192,10.8))
   g.bar(A(192,2.48),B(192,2.48),.17,0xeee6db,4)
   if(g.detail){
+   // La résille revient sous le bandeau. Les diagonales restent lisibles
+   // à faible incidence sur la façade, sans nouvelle peau opaque.
+   g.quad(0xabb1ac,A(192,2.5),B(192,2.5),B(189,2.78),A(189,2.78))
+   g.bar(A(192.21,10.75),B(192.21,10.75),.095,0xf6f2e7,4)
+   if(g.detail===2){
+    g.bar(A(192.24,2.55),B(192.24,6.6),.065,0xe7e6e2,4)
+    g.bar(A(192.24,10.7),B(192.24,6.6),.065,0xe7e6e2,4)
+    g.bar(A(192.22,6.6),B(192.22,6.6),.058,0xdfded6,4)
+   }
    g.bar(A(192.2,2.5),B(192.2,10.74),.116,0xeeeae3,4)
    g.bar(B(192.2,2.5),A(192.2,10.74),.094,0xdad7d0,4)
   }

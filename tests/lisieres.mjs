@@ -5,8 +5,8 @@ const origine=Object.freeze([[0,0,45,24]])
 const ensemble=ajouterLisieres(origine)
 assert.equal(ensemble,ajouterLisieres(origine))
 assert.equal(origine.length,1)
-assert.equal(ensemble.length,1047)
-assert.equal(new Set(lisieres.map(([x,y])=>x+','+y)).size,1046)
+assert.equal(ensemble.length,1712)
+assert.equal(new Set(lisieres.map(([x,y])=>x+','+y)).size,1711)
 for(const arbre of lisieres){
  const [x,y,h,r]=arbre
  assert(arbre.every(Number.isInteger)&&h>=40&&h<=320&&r>=23&&r<=53)

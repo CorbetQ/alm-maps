@@ -1,3 +1,14 @@
+# Pont de Verdun · 4.5.0
+
+- [Dernier état des 212 dossiers](Suivi-4.5.csv). Les 43 compléments comprennent 12 dossiers routiers, 9 ferroviaires dont 5 mises à jour documentaires, 17 sur le patrimoine et les bâtiments, et 5 corrections de toits. Les anciennes fiches sont conservées pour comparer les états. La colonne « passe » signale la dernière fiche modifiée, indépendamment des changements généraux de rendu.
+- [Voirie aux huit dates](Voirie-4.5.csv). Les 11 ruptures, 25 accès éloignés et 69 références sans cible recensés lors de la passe précédente ne sont plus détectés. Les accès redirigés tombent dans la demi-largeur de la chaussée. Le test de rendu de 577 profils datés ne signale plus de marquage au seul zoom intermédiaire. Les critères et limites du test initial sont décrits plus bas. Les dates et les largeurs des rampes anciennes restent approximatives, notamment aux Gatignolles en 1980.
+- [Gabarits](Gabarits-4.5.csv). Parmi 290 occurrences, 55 estimations sont sous 4 m, dont 33 pour les classes 7 et 8. Faute de plan coté de l’intrados, aucune cote n’a été changée. Ne pas utiliser pour la navigation.
+- [Rail, photos de 1923 et tramway](Rail-4.5.md) et [six églises](../Nefs.md).
+- [Toitures](Versants-4.5.csv). MNS IGN à 1 m et orthophoto. Bande de 80 cm en bordure, végétation probable et écarts de 1,9 m ou plus exclus de l’ajustement pour éviter les décalages de millésimes. Un damier sépare les points d’ajustement des points de contrôle de la même mission. La régression robuste des altitudes des sommets utilise les poids barycentriques. On retient les gains d’au moins 10 % et plus de 1,7 cm d’erreur absolue moyenne sur le contrôle, avec amélioration sur l’ensemble de la surface étudiée. Les corrections touchent 15 sommets sur cinq bâtiments. L’appariement sur la même mission ne remplace pas un levé indépendant.
+- [Lisières](Lisieres-4.5.csv). 665 houppiers probables s’ajoutent aux 1 046 du premier passage pour le présent seulement. Maxima locaux des hauteurs IGN supérieures à 4 m filtrés par couleur de végétation, distance au bâti et aux autres arbres, hors de la chaussée modélisée. Les nombres ne constituent pas un recensement botanique.
+
+La réception par dossier reste ouverte. Les chiffres ci-dessous décrivent la passe initiale et servent de référence.
+
 # Angers Loire Carte • Reprises de l’audit des 29 communes
 
 État de travail par rapport à `b329f7d`. Les sept époques historiques sont 1900, 1925, 1950, 1965, 1980, 2000 et 2010. La valeur 0 désigne le présent. Les CSV emploient le séparateur point-virgule et des coordonnées WGS84.

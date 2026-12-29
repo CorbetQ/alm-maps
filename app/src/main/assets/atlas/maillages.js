@@ -63,11 +63,34 @@ export function readMeshes(buffer,controle=null){
  return tile
 }
 
+// Ajustements en décimètres. La colonne centrale protège contre une
+// application sur des sommets issus d’un autre millésime de la tuile.
+// Échantillonnage et contrôles dans Epoques/Reprises/Versants-4.5.csv.
+const versants=new Map([
+ [20714659,[[23,675,-3],[34,675,-2],[35,675,2],[36,675,-2],[38,674,-2]]],
+ [19764349,[[17,495,-2]]],
+ [21320427,[[27,399,4],[28,401,8]]],
+ [44501051,[[30,669,-4],[34,667,-6],[42,693,4]]],
+ [44196187,[[5,761,-7],[6,755,-8],[32,751,-8],[47,760,-3]]]
+])
+export function ajusterVersants(tile){
+ for(const [id,corrections] of versants){
+  const m=tile.get(id)
+  if(!m||m.terrasse||corrections.some(([i,z])=>m.v[3*i+2]!==z))continue
+  for(const [i,,dz] of corrections)m.v[3*i+2]+=dz
+  let peak=-Infinity
+  for(let i=2;i<m.v.length;i+=3)peak=Math.max(peak,m.v[i])
+  m.peak=peak/10
+ }
+ return tile
+}
+
 export async function fetchMeshes(key){
  const r=await fetch('./data/mns/'+key+'.bin')
  // Le paquet régional est facultatif. Seul 204 est une absence normale.
  if(r.status===204)return new Map()
  if(!r.ok)throw Error(key)
  const controle=chargerControle()
- return readMeshes(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),await controle)
+ const tile=readMeshes(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),await controle)
+ return ajusterVersants(tile)
 }

@@ -6,17 +6,32 @@ import {solsTram} from './tram-sols.js'
 // La simulation, les mesures d'écartement et les fils utilisent leurs axes.
 export function courbeRail(line,fixes){
  if(line.length<3)return line
+ // Aux raccords courts, amortir le bruit du levé en pondérant les
+ // voisins par la longueur opposée. Budget partagé entre lissage et arc.
+ const court=line.map(([x,y],j)=>{
+  if(line.length<4||!j||j===line.length-1||fixes.has(x+','+y))return line[j]
+  const [a,b]=line[j-1],[u,v]=line[j+1]
+  const p=Math.hypot(x-a,y-b),q=Math.hypot(x-u,y-v)
+  if(Math.min(p,q)<.25||Math.min(p,q)>2.8||Math.max(p,q)>6)return line[j]
+  const dx=(a-x)*q+(u-x)*p,dy=(b-y)*q+(v-y)*p
+  const d=Math.hypot(dx,dy),angle=d/(p*q)
+  if(angle<.08||angle>.30)return line[j]
+  const t=Math.min(.035/d,.32/(p+q))
+  return [x+dx*t,y+dy*t]
+ })
  const points=[line[0]]
  for(let j=1;j<line.length-1;j++){
-  const [x,y]=line[j],a=line[j-1],b=line[j+1]
+  const [x,y]=court[j],a=court[j-1],b=court[j+1]
   const u=x-a[0],v=y-a[1],U=b[0]-x,V=b[1]-y
   const p=Math.hypot(u,v),q=Math.hypot(U,V)
-  if(p<.08||q<.08||fixes.has(x+','+y)){points.push(line[j]);continue}
+  if(p<.08||q<.08||fixes.has(x+','+y)){points.push(court[j]);continue}
   const i=u/p,k=v/p,I=U/q,K=V/q,angle=Math.hypot(I-i,K-k)
-  if(angle<.022||angle>.72){points.push(line[j]);continue}
-  const d=Math.min(.48*p,.48*q,1.9,.28/angle)
-  for(let n=0;n<=4;n++){
-   const h=d*(1-n/4)**2,H=d*(n/4)**2
+  if(angle<.022||angle>.72){points.push(court[j]);continue}
+  const courtVoisin=court[j]!==line[j]||a!==line[j-1]||b!==line[j+1]
+  const d=Math.min(.48*p,.48*q,1.9,(courtVoisin?.14:.28)/angle)
+  const pas=courtVoisin?Math.max(4,Math.ceil(angle/.032)):4
+  for(let n=0;n<=pas;n++){
+   const h=d*(1-n/pas)**2,H=d*(n/pas)**2
    points.push([x-h*i+H*I,y-h*k+H*K])
   }
  }
@@ -63,8 +78,8 @@ function prepare(axes,bridges){
    let start=0
    function piece(end){
     if(end-start<.025/L)return
-    if(!group.length)group.push([x+start*u,y+start*v])
-    group.push([x+end*u,y+end*v])
+    if(!group.length)group.push(start===0?line[j-1]:[x+start*u,y+start*v])
+    group.push(end===1?line[j]:[x+end*u,y+end*v])
    }
    for(const [a,b] of clips.sort((a,b)=>a[0]-b[0])){
     if(b<=start)continue

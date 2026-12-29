@@ -165,6 +165,13 @@ export function preparerOuvrages(rows){
  return audit
 }
 export const liaison=r=>liens.get(r)
+// Variante historique sans changement de coordonnées ni de profil.
+// La copie garde les jonctions calculées sur la géométrie commune.
+export function varianteOuvrage(r,attributs){
+ const v={...r,...attributs}
+ if(liens.has(r))liens.set(v,liens.get(r))
+ return v
+}
 export function riveLibre(r,d,s){
  const liste=liens.get(r)?.coupes[d>0?1:0]
  return librePont(r,d,s)&&!liste?.some(([a,b])=>s>=a&&s<=b)

@@ -2,7 +2,7 @@
 
 [Application Android](#application-android) · [Atlas](#atlas) · [Méthode et données de l’audit](audit/README.md) · [Guide de l’application](../README.md)
 
-**32 PDF · 542 pages** répartis entre les dix-neuf versions de l’application, dont deux versions de laboratoire, et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
+**33 PDF · 547 pages** répartis entre les vingt versions de l’application, dont deux versions de laboratoire, et les treize éditions de l’atlas. Chaque série possède sa propre numérotation. Sélectionnez le titre d’un rapport pour ouvrir son PDF.
 
 En complément des versions publiées, [le rapport expérimental Monplaisir](Monplaisir-alpha02.pdf) compare WebGL et Vulkan sur deux émulateurs Android. [Mesures et protocole](../versions/controles/Monplaisir-2/).
 
@@ -39,6 +39,7 @@ Les 32 rapports de version sont intégrés à l’application. Vous pouvez les l
 
 | Version et rapport PDF | Pages | Contenu | Notes de version |
 | --- | ---: | --- | --- |
+| [4.5.0 · Pont de Verdun](versions/4.5.0-Pont-de-Verdun.pdf) | 5 | Tracés ferroviaires, raccords de voirie, paysages des 29 communes et nouveau bilan des restitutions de 1925.
 | [4.0.0 · Tapisserie de l’Apocalypse](versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf) | 5 | Sept époques en 3D dans les 29 communes, tramways et gares, comparaison avec le présent et limites des sources. | [Notes](../versions/4.0.0.md) |
 | [3.5.0 · Monplaisir](versions/3.5.0-Monplaisir.pdf) | 5 | Moteur C++, affichage Vulkan, caméra 2D et 3D, essais de performance et limites de la migration. | [Notes](../versions/3.5.0.md) |
 | [3.1.0-alpha03 · Monplaisir 03](Monplaisir-alpha03.pdf) | 6 | Version de laboratoire. Présentation directe, essais de promenade et calculs de navigation. | Laboratoire |

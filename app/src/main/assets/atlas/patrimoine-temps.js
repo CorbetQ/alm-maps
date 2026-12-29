@@ -1,3 +1,4 @@
+import {toursIndependantes} from './nefs-relevees.js'
 import {arbreBlender} from './reperes-blender.js'
 import {repere,maquettes,remplaceParMaquette} from './patrimoine-durable.js'
 import {disparus,recouvert,bourgs1925} from './disparus-temps.js'
@@ -461,8 +462,7 @@ function visible(site,an){
  if(an<(site.debut||1900)||an>=site.fin)return false
  if(!site.id.startsWith('clocher-'))return true
  const id=Number(site.id.slice(8))
- // Écouflant et Villevêque ont un porche, la tour reste indépendante.
- return id===44927800||id===44599224||!remplaceParMaquette(id,an)
+ return toursIndependantes.has(id)||!remplaceParMaquette(id,an)
 }
 const ilotsVerts=new Map()
 for(const site of anciens){
@@ -522,6 +522,9 @@ function emprise(f,site,an,marge=0){
 // Le centre d'une grande barre ou d'une marquise peut tomber hors emprise.
 // Une date inconnue (0) ne justifie son retrait que pendant la restitution.
 const recouvre=new Map([
+ // Saint-Sylvain. L'édicule bas se projette sur la rangée boisée
+ // du cliché de 1965. Ne pas l'antidater à travers les états agricoles.
+ [44930068,[1980,0]],
  [44279006,[1971,0]],[44279007,[1971,1985]],[44279005,[1971,1985]],
  [44279010,[1971,2005]],
  [3324679,[1944,2001]],[21321164,[1956,2017]],[21321166,[1944,2017]],[44275653,[1944,0]],
@@ -747,6 +750,9 @@ export function motricesTemps(z,lignes,secondes=0){
 // Orthophotos IGN, calage local WMTS 17 autour des témoins des bourgs.
 // Silhouettes des bosquets et limites des sols, sans inventaire individuel
 // des arbres ou des voitures. Les points sont en mètres est/sud.
+const parvisTrelaze=plan([-.46470087,47.44613867])
+const parvisSylvain=plan([-.46910884,47.51954918])
+const terrasseGemme=plan([-.55910082,47.42053475])
 const parcPerriere=plan([-.58001058,47.50919379])
 const parcLogis=plan([-.63741184,47.54264945])
 const talusErigne=plan([-.5342961,47.4001358])
@@ -773,6 +779,39 @@ export function abordsBourgs(z,an){
    const l=ligne(i/n),r=ligne((i+1)/n)
    for(let j=0;j<m;j++)z.quad(sol(l,j/m),sol(l,(j+1)/m),sol(r,(j+1)/m),sol(r,j/m),teinte)
   }
+ }
+ // Les deux files du parvis de Saint-Pierre à Trélazé ne se prolongent
+ // pas dans les parcelles agricoles au nord du chevet (photographies IGN).
+ if(an>=1950&&near(z,...parvisTrelaze,75)){
+  const r=an===1950?3.12:an===2010?3.72:4.19
+  bande(parvisTrelaze,[-8,27],[8,27],[-8.9,63],[8.65,63],an>=2000?0xc6a28d:0xdfd5c2)
+  const arbres=[]
+  for(const s of [-1,1])for(let i=0;i<8;i++){
+   arbres.push([s*12.23-.43,8+i*7.31,r*(.95+.1*Math.sin(i))])
+  }
+  bosquet(parvisTrelaze,arbres)
+ }
+ // Alignements et changement de densité lisibles sur les vues de
+ // Saint-Sylvain. La masse de couronne est indicative par rang.
+ if(an>=1950&&near(z,...parvisSylvain,57)){
+  const arbres=[]
+  for(const s of [-1,1])for(let i=0;i<7;i++){
+   const k=i*7.37-23
+   if(an===1950&&i===0)continue
+   arbres.push([.63*k+.78*s*20.8,-.78*k+.63*s*20.8,an===1950?3.25:5.27])
+  }
+  bosquet(parvisSylvain,arbres)
+ }
+ // Le jardin en compartiments sur la terrasse orientale de Sainte-Gemme
+ // est lisible en 2002 et en 2008. Aucun report aux états antérieurs.
+ if(an>=2000&&near(z,...terrasseGemme,53)){
+  const x=terrasseGemme
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+   const X=19+i*7+j*3.1,Y=-22-i*3.1+j*7
+   bande(x,[X,Y],[X+5.52,Y-2.44],[X+2.44,Y+5.52],[X+7.96,Y+3.08],0x76985b)
+  }
+  bande(x,[25,-24.62],[26.02,-25.08],[31.36,-10.26],[32.38,-10.72],0xe9dabc)
+  bande(x,[21.6,-16.05],[22.06,-15.03],[35.96,-22.41],[36.42,-21.39],0xe9dabc)
  }
  if(an===2010&&near(z,...parcPerriere,85)){
   // Le parc de stationnement de 2008 occupe le sud-ouest de la cour.

@@ -93,6 +93,20 @@ function moulin({box,bar,detail,quad}){
   for(let i=0;i<6;i++)box(x,14.4+i*1.2,2,.095,.095,1.08,b)
   if(detail)box(x,17.4,2.62,.067,6.3,.061,b)
  }
+ // Platelage, diagonales et jardinières de la passerelle sur la
+ // photographie de 2016. Conserver dégagé l'axe du passage.
+ if(detail){
+  for(let i=0;i<25;i++)box(-1.2,14.34+.253*i,2.117,3.79,.235,.047,0xad8563)
+  for(const x of [-3.08,.68]){
+   for(let j=0;j<3;j++){
+    const y=15.23+j*1.94
+    box(x,y,2.68,.37,1.38,.29,0x69594a)
+    for(let i=0;i<5;i++)box(x,y+(i-2)*.252,2.94,.42,.27,.15+.09*Math.sin(i),i%2?0x577441:0x6a8b4e)
+   }
+   bar([x,14.18,-.34],[x,18.3,1.8],.127,b,5)
+   bar([x,17.1,.35],[x,20.44,1.8],.091,b,5)
+  }
+ }
  // Liaison piétonne courte, au pied sud de l’édifice.
  for(let i=0;i<10;i++)box(-1.2,20.7+i*.36,-.45,3.91,.37,2.42-i*.195,0xb7af9c)
 }

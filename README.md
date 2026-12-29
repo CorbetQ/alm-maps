@@ -1,8 +1,14 @@
 # Angers Loire Carte
 
-[Installer la version 4.0.0](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/Angers-Loire-Carte-4.0.0.apk) · [Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/ALC-Legere-4.0.0.apk) · [Notes de version](versions/4.0.0.md) · [32 rapports en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer la version 4.5.0](https://github.com/CorbetQ/alm-maps/releases/download/v4.5.0/Angers-Loire-Carte-4.5.0.apk) · [Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v4.5.0/ALC-Legere-4.5.0.apk) · [Notes de version](versions/4.5.0.md) · [33 rapports en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Android pour les 29 communes d’Angers Loire Métropole. L’APK complète contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
+
+## Pont de Verdun 4.5.0 · Les liaisons historiques
+
+[Rapport illustré](docs/versions/4.5.0-Pont-de-Verdun.pdf) · [Dossiers des 29 communes](versions/controles/Epoques/Reprises/) · [Nouvelles archives de 1925](versions/controles/Epoques/Extension1925.md)
+
+Dans le voyage temporel, comparez le chemin de Vrigné avant le remblai de l’A11, les voies du Petit Anjou à Pruniers et le parvis de Saint-Laud en 1925. La couverture par les vols proches de 1925 atteint 31,58 % du territoire. Les dates, les volumes et les voies reconstitués gardent une part d’interprétation.
 
 ## Tapisserie de l’Apocalypse 4.0.0 · Au fil du temps
 
