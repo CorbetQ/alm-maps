@@ -15,14 +15,41 @@ const noms=new Map([
  ['Boulevard du Général de Gaulle',[1970,'Boulevard du Château']],
  ['Boulevard Gaston Dumesnil',[1918,'Boulevard de Nantes']],
  ['Place du Docteur Bichon',[1918,'Place Lionnaise']],
- ['Avenue Pasteur',[1923,'Route de Paris']],
+ ['Avenue Pasteur',[1923,'Rue de Paris']],
  ['Rue des Ponts-de-Cé',[1913,'Route des Ponts-de-Cé']],
  ['Pont de Verdun',[1916,'Pont du Centre']]
 ])
-function ancienNom(nom,an,x,y){
+export function ancienNom(nom,an,x,y){
+ // Le dictionnaire des rues distingue les dates de l'événement et de la
+ // dénomination. Restreindre les homonymes au centre angevin.
+ if(nom&&x> -800&&x<2200&&y> -1700&&y<1500){
+  const voie=nom.replace(/[-’]/g,' ').replace(/ +/g,' ')
+  if(an<1975&&/^Av(?:enue|[.])? du 8 Mai 1945$/i.test(voie))return 'Rue du Quinconce'
+  if(an<1967&&/^Av(?:enue|[.])? du 11 Novembre 1918$/i.test(voie))return an<1907?'Rue des Minimes':'Rue Louis-Gain'
+  if(an<1907&&/^Rue Louis Gain$/i.test(voie))return 'Rue des Minimes'
+  if(an<1945&&/^(Boulevard|Bd) (du Maréchal )?Joffre$/i.test(voie))return 'Boulevard du Palais'
+  if(an<1948&&/^Place (du )?Général Leclerc$/i.test(voie))return 'Place du Champ-de-Mars'
+  if(an<1982&&/^Place Pierre Mendès France$/i.test(voie))return 'Place du Pélican'
+  if(an<1945&&/^Rue Franklin Roosevelt$/i.test(voie))return 'Rue Nationale'
+  if(an<1967&&/^(Boulevard|Bd) Saint Michel$/i.test(voie))return 'Rue du Faubourg-Saint-Michel'
+  if(an<1917&&/^Rue de Belgique$/i.test(voie))return 'Rue Prée-d’Allemagne'
+  if(an<1945&&/^Place Louis Imbach$/i.test(voie))return 'Place des Halles'
+  if(an<1953&&/^Rue Roger Groizeleau$/i.test(voie))return 'Rue du Bocage'
+  if(an<1907&&/^Rue (Waldeck Rousseau|Jules Guitton|Émile Bordier)$/i.test(voie))return ''
+  if(an<1947&&/^Rue Marie Placé$/i.test(voie))return ''
+  if(an<1962&&/^Square Alexis Carrel$/i.test(voie))return ''
+  if(an<1984&&/^Rue Léon Jouhaux$/i.test(voie))return ''
+  if(an<1994&&/^Rue Jean Marie Raimbault$/i.test(voie))return ''
+  if(an<1995&&/^Rue Marcel Guénault$/i.test(voie))return ''
+  if(an<2016&&/^Esplanade Henri Dutilleux$/i.test(voie))return ''
+ }
  // Conserver les principaux axes comme repères, sans imprimer sur
  // les scènes anciennes certains odonymes manifestement postérieurs.
  if(an<1950&&/François Mauriac|Jean Moulin|Charles de Gaulle|Jean Monnet|Jean Vilar|Robert Schuman|Simone Veil|Nelson Mandela|René Gasnier|Martin Luther King|Pierre Mendès|Albert Camus|Winston Churchill|François Mitterrand|Salvador Allende|Youri Gagarine|Jean XXIII|J-F Kennedy|John (F[.]? )?Kennedy/i.test(nom||''))return ''
+ // Les références explicites à une date future ne portent pas encore ce nom.
+ const date=nom&&/\b(?:18|19|20)\d{2}\b/.exec(nom)
+ if(date&&+date[0]>an)return ''
+ if(an<=2000&&/Adrienne Bolland|Maurice Mailfert|Élise Deroche|Elise Deroche/.test(nom||'')&&y< -2100&&x< -650&&x> -3000)return ''
  const v=noms.get(nom)
  if(!v||an>=v[0]||Math.abs(x)>2200||Math.abs(y)>3030)return nom
  // Ne pas renommer les autres ponts de Verdun, ni le boulevard à Avrillé.
@@ -80,6 +107,11 @@ const quartiers=new Map([
  ['Boulevard Gaston Ramon',1966],['Boulevard Victor Beaussier',1956],
  ['Boulevard de la Romanerie',1978],['Avenue Montaigne',1977]
 ])
+// Échangeur de la D 775 et détour du chemin de desserte à l'est.
+const detour775=(x,y)=>dedans(x,y,-4930,-2840,-4905,-2810)||dedans(x,y,-5010,-2840,-4980,-2810)
+const echangeur775=(x,y)=>dedans(x,y,-5210,-3300,-4970,-2290)
+// Ancienne déviation de Mûrs-Érigné, avant son prolongement vers Cholet.
+const rnMurs=(x,y)=>dedans(x,y,1550,7070,3550,8440)
 function ouverture(k,name,ref,x,y,kind,link){
  if(name&&quartiers.has(name)&&dedans(x,y,-4100,-3600,4760,3860))return quartiers.get(name)
  // La catégorie du tablier peut différer de celle de ses voies.
@@ -98,10 +130,24 @@ function ouverture(k,name,ref,x,y,kind,link){
  // A11, A85 et A87. Les anciennes départementales des Ponts-de-Cé ne
  // disparaissent pas au profit du doublement plus tardif de l'A87.
  if(k===8||ref==='A 11'||ref==='A 85'||ref==='A 87'){
+  if((k===8||ref==='A 87')&&rnMurs(x,y)){
+   // Les bretelles du Grand Pressoir sont postérieures à la rocade.
+   // Les tuiles du plan n'ont ni référence ni attribut de bretelle.
+   const sortie=!ref&&(y<8246||y>8301&&x>1940||dedans(x,y,2155,8254,2163,8257))
+   if(dedans(x,y,1680,8150,2290,8380)&&(link||sortie))return 1992
+   return 1979
+  }
   if(ref==='A 87')return y>7080?2002:1971
   if(ref==='A 85'||x>15800)return 1997
   if(y<-1600&&x>3450)return 1987
-  if(x<-7750&&y>-480)return 1981
+  // Troussebouc en 2002. La courbe vers Angers est antérieure au
+  // contournement. Sa diagonale et les boucles d'accès sont postérieures.
+  if(x<-7750&&y>-480){
+   if(x< -10455)return 1981
+   if(x< -9950)return y>=-.58*x-5303?1981:2008
+   if(x< -9440)return y>=445-.37*(x+9900)?1981:2008
+   return y>=145?1981:2008
+  }
   if((y<-1420&&x> -7900&&x<3450)||name==='L’Océane'||ref==='A 11')return 2008
   if(x>=2350&&x<5500&&y<7080)return 1971
   return 2002
@@ -113,6 +159,12 @@ function ouverture(k,name,ref,x,y,kind,link){
 function filtrer(an,m,ep,x,y,k,nom,ref,kind,link,rail,round,ouvrage){
  if(rail==='tram')return false
  if(rail==='rail')return true
+ // Rétablir la traversée de Cholet avant l'échangeur et le nouveau pont.
+ if(an<2002&&dedans(x,y,871,8420,1290,8900)&&
+    (round||!nom&&(k===5||k===6||ouvrage&&k===0)))return false
+ // Traversée nord-sud de la D 775 avant l'A11. Les deux chaussées
+ // passent sous le futur giratoire, sans ses bretelles ni ses tabliers.
+ if(an<2008&&(k===7&&(round||link)&&echangeur775(x,y)||k===3&&!nom&&detour775(x,y)))return false
  if(ouverture(k,nom,ref,x,y,kind,link)>an)return false
  if(an<1961&&basse(x,y)&&(ouvrage||!nom||nom==='Boulevard du Bon Pasteur'))return false
  if(an<1951&&haute(x,y)&&ouvrage)return false
@@ -155,6 +207,19 @@ let passages
 function ancienReseau(){
  if(passages)return passages
  return passages={
+  // Le tracé de la route de Cholet reste lisible sur les missions IGN
+  // avant et après la construction de la RN 260. Vers le sud, raccorder
+  // les deux bords du franchissement qui subsiste sur l'Aubance.
+  cholet:[
+   voie(-19020,'Route de Cholet',[[1281.8,8421.63],[1208,8507],[1112,8612],[1027,8705],[951,8807],[923,8848],[918,8856],[899,8883],[887.74,8912.87]],7.8,5),
+   voie(-19021,'Chemin du Coteau Trioche',[[895.64,8855.84],[918,8856]],4.8),
+   voie(-19022,'Route de Cholet',[[899,8883],[882.28,8909.68]],4.2,5),
+   voie(-19023,'Chemin du Coteau Trioche',[[898.07,8838.5],[923,8848]],4.8)
+  ],
+  deviation:[
+   {...voie(-19801,'RN 260',[[1722.62,8292.65],[1684.83,8300.18],[1645.93,8309],[1596,8321],[1541.5,8338.4],[1484.8,8358.4],[1429,8380],[1373.9,8405],[1319.9,8431],[1266,8463],[1208,8507]],8,6),one:true,n:2},
+   {...voie(-19802,'RN 260',[[1208,8507],[1269,8474],[1324,8444],[1379,8418],[1432,8392],[1475.26,8373.24]],8,6),one:true,n:2}
+  ],
   basse:[
    voie(-19001,'Boulevard de Nantes',[[-854,-338],[-782.9,-272.7],[-733.2,-224.8],[-706.2,-189.1],[-687.9,-162.5]],8),
    creerPont(-19002,'Pont de la Basse-Chaîne',[[-687.9,-162.5],[-656.3,-122.4],[-615.5,-81.4],[-577.9,-43.4],[-562.9,-27.2]],10,[23.6,23.9,24.1,24.1,24],'masonry',[32,66,100,134]),
@@ -166,7 +231,7 @@ function ancienReseau(){
   // L'ancien rivage ne coïncide plus avec le polygone MVT de la Maine.
   // Axes déportés côté terre, calés sur les culées de chaque chaîne.
   quais:[
-   voie(-19005,'Quai de Ligny',[[-562.9,-27.2],[-530,-35],[-510,-48],[-457,-94],[-452,-107],[-388,-162],[-360,-191],[-321,-225],[-284,-238],[-233,-283],[-203,-313]],6.1),
+   voie(-19005,'Quai de Ligny',[[-562.9,-27.2],[-530,-35],[-510,-48],[-500.8,-49.8],[-465.7,-81.1],[-410.1,-129.9],[-351.9,-181.9],[-288.3,-238.2],[-230.3,-287.3],[-203,-313]],6.1),
    voie(-19006,'Quai National',[[-203,-313],[-184,-333],[-136,-380],[-112,-420],[-94,-451]],6.2),
    voie(-19007,'Quai Gambetta',[[-94,-451],[-75,-490],[-47,-547],[-26,-590],[-2,-638],[52,-760],[80,-824],[81,-844]],6.2)
   ]
@@ -183,8 +248,8 @@ function plan(v){
    return p
   }}
 }
-function historique(F,an,vuBasse,vuHaute,vuQuais){
- if(!vuBasse&&!vuHaute&&!vuQuais)return
+function historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775){
+ if(!vuBasse&&!vuHaute&&!vuQuais&&!vuMurs&&!vuNantes&&!vu775)return
  const g=ancienReseau()
  function ajouter(r){
   const pont=r.kind==='bridge'
@@ -194,6 +259,41 @@ function historique(F,an,vuBasse,vuHaute,vuQuais){
    if(pont)F.highways.model.push(r)
   }
   if(F.street&&!pont){F.street.roads.push(r);F.street.all.push(r)}
+ }
+ // Chemin rural coudé visible en 1949 et encore en 2002. La voie
+ // rapide impose ensuite un passage inférieur visible dès 1992.
+ if(vu775){
+  const chemin=[[-4877.92,-3248.74],[-4901,-3190],[-4978,-3032],[-5091,-2748],
+   [-5091,-2735],[-5078,-2722],[-5011,-2680],[-5001,-2667],[-5011,-2641]]
+  // Le tracé de 1900, extrapolé à partir de la mosaïque ancienne, est estimé.
+  if(an<1980)chemin.push([-5075,-2531],[-5111,-2460],[-5117,-2418],[-5069,-2308],[-5065,-2279],[-5104,-2195])
+  else chemin.push([-5056,-2550],[-5054,-2542],[-5025,-2526],[-5011,-2513],
+   [-5007,-2492],[-5013.28,-2445.19],[-5022,-2442],[-5082,-2430],
+   [-5096,-2428],[-5104,-2425],[-5111,-2419],[-5115.47,-2404.78])
+  ajouter(voie(-19491,'',chemin,4.5,3))
+ }
+ // La couche MVT ne distingue pas les bretelles. Redessiner seulement
+ // les deux axes mesurés dans ouvrages.bin. Les profils 3D sont conservés.
+ if(vu775&&an>=1980&&F.road){
+  F.road.push(plan(voie(-19811,'',[
+   [-5025.27,-3320.46],[-5061.98,-3210.13],[-5082.19,-3137.64],[-5114.23,-3007.62],
+   [-5128.77,-2919.12],[-5132.9,-2853.07],[-5132.12,-2790.96],[-5123.16,-2707.17],
+   [-5107.9,-2630.59],[-5063.29,-2440.49],[-5055.05,-2392.97],[-5043.83,-2299.09]
+  ],8,7)),plan(voie(-19812,'',[
+   [-5031.15,-2302.53],[-5039.88,-2378.35],[-5050.67,-2442.94],[-5095.54,-2632.62],
+   [-5110.95,-2706.95],[-5119.15,-2791.33],[-5119.93,-2853.05],[-5115.85,-2918.07],
+   [-5101.92,-3005.07],[-5056,-3185.14],[-5013.65,-3315.56]
+  ],8,7)))
+ }
+ // La chaussée de retour vers Nantes a disparu lors de la construction
+ // de la boucle de Troussebouc. Raccord estimé sur la mosaïque IGN de 2002.
+ if(vuNantes)ajouter({...voie(-20001,'A 11',[
+  [-9969.44,509.63],[-10022,535],[-10082,564],[-10180,611],[-10253,646],
+  [-10333,685],[-10374,706],[-10405,721],[-10432,732],[-10452.35,738.83]
+ ],8,8),ref:'A 11',one:true,n:2})
+ if(vuMurs){
+  for(const r of g.cholet)ajouter(r)
+  if(an>=1980)for(const r of g.deviation)ajouter(r)
  }
  if(vuBasse&&an<1961)for(const r of g.basse)ajouter(r)
  if(vuHaute&&an<1951)ajouter(an===1950?g.provisoire:g.haute)
@@ -207,7 +307,7 @@ function rues(f,admis,transposer,an,m,ep){
  const g={...f,all:f.all.filter(admis).map(transposer),roads:f.roads.filter(admis).map(transposer)}
  const proche=v=>{
   const [x,y]=centre(v)
-  return !(an<1961&&basse(x,y)||an<1951&&haute(x,y)
+  return !(an<2008&&echangeur775(x,y)||an<1961&&basse(x,y)||an<1951&&haute(x,y)
    ||an<1978&&bord(x,y)&&Math.abs(x+.63*y+510)<55
    ||an<2019&&dedans(x,y,-265,-510,-110,-411)
    ||an<2010&&dedans(x,y,42,-1240,389,-1040)
@@ -229,8 +329,11 @@ export function voirieTemps(F,an){
  const ep=annees.indexOf(an)+1
  if(!ep||!F)return F
  const m=urbanisation(),ancien=an<1965
- let vuBasse=false,vuHaute=false,vuQuais=false
+ let vuBasse=false,vuHaute=false,vuQuais=false,vuMurs=false,vuNantes=false,vu775=false
  function secteur(x,y){
+  if(an<2008&&(echangeur775(x,y)||detour775(x,y)))vu775=true
+  if(an===2000&&dedans(x,y,-10700,250,-9620,1020))vuNantes=true
+  if(an<2002&&dedans(x,y,805,8240,1590,8925))vuMurs=true
   if(an<1961&&basse(x,y))vuBasse=true
   if(an<1951&&haute(x,y))vuHaute=true
   if(an<1978&&dedans(x,y,-621,-920,120,0))vuQuais=true
@@ -240,13 +343,15 @@ export function voirieTemps(F,an){
   for(const f of F.road){
    const {p,X:x,Y:y}=f
    secteur(x,y)
+   if(an<2008&&p.k===7&&echangeur775(x,y))continue
    if(!filtrer(an,m,ep,x,y,p.k,p.name,'',p.t?'tunnel':'road',false,null,false,!!p.b))continue
    const name=ancienNom(p.name,an,x,y)
-   if(name===p.name)traces.push(f)
+   const nationale=an<2002&&p.k===8&&rnMurs(x,y)
+   if(name===p.name&&!nationale)traces.push(f)
    else{
     // Conserver les accesseurs paresseux de Trace sans modifier ses tags.
     const copie=Object.create(f)
-    copie.p={...p,name}
+    copie.p=nationale?{...p,name,k:6}:{...p,name}
     traces.push(copie)
    }
   }
@@ -263,11 +368,15 @@ export function voirieTemps(F,an){
   return garde
  }
  function transposer(v){
-  if(v.ref==='A 87'&&an<2002){
+  if(an<2002&&(v.ref==='A 87'||v.k===8&&rnMurs(...centre(v)))){
    if(!copie.has(v))copie.set(v,{...v,ref:'',k:6})
    return copie.get(v)
   }
-  if(!ancien||v.kind!=='road'||v.rail)return v
+  if(v.kind!=='road'||v.rail)return v
+  if(!ancien){
+   const nom=ancienNom(v.name,an,...centre(v))
+   return nom===v.name?v:{...v,name:nom}
+  }
   if(copie.has(v))return copie.get(v)
   const [x,y]=centre(v)
   const r={...v,name:ancienNom(v.name,an,x,y),marking:false,n:1,nKnown:false,
@@ -293,7 +402,7 @@ export function voirieTemps(F,an){
    if(r.kind==='wall'&&an<1978&&bord(...centre(r)))return false
    return admis(r)
   }
-  F.highways={...F.highways,flat:flat.filter(admis).map(transposer),model:model.filter(ouvrage).map(r=>r.ref==='A 87'&&an<2002?transposer(r):r)}
+  F.highways={...F.highways,flat:flat.filter(admis).map(transposer),model:model.filter(ouvrage).map(r=>an<2002&&(r.ref==='A 87'||r.k===8&&rnMurs(...centre(r)))?transposer(r):r)}
  }
  if(F.street)F.street=rues(F.street,admis,transposer,an,m,ep)
  if(F.rail)F.rail=F.rail.filter(v=>!!v.p.k)
@@ -311,21 +420,28 @@ export function voirieTemps(F,an){
   // Plateforme du tram contemporain au pied des immeubles du quai.
   return !(dedans(v.X,v.Y,0,-555,58,-500)&&v.p.s===478)
  })
- // Emprises identiques aux trois niveaux de tuilage du Lac de Maine
- // et de son bassin annexe. Ne jamais retirer le cours de la Maine.
- if(an<1978&&F.water){
-  const premier=[],reste=[]
+ // Les deux bassins de la D 775 sont absents des mosaïques de
+ // 1949, 1992 et 2002. Vérifier la surface ET la position dans le plan.
+ // Ne pas confondre ces pièces d'eau avec le réseau hydrographique.
+ if(an<2008&&F.water){
+  const champs=[],prairies=[],reste=[]
   for(const v of F.water){
-   if((v.p.s===1043377||v.p.s===56893)&&dedans(v.X,v.Y,-3200,350,-1600,2300))premier.push(v)
+   const {X:x,Y:y,p:{s}}=v
+   if(an<1978&&(s===1043377||s===56893)&&dedans(x,y,-3200,350,-1600,2300))prairies.push(v)
+   else if(s===2198&&dedans(x,y,-5300,-2770,-5210,-2705)||
+           s===2549&&dedans(x,y,-5030,-2605,-4950,-2510))champs.push(v)
    else reste.push(v)
   }
-  if(premier.length){F.water=reste;F.meadow=[...F.meadow||[],...premier]}
+  if(champs.length||prairies.length)F.water=reste
+  if(champs.length)F.fields=[...F.fields||[],...champs]
+  if(prairies.length)F.meadow=[...F.meadow||[],...prairies]
  }
  if(F.landmark)F.landmark=F.landmark.filter(v=>{
   if(an<1978&&/lac de maine/i.test(v.p.name||''))return false
+  if(an<2010&&/terra botanica/i.test(v.p.name||''))return false
   return v.p.k==='water'||v.p.k==='wood'||!recent(m,ep,v.X,v.Y)
  })
- historique(F,an,vuBasse,vuHaute,vuQuais)
+ historique(F,an,vuBasse,vuHaute,vuQuais,vuMurs,vuNantes,vu775)
  return F
 }
 

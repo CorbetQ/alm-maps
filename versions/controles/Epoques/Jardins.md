@@ -1,0 +1,9 @@
+# Le Mail et les jardins dans la carte historique
+
+Le [kiosque du jardin du Mail](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/le-kiosque-du-jardin-du-mail/index.html) est un repère de la promenade de 1900. L’article municipal, l’illustration 9 Fi 999 et la photographie de Thierry Bonnet en février 2005 documentent sa silhouette, ses supports et les ornements. Les photographies verticales de l’IGN servent à contrôler sa position relative aux bassins et aux allées. L’ensemble est visible depuis le ciel et en promenade.
+
+Le [modèle](../../../app/src/main/assets/atlas/jardins.js) reprend les douze côtés, le soubassement d’un mètre, les piédestaux, les poteaux, les guirlandes et la couverture. Le dessin des parterres, les couleurs des ornements et la disposition de chaque végétal sont interprétés. La photographie de 2005 apporte des détails de structure qui ne garantissent pas la présence du même décor en 1900.
+
+Le moteur sélectionne les parties réutilisables des jardins actuels. Le Mail apparaît dès 1900, le Jardin des Plantes sous sa forme remaniée à partir de la visite de 1950, l’arboretum à partir de 1965, le Hutreau et les aménagements du lac de Maine à partir de 1980, Balzac en 2000 et Terra Botanica en 2010. Ces repères règlent la visibilité des éléments modélisés. Ils ne datent pas la création des jardins antérieurs. Les aires de jeux, terrasses, dalles et escaliers actuels sont exclus du décor ancien.
+
+Les [42 notices de dénomination](Odonymes.csv) fournissent les noms successifs et les liens vers l’annuaire municipal. La carte ne transpose une voie que lorsqu’une correspondance locale a pu être établie. Autour du Mail, chercher en 1900 la rue des Minimes et la rue du Quinconce, à l’emplacement des actuelles avenues du 11 Novembre 1918 et du 8 Mai 1945.

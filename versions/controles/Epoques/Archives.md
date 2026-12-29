@@ -1,21 +1,21 @@
 # Angers et ses environs au fil des archives
 
-[Consulter les 37 notices](../../../app/src/main/assets/chrono/reperes.json) · [Le tramway en 1900](Tramway.md) · [Fonds IGN](IGN.md) · [Bâti](Bati.md)
+[Consulter les 56 notices](../../../app/src/main/assets/chrono/reperes.json) · [Le tramway en 1900](Tramway.md) · [Fonds IGN](IGN.md) · [Bâti](Bati.md)
 
 ## Lire une notice
 
 Les repères racontent des transformations qu’on peut chercher sur la carte. Au Ralliement, les départs du tramway électrique en 1896, l’arrivée des autobus puis le parking souterrain éclairent trois états successifs d’une même place. Au Hutreau, trois notices suivent les changements d’usage du domaine.
 
-Les 37 textes sont des résumés originaux reliés à 19 pages des Archives municipales d’Angers. Ils correspondent à 30 positions distinctes réparties entre Angers, Beaucouzé, Écouflant, Rives-du-Loir-en-Anjou, Sainte-Gemmes-sur-Loire et Trélazé. Cette sélection privilégie le centre d’Angers, mieux documenté dans ces fonds.
+Les 56 notices renvoient à 28 ressources réparties sur 49 positions. Les 37 premières sont liées aux Archives municipales d’Angers. Les suivantes complètent les [jardins](Jardins.md), les [sites industriels](Usines.md), [l’aviation](Aviation.md), les [ardoisières](Ardoisieres.md) et les [chantiers routiers](Relief.md). Une même notice peut couvrir plusieurs visites.
 
 | Époque | Notices | Exemple à comparer |
 | --- | ---: | --- |
-| 1900 | 9 | Cirque-théâtre de la place Molière |
-| 1950 | 8 | Premières transformations de Belle-Beille |
-| 1965 | 8 | Galerie de l’Apocalypse au château |
-| 1980 | 5 | Hôtel de ville |
-| 2000 | 6 | Chantier de la gare Saint-Laud |
-| 2010 | 6 | Pont Confluences |
+| 1900 | 17 | Cirque-théâtre de la place Molière |
+| 1950 | 21 | Premières transformations de Belle-Beille |
+| 1965 | 25 | Galerie de l’Apocalypse au château |
+| 1980 | 20 | Hôtel de ville |
+| 2000 | 20 | Chantier de la gare Saint-Laud |
+| 2010 | 15 | Pont Confluences |
 
 Chaque notice apparaît entre `debut` et `fin`, bornes incluses. Cette fenêtre sert à choisir les comparaisons pertinentes. Elle peut couvrir le chantier qui précède l’ouverture, ou la période qui suit un événement. On ne peut pas en déduire la durée d’existence d’un bâtiment. Les notices partagées entre plusieurs époques expliquent que le total des lignes du tableau dépasse 37.
 
@@ -33,7 +33,7 @@ Ce plan couvre le centre et une partie des faubourgs en 1899. Son orientation, l
 
 ## Les bâtiments disparus
 
-Ces observations complètent les 37 notices pour documenter les quatre restitutions de la carte. Les pages des Archives municipales permettent de distinguer les dimensions publiées des estimations visuelles. Les mesures sur le fond photographique de la période 1950 décrivent des toitures. Le dévers de l’image, les ombres et les modifications intervenues depuis 1900 peuvent décaler l’implantation apparente au sol.
+Ces observations complètent les 37 premières notices pour documenter les quatre restitutions de la carte. Les pages des Archives municipales permettent de distinguer les dimensions publiées des estimations visuelles. Les mesures sur le fond photographique de la période 1950 décrivent des toitures. Le dévers de l’image, les ombres et les modifications intervenues depuis 1900 peuvent décaler l’implantation apparente au sol.
 
 - **Halles de la République.** La [chronique consacrée aux premières halles](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/les-premieres-halles-de-la-republique-le-ventre-d-angers/index.html) indique un rectangle d’environ 66 × 20 m et un sommet à 15,70 m, lanternon compris. Le marché, livré en 1870, ferme le 1ᵉʳ janvier 1971. La démolition commence le 4 janvier. Une photographie du *Courrier de l’Ouest* montre la couverture à croupes, surmontée d’un lanternon longitudinal. Les colonnes de fonte portent des arcatures. Des vitrages surmontent le remplissage de briques. La toiture visible sur le fond IGN est orientée du nord-ouest au sud-est, vers 47,47258° N et 0,55552° O.
 - **Cirque-théâtre de la place Molière.** Les Archives situent [l’édifice de 1866 à 1962](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2018/le-cirque-theatre/index.html). La piste intérieure avait un diamètre de 13 m. La [maquette au 1/100 d’André Pottier, cote 4 Obj 1](https://archives.angers.fr/fonds-et-collections/zoom-sur-les-collections/tresors-d-archives/1866-cirque-theatre/index.html) montre la couverture polygonale à deux niveaux, la claire-voie et le lanternon. Ses dimensions englobent la présentation de l’objet et ne donnent pas directement les dimensions du bâtiment. Le rapprochement avec la [carte postale 4 Fi 812](https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/au-cirque-theatre-ce-soir/index.html) et la vue IGN suggère une rotonde d’environ 36 m de diamètre et un axe d’ensemble sud-ouest – nord-est. Le lanternon apparaît vers 47,47410° N et 0,55530° O. La hauteur du bâtiment reste estimée.

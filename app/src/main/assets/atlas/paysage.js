@@ -210,6 +210,16 @@ export class Paysage{
    if(!this.loading||key==='terrain'||key==='roof-index')this.update()
   })
  }
+ // Résoudre la date au moment de publier les tuiles. Une réponse arrivée
+ // après un changement d'époque doit adopter la nouvelle date.
+ niveaux(){
+  const choisir=this.map.temps?.relief
+  this.heights=[]
+  for(const key of this.heightKeys){
+   const g=this.heightCache.get(key)
+   if(g)this.heights.push(choisir?choisir(g):g)
+  }
+ }
  terrain(rect){
   const m=this.map
   this.bounds=rect
@@ -246,14 +256,14 @@ export class Paysage{
      if(margin&&(!a||!b||a===g.nx-1||b===g.ny-1))
       chunk.seam=[g.x,g.y,right,bottom,this.grids[j+1].step]
      this.heightCache.set(key,chunk)
-     this.heights=[...this.heightKeys].map(q=>this.heightCache.get(q)).filter(Boolean)
+     this.niveaux()
     })
    }
    if((probe||j===this.grids.length-1||m.s*g.step>=.22)&&extent[0]>=g.x+margin&&extent[1]>=g.y+margin&&
       extent[2]<right-margin&&extent[3]<bottom-margin)break
   }
   this.heightKeys=wanted
-  this.heights=[...wanted].map(q=>this.heightCache.get(q)).filter(Boolean)
+  this.niveaux()
   for(const key of this.heightCache.keys()){
    if(this.heightCache.size<=Math.max(12,wanted.size))break
    if(!wanted.has(key)){this.heightCache.delete(key);this.requested.delete(key)}
@@ -525,6 +535,14 @@ export class Paysage{
    list.push([x,y,item.label?(item.service==='pharmacy'?2:1):0])
   }
   const args={detail,furniture,grade,fronts,works:F.highways?.model||[],W,H,T,s,src,sx,sy,m:camera,photo:!!photos.length,rect,materials}
+  // Le worker reçoit une caméra sérialisable, donc aucun prédicat. Filtrer
+  // une seule fois par millésime et rétablir les arbres en revenant au présent.
+  if(this.sourceArbres!==this.trees||this.anArbres!==m.temps?.an){
+   this.sourceArbres=this.trees
+   this.anArbres=m.temps?.an
+   const hors=m.temps?.sansArbre
+   this.arbresVisibles=hors?this.trees.filter(([x,y])=>!hors(x/10,y/10)):this.trees
+  }
   if(!this.worker){
    // Certains WebView refusent le worker de module sur une origine locale.
    // Le canal binaire reste utilisable par la page avec les mêmes contrôles.
@@ -558,8 +576,8 @@ export class Paysage{
   for(const g of this.heights)if(g.data&&!this.gridKeys?.has(g.key))heights.push([g.key,g])
   this.gridKeys=new Set(gridKeys)
   for(const [id,g] of Object.entries(this.surfaces))if(g.data&&!this.sent.has(g)){surfaces.push([id,g]);this.sent.add(g)}
-  const trees=this.sent.has(this.trees)?null:this.trees
-  if(trees)this.sent.add(trees)
+  const trees=this.arbresEnvoyes===this.arbresVisibles?null:this.arbresVisibles
+  if(trees)this.arbresEnvoyes=trees
   const skin=this.skin&&!this.sent.has(this.skin)?{sites:this.skin.sites}:null
   if(skin)this.sent.add(this.skin)
   const feat=features.map(({p,id,lines,X,Y})=>this.featureIds?.has(id)?id:{p,id,X,Y,lines,roof:this.toitPole(id)})
@@ -656,7 +674,7 @@ export class Paysage{
    // Marge d'un pixel pour l'arrondi du centre dans add().
    const dx=((W+2)*Math.abs(ca)+(T+2)*Math.abs(sa))/(2*s)
    const dy=((W+2)*Math.abs(sa)+(T+2)*Math.abs(ca))/(2*s)
-   for(let a of arbresProches(this.trees,m.X,m.Y,dx,dy))add(a[0]/10,a[1]/10,a[2]/10,a[3]/10,Math.abs(a[0]*73+a[1]))
+   for(let a of arbresProches(this.arbresVisibles??this.trees,m.X,m.Y,dx,dy))add(a[0]/10,a[1]/10,a[2]/10,a[3]/10,Math.abs(a[0]*73+a[1]))
    for(let f of F.tree||[]){
     let x=f.X,y=f.Y
     if(x>-1270&&x<650&&y>-1160&&y<680&&this.trees.length)continue

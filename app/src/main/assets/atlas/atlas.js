@@ -571,6 +571,7 @@ export class Atlas {
   if(this.layers.trams&&F.bati&&s>.17&&!this.layers.heights)F.bati=F.bati.filter(f=>!stationProxy(f.id)||f.id===this.selected)
   this.structures(F.bati||[])
   if(!this.temps){survolPlan(c,this,F);variantesPlan(this,this.objs)}
+  else this.temps.plan?.(this)
   if(this.layers.trees&&s>.34&&(!this.moving||s>1.2))this.vegetation(F)
   if(this.layers.borders||s<.06){
    c.fillStyle='#f8fbf988'
@@ -661,7 +662,7 @@ export class Atlas {
   if(!this.temps){
    if(F.rail?.length)appareils(c,this)
    parcPlan(c,this);polesPlan(c,this);abords(c,this)
-  }
+  }else parcPlan(c,this)
   if(!volume){this.roads.draw(c,F,false);crue(this,c)}
   if(!this.pitch&&!this.layers.photo)this.transit?.ground()
  }
@@ -706,6 +707,7 @@ export class Atlas {
  vegetation(F){
   const {s,c}=this
   const tree=(x,y,n)=>{
+   if(this.temps?.sansArbre?.(x,y))return
    let r=2.3+(n%10)*.17
    const teinte=feuillage(this.saison,x,y)
    if(teinte===0)return hiverPlan(c,x,y,r)
@@ -714,7 +716,7 @@ export class Atlas {
    c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()
    if(s>1.8){c.fillStyle='#ffffff38';c.beginPath();c.arc(x-.28*r,y-.32*r,.55*r,0,2*pi);c.fill()}
   }
-  bergesPlan(this,F)
+  if(!this.temps)bergesPlan(this,F)
   each(F.tree,f=>tree(f.X,f.Y,f.id))
   each(F.alley,f=>{for(let line of f.lines){
    let total=0

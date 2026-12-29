@@ -50,10 +50,12 @@ class VoyageTest {
     private fun document(nom:String)=File("src/main/assets/chrono/$nom.json").readText()
     @Test fun notices(){
         val docs=JSONArray(document("reperes"))
-        assertEquals(37,docs.length())
+        assertEquals(56,docs.length())
         repeat(docs.length()){i->
             val r=docs.getJSONObject(i)
-            assertTrue(r.getString("url").startsWith("https://archives.angers.fr/"))
+            val lien = java.net.URI(r.getString("url"))
+            assertEquals("https",lien.scheme)
+            assertTrue(lien.host in setOf("archives.angers.fr","musee-numerique.com","www.anciens-aerodromes.com","data.geopf.fr","remonterletemps.ign.fr"))
             assertTrue(Geo(r.getDouble("lat"),r.getDouble("lon")).inRegion())
             assertTrue(series.any{it.an in r.getInt("debut")..r.getInt("fin")})
         }
@@ -61,16 +63,37 @@ class VoyageTest {
 
     @Test fun disparitionDesMaquettes(){
         val docs=JSONArray(document("reperes"))
-        assertEquals(4,Edifice.entries.size)
+        assertEquals(23,Edifice.entries.size)
         for(e in Edifice.entries){
             val r=(0 until docs.length()).map{docs.getJSONObject(it)}.single{it.getString("nom")==e.lieu}
             assertEquals(e.centre,Geo(r.getDouble("lat"),r.getDouble("lon")))
             assertEquals(e.debut,r.getInt("debut"));assertEquals(e.fin,r.getInt("fin"))
-            assertTrue(e.existe(1900));assertFalse(e.existe(0))
+            assertTrue(e.existe(e.annee))
+            assertTrue(series.any{it.an==e.annee})
+            assertFalse(e.existe(0))
+            for(g in series)for(d in series)if(g!=d){
+                val visite=e.epoque(PaireTemps(g.an,d.an,true))
+                assertTrue(e.existe(visite))
+                val ouvert=e.visite(PaireTemps(g.an,d.an,true))
+                assertEquals(visite,ouvert.gauche)
+                assertEquals(e.apres!=null,ouvert.comparer)
+                assertNotEquals(ouvert.gauche,ouvert.droite)
+                if(ouvert.comparer){
+                    assertTrue(ouvert.droite>e.fin)
+                    assertTrue(series.any{it.an==ouvert.droite})
+                }
+                if(e.existe(g.an))assertEquals(g.an,visite)
+                else if(e.existe(d.an))assertEquals(d.an,visite)
+            }
         }
-        assertEquals(3,Edifice.entries.count{it.existe(1950)})
-        assertEquals(listOf(Edifice.HALLES),Edifice.entries.filter{it.existe(1965)})
-        assertTrue(Edifice.entries.none{it.existe(2000)})
+        assertFalse(Edifice.BLITZ.existe(1900))
+        assertTrue(Edifice.MOLL.existe(1900))
+        assertTrue(Edifice.FILATURE.existe(1965))
+        assertFalse(Edifice.FILATURE.existe(1980))
+        assertTrue(Edifice.PISTE.existe(2000))
+        assertFalse(Edifice.AVRILLE.existe(2010))
+        assertTrue(Edifice.MONTHIBERT7.existe(2010))
+        assertEquals(1980,Edifice.AVRILLE.epoque(PaireTemps(1900,1950,false)))
     }
 
     @Test fun huitLignesEtDeuxBranches(){

@@ -25,6 +25,7 @@ function leaf(z,x,y,b,r,h,seed,teinte){
  }
 }
 export function tree(z,x,y,h,r,id){
+ if(z.m.temps?.sansArbre?.(x,y))return
  if(x>-264&&x< -106&&Math.abs(y+484.8-.436*(x+242.5))<4.2)return
  if(z.m.layers.trees===false||!z.close(x,y,122))return
  const b=z.z(x,y),teinte=feuillage(z.m.saison,x,y)

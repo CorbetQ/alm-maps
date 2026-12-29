@@ -31,6 +31,23 @@ def glisser(x, y, x1, y1):
     time.sleep(.65)
 
 
+def visiter(nom):
+    clic('Archives')
+    app_screen('Sites historiques en 3D')
+    # La liste est plus haute que l'écran du Pixel 5. Garder la cible hors
+    # de la zone coupée par le bas de la boîte de dialogue.
+    for _ in range(10):
+        bouton=api.find(snapshot(),{api.APP},nom)
+        if bouton is not None:
+            x,y,r,b=api.bounds(bouton)
+            if b-y>=18 and b<1125:
+                tap(bouton)
+                app_screen('Passer en 2D')
+                return
+        glisser(360,934,360,567)
+    raise AssertionError('Site absent de la liste '+nom)
+
+
 def controle():
     adb('logcat', '-c')
     adb('shell', 'am', 'start', '-W', '-n', api.APP+'/fr.angersloire.carte.MainActivity', timeout=60)
@@ -99,9 +116,7 @@ def controle():
     clic('Fermer')
     for i, site in enumerate(['Halles de la République','Cirque-théâtre · place Molière',
                                 'Ancienne gare Saint-Laud','Ancienne gare Saint-Serge']):
-        clic('Archives')
-        clic(site)
-        app_screen('Passer en 2D')
+        visiter(site)
         photo('maquette-'+str(i), 6)
         if i==2:
             clic('1950')
@@ -123,6 +138,10 @@ def controle():
     clic('Tram · I')
     clic('Place du Ralliement')
     photo('19-retour', 5)
+    for site,cle in [('Kiosque du Mail','mail'),('Abattoirs du Front de Maine','blitz'),
+                     ('Aérodrome d’Angers-Avrillé','avion'),('Monthibert · puits 7','ardoise')]:
+        visiter(site)
+        photo('site-'+cle, 6)
     assert adb('shell', 'pidof', api.APP).strip()
     print("Navigation libre, tramway, comparaison et volumes vérifiés")
 

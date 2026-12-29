@@ -1,6 +1,10 @@
 // Géométrie commune à la scène piétonne et au tampon 3D du survol.
 // Les mesures, les documents de référence et les incertitudes sont indiqués
 // dans versions/controles/Epoques/Patrimoine.md. Longueurs en mètres.
+import {aviation} from './aviation-temps.js'
+import {ardoisieres} from './ardoisieres-temps.js'
+import {ligny} from './ligny-temps.js'
+import {usines} from './usines-temps.js'
 import {color} from './formes.js'
 
 const rad=Math.PI/180,R=6378137*Math.cos(47.47*rad),merc=y=>Math.asinh(Math.tan(y*rad))
@@ -406,7 +410,10 @@ function secondeGare(g,extension){
  }
 }
 
+const puits=ardoisieres(plan)
+const port=ligny(plan)
 const sites=[
+ ...port,...usines(plan),...aviation(plan),...puits,
  {id:'cirque',xy:plan([-.55531,47.47411]),a:-30,r:35,fin:1962,
   empreintes:[[0,0,19],[-21,0,16,11],[23,0,20,13]],dessiner:cirque},
  {id:'halles',xy:plan([-.55553,47.47260]),a:59,r:37,fin:1971,
@@ -423,11 +430,47 @@ const sites=[
  {id:'saint-serge',xy:plan([-.550684,47.477040]),a:30,r:113,fin:1944,
   empreintes:[[0,0,61,14],[-40,0,19,8],[32,-14,11,29],[0,-55,49,96]],dessiner:g=>gare(g,false)}
 ]
-function emprise(f,site,an){
+// En vue verticale, reprendre les socles de la maquette. Les rectangles
+// d'exclusion des constructions récentes comprennent aussi les cours.
+const soclesPlan=new Map()
+const rien=()=>{}
+function socles(site,an){
+ const cle=site.id+'-'+an
+ if(soclesPlan.has(cle))return soclesPlan.get(cle)
+ const traces=[]
+ const z={aerial:true,m:{s:.5,layers:{trees:false}},bar:rien,tri:rien,quad:rien,box:rien,
+  footprint:points=>traces.push(points)}
+ site.dessiner(repere(z,...site.xy,site.a*rad,0),an)
+ soclesPlan.set(cle,traces)
+ return traces
+}
+
+export function empreintesPlan(m,an){
+ if(!an||m.s<.12||m.layers.buildings===false)return
+ const d=.5*Math.hypot(m.w,m.h)/m.s,c=m.c
+ c.save()
+ c.fillStyle='#b8c2c8';c.strokeStyle='#677e89';c.lineWidth=.85/m.s
+ for(const site of sites){
+  if(an<(site.debut||1900)||an>=site.fin)continue
+  if(Math.abs(m.X-site.xy[0])>d+site.r||Math.abs(m.Y-site.xy[1])>d+site.r)continue
+  for(const trace of socles(site,an)){
+   c.beginPath()
+   for(let i=0;i<trace.length;i++){
+    const [x,y]=trace[i]
+    if(i===0)c.moveTo(x,y)
+    else c.lineTo(x,y)
+   }
+   c.closePath();c.fill();c.stroke()
+  }
+ }
+ c.restore()
+}
+
+function emprise(f,site,an,marge=0){
  const [x,y]=site.xy,u=f.X-x,v=f.Y-y
  if(Math.abs(u)>site.r||Math.abs(v)>site.r)return false
  const a=site.a*rad,X=u*Math.cos(a)+v*Math.sin(a),Y=v*Math.cos(a)-u*Math.sin(a)
- const dedans=([x,y,l,d])=>d?Math.abs(X-x)<l/2&&Math.abs(Y-y)<d/2:Math.hypot(X-x,Y-y)<l
+ const dedans=([x,y,l,d])=>d?Math.abs(X-x)<l/2+marge&&Math.abs(Y-y)<d/2+marge:Math.hypot(X-x,Y-y)<l
  return site.empreintes.some(dedans)||an>=1992&&site.extensions?.some(dedans)
 }
 
@@ -445,12 +488,18 @@ const recouvre=new Map([
  [44278597,[1944,2000]],[44278830,[1944,1999]],[44278835,[1944,1998]],
  [44279848,[1944,1998]]
 ])
+export function clairiere(x,y,an){
+ if(an>=1900&&an<=1965&&x>-580&&x<-135&&y>-340&&y<0)return port.some(s=>emprise({X:x,Y:y},s,an,2.4))
+ if(an<1950||x<3650||y<850||x>7200||y>3500)return false
+ return puits.some(s=>an>=s.debut&&an<s.fin&&emprise({X:x,Y:y},s,an,1.8))
+}
+
 export function remplace(f,an){
  if(!an||an<1900)return false
  const dates=recouvre.get(f.id)
  if(dates&&(an<dates[0]||an<dates[1]))return true
  // Les nouveaux millésimes de l’atlas peuvent introduire d’autres identifiants.
- if(an>=2001||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
+ if(an>2010||!Number.isFinite(f.X)||!Number.isFinite(f.Y))return false
  for(const s of sites)if(an>=(s.debut||1900)&&an<s.fin&&emprise(f,s,an))return true
  return false
 }
@@ -624,7 +673,7 @@ export function motricesTemps(z,lignes,secondes=0){
 }
 
 export function patrimoineTemps(z,an,lignes,secondes=0,mobiles=true){
- if(!(an>=1900&&an<2001))return
+ if(!(an>=1900&&an<=2010))return
  const code=z.code,protege=z.protege
  try{
   z.code=0

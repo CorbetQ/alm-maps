@@ -1,3 +1,8 @@
+import {chargerRelief,reliefHistorique} from './relief-temps.js'
+import {chargerIndices,absentPhoto} from './indices-temps.js'
+import {terrains} from './terrains-temps.js'
+import {solAviation} from './aviation-temps.js'
+import {jardins} from './jardins.js'
 import {chargerTerres,paysageRural} from './terres.js'
 import {ilots} from './ilots-temps.js'
 import {Atlas,Trace,plane,wgs} from './atlas.js'
@@ -26,7 +31,7 @@ const noop=()=>{}
 
 // Les tracés sont dessinés dans le même repère métrique que la chaussée.
 // Aux grandes échelles, rails, perches et véhicules sont de vrais maillages.
-function solTram(lignes){
+function solEpoque(lignes,an,parcelles){
  const rails=new Path2D(),urbain=new Path2D(),banlieue=new Path2D(),bouts=new Path2D()
  for(const {points,id} of lignes){
   const [a,...suite]=points.map(plane)
@@ -38,6 +43,8 @@ function solTram(lignes){
   }
  }
  return ({c,s})=>{
+  parcelles.sol(c)
+  solAviation(an,c,s)
   if(!lignes.length)return
   c.save()
   c.lineJoin=c.lineCap='round'
@@ -63,10 +70,14 @@ function maison({xy,h,fin},i){
  return new Trace(p,[ring],b,(b[0]+b[2])/2,(b[1]+b[3])/2,2000000000+i,3)
 }
 function construireEpoque(an,lignes,anime){
- const sol=solTram(lignes)
+ const parcelles=terrains(plane,an)
+ const sol=solEpoque(lignes,an,parcelles)
  const maisons=an<1971?ilots.map(maison):[]
  return {
   an,terres:paysageRural(an),
+  relief:g=>reliefHistorique(g,an),
+  plan:m=>patrimoine.empreintesPlan(m,an),
+  sansArbre:(x,y)=>parcelles.contient(x,y)||patrimoine.clairiere(x,y,an),
   ajouter([x0,y0,x1,y1],F){
    for(const f of maisons){
     const [l,t,r,b]=f.b
@@ -76,6 +87,7 @@ function construireEpoque(an,lignes,anime){
   filtrer(F,bati){
    if(!bati){
     voirieTemps(F,an)
+    parcelles.nettoyer(F)
     // Le bassin contemporain de la place du Ralliement n'existe pas encore.
     if(an<=2010&&F.street?.plazas)F.street.plazas=F.street.plazas.filter(f=>{
      if(!['fountain','planter','platform'].includes(f.type)||!f.xy?.length)return true
@@ -89,8 +101,9 @@ function construireEpoque(an,lignes,anime){
     if(f.p.ilot)return an<f.p.ilot
     // Le bâtiment triangulaire de la place Molière est absent avant la rénovation.
     if(f.id===44279305&&an<2000||f.id===19824700&&an<2023)return false
+    if(parcelles.contient(f.X,f.Y))return false
     const date=anneeBati(f)
-    if(date?date>an:!plausible(f.X,f.Y,an))return false
+    if(date?date>an:!plausible(f.X,f.Y,an)||absentPhoto(f.id,an))return false
     return !patrimoine.remplace(f,an)
    })
   },
@@ -100,6 +113,7 @@ function construireEpoque(an,lignes,anime){
   },
   sol,
   construire(z){
+   if(!z.aerial||z.m.s>=.72)jardins(z)
    const pieton=anime&&lignes.length&&!z.aerial
    patrimoine.patrimoineTemps(z,an,lignes,0,!pieton)
    if(pieton){
@@ -138,8 +152,11 @@ function cadrer(m,an,v){
  if(changement){
   const chemins=ligne?reseau.filter(l=>ligne==='*'||ligne===l.id):[]
   m.temps=an?construireEpoque(an,chemins,v.anime):null
-  m.transit=chemins.length?{ground:(carte=m)=>m.temps?.sol(carte),hit:()=>false,paint:noop,close:noop}:null
+  m.transit=an?{ground:(carte=m)=>m.temps?.sol(carte),hit:()=>false,paint:noop,close:noop}:null
   m.annee=an
+  m.model.niveaux()
+  m.model.bounds=null
+  m.origin=null
   Object.assign(m.layers,{millesime,annee:an,trams:!!chemins.length||!an,contact:!an,recorded:!!an&&an<1980})
   m.tileVersion++
   m.reliefCache=m.planCache=m.gestureBase=m.model.key=null
@@ -192,7 +209,7 @@ async function charger(){
  const [territoire,plan,bati,teintes,lignes]=await Promise.all([
   ...['territoire','plan/index','bati/index','regards/tons'].map(n=>json('./data/'+n+'.json')),
   json(location.hostname==='appassets.androidplatform.net'?'./tram1900.json':'../chrono/tram1900.json'),
-  chargerMillesimes(),chargerTerres()
+  chargerMillesimes(),chargerTerres(),chargerIndices(),chargerRelief()
  ])
  ressources={territoire,plan,bati};tons=teintes;reseau=lignes
  for(const e of document.querySelectorAll('[data-i]'))

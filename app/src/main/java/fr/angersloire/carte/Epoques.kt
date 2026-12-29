@@ -92,14 +92,9 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
             pas*cam.pente*(-est*sin(cam.angle)+nord*cos(cam.angle)))
     }
     fun maquette(site:Edifice){
-        val an=when {
-            site.existe(g.an) -> g.an
-            dates.comparer&&site.existe(r.an) -> r.an
-            else -> 1900
-        }
-        dates=dates.changer(an,false).copy(comparer=false)
+        dates=site.visite(dates)
         documents=false
-        cam=Chambre(site.centre,site.zoom,0.0,true)
+        cam=Chambre(site.centre,site.zoom,site.angle,true)
         panneau=null
     }
     fun voir(repere:Reperage){
@@ -281,7 +276,7 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
         }
         if(panneau!=null)PanneauTemps(when(panneau){
             FenetreTemps.TRAM -> "Tramway de 1900"
-            FenetreTemps.ARCHIVES -> "Archives municipales"
+            FenetreTemps.ARCHIVES -> "Archives et visites"
             FenetreTemps.SOURCES -> "Sources et gestes"
             FenetreTemps.LIEUX -> "Où aller ?"
             FenetreTemps.DATES -> if(!dates.comparer)"Choisir une époque" else if(droite)"Époque de droite" else "Époque de gauche"
@@ -308,10 +303,19 @@ private enum class FenetreTemps { LIEUX, ARCHIVES, SOURCES, DATES, TRAM, FICHE }
                 FenetreTemps.LIEUX -> LieuxTemps(m,cam.cible){ici(it)}
                 FenetreTemps.SOURCES -> SourcesTemps(cam.cible,dates,plan,{plan=it},marqueurs,{marqueurs=it})
                 FenetreTemps.ARCHIVES -> {
-                    Heading("Édifices disparus en 3D")
-                    Label("Ces maquettes s’appuient sur les photographies d’époque. Les formes et les matériaux sont interprétés.",15,c=dim)
+                    Heading("Sites historiques en 3D")
+                    Label("Touchez un lieu pour le visiter. Les dates indiquent la période de restitution. Les hauteurs et les matériaux sont en partie estimés.",15,c=dim)
                     for(site in Edifice.entries){
-                        Item(R.drawable.i_box,site.lieu,"Voir en 3D · ${site.debut}–${site.fin}"){
+                        when(site){
+                            Edifice.HALLES -> Heading("Angers · centre et faubourgs")
+                            Edifice.A11_EST -> Heading("Relief · avant et après les travaux")
+                            Edifice.AVRILLE -> Heading("Avrillé · aviation")
+                            Edifice.FRESNAIS25 -> Heading("Trélazé · ardoisières")
+                            else -> Unit
+                        }
+                        val an=site.epoque(dates)
+                        val action=site.apres?.let{"Comparer $an et $it"}?:"Ouvrir en $an · ${site.debut}–${site.fin}"
+                        Item(R.drawable.i_box,site.lieu,action){
                             maquette(site)
                         }
                     }

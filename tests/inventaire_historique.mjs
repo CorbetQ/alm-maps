@@ -7,6 +7,9 @@ import {mvt} from '../app/src/main/assets/atlas/vendor/mvt.js'
 import {anneeBati,chargerMillesimes} from '../app/src/main/assets/atlas/millesimes.js'
 import {plausible} from '../app/src/main/assets/atlas/voirie-temps.js'
 import {remplace} from '../app/src/main/assets/atlas/patrimoine-temps.js'
+import {absentPhoto,chargerIndices} from '../app/src/main/assets/atlas/indices-temps.js'
+import {terrains} from '../app/src/main/assets/atlas/terrains-temps.js'
+import {plane} from '../app/src/main/assets/atlas/atlas.js'
 import {ilots} from '../app/src/main/assets/atlas/ilots-temps.js'
 import {volumeEstime} from '../app/src/main/assets/atlas/volumes.js'
 
@@ -15,9 +18,11 @@ const ancien=globalThis.fetch
 try{
  globalThis.fetch=async p=>new Response(lire(p))
  await chargerMillesimes()
+ await chargerIndices()
 }finally{globalThis.fetch=ancien}
 
 const annees=[1900,1950,1965,1980,2000,2010]
+const secteurs=annees.map(an=>terrains(plane,an))
 const insee=new Map(unzip(file(new URL('../docs/saint-aubin/controle/inventaire.csv.gz',import.meta.url)))
  .toString().trim().split(/\r?\n/).slice(1).map(l=>{
   const [id,commune]=l.split(';')
@@ -49,7 +54,8 @@ for(const tuile of JSON.parse(lire('data/bati/index.json'))){
   commune.n++
   if(date)commune.dates++
   for(const [j,an] of annees.entries()){
-   if(date?date>an:!plausible(X,Y,an))continue
+   if(date?date>an:!plausible(X,Y,an)||absentPhoto(id,an))continue
+   if(secteurs[j].contient(X,Y))continue
    if(remplace(f,an)||id===44279305&&an<2000||id===19824700)continue
    commune.compte[j][date?0:1]++
   }

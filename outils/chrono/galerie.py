@@ -13,7 +13,7 @@ def lire(f):
     return 'data:image/'+fmt+';base64,'+b64encode(f.read_bytes()).decode('ascii')
 
 
-def generer(rendus, communes, cible):
+def generer(rendus, communes, cible, parcours=None):
     villes = json.loads((ROOT/'app/src/main/assets/atlas/data/territoire.json').read_text())['cities']
     assert len(villes)==29
     lieux = [
@@ -23,6 +23,15 @@ def generer(rendus, communes, cible):
         dict(nom="Gare Saint-Laud", commune='Angers',
              texte="En 1950, seul le bâtiment des arrivées subsiste. La gare de 1956 remplace la première. Celle inaugurée en 2001 apparaît en 2010.",
              photos={a:lire(rendus/f'saint-laud-{a}.png') for a in DATES})]
+    if parcours:
+        prises=json.loads((parcours/'controle.json').read_text())
+        fiches=json.loads((ROOT/'tests/parcours_terrain.json').read_text())
+        for ident,commune,nom,_,_,_,a,b,texte in fiches:
+            controls=[r for r in prises if r['capture'].startswith(ident+'-') and r['autre']==-1]
+            assert [r['an'] for r in controls]==DATES
+            assert all(v['vues'][0]['vue']==controls[0]['vues'][0]['vue'] for v in controls)
+            lieux.append(dict(nom=nom,commune=commune,texte=texte,choix=[a,b],
+                              photos={an:lire(parcours/f'{ident}-{an}.jpg') for an in DATES}))
     for v in sorted(villes, key=lambda a:a['name']):
         k = v['code']
         controle = json.loads((communes/f'{k}.json').read_text())
@@ -39,5 +48,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     for arg in ('rendus','communes','cible'):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--parcours",type=Path)
     p = parser.parse_args()
-    generer(p.rendus,p.communes,p.cible)
+    generer(p.rendus,p.communes,p.cible,p.parcours)

@@ -38,8 +38,48 @@ for(const an of annees){
  assert.equal(present(620138602),an>=2010)
  assert.equal(works.some(v=>v.name==='Pont des Arts et Métiers'),false)
  assert.equal(axes.some(v=>v.ref==='A 11'),an>=1981)
+ assert.equal(axes.some(v=>v.id===-20001),an===2000)
+ if(an===2000){
+  for(const id of [24035412,23904524,450883659,5946349,146166026])
+   assert(axes.some(v=>v.id===id),'Troussebouc 2000, garder '+id)
+  for(const id of [614263921,772907693,133183081,133183083])
+   assert(!axes.concat(works).some(v=>v.id===id),'Troussebouc 2000, retirer '+id)
+ }
  assert.equal(axes.some(v=>v.ref==='A 85'),an>=1997)
  assert.equal(axes.some(v=>v.ref==='A 87'),an>=2002)
+ // Route de Cholet, raccordement de la RN 260 puis échangeur A87.
+ const axe=id=>axes.find(r=>r.id===id)
+ // D 775 et D 323, chemin de 1949, puis deux axes sans le giratoire de 2008.
+ assert.equal(!!axe(-19491),an<2008)
+ assert.equal(!!axe(142270766),an>=2008)
+ if(an===1980||an===2000){
+  assert.deepEqual(axe(-19491).xy[0],axe(725801779).xy[0])
+  assert.deepEqual(axe(-19491).xy.at(-1),[-5115.47,-2404.78])
+ }
+ for(const id of [100355637,297037277,297037276,100355632,142270730,142270734])
+  assert.equal(!!axe(id),an>=1980,'D 775 traversante '+an+' / '+id)
+ for(const id of [100355629,100355638,37175305,100355640,37175973,37175452,142270749,142270751])
+  assert.equal(!!axe(id)||present(id),an>=2008,'Giratoire D 775 '+an+' / '+id)
+ assert.equal(!!axe(-19020),an<2002)
+ assert.equal(!!axe(-19801),an===1980||an===2000)
+ assert.equal(!!axe(1422888935),an>=1980)
+ assert.equal(!!axe(47372940),an>=2000)
+ assert.equal(!!axe(100361328),an>=2002)
+ assert.equal(present(100361329),an>=2002)
+ assert(present(881706828))
+ if(an<2002){
+  assert.deepEqual(axe(-19020).xy[0],axe(166285464).xy.at(-1))
+  assert.deepEqual(axe(-19020).xy.at(-1),axe(881706828).xy.at(-1))
+  assert.deepEqual(axe(-19022).xy.at(-1),axe(881706831).xy[0])
+  assert.deepEqual(axe(-19021).xy[0],axe(166391700).xy[0])
+  assert.deepEqual(axe(-19023).xy[0],axe(166390881).xy[0])
+  assert.equal(axes.some(v=>v.k===8&&v.xy?.some(([x,y])=>x>1680&&x<2280&&y>8150&&y<8380)),false)
+  if(an>=1980){
+   assert.deepEqual(axe(-19801).xy[0],axe(1422888935).xy.at(-1))
+   assert.deepEqual(axe(-19802).xy.at(-1),axe(120248675).xy[0])
+   assert.deepEqual(axe(-19801).xy.at(-1),axe(-19020).xy[1])
+  }
+ }
  assert.equal(axes.some(v=>v.kind==='bank'),an>=1978)
  assert.equal(works.some(v=>v.rail==='tram'),false)
  for(const r of works.filter(v=>v.id<0)){
@@ -122,4 +162,17 @@ for(const {name,xy,w} of quais)for(let i=1;i<xy.length;i++){
   const X=x+dx*j/n-r*dy/d,Y=y+dy*j/n+r*dx/d
   assert(!dansLaMaine(X,Y),name+' dans le lit de la Maine en '+X+','+Y)
  }
+}
+
+// Les bassins de stockage de Beaucouzé ne doivent apparaître qu'après
+// les travaux. Ne toucher ni à un autre plan d'eau ni aux sources.
+{
+ const pres=[{X:-5256,Y:-2739,p:{s:2198}},{X:-4988,Y:-2558,p:{s:2549}}]
+ const temoin={X:0,Y:-372,p:{s:2198}},eau=[...pres,temoin]
+ for(const an of annees){
+  const f=voirieTemps({water:eau},an)
+  assert.deepEqual(f.water,an<2008?[temoin]:eau)
+  assert.deepEqual(f.fields||[],an<2008?pres:[])
+ }
+ assert.equal(eau.length,3)
 }

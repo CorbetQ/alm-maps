@@ -368,5 +368,195 @@
     "texte": "La gare inaugurée en 1878 fait face au parvis où aboutissent les tramways. Elle est détruite à la suite du bombardement de 1944. Le front de gare et le retour sont estimés sur le cliché IGN de 1923. La silhouette du pavillon à horloge s’inspire du cliché de la crue de 1910.",
     "source": "Archives municipales d’Angers · Saint-Serge et son quartier",
     "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1989-1995/saint-serge-et-son-quartier/index.html"
+  },
+  {
+    "nom": "Kiosque du Mail",
+    "lon": -0.54566,
+    "lat": 47.470234,
+    "debut": 1877,
+    "fin": 2010,
+    "texte": "Le kiosque de Charles Demoget est achevé en mai 1877. Douze piédestaux de granit entourent le soubassement de pierre. Reculez vers l’ouest pour retrouver la grande fontaine.",
+    "source": "Archives municipales d’Angers · Le kiosque du jardin du Mail",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/le-kiosque-du-jardin-du-mail/index.html"
+  },
+  {
+    "nom": "Filatures Bessonneau · Le Mail",
+    "lon": -0.537549,
+    "lat": 47.4696111,
+    "debut": 1840,
+    "fin": 1965,
+    "texte": "Reprise en 1883 par Julien Bessonneau, l’usine voisine du Mail file le chanvre. La société ferme en 1966. Pour 1900, l’implantation des ateliers est estimée à partir d’une vue de 1919.",
+    "source": "Archives municipales d’Angers · De sac et de corde",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/de-sac-et-de-corde-bessonneau-a-angers/index.html"
+  },
+  {
+    "nom": "Premier abattoir · pré d’Alloyau",
+    "lon": -0.56555448,
+    "lat": 47.4713923,
+    "debut": 1847,
+    "fin": 1909,
+    "texte": "Édouard Moll dessine le premier abattoir sur les remblais du pré d’Alloyau. Il ouvre le 20 février 1847. Le plan de 1899 permet d’estimer le tracé de la cour et des ailes.",
+    "source": "Archives municipales d’Angers · Le Front de Maine",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-front-de-maine-avant-le-front-de-maine/index.html"
+  },
+  {
+    "nom": "Abattoirs du Front de Maine",
+    "lon": -0.56636238,
+    "lat": 47.4715605,
+    "debut": 1910,
+    "fin": 1990,
+    "texte": "Ouvert en 1910, l’abattoir de Jules Blitz reçoit les bouchers jusqu’en 1970. Ses halles accueillent ensuite des ateliers et des expositions avant la démolition de 1991. Comparez les pavillons d’entrée en 1965 et 1980.",
+    "source": "Archives municipales d’Angers · Le Front de Maine",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/le-front-de-maine-avant-le-front-de-maine/index.html"
+  },
+  {
+    "nom": "Aérodrome d’Angers-Avrillé",
+    "lon": -0.5809021,
+    "lat": 47.4986334,
+    "debut": 1950,
+    "fin": 2000,
+    "texte": "Un meeting anime le champ de manœuvres en 1910. Observez les hangars, l’aérogare et l’aire de stationnement des avions. Le terrain ferme en octobre 1998.",
+    "source": "Archives municipales d’Angers · La naissance du premier aérodrome",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2018/la-naissance-du-premier-aerodrome/index.html"
+  },
+  {
+    "nom": "Piste d’Avrillé",
+    "lon": -0.575,
+    "lat": 47.49772,
+    "debut": 1950,
+    "fin": 2000,
+    "texte": "En 1965, la prairie accueille les avions. En 1980, repérez les numéros de piste 13 et 31. En 2000, des croix blanches signalent que la piste est fermée.",
+    "source": "Atlas historique des terrains d’aviation · DGAC",
+    "url": "https://www.anciens-aerodromes.com/AtlasDGACOct16/html/aero20.htm"
+  },
+  {
+    "nom": "Les Fresnais · puits 25",
+    "lon": -0.4966915,
+    "lat": 47.4516023,
+    "debut": 1965,
+    "fin": 2010,
+    "texte": "Les molettes guident les câbles de la cage. Comparez les petits ateliers autour du puits en 1965 puis en 2010. Le puits 26 est de l’autre côté de la route.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Les Fresnais · puits 26",
+    "lon": -0.4948461,
+    "lat": 47.4517582,
+    "debut": 1965,
+    "fin": 2010,
+    "texte": "Sur la berge du site des Fresnais, le chevalement domine une halle et ses annexes. La forme des couvertures est interprétée à partir des vues aériennes.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Monthibert · puits 3",
+    "lon": -0.4739302,
+    "lat": 47.4435813,
+    "debut": 1950,
+    "fin": 2010,
+    "texte": "Dès la première série aérienne, on distingue plusieurs constructions autour du puits. En 1980, les annexes se resserrent au pied de la tour.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Monthibert · puits 7",
+    "lon": -0.4719239,
+    "lat": 47.4424421,
+    "debut": 1976,
+    "fin": 2010,
+    "texte": "Le 1ᵉʳ août 1976, les équipes dressent le chevalement métallique du puits 7. Comparez la vue de 1965 avec celle de 1980, où la structure rouge domine le carreau.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Champ-Robert",
+    "lon": -0.5032039,
+    "lat": 47.4593609,
+    "debut": 1965,
+    "fin": 2010,
+    "texte": "Comparez les bâtiments de la voie courbe en 1965 et en 2000. Le chevalement et la petite annexe restent visibles après la disparition des grands ateliers.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Grand-Maison",
+    "lon": -0.4705399,
+    "lat": 47.4470314,
+    "debut": 1965,
+    "fin": 2010,
+    "texte": "Les images anciennes montrent plusieurs générations d’installations. Les bâtiments autour de la tour sont ici restitués à partir des photographies aériennes de la seconde moitié du XXᵉ siècle.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "L’Hermitage · puits 6",
+    "lon": -0.4793805,
+    "lat": 47.4486204,
+    "debut": 1950,
+    "fin": 2010,
+    "texte": "L’alignement de la halle et de ses annexes indique la direction de la machine d’extraction. Leurs hauteurs restent estimées.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "L’Hermitage · puits 8 bis",
+    "lon": -0.4806894,
+    "lat": 47.4454533,
+    "debut": 1950,
+    "fin": 2010,
+    "texte": "La longue halle à plusieurs travées visible en 1950 disparaît des vues plus récentes. Comparez les annexes encore présentes en 1980 et en 2010.",
+    "source": "Musée numérique de Trélazé · Ardoisières et vues aériennes IGN",
+    "url": "https://musee-numerique.com/trelaze/Ardoise/carte2.html"
+  },
+  {
+    "nom": "Avrillé · entrée est du tunnel",
+    "lon": -0.57024,
+    "lat": 47.49394,
+    "debut": 1900,
+    "fin": 2000,
+    "texte": "Le terrain remonte au pied de la piste désaffectée. Comparez les abords de l’aérodrome avec la tranchée de l’A11 après sa mise en service en 2008. La pente ancienne est interpolée.",
+    "source": "IGN · BD ORTHO historique, 2002",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=ORTHOIMAGERY.ORTHOPHOTOS2000-2005&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM_6_18&TILEMATRIX=16&TILEROW=22918&TILECOL=32664"
+  },
+  {
+    "nom": "Avrillé · entrée ouest du tunnel",
+    "lon": -0.59118,
+    "lat": 47.49062,
+    "debut": 1900,
+    "fin": 2000,
+    "texte": "Avant l’autoroute, le coteau se prolongeait de part et d’autre de la future tranchée. Les hauteurs sont déduites des terrains voisins. La partie souterraine des tubes est exclue de la correction.",
+    "source": "IGN · BD ORTHO historique, 2002",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=ORTHOIMAGERY.ORTHOPHOTOS2000-2005&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM_6_18&TILEMATRIX=16&TILEROW=22919&TILECOL=32660"
+  },
+  {
+    "nom": "Angers · quai de Ligny",
+    "lon": -0.5605017,
+    "lat": 47.4711768,
+    "debut": 1900,
+    "fin": 1965,
+    "texte": "Les maisons entre le château et la Maine ont disparu à partir de 1970. Retrouvez l’ancien alignement du quai et comparez-le à la voie sur berges. Les hauteurs sont estimées.",
+    "source": "Archives municipales d’Angers · Les gens de Ligny",
+    "url": "https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/les-gens-de-ligny/index.html"
+  },
+  {
+    "nom": "Angers · pont de la Haute-Chaîne",
+    "lon": -0.5535515,
+    "lat": 47.4773477,
+    "debut": 1900,
+    "fin": 1965,
+    "texte": "Sur la rive gauche, le quai rejoignait le pont au même niveau. Le creux de la trémie est corrigé par raccord aux terrains encore en place.",
+    "source": "IGN · photographies aériennes de 1949",
+    "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.55355&y=47.47735&z=15&layer=pva&year=1949&rayon=3"
+  },
+  {
+    "nom": "Mûrs-Érigné · vallée de l’Aubance",
+    "lon": -0.5448544,
+    "lat": 47.3909837,
+    "debut": 1900,
+    "fin": 2000,
+    "texte": "Le remblai sur la vallée date du prolongement de l’A87. L’ancienne rocade, elle, est déjà présente en 1980. Les pentes sont estimées, le lit de la rivière est préservé.",
+    "source": "IGN · photographies aériennes de 1998",
+    "url": "https://remonterletemps.ign.fr/telecharger/?x=-0.5448544&y=47.3909837&z=15&layer=pva&year=1998&rayon=3"
   }
 ]

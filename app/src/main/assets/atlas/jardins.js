@@ -24,13 +24,30 @@ function path(row){
 function circle(c,x,y,r,col){
  c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill()
 }
+// Les anciens jardins ont des tracés conservés. Leurs dates d'ouverture
+// servent de bornes de visite. Écarter les équipements contemporains, même
+// dans les jardins déjà ouverts au public. Voir Epoques/Jardins.md.
+const amenagements={
+ 'jardin-mail':1859,'jardin-plantes':1905,'arboretum':1960,'hutreau':1972,
+ 'lac-maine':1978,'balzac':2000,'terra-botanica':2010
+}
+function ancienParc(cle,an){
+ return !an||an>=amenagements[cle]
+}
+function partieAncienne(k){
+ return k!=='games'&&k!=='deck'&&k!=='slab'&&k!=='steps'
+}
+function decor(cle,k){
+ return cle==='jardin-mail'&&['kiosk','ring','fountain'].includes(k)
+}
 export function parcPlan(c,m){
  if(m.layers?.photo||m.layers?.groundPhoto||m.s<.14)return
  const d=Math.hypot(m.w,m.h)/m.s*.76+8
  c.save();c.lineCap='round';c.lineJoin='round'
  for(const [key,b,areas,items,trees] of gardens){
-  if(!intersects(b,m.X,m.Y,d))continue
+  if(!intersects(b,m.X,m.Y,d)||!ancienParc(key,m.temps?.an))continue
   for(const row of areas){
+   if(m.temps&&!partieAncienne(row[0]))continue
    const [k,w]=row,p=path(row)
    if(k==='park'&&key==='parc-prieure')continue
    if(!intersects(row.bounds,m.X,m.Y,d))continue
@@ -63,8 +80,9 @@ export function parcPlan(c,m){
     }
    }
   }
-  planReleve(c,m,key)
+  if(!m.temps)planReleve(c,m,key)
   for(const [k,x,y,a,r]of items){
+   if(m.temps&&!decor(key,k))continue
    if(k==='fountain'){
     const R=r||16.3;circle(c,x,y,R+.36,'#d7c6a9');circle(c,x,y,R,'#70c8d3');circle(c,x,y,R*.22,'#559b9d')
    }
@@ -116,17 +134,19 @@ function feature(z,row){
  const disc=(r,h,H,c,n=28,r2=r)=>bar([0,0,h],[0,0,H],r,c,n,r2)
  const rim=(r,h,d,c,n=28)=>{for(let j=0;j<n;j++)bar(radial(r,j*tau/n,h),radial(r,(j+1)*tau/n,h),d,c,5)}
  if(k==='kiosk'||k==='carousel'){
-  const r=R||3.2,H=R>5?5:3.25,N=R>5?12:8
+  const mail=k==='kiosk'&&R>5&&!!z.m.temps
+  const r=R||3.2,H=mail?5.4:R>5?5:3.25,N=R>5?12:8
+  const seuil=mail?1:.46
   if(R)z.F.bati=(z.F.bati||[]).filter(f=>Math.hypot(f.X-x,f.Y-y)>1.5||f.b[2]-f.b[0]>2*r+2)
   for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby]))circle(c,x+.33*r,y+.27*r,r,'#1c354033')
-  disc(r,-.28,.31,stone,N);disc(r*.96,.3,.46,light,N)
+  disc(r,-.28,seuil-.15,stone,N);disc(r*.96,seuil-.16,seuil,mail?0xab8358:light,N)
   for(let j=0;j<N;j++){
    const t=tau*j/N,q=t+tau/N,C=radial(r*.87,t,0)
    post(C[0],C[1],H,.105,bronze)
    if(k==='kiosk'){
     // Consoles en fonte, socles et larmier. La toiture suit le polygone
     // de la couverture, sans arrondir ses pans entre les potelets.
-    for(const [b,h,w] of [[.44,.76,.19],[.77,.87,.15],[H-.34,H-.22,.16],[H-.18,H,.235]])
+    for(const [b,h,w] of [[seuil-.02,seuil+.3,.19],[seuil+.31,seuil+.41,.15],[H-.34,H-.22,.16],[H-.18,H,.235]])
      bar(radial(r*.87,t,b),radial(r*.87,t,h),w,bronze,8)
     bar(radial(r*.87,q,H-.93),radial(r*.87,q-.2,H-.04),.054,bronze)
     bar(radial(r,t,H-.21),radial(r,q,H-.21),.074,bronze)
@@ -134,12 +154,33 @@ function feature(z,row){
     for(let i=1;i<6;i++)bar(radial(r,t+(q-t)*i/6,H-.28),radial(r,t+(q-t)*i/6,H),.036,bronze,4)
    }
    bar(radial(r*.87,t,H-.9),radial(r*.87,t+.2,H-.04),.054,bronze)
+   if(mail){
+    // Piédestaux de granit et guirlandes relevées sur 9 Fi 999. Le gaz et
+    // les ampoules de la photographie de 2005 ont des couleurs distinctes.
+    const S=radial(r+.55,t,.96)
+    post(S[0],S[1],.91,.25,0x948778)
+    post(S[0],S[1],1,.29,stone,.9)
+    const metal=0x37534c,globe=z.m.temps.an===1900?0xffdb9b:0xf5f3d9
+    if(!z.aerial||z.m.s>=2.5){
+     const pt=u=>radial(r*.985,t+(q-t)*u,H+.72-.42*Math.sin(Math.PI*u))
+     bar(radial(r*.985,t,H),pt(0),.043,metal)
+     for(let i=0;i<5;i++){
+      const v=pt(i/5)
+      bar(v,pt((i+1)/5),.024,metal,4)
+      bar(v,[v[0],v[1],v[2]+.115],.074,globe,5)
+     }
+     if(j%4===1)for(let i=1;i<=5;i++){
+      const u=(q+t)/2,[X,Y]=radial(r+1.5-i*.32,u,0)
+      box(X,Y,0,.33,1.96,.2*i,stone,u)
+     }
+    }
+   }
    if(j%4!==1){
     for(let i=0;i<=6;i++){
      let u=t+(q-t)*i/6
-     bar(radial(r*.87,u,.46),radial(r*.87,u,1.26),.023,bronze,4)
+     bar(radial(r*.87,u,seuil),radial(r*.87,u,seuil+.8),.023,bronze,4)
     }
-    bar(radial(r*.87,t,1.26),radial(r*.87,q,1.26),.054,bronze)
+    bar(radial(r*.87,t,seuil+.8),radial(r*.87,q,seuil+.8),.054,bronze)
    }
    bar(radial(r,t,H),radial(r,q,H),.1,light)
    z.tri(p(...radial(r,t,H)),p(...radial(r,q,H)),p(0,0,H+.39*r),shade(k==='carousel'?j%2?red:light:0x536d76,.87+.13*Math.cos(t)))
@@ -295,10 +336,10 @@ function feature(z,row){
  }
 }
 export function jardins(z){
- espacesBlender(z)
+ if(!z.m.temps)espacesBlender(z)
  for(const [key,b,areas,items,trees]of gardens){
-  if(!intersects(b,z.x,z.y,z.range||132))continue
-  parcReleve(z,key)
+  if(!intersects(b,z.x,z.y,z.range||132)||!ancienParc(key,z.m.temps?.an))continue
+  if(!z.m.temps)parcReleve(z,key)
   for(const [x,y,h,width]of trees){
    const r=(key==='jardin-plantes'&&Math.abs(x-805.1)<.25||key==='parc-prieure'&&Math.abs(x+5929.4)<.25)?width*.47:width
    if(!z.close(x,y,112)||z.m.layers.trees===false)continue
@@ -315,9 +356,10 @@ export function jardins(z){
    z.vent=null
    for(const c of (z.aerial?[z.ctx]:[z.ctx,z.nearby]))circle(c,x+r*.48,y+r*.61,.95*r,'#36493335')
   }
-  for(const item of items)if(!(key==='grelories'&&item[0]==='canes')&&z.close(item[1],item[2],item[0]==='balloon'?147:89))feature(z,item)
+  for(const item of items)if((!z.m.temps||decor(key,item[0]))&&!(key==='grelories'&&item[0]==='canes')&&z.close(item[1],item[2],item[0]==='balloon'?147:89))feature(z,item)
   for(const row of areas){
    const [kind,w,arr]=row
+   if(z.m.temps&&(!partieAncienne(kind)||z.aerial&&z.m.s<1.6))continue
    if(key==='parc-delibes'&&kind==='deck'&&arr[1]<-56100)continue
    if(!['flower','deck','pond'].includes(kind))continue
    if(row.bounds&&!intersects(row.bounds,z.x,z.y,(z.range||132)+54))continue

@@ -1,0 +1,17 @@
+zone;fin;grille;pas_m;noeuds_modifies;minimum_m;maximum_m;moyenne_absolue_m;au_moins_1_m
+a11;2000;terrain/metro;25;1890;-11.3;8.0;2.19;1146
+chantier;2000;terrain/metro;25;583;-8.9;5.8;2.06;359
+chantier;1980;terrain/metro;25;73;-1.6;1.1;0.44;7
+berges;1965;terrain/metro;25;212;-4.6;4.0;0.65;45
+chantier;1965;terrain/metro;25;442;-3.8;8.7;1.69;233
+a11;2000;terrain/angers;5;19232;-13.0;8.7;3.11;13598
+berges;1965;terrain/angers;5;5334;-4.1;5.7;0.86;1565
+berges;1965;terrain/centre;2;28612;-3.5;5.9;0.89;8538
+a11;2000;deniveles/metro;5;45886;-13.8;8.6;2.48;29562
+chantier;2000;deniveles/metro;5;14377;-10.3;8.2;2.33;9083
+chantier;1980;deniveles/metro;5;1928;-2.9;1.6;0.62;397
+berges;1965;deniveles/metro;5;5398;-3.6;5.4;0.84;1522
+chantier;1965;deniveles/metro;5;11006;-5.6;9.8;2.01;6304
+a11;2000;deniveles/angers;2;120081;-14.2;9.1;3.15;84754
+berges;1965;deniveles/angers;2;33569;-3.7;5.8;0.9;10444
+berges;1965;deniveles/centre;1;114412;-3.4;5.9;0.9;34330

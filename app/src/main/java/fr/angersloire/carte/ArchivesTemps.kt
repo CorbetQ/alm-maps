@@ -122,8 +122,8 @@ private fun photo1965(ctx:Context,centre:Geo):Vol?{
         }
     }
     Heading("Comment lire la 3D")
-    Label("Le survol et la balade utilisent le relief, les toits et les façades de l’atlas. Une date de construction ou la fin d’une période permet de retenir les bâtiments. Sans date, on estime l’urbanisation dans un carré de 90 m.")
-    Label("Les formes actuelles, les textures et certaines rues restent approximatives pour les époques anciennes. Les Halles, le cirque-théâtre et les anciennes gares Saint-Laud et Saint-Serge ont des restitutions dédiées. Retrouvez-les dans Archives.")
+    Label("Le survol et la balade utilisent le relief, les toits et les façades de l’atlas. Une date de construction ou la fin d’une période permet de retenir les bâtiments. Sans date, le modèle estime l’occupation par carrés de 90 m et écarte certaines constructions lorsque les vues IGN suggèrent un terrain dégagé.")
+    Label("Les formes actuelles, les textures et certaines rues restent approximatives pour les époques anciennes. Ouvrez Archives pour visiter les Halles, les filatures, les anciennes gares, les abattoirs, le kiosque du Mail, l’aérodrome et les puits de Trélazé.")
     Label("© contributeurs OpenStreetMap · ODbL. Angers Loire Métropole · Archives municipales d’Angers · IGN · ministère de la Culture.",14,c=dim)
     Label("© CSTB · BDNB 2026-02.b · IGN BD TOPO · Cerema / DGFiP · ADEME. Licence Ouverte 2.0.",14,c=dim)
     Label("© IGN · Géoplateforme · Licence Ouverte. Consulté le 28/12/2026. Les photographies peuvent être antérieures ou postérieures à l’année choisie. Les dates ont été vérifiées aux centres communaux.",14,c=dim)

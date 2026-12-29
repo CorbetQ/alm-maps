@@ -16,7 +16,7 @@ main{display:grid;grid-template-columns: minmax(272px, 360px) minmax(0,560px);ga
 h1{font:600 clamp(32px,3.8vw,48px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:8px 0 24px}
 small{font-size:13px;color:var(--green);letter-spacing:.11em;font-weight:800;text-transform:uppercase}
 p{color:var(--dim);margin:.7rem 0}
-label{font-weight:650;font-size:14px;display:block;min-width:0}
+section{min-width:0}label{font-weight:650;font-size:14px;display:block;min-width:0}
 select,button{background:var(--panel);color:var(--ink);border:1px solid var(--bord);font:inherit;font-weight:650;border-radius:12px;min-height:48px}
 select{display:block;width:100%;margin-top:5px;padding:8px 6px;font-size:16px}
 button{color:var(--green);min-width:48px;font-size:21px;cursor:pointer}
@@ -36,7 +36,8 @@ footer{grid-column:1/-1;color:var(--dim);font-size:13px;border-top:1px solid var
 a{color:var(--green);text-underline-offset:3px}
 @media(max-width:750px){
  header,main{padding:12px 16px}
- header span{font-size:11px}
+ header span{font-size:11px;text-align:right}
+ header{font-size:14px;gap:8px}
  main{display:flex;flex-direction:column;max-width:576px;gap:4px}
  section{width:100%}h1{font-size:29px;margin:4px 0 14px}
  #date{margin:10px 0 8px}
@@ -77,20 +78,20 @@ const lieux=__RENDU__
 const el=id=>document.getElementById(id)
 const nom=an=>+an===0?'Actuel':an
 const lieu=el('lieu'),a=el('a'),b=el('b'),barre=el('curseur')
-lieux.forEach((v,i)=>lieu.add(new Option(v.nom,i)))
+lieux.forEach((v,i)=>lieu.add(new Option(v.option||v.nom,i)))
 function dates(){
  const v=lieux[lieu.value]
  el('commune').textContent=v.commune
  el('titre').textContent=v.nom
  el('info').textContent=v.texte
- const liste=['1900','1950','1965','1980','2000','2010','0'].filter(y=>y in v.photos)
+ const liste=['Avant','Après','1900','1950','1965','1980','2000','2010','0'].filter(y=>y in v.photos)
  for(const s of [a,b]){
-  const choisi=s.value
+  const choisi=v.choix?String(v.choix[s===a?0:1]):s.value
   s.replaceChildren()
   liste.forEach(y=>s.add(new Option(nom(y),y)))
-  s.value=liste.includes(choisi)?choisi:(s===a?'1900':liste.at(-1))
+  s.value=liste.includes(choisi)?choisi:(s===a?liste[0]:liste.at(-1))
  }
- if(a.value===b.value)b.value=a.value==='1900'?liste.at(-1):'1900'
+ if(a.value===b.value)b.value=a.value===liste[0]?liste.at(-1):liste[0]
  afficher()
 }
 function afficher(){
@@ -103,7 +104,7 @@ function afficher(){
 }
 function echanger(){const x=a.value;a.value=b.value;b.value=x;afficher()}
 function changer(s,t){
- if(s.value===t.value)t.value=s.value==='1900'?t.options[t.length-1].value:'1900'
+ if(s.value===t.value)t.value=s.value===t.options[0].value?t.options[t.length-1].value:t.options[0].value
  afficher()
 }
 lieu.onchange=dates

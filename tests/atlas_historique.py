@@ -25,7 +25,7 @@ class Assets(SimpleHTTPRequestHandler):
         pass
 
 
-def controles(browser, url, sortie, communes, serie):
+def controles(browser, url, sortie, communes, serie, sites, parcours=False):
     viewport = {'width': 420, 'height': 390} if serie else {'width': 560, 'height': 520}
     page = browser.new_page(viewport=viewport, device_scale_factor=1)
     erreurs, mesures = [], []
@@ -70,13 +70,39 @@ def controles(browser, url, sortie, communes, serie):
             assert f'{round(part*100)}%' in etats[1]['decoupe'], etats
         assert not erreurs, erreurs
         mesures.append(dict(capture=nom, **commande, vues=etats))
-        if serie:
+        if serie or parcours:
             page.screenshot(path=sortie/(nom+'.jpg'), quality=92, timeout=60000)
         else:
             page.screenshot(path=sortie/(nom+'.png'), timeout=60000)
         print(nom, [(m['an'], m['objets'], m['triangles']) for m in etats], flush=True)
         return etats[0]
 
+    if parcours:
+        for ident,_,_,point,zoom,angle,gauche,droite,_ in json.loads(
+                Path(__file__).with_name('parcours_terrain.json').read_text()):
+            ouvrir()
+            for an in ANNEES:
+                vue(f'{ident}-{an}',point,an=an,zoom=zoom,angle=angle)
+            vue(f'{ident}-compare',point,an=gauche,autre=droite,zoom=zoom,angle=angle)
+            vue(f'{ident}-inverse',point,an=droite,autre=gauche,zoom=zoom,angle=angle)
+            if ident in ('est','ouest','haute','vallon','ligny'):
+                # Le centre de cadrage peut être sur un trottoir préservé.
+                # Comparer dans l'ancienne trémie, au même point des deux vues.
+                sonde={'haute':[111,-826],'ligny':[-315,-201]}.get(ident)
+                altitudes=page.evaluate('''p=>[atlasgauche,atlasdroite].map(m=>m.model.get(...(p||[m.X,m.Y])))''',sonde)
+                ecart=(altitudes[1]-altitudes[0])*(-1 if ident=='vallon' else 1)
+                assert ecart>1,(ident,altitudes)
+                print(ident, 'altitudes après inversion', altitudes,flush=True)
+        (sortie/'controle.json').write_text(json.dumps(mesures, indent=2)+'\n')
+        page.close()
+        return
+    if sites:
+        ouvrir()
+        for nom,centre,an,zoom,angle in json.loads(sites.read_text()):
+            vue(nom,centre,an=an,zoom=zoom,angle=angle)
+        (sortie/'controle.json').write_text(json.dumps(mesures, indent=2)+'\n')
+        page.close()
+        return
     if serie:
         villes = TERRITOIRE['cities']
         assert len(villes) == 29
@@ -136,6 +162,8 @@ def main():
     parser.add_argument('--communes', action='store_true')
     parser.add_argument('--serie', action='store_true',
                         help="Capturer chaque centre aux sept dates, dans un dossier vide pour un contrôle complet")
+    parser.add_argument('--parcours',action='store_true',help="Vérifier et photographier les visites à chaque date")
+    parser.add_argument('--sites', type=Path, help="Fichier de cadrages pour comparer les versions")
     args = parser.parse_args()
     args.sortie.mkdir(exist_ok=True, parents=True)
     with ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Assets, directory=ASSETS)) as server:
@@ -144,7 +172,7 @@ def main():
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=shutil.which('chromium'),
                                   args=['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'])
-            controles(b, url, args.sortie, args.communes, args.serie)
+            controles(b, url, args.sortie, args.communes, args.serie, args.sites, args.parcours)
             b.close()
         server.shutdown()
 
