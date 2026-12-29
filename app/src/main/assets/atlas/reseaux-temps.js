@@ -42,8 +42,9 @@ export function lignesTemps(an,tramAncien=[]){
   const statut=etats[chrono[i]]
   if(!statut)continue
   if(!geometries.has(id))geometries.set(id,axes[id].map(coord))
-  lignes.push({an,id,nom,statut,type:id==='A'?'tram':'train',centre:coord(vue),
-   source,precision,points:geometries.get(id)})
+  const min=id==='gare'&&an===1980
+  lignes.push({an,id,nom,statut,type:id==='A'?'tram':'train',centre:coord(min?[774,-1520]:vue),
+   source,precision,points:min?geometries.get(id).slice(0,3):geometries.get(id)})
  }
  for(const v of tramAncien){
   if(v.fixe||an!==1900&&an!==1925&&!(an===1950&&v.id==='T'))continue
@@ -72,6 +73,50 @@ function pruniers1900(f){
  return lignes.length===f.lines.length?f:Object.create(f,{
   lines:{value:lignes},_path:{value:null,writable:true}
  })
+}
+// Le pont routier des Malembardières est antérieur à la halte de 2018.
+// Le tablier mutualisé actuel englobe sa passerelle piétonne et ses accès.
+// Rendre la chaussée seule avec ses propres rives, sans toucher à l'original.
+const passerelle=new Set([669662012,755860614,1317689170,1317689173,747916624])
+const acces2018=new Set([
+ 'w576388683','w576388685', // quais 2 et 1
+ 669662014,669662016,669662017,669662018,669662019,669662020,669662021,
+ 1317671819,1317671820,1317689171,1317689172,1317689174,
+ 913248203,913248204,913248212,913248218,916564233,1317622948,
+ 913248213,913248215,913248216,1317622949,
+ 539031286,576373699,576373700,669662011,913248201,913248202,
+ 8483474737,8483474742,8483474743,8483474740,13810733101
+])
+function accesTrelaze(F){
+ if(F.road)F.road=F.road.filter(f=>{
+  const {p,X:x,Y:y}=f
+  if(p?.b&&p.k===0&&x>6400&&x<6430&&y>1888&&y<1921)return false
+  if(p?.k>1||x<6410||x>6555)return true
+  const d=y-1910-.394*(x-6420)
+  return d< -19||d>52||y>1999
+ })
+ const s=F.street
+ if(!s)return
+ // Les cellules et les listes visibles peuvent être partagées entre deux
+ // dates. Les quais de Trélazé sont indépendants du tablier routier.
+ const garder=v=>!acces2018.has(v.id)&&!passerelle.has(v.id)
+ const copie={...s}
+ for(const cle of ['all','roads','paths','plazas','sidewalks','cross','signs']){
+  const liste=s[cle]
+  if(liste?.some(v=>!garder(v)))copie[cle]=liste.filter(garder)
+ }
+ F.street=copie
+}
+function ouvrages(liste,an){
+ if(!liste)return liste
+ const a=[]
+ for(const r of liste){
+  if(an<1965&&(r.id===49597796||r.id===747921010))continue
+  if(an<2018&&passerelle.has(r.id))continue
+  if(an<2018&&r.id===119775991&&r.shared)a.push({...r,shared:false,group:undefined})
+  else a.push(r)
+ }
+ return a
 }
 const visible=(z,x,y,r)=>z.aerial?z.inView(x,y,r,8):z.close(x,y,z.R+r+8)
 // Profils NGF échantillonnés dans ouvrages.bin. Le relief du lit de la Maine
@@ -128,8 +173,7 @@ function voies(an,plane){
  for(const {id,statut,points} of lignesTemps(an)){
   if(id==='std'||id==='lm'||statut==='déposée')continue
   if(statut==='désaffectée'&&id!=='seg'&&!(id==='corps'&&an===2000))continue
-  let xy=points.map(plane)
-  if(id==='gare'&&an>=1980)xy=xy.slice(0,3)
+  const xy=points.map(plane)
   const k=id==='A'?'chantier':statut==='désaffectée'?'abandon':['pruniers','noyant','cande','beaupreau'].includes(id)?'metrique':'train'
   lignes.push({xy,k,id})
   if(id==='gare')lignes.push(...faisceau(an))
@@ -229,7 +273,9 @@ export function reseauxTemps(an,plane){
  }
  // Deux volumes génériques non datés recouvrent le tracé à Saint-Laud
  // et près de Villevêque. Masque par id stable, partagé avec l’inventaire.
- const remplace=f=>gares.remplace(f)||an===1925&&(f.id===21321162||f.id===44598587)
+ const remplace=f=>gares.remplace(f)||an>0&&(
+  f.id===21321162&&an<1950||f.id===44598587&&an<=1950
+ )
  function sansArbre(x,y){
   if(gares.clairiere(x,y))return true
   const cellule=index.get((x>>6)*65536+(y>>6))
@@ -248,13 +294,13 @@ export function reseauxTemps(an,plane){
    // Les arbres isolés des tuiles MVT sont traités à part dans le
    // survol. Leurs positions doivent respecter la même emprise que le LiDAR.
    if(F.tree&&an)F.tree=F.tree.filter(f=>!sansArbre(f.X,f.Y))
-   if(an>=1965||!an)return
+   if(!an)return
    if(an===1900&&F.water)F.water=F.water.map(pruniers1900)
-   if(F.rail)F.rail=F.rail.filter(v=>!industriel(v))
+   if(an<1965&&F.rail)F.rail=F.rail.filter(v=>!industriel(v))
+   if(an<2018)accesTrelaze(F)
    if(F.highways){
-    const garde=r=>r.id!==49597796&&r.id!==747921010
     const {model,flat}=F.highways
-    F.highways={...F.highways,model:model?.filter(garde),flat:flat?.filter(garde)}
+    F.highways={...F.highways,model:ouvrages(model,an),flat:ouvrages(flat,an)}
    }
   },
   sol(c,s){

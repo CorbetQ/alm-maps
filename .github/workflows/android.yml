@@ -1,4 +1,4 @@
-name: Android · Monplaisir
+name: Android · Tapisserie de l’Apocalypse
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: Préparer le brouillon signé de Monplaisir
+        description: Préparer le brouillon signé de Tapisserie de l’Apocalypse
         type: boolean
         default: false
 permissions:
@@ -14,8 +14,8 @@ permissions:
   actions: read
 concurrency: android-distribution
 env:
-  TAG: v3.5.0
-  BASE: Angers-Loire-Carte-3.5.0
+  TAG: v4.0.0
+  BASE: Angers-Loire-Carte-4.0.0
   GH_REPO: CorbetQ/alm-maps
 jobs:
   compiler:
@@ -47,6 +47,14 @@ jobs:
           node tests/guidage.mjs
           python3 tests/PlacesCheck.py
           python3 tests/rapports.py
+          node outils/chrono/visites.mjs --check
+          for test in millesimes patrimoine_temps ardoisieres_temps aviation_temps usines_temps ligny_temps indices_temps relief_temps voirie-temps disparus_temps disparus_voirie reseaux_temps routes_temps couloirs_tram tram1925 disparus_1925 bourgs_temps routes_croisements
+          do
+            node "tests/$test.mjs"
+          done
+          node tests/couloirs_tram.mjs --1925
+          node tests/inventaire_historique.mjs | cmp - versions/controles/Epoques/Couverture.csv
+          node tests/inventaire_historique.mjs --1925 | cmp - versions/controles/Epoques/Couverture1925.csv
           python3 tests/releves.py
           node tests/rails_confluences.mjs
           node tests/mobilier.mjs
@@ -103,7 +111,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   maquettes:
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 3.5.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 4.0.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -138,7 +146,7 @@ jobs:
           retention-days: 7
   signer:
     needs: compiler
-    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 3.5.0]'))
+    if: github.ref == 'refs/heads/main' && github.repository == 'CorbetQ/alm-maps' && (inputs.distribution || contains(github.event.head_commit.message,'[distribution 4.0.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -178,7 +186,7 @@ jobs:
             expected=$(git show origin/signature-android:certificat.der | sha256sum | cut -d' ' -f1)
             test "$expected" = 71e8552cd12a6eb7092f2b6fc9a17ae4c1efc1f0c3541704af2b70a3ae530ff7
             "$tools/apksigner" verify --print-certs "fichiers/$apk" | grep -F "certificate SHA-256 digest: $expected"
-            light=ALC-Legere-3.5.0.apk
+            light=ALC-Legere-4.0.0.apk
             python3 outils/lac/legere.py bin/release/app-release-unsigned.apk "$tmp/legere.apk"
             "$tools/zipalign" -P 16 -f 4 "$tmp/legere.apk" "$tmp/aligned.apk"
             "$tools/apksigner" sign --ks "$tmp/cle.p12" --ks-key-alias carte --ks-pass env:STOREPASS --v4-signing-enabled false --out "fichiers/$light" "$tmp/aligned.apk"
@@ -189,7 +197,7 @@ jobs:
           unset ALC_SIGNING_PASSWORD
           "$tools/apksigner" verify --verbose --print-certs "fichiers/$apk"
           "$tools/aapt2" dump badging "fichiers/$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='$id' versionCode='19' versionName='3.5.0'" "$RUNNER_TEMP/badging"
+          grep -F "package: name='$id' versionCode='23' versionName='4.0.0'" "$RUNNER_TEMP/badging"
           grep -F 'launchable-activity:' "$RUNNER_TEMP/badging"
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
@@ -202,8 +210,8 @@ jobs:
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           python3 tests/apk.py "fichiers/$BASE.apk"
           zipalign -c -P 16 4 "fichiers/$BASE.apk"
-          python3 tests/lac.py "fichiers/$BASE.apk" fichiers/ALC-Legere-3.5.0.apk
-          python3 tests/monplaisir.py "fichiers/$BASE.apk" fichiers/ALC-Legere-3.5.0.apk
+          python3 tests/lac.py "fichiers/$BASE.apk" fichiers/ALC-Legere-4.0.0.apk
+          python3 tests/monplaisir.py "fichiers/$BASE.apk" fichiers/ALC-Legere-4.0.0.apk
       - uses: actions/upload-artifact@v6
         with:
           name: signee
@@ -229,8 +237,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python3 -m pip install -q Pillow
-          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v3.0.1/Angers-Loire-Carte-3.0.1.apk" -o ancienne.apk
-          echo "e5a37536d3dceb0bb5ac1111dd7d1aa61fee2a9393fb187061a1aa2de7366a53  ancienne.apk" | sha256sum -c
+          curl -fsSL --retry 4 "https://github.com/$GH_REPO/releases/download/v3.5.0/Angers-Loire-Carte-3.5.0.apk" -o ancienne.apk
+          echo "f6cf8b8dc67cbc0a44b7654c631856685aaef21a089de7a6e735900d4dffabdd  ancienne.apk" | sha256sum -c
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -242,16 +250,16 @@ jobs:
           disk-size: 4096M
           script: |
             adb install ancienne.apk
-            adb shell dumpsys package fr.angersloire.carte | grep versionName=3.0.1
-            bash tests/mobile.sh fichiers/Angers-Loire-Carte-3.5.0.apk
             adb shell dumpsys package fr.angersloire.carte | grep versionName=3.5.0
+            bash tests/mobile.sh fichiers/Angers-Loire-Carte-4.0.0.apk
+            adb shell dumpsys package fr.angersloire.carte | grep versionName=4.0.0
             python3 tests/confluences_android.py
             python3 tests/rivieres_android.py
             python3 tests/rapports_android.py
             python3 tests/theme_android.py
             python3 tests/architecture_android.py
             python3 tests/lac_android.py
-            adb install -r fichiers/ALC-Legere-3.5.0.apk
+            adb install -r fichiers/ALC-Legere-4.0.0.apk
             adb shell am start -W -n fr.angersloire.carte/.MainActivity
             python3 tests/legere_android.py
       - uses: actions/upload-artifact@v6
@@ -288,11 +296,10 @@ jobs:
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           git archive --format zip --prefix=AngersLoireCarte/ --output="fichiers/$BASE-sources.zip" HEAD
           (cd fichiers && sha256sum "$BASE-sources.zip" > "$BASE-sources.zip.sha256" && sha256sum --check *.sha256)
-          python3 -m pip install -q Pillow
-          python3 outils/comparateur35.py "fichiers/$BASE-Comparateur.html"
-          cp docs/versions/3.5.0-Monplaisir.pdf "fichiers/$BASE-Rapport.pdf"
-          cp versions/controles/Monplaisir-35/Communes.pdf "fichiers/$BASE-29-communes.pdf"
-          cp docs/mail/communes.csv "fichiers/$BASE-Communes.csv"
+          cp versions/controles/Epoques/Routes.csv "fichiers/$BASE-Routes.csv"
+          cp docs/versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf "fichiers/$BASE-Rapport.pdf"
+          cp versions/controles/Epoques/CouverturePhotos1925.csv "fichiers/$BASE-Photographies.csv"
+          cp versions/controles/Epoques/Couverture.csv "fichiers/$BASE-Communes.csv"
           gh release upload "$TAG" fichiers/* --clobber
           gh release view "$TAG" --json assets > "$RUNNER_TEMP/ressources.json"
           python3 - "$RUNNER_TEMP/ressources.json" <<'PY'
@@ -324,4 +331,4 @@ jobs:
           set -euo pipefail
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/3.5.0.md
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file versions/4.0.0.md

@@ -1,12 +1,16 @@
 # Angers Loire Carte
 
-[Installer Monplaisir 3.5.0](https://github.com/CorbetQ/alm-maps/releases/download/v3.5.0/Angers-Loire-Carte-3.5.0.apk) · [Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v3.5.0/ALC-Legere-3.5.0.apk) · [Notes de version](versions/3.5.0.md) · [31 rapports en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
+[Installer la version 4.0.0](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/Angers-Loire-Carte-4.0.0.apk) · [Édition légère](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/ALC-Legere-4.0.0.apk) · [Notes de version](versions/4.0.0.md) · [32 rapports en PDF](docs/README.md) · [Toutes les versions](https://github.com/CorbetQ/alm-maps/releases)
 
 Application Android pour les 29 communes d’Angers Loire Métropole. L’APK complète contient le moteur graphique de l’atlas V13, les visites, les données de navigation et un plan de secours natif. Aucun compte n’est nécessaire. La carte, l’annuaire et les calculs d’itinéraires fonctionnent hors ligne.
 
-## Au fil du temps · édition de test 3D
+## Tapisserie de l’Apocalypse 4.0.0 · Au fil du temps
 
-Cette branche propose une [visite des 29 communes à sept époques](versions/controles/Epoques/). Elle s’ouvre au [Ralliement en 1925](versions/controles/Epoques/1925.md). Déplacez la carte, choisissez **Balade** pour descendre dans la rue ou **Comparer** pour explorer deux dates en même temps. Le bouton **Plans IGN** montre les documents géoréférencés et leur date. Le paquet Android de test se distingue de la version stable ci-dessous.
+[Guide de visite en PDF](docs/versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf) · [Comparer 60 points de vue hors ligne](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/Angers-Loire-Carte-4.0.0-Comparateur.html) · [Sources et contrôles](versions/controles/Epoques/)
+
+Ouvrez **Réglages → Au fil du temps**. Partez du [Ralliement en 1925](versions/controles/Epoques/1925.md), puis utilisez **Balade** pour descendre dans la rue ou **Comparer** pour explorer deux dates. **Archives → Les 29 communes** permet de sélectionner directement sept époques pour chaque repère. Dans **Trains et tramways**, filtrez les trajets et les gares. **Plans IGN** donne accès aux documents et à leurs dates réelles.
+
+Les reconstitutions mêlent relevés, photographies et estimations. Les clichés de 1923 et 1926 couvrent 28,2 % du territoire après calage. La rubrique **Rapports de version** résume les limites et donne accès aux 32 PDF hors ligne.
 
 ## Monplaisir 3.5.0 · la carte et la promenade
 

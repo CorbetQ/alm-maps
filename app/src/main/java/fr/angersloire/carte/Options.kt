@@ -64,7 +64,7 @@ import androidx.compose.ui.unit.*
         Item(R.drawable.i_waves,"Rivières et crues","Hauteurs Vigicrues · 23 scénarios sur la Maine et la Loire"){m.hydro.open()}
         Item(R.drawable.i_box,"Atlas complet","Ouvrages, sols, tramway, façades et inspection du bâti"){openAtlas(m)}
         Item(R.drawable.i_footprints,"Promenade","Explorer la rue depuis le centre de la carte"){m.openWalk(null)}
-        Item(R.drawable.i_rotate_ccw,"Au fil du temps","Angers depuis 1900, tramway historique et comparaison"){m.page=Page.EPOQUES}
+        Item(R.drawable.i_rotate_ccw,"Au fil du temps","29 communes, sept époques en 3D et comparaison"){m.page=Page.EPOQUES}
         Heading("Saisons")
         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
             for((id,title) in mapOf("auto" to "Automatique","printemps" to "Printemps","ete" to "Été","automne" to "Automne","hiver" to "Hiver")){

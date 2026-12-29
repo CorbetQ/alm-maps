@@ -9,7 +9,7 @@ const dates=[1900,1925,1950,1965,1980,2000,2010]
 const tram=json(assets+'chrono/tram1900.json')
 const tram25=json(assets+'chrono/tram1925.json')
 const reseaux=Object.fromEntries(dates.map(a=>[a,lignesTemps(a,a===1925?tram25:tram)]))
-reseaux[1925].push(...garesTemps(1925))
+for(const an of dates)reseaux[an].push(...garesTemps(an))
 const noms=Object.fromEntries(json(assets+'atlas/data/territoire.json').cities.map(c=>[c.code,c.name]))
 const sites=[]
 const temoins=Object.fromEntries(json('versions/controles/Epoques/Temoins1925.json').map(t=>[t.code,t.site]))

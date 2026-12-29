@@ -23,8 +23,8 @@ class Galerie(BaseHTTPRequestHandler):
 serveur=ThreadingHTTPServer(('127.0.0.1',0),Galerie)
 threading.Thread(target=serveur.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{serveur.server_port}/comparaison.html'
-sites = len(sys.argv)>2 and sys.argv[2]!="--parcours"
-total = int(sys.argv[2]) if sites else (39 if "--parcours" in sys.argv else 31)
+sites = len(sys.argv)>2 and sys.argv[2].isdecimal()
+total = int(sys.argv[2]) if sites else 31 + 8*("--parcours" in sys.argv) + 29*("--bourgs" in sys.argv)
 with sync_playwright() as pw:
     navigateur = pw.chromium.launch(executable_path=shutil.which("chromium"))
     for largeur, palette in [(360, 'dark'), (1180, 'light')]:

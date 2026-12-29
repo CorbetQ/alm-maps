@@ -8,7 +8,7 @@ import {liaison,preparerOuvrages,profilPlan} from '../app/src/main/assets/atlas/
 
 const data=name=>readFileSync(new URL('../app/src/main/assets/atlas/data/'+name,import.meta.url))
 const json=name=>JSON.parse(gunzipSync(data(name)))
-const annees=[1900,1950,1965,1980,2000,2010]
+const annees=[1900,1925,1950,1965,1980,2000,2010]
 const lignes=json('ouvrages.bin')
 preparerOuvrages(lignes)
 const model=lignes.filter(r=>['bridge','deck','wall','apron','tunnel','covered'].includes(r.kind)||r.z)
@@ -32,7 +32,7 @@ for(const an of annees){
  assert.equal(present(629103823),an>=1961)
  assert.equal(present(629098650),an>=1951)
  assert.equal(present(-19501),an===1950)
- assert.equal(present(-19004),an===1900)
+ assert.equal(present(-19004),an<1950)
  assert.equal(present(629275889),an>=1989)
  assert.equal(present(629274949),an>=2008)
  assert.equal(present(620138602),an>=2010)

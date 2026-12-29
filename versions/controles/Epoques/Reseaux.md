@@ -25,6 +25,33 @@ Les colonnes indiquent le service retenu sur la portion représentée. « Voyage
 | Ancien tramway | Voyageurs | Voyageurs | T, inactive | — | — | — | — |
 | Tramway moderne via le Ralliement | — | — | — | — | — | — | Chantier |
 
+## Suivre une gare au fil des sept époques
+
+À **Trélazé**, sélectionner la gare de la grande ligne en 1900 puis comparer avec 1925, 1950 et 1965. Son bâtiment à étage reste au même point kilométrique, côté sud des voies. En 1980, 2000 et 2010, le train peut toujours traverser Trélazé mais la carte ne propose plus d’arrêt. La gare métrique du Petit Anjou est une autre installation. Elle disparaît du service après 1948.
+
+| Date | Repères voyageurs | Repères sur une ligne de fret | Quais désaffectés | Total |
+| --- | ---: | ---: | ---: | ---: |
+| 1900 | 28 | 0 | 0 | 28 |
+| 1925 | 34 | 0 | 0 | 34 |
+| 1950 | 10 | 13 | 0 | 23 |
+| 1965 | 9 | 3 | 0 | 12 |
+| 1980 | 8 | 3 | 0 | 11 |
+| 2000 | 7 | 0 | 1 | 8 |
+| 2010 | 7 | 0 | 1 | 8 |
+
+Ces chiffres comptent les repères consultables, y compris les correspondances et les haltes proposées. Un repère de fret situe une ancienne gare sur un axe de marchandises. Il ne garantit pas qu’on y chargeait chaque train. Les emprises de quai, abris et caisses sont des restitutions de lecture. Elles distinguent l’exploitation de la ligne, le maintien d’un bâtiment et l’existence d’un arrêt voyageurs.
+
+### Comment les changements ont été datés
+
+Les observations portent sur 65 extraits des [cinq séries d’orthophotographies IGN](IGN.md), à Maître-École, Écouflant, Saint-Sylvain, au Vieux-Briollay, à Trélazé, La Bohalle, Saint-Mathurin, La Pointe, Savennières, Avrillé, Montreuil, Saint-Barthélemy et La Roche. Chaque série couvre plusieurs années. Elle permet de proposer une transition entre deux états, sans fixer au jour près une démolition.
+
+- **Trélazé et La Bohalle.** Les [deux bâtiments de la compagnie de Tours à Nantes](https://fr.wikipedia.org/wiki/Gare_de_La_Bohalle) avaient trois travées et un étage. Le modèle leur réserve un volume plus étroit que les grandes gares avec ailes. La [première gare de Trélazé](https://fr.wikipedia.org/wiki/Gare_de_Tr%C3%A9laz%C3%A9) fonctionne à partir de 1849. Sa fermeture à la fin des années 1960 reste mal datée. La coupe de 1965 est donc une hypothèse. Les vues des séries suivantes montrent la mutation industrielle du site. La halte de 2018, ses deux quais et sa passerelle sont écartés aux sept dates. Le pont routier de la rue de la Gare reste distinct. À La Bohalle, les dernières vues conservent le quai sans le bâtiment disparu. [Saint-Mathurin](https://fr.wikipedia.org/wiki/Gare_de_Saint-Mathurin), également ouverte en 1849, conserve son édifice.
+- **Ligne du Mans.** [Maître-École](https://fr.wikipedia.org/wiki/Gare_d%27Angers-Ma%C3%AEtre-%C3%89cole), le Vieux-Briollay et [Écouflant](https://fr.wikipedia.org/wiki/Gare_d%27%C3%89couflant) sont ouverts dès décembre 1863. La fin de la desserte voyageurs à Écouflant intervient en juillet 2017, après la dernière coupe. À partir de la série 1980, la carte réduit ses installations à un quai avec abri. À [Saint-Sylvain – Briollay](https://fr.wikipedia.org/wiki/Ligne_du_Mans_%C3%A0_Angers-Ma%C3%AEtre-%C3%89cole), le dernier état avec quai, en 1950, est incertain. Les séries suivantes ne justifient pas de reconduire l’arrêt.
+- **Vers Nantes.** À [La Pointe – Bouchemaine](https://fr.wikipedia.org/wiki/Gare_de_La_Pointe_-_Bouchemaine), le dernier arrêt des voyageurs date du 29 septembre 1996. Des quais et un abri subsistaient en 2011. Les coupes de 2000 et 2010 les montrent sans enseigne active. L’implantation en 1900 reste approchée, les premiers points d’arrêt de 1851 ayant été remplacés. À [Savennières](https://fr.wikipedia.org/wiki/Gare_de_Savenni%C3%A8res_-_B%C3%A9huard), les vues postérieures à la guerre ne justifient pas le maintien du modèle ancien. La desserte est conservée.
+- **Saint-Serge.** Les installations de fret restent proposées après la destruction du bâtiment voyageurs. En 1980, la voie, le cadrage et le repère rejoignent le secteur nord du marché de gros. Le déplacement dans le modèle correspond à une évolution de l’emprise. La date de retrait des dernières voies de service demeure incertaine.
+
+Le contrôle visuel du moteur a porté sur 24 rendus, dont les sept dates à Trélazé, les changements d’exploitation à Montreuil et la transition entre gare et quai à Écouflant. Le contrôle automatique vérifie les sept listes, leur cohérence chronologique, les emprises de substitution et la conservation des données du présent.
+
 ## Ce que montre la carte de 1925
 
 Le réseau de 1925 associe **14 portions ferroviaires, 5 parcours de tramway et 34 repères de gares, haltes ou correspondances**. Une même voie est parfois décomposée en plusieurs sections pour rendre visibles les changements d’exploitation après 1944. Un tronçon de raccordement classé « voyageurs » appartient au réseau exploité à cette date, sans affirmer qu’un train de voyageurs l’empruntait chaque jour.
@@ -106,7 +133,7 @@ Les [axes locaux](../../../app/src/main/assets/atlas/axes-temps.js) sont en mèt
 
 Un contrôle a redressé des bandes des orthophotographies de 1950–1965 le long des axes pour suivre la plateforme, même là où la voie avait disparu. Il a servi à reprendre les tracés de La Flèche jusqu’à Villevêque, du raccordement de Saint-Serge, de Loudun, de Segré et de deux branches du Petit Anjou. Les photographies montrent la probable plateforme entre deux rangées d’arbres ou au milieu des parcelles. Un chemin agricole parallèle peut rester trompeur. Les grands tronçons conservés au sud de Saint-Laud relèvent du fond ferroviaire contemporain.
 
-Le contrôle de croisement porte sur les emprises du bâti retenu en 1925 à proximité des axes rétablis, dans une fenêtre de ±16,4 km en est et ±13 km en nord. Les emprises de plus de 120 m de côté sont laissées à l'examen manuel. L'alerte est déclenchée lorsqu'un axe parcourt plus d'un mètre dans une emprise réduite de 80 cm sur son pourtour. Après recalage, deux volumes génériques sans date restent sur l'axe dans cet échantillon. Les identifiants 21321162 à Saint-Laud et 44598587 près de Villevêque sont écartés pour 1925. Le test `node tests/inventaire_historique.mjs --1925` applique ce même filtre sur les 29 communes. Cette vérification ne suffit pas à dater ces constructions.
+Le contrôle de croisement porte sur les emprises du bâti retenu en 1925 à proximité des axes rétablis, dans une fenêtre de ±16,4 km en est et ±13 km en nord. Les emprises de plus de 120 m de côté sont laissées à l'examen manuel. L'alerte est déclenchée lorsqu'un axe parcourt plus d'un mètre dans une emprise réduite de 80 cm sur son pourtour. Après recalage, deux volumes génériques sans date restent sur l'axe dans cet échantillon. Les identifiants 21321162 à Saint-Laud et 44598587 près de Villevêque sont écartés tant que l’axe concerné est rendu, respectivement jusqu’en 1925 et 1950 inclus. Le test `node tests/inventaire_historique.mjs --1925` applique ce même filtre sur les 29 communes. Cette vérification ne suffit pas à dater ces constructions.
 
 La commande `node tests/reseaux_temps.mjs` contrôle les sept années, les changements de statut, la longueur et plusieurs points de passage de la ligne A, les tampons géométriques de la balade et les pixels du survol au pont de Segré. Ces contrôles ne prouvent ni l’exactitude métrique ni l’exhaustivité des installations.
 

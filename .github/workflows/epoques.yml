@@ -49,7 +49,7 @@ jobs:
           bash outils/installer_atlas.sh
           python3 -m pip install -q Pillow
           python3 tests/epoques_ign.py
-          gradle --no-daemon -PtempsLab -PservicesHost="$RUNNER_TEMP/almhost" -PversionCarte=3.5.0-epoques -Pnumero=19 -PnomVersion=Époques :app:testDebugUnitTest :app:assembleDebug
+          gradle --no-daemon -PtempsLab -PservicesHost="$RUNNER_TEMP/almhost" -PversionCarte=4.0.0-epoques -Pnumero=23 -PnomVersion=Époques :app:testDebugUnitTest :app:assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ALC-Epoques.apk
           test $(unzip -Z1 ALC-Epoques.apk | grep -c '/libservices.so') -eq 4
           unzip -Z1 ALC-Epoques.apk | grep 'chrono/tram1900.json'

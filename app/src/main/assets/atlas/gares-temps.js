@@ -11,6 +11,10 @@ const ign='https://remonterletemps.ign.fr/'
 const fleche=ligne('Ligne_d%27Angers-Saint-Laud_'+encodeURIComponent('à_La_Flèche'))
 const segre=ligne('Ligne_de_Segr%C3%A9_%C3%A0_Angers-Saint-Serge')
 const rfn=ligne('Ligne_du_Mans_%C3%A0_Angers-Ma%C3%AEtre-%C3%89cole')
+const docs={
+ ecouflant:'Gare_d%27%C3%89couflant',bohalle:'Gare_de_La_Bohalle',mathurin:'Gare_de_Saint-Mathurin',
+ pointe:'Gare_de_La_Pointe_-_Bouchemaine',savennieres:'Gare_de_Savenni%C3%A8res_-_B%C3%A9huard'
+}
 const R=6378137*Math.cos(47.47*Math.PI/180),U=Math.PI/180,Y=Math.asinh(Math.tan(47.47*U))
 const coord=([x,y])=>[x/R/U-.555,Math.atan(Math.sinh(Y-y/R))/U]
 // Les deux gares monumentales sont construites dans patrimoine-temps.js.
@@ -19,9 +23,9 @@ const sites=[
  ['laud','Angers-Saint-Laud',null,-131,611,0,'grande',photo('0021'),'Le bâtiment en U précède les destructions de 1944. Le Petit Anjou rejoint les abords de la gare.'],
  ['serge','Angers-Saint-Serge',null,325,-784,0,'grande',photo('0013'),'Terminus en impasse au nord du boulevard Ayrault. Le bâtiment voyageurs disparaît en 1944.'],
  ['maitre','Angers-Maître-École','lm',1688,347,1,'gare',photo('0008'),'Bifurcation des voies du Mans et de Tours. Le vaste faisceau marchandises est simplifié.'],
- ['ecouflant','Écouflant','lm',2662,-3748,1,'gare',sncf,'Station de la ligne du Mans ouverte en 1863.'],
+ ['ecouflant','Écouflant','lm',2662,-3748,1,'gare',sncf,'Station de la ligne du Mans ouverte en 1863. Les voyageurs y descendent jusqu’en 2017.'],
  ['sylvain','Saint-Sylvain – Briollay','lm',5037,-8309,-1,'gare',rfn,'Station de la ligne du Mans, au nord d’Écouflant.'],
- ['briollay','Le Vieux-Briollay','lm',5429,-11567,1,'halte',ligne('Gare_du_Vieux-Briollay'),'Station ouverte le 7 décembre 1863. L’équipement de 1925 reste incertain.'],
+ ['briollay','Le Vieux-Briollay','lm',5429,-11567,1,'halte',ligne('Gare_du_Vieux-Briollay'),'Station ouverte le 7 décembre 1863. L’équipement exact reste incertain.'],
  ['trelaze','Trélazé · grande ligne','std',6108,1782,-1,'gare',ligne('Gare_de_Tr%C3%A9laz%C3%A9'),'Gare ouverte en 1849 au PK 336,537, à 418 m de l’arrêt de 2018. Transbordement des ardoises.'],
  ['bohalle','La Bohalle','std',11592,3953,-1,'gare',sncf,'Grande ligne de Tours en rive droite de la Loire.'],
  ['mathurin','Saint-Mathurin','std',17828,6429,1,'gare',sncf,'Desservie par les trains de la ligne de Tours.'],
@@ -65,7 +69,8 @@ function station([id,nom,ligne,x,y,cote,forme,source,precision]){
  }
  const c=Math.cos(a),s=Math.sin(a),metrique=source===petit
  const halte=forme==='halte',grande=!ligne
- const w=halte?0:forme==='gare'?18:forme==='jonction'?15:10
+ const trois=['trelaze','bohalle','pointe'].includes(id)
+ const w=halte?0:trois?12:forme==='gare'?18:forme==='jonction'?15:10
  // Le PK du fichier SNCF est parfois porté par une voie latérale.
  // Écart à l'axe de référence jusqu'au bord du quai le plus proche,
  // recalé sur les voies réellement tracées dans les tuiles.
@@ -74,16 +79,58 @@ function station([id,nom,ligne,x,y,cote,forme,source,precision]){
  const ecart=offsets[id]??(metrique?2.1:2.55)
  const pos=(u,v)=>[x+c*u-s*v,y+s*u+c*v]
  const centre=coord(pos(0,grande?0:ecart+(halte?1.4:7)))
- const fiche={id:'gare-'+id,nom,an:1925,type:'gare',statut:'voyageurs',centre,source,
+ const fiche={id:'gare-'+id,nom,type:'gare',centre,source:docs[id]?'https://fr.wikipedia.org/wiki/'+docs[id]:source,
   precision:precision+(grande?'':halte?' Quai indicatif.':' Bâtiment interprété.')}
- return {x,y,c,s,a,w,halte,grande,ecart,forme,pos,metrique,fiche}
+ return {id,ligne,x,y,c,s,a,w,halte,grande,ecart,forme,pos,metrique,trois,fiche}
+}
+// La date de disparition du bâtiment, celle de fin des voyageurs et
+// celle de dépose des rails sont trois informations indépendantes.
+// Les états sont déduits des coupes IGN, pas d'une année de démolition.
+const dates=[1900,1925,1950,1965,1980,2000,2010]
+// V bâtiment voyageurs, Q quai ou abri, F secteur desservi en fret,
+// D vestiges d'un arrêt fermé, tiret hors restitution.
+const periodes={
+ laud:'VVVVVVV',serge:'VVFFF--',maitre:'VVVVVVV',ecouflant:'VVVVQQQ',
+ sylvain:'VVQ----',briollay:'QQQQQQQ',trelaze:'VVVV---',bohalle:'VVVVVQQ',
+ mathurin:'VVVVVVV',pointe:'VVVVVDD',savennieres:'VVQQQQQ',
+ seg:'VVFFF--',ouest:'VVF----',loudun:'VV-----',fleche:'VVF----',
+ anjou:'VVF----',noyant:'VV-----',pruniers:'-VF----',cande:'-VF----',beaupreau:'-V-----'
 }
 const liste=sites.map(station)
-export function garesTemps(an){return an===1925?liste.map(v=>v.fiche):[]}
+function etat(p,an,i){
+ const {id,ligne}=p,code=(periodes[id]??periodes[ligne])[i]
+ if(code==='-')return null
+ const fret=code==='F',ferme=code==='D'
+ const statut=fret?'fret':ferme?'désaffectée':'voyageurs'
+ const halte=p.halte||code==='Q'||ferme||fret
+ const abri=halte&&!fret&&an>=1980
+ let centre=halte&&!p.grande?coord(p.pos(0,p.ecart+1.4)):p.fiche.centre
+ let precision=p.fiche.precision
+ if(id==='laud'&&an>=1950){
+  precision=an===1950?'Le bâtiment des arrivées est réparé après les bombardements de 1944.':
+   an<2010?'Gare de 1956'+(an===2000?' avec son extension.':'.'):'La gare inaugurée en 2001 remplace le bâtiment de 1956.'
+ }
+ if(fret){
+  precision='Fret sur cette ligne. Position de l’ancienne gare, sans desserte voyageurs. Le détail des manœuvres locales reste inconnu.'
+  if(id==='serge')precision=an<1980?'Les voies de marchandises subsistent après la destruction de la gare voyageurs en 1944.':'Les installations de fret se replient vers le marché de gros, au nord de l’ancien terminus.'
+  if(id==='anjou')precision='La desserte de marchandises vers Bécon se prolonge après le retrait des voyageurs. Correspondance ancienne près de Saint-Laud.'
+ }
+ if(ferme)precision='Fin des arrêts voyageurs le 29 septembre 1996. Seuls les quais et un abri sont évoqués. Les voies de service du dépôt sont distinctes.'
+ if(code==='Q'&&!p.halte)precision=precision.replace(' Bâtiment interprété.','')+' Quai indicatif, état du bâtiment incertain.'
+ if(id==='sylvain'&&an===1950)precision='Ancienne gare du Mans. Présence d’un quai supposée, date du dernier arrêt non établie.'
+ if(id==='trelaze'&&an===1965)precision+=' Maintien en 1965 probable, fermeture mal datée.'
+ if(id==='serge'&&an===1980)centre=coord([770,-1520])
+ const fiche={...p.fiche,centre,an,statut,precision}
+ const longueur=p.grande?0:fret?28:halte?(p.halte&&an<1980?20:48):p.metrique?43:66
+ const profondeur=halte&&!abri&&!fret?2:3
+ return {...p,halte,abri,fret,ferme,fiche,longueur,profondeur}
+}
+const coupes=new Map(dates.map((an,i)=>[an,liste.map(p=>etat(p,an,i)).filter(Boolean)]))
+export function garesTemps(an){return (coupes.get(an)??[]).map(v=>v.fiche)}
 const inactif={remplace:()=>false,clairiere:()=>false,sol(){},construire(){}}
 export function installationsTemps(an,visible){
- if(an!==1925)return inactif
- const lieux=liste.filter(p=>!p.grande)
+ if(!coupes.has(an))return inactif
+ const lieux=coupes.get(an).filter(p=>!p.grande)
  const cellules=new Map()
  for(const p of lieux){
   for(let i=(p.x-55)>>7;i<=(p.x+55)>>7;i++)for(let j=(p.y-55)>>7;j<=(p.y+55)>>7;j++){
@@ -96,7 +143,8 @@ export function installationsTemps(an,visible){
   const cellule=cellules.get((x>>7)*65536+(y>>7))
   return !!cellule&&cellule.some(p=>{
    const dx=x-p.x,dy=y-p.y,u=Math.abs(dx*p.c+dy*p.s),v=dy*p.c-dx*p.s-p.ecart
-   return u<(marge? p.halte?11:35:p.halte?10:p.w/2+(p.metrique?1:6.5))&&v>-.3&&v<(p.halte?2.3:12)
+   const emprise=p.halte?p.longueur/2:p.w/2+(p.metrique||p.trois?1:6.5)
+   return u<(marge?p.longueur/2+2:emprise)&&v>-.3&&v<(p.halte?p.profondeur+.3:12)
   })
  }
  return {
@@ -106,13 +154,14 @@ export function installationsTemps(an,visible){
    if(s<.3||!c.fillRect)return
    for(const p of lieux){
     c.save();c.translate(p.x,p.y);c.rotate(p.a)
-    c.fillStyle='#d5c3a9';c.fillRect(p.halte?-10:p.metrique?-21.5:-33,p.ecart,p.halte?20:p.metrique?43:66,p.halte?2:3)
+    c.fillStyle=p.fret?'#968575':p.ferme?'#a4a08c':'#d5c3a9'
+    c.fillRect(-p.longueur/2,p.ecart,p.longueur,p.profondeur)
     if(!p.halte){c.fillStyle='#5e6574';c.fillRect(-p.w/2,p.ecart+3,p.w,8)}
     c.restore()
    }
   },
   construire(z,detail){
-   for(const p of lieux)if(visible(z,p.x,p.y,p.halte?14:40))batiment(z,p,detail)
+   for(const p of lieux)if(visible(z,p.x,p.y,p.longueur/2+9))batiment(z,p,detail)
   }
  }
 }
@@ -123,12 +172,27 @@ function batiment(z,p,detail){
  const point=(u,v,h)=>[...pos(u,ecart+v),H+h]
  const bloc=(u,v,h,L,D,T,k)=>z.box(...point(u,v,h),L,D,T,k,a)
  const pierre=0xe7d9bb,brique=0xad684b,bois=0x6a4830,fer=0x354854,verre=0x25445b
- const l=halte?20:metrique?43:66,d=halte?2:3
+ const l=p.longueur,d=p.profondeur
  for(let i=0,m=Math.ceil(l/7);i<m;i++){
   const u=l*((i+.5)/m-.5),b=Math.min(-.5,sol(...pos(u,ecart+d/2))-H-.14)
-  bloc(u,d/2,b,l/m+.012,d,-b,0xc0ad8e)
+  bloc(u,d/2,b,l/m+.012,d,-b,p.fret?0x918071:p.ferme?0x9a9988:0xc0ad8e)
   bloc(u,.16,0,l/m+.012,.32,.06,pierre)
  }
+ if(p.fret){
+  // Pas d'enseigne voyageurs pendant le service de marchandises.
+  for(const [u,v] of [[-5,1.8],[-3.4,1.8],[5.3,1.9]]){
+   bloc(u,v,0,1.38,1.25,1.1,0x966d42)
+   if(detail)for(const h of [.09,.93])bloc(u,v,h,1.43,1.3,.09,bois)
+  }
+  return
+ }
+ if(p.abri){
+  bloc(0,2.1,2.45,5.4,1.92,.17,fer)
+  bloc(0,2.87,.05,5,.075,2.4,0x74939b)
+  for(const u of [-2.46,2.46])bloc(u,2,.03,.095,1.7,2.43,fer)
+  if(detail)bloc(0,2.29,.43,4,.45,.12,bois)
+ }
+ if(p.ferme)return
  for(const v of [-1,1]){
   const u=v*l*.38
   bloc(u,d-.28,0,.1,.1,2.4,fer)
@@ -179,7 +243,7 @@ function batiment(z,p,detail){
   }
  }
  corps(0,w,h,r,false)
- if(!metrique)for(const s of [-1,1])corps(s*(w/2+3.1),6.2,3.8,1.32,true)
+ if(!metrique&&!p.trois)for(const s of [-1,1])corps(s*(w/2+3.1),6.2,3.8,1.32,true)
  if(p.forme==='jonction')corps(13.4,11.8,4,1.7,true)
  // Marquise sur consoles sur le quai. Les portées sont restituées.
  bloc(0,1.74,2.96,w-.4,2.82,.15,fer)

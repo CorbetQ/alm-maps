@@ -1,4 +1,4 @@
-import {bati1925} from './disparus-temps.js'
+import {batiBourgs} from './disparus-temps.js'
 import {place1925} from './ralliement-1925.js'
 import {reseauxTemps} from './reseaux-temps.js'
 import {chargerRelief,reliefHistorique} from './relief-temps.js'
@@ -107,15 +107,13 @@ function construireEpoque(an,lignes,anime){
    }
    if(!F.bati)return
    F.bati=F.bati.filter(f=>{
-    if(an===1925&&trains.remplace(f))return false
+    if(trains.remplace(f))return false
     if(f.p.ilot)return an<f.p.ilot
     // Le bâtiment triangulaire de la place Molière est absent avant la rénovation.
     if(f.id===44279305&&an<2000||f.id===19824700&&an<2023)return false
     if(parcelles.contient(f.X,f.Y))return false
-    if(an===1925){
-     const temoin=bati1925(f.id)
-     if(temoin!==undefined)return temoin&&!patrimoine.remplace(f,an)
-    }
+    const temoin=batiBourgs(f.id,an)
+    if(temoin!==undefined)return temoin&&!patrimoine.remplace(f,an)
     const date=anneeBati(f)
     if(date?date>an:!plausible(f.X,f.Y,an)||absentPhoto(f.id,an))return false
     return !patrimoine.remplace(f,an)

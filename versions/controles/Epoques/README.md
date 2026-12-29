@@ -1,6 +1,8 @@
 # Au fil du temps en 3D
 
-Cette édition de test d’Angers Loire Carte s’ouvre place du Ralliement en 1925. L’application Android porte l’identifiant `fr.angersloire.carte.temps`. Elle s’installe à côté de Monplaisir 3.5.0. Pour retrouver la visite depuis la carte principale, choisissez **Au fil du temps** dans les réglages.
+La version 4.0.0 **Tapisserie de l’Apocalypse** ouvre la visite place du Ralliement en 1925 depuis **Réglages → Au fil du temps**. Le paquet de laboratoire `fr.angersloire.carte.temps` reste distinct de l’application stable `fr.angersloire.carte`.
+
+[Guide PDF](../../../docs/versions/4.0.0-Tapisserie-de-l-Apocalypse.pdf) · [Repères des sept dates](Bourgs.md) · [Trains et gares](Reseaux.md) · [Raccordements et noms de rues](Routes.md) · [Comparateur autonome](https://github.com/CorbetQ/alm-maps/releases/download/v4.0.0/Angers-Loire-Carte-4.0.0-Comparateur.html)
 
 ![Halles en 1900 à gauche, même emplacement aujourd’hui à droite dans la galerie de contrôle](Comparaison.png)
 

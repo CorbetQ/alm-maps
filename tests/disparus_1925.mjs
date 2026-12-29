@@ -44,14 +44,14 @@ for(const {xy:[x,y],id} of tours){
  const host=tileFeatures(layer,14,i,j).find(f=>f.id===Number(id.slice(8)))
  assert(host&&inside(x,y,host.lines[0]),id)
 }
-for(const {xy:[x,y],id} of sites)for(const an of [0,1900,1925,1950]){
+for(const {xy:[x,y],id,debut,fin} of sites)for(const an of [0,1900,1925,1950,1965,1980,2000,2010]){
  const z=Object.assign(Object.create(Scene.prototype),{
   x,y,n:0,R:50,va:new Float32Array(810),m:{layers:{buildings:true,trams:false}},
   F:{bati:[]},code:187,protege:true,level:()=>0,
   footprint:()=>{},close:(X,Y)=>Math.hypot(X-x,Y-y)<.01
  })
  patrimoineTemps(z,an,[])
- assert.equal(z.n>0,an===1925,id+' en '+an)
+ assert.equal(z.n>0,an>=debut&&an<fin,id+' en '+an)
  assert.equal(z.n%27,0)
  assert(z.va.subarray(0,z.n).every(Number.isFinite))
 }

@@ -13,7 +13,7 @@ def lire(f):
     return 'data:image/'+fmt+';base64,'+b64encode(f.read_bytes()).decode('ascii')
 
 
-def generer(rendus, communes, cible, parcours=None):
+def generer(rendus, communes, cible, parcours=None, bourgs=None):
     villes = json.loads((ROOT/'app/src/main/assets/atlas/data/territoire.json').read_text())['cities']
     assert len(villes)==29
     lieux = [
@@ -40,6 +40,17 @@ def generer(rendus, communes, cible, parcours=None):
         lieux.append(dict(nom=v['name'],commune="Centre communal",
                      texte="Les époques réutilisent les bâtiments encore présents qui sont compatibles avec la date. Les constructions disparues restent très incomplètes. Le relief et une partie des rues viennent de la carte actuelle.",
                      photos={a:lire(communes/f'{k}-{a}.jpg') for a in DATES}))
+    if bourgs:
+        temoins=json.loads((ROOT/'versions/controles/Epoques/Temoins1925.json').read_text())
+        assert {t['code'] for t in temoins}=={v['code'] for v in villes}
+        for t in sorted(temoins,key=lambda t:t['nom']):
+            k=t['code']
+            controle=json.loads((bourgs/f'{k}.json').read_text())
+            assert [x['an'] for x in controle]==DATES
+            assert all(x['vues'][0]['vue']==controle[0]['vues'][0]['vue'] for x in controle)
+            lieux.append(dict(nom=t['nom']+" · "+t['site'],commune="Repère documenté",
+                texte="Photographie de référence IGN du "+t['date']+". "+t['legende']+" Les volumes et les matériaux sont estimés.",
+                photos={a:lire(bourgs/f'{k}-{a}.jpg') for a in DATES}))
     modele = Path(__file__).with_name('galerie.html.in').read_text()
     cible.write_text(modele.replace('__RENDU__',json.dumps(lieux,ensure_ascii=False).replace('</','<\\/')))
 
@@ -49,5 +60,6 @@ if __name__ == '__main__':
     for arg in ('rendus','communes','cible'):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--parcours",type=Path)
+    parser.add_argument("--bourgs",type=Path)
     p = parser.parse_args()
-    generer(p.rendus,p.communes,p.cible,p.parcours)
+    generer(p.rendus,p.communes,p.cible,p.parcours,p.bourgs)

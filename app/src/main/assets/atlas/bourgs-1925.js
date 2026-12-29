@@ -23,6 +23,29 @@ const clochers=
  [44649195,[-0.46470087,47.44593196],0,6.2,22,4,"dome",14],
  [44599224,[-0.42223327,47.56053773],20,4.7,18,11,"fleche",10]
 ]
+// Seuils de représentation, pas des dates de construction. Le symbole
+// d’état-major est insuffisant pour prolonger les trois tours ci-dessous
+// en 1900. Voir versions/controles/Epoques/Bourgs.md.
+const apres1900=new Set([44620689,44139947,21319967])
+const debutTour=id=>apres1900.has(id)?1925:1900
+const reperes=new Map(clochers.map(([id])=>[id,debutTour(id)]))
+for(const id of [
+ // Retour et bas-côté de Saint-Gilles, maison en retour.
+ 44502823,44502827,44502821,44502824,44502825,44502826,44502677,
+ // Groupe à cour de Saint-Pierre d’Érigné et petit volume à l’ouest.
+ 12252289,44621033,
+ // Dépendances au nord-ouest de Notre-Dame de Soulaines.
+ 44317411,44317489,44317490,44317443,
+ // Couverture en équerre et annexe à l’ouest de Saint-Pierre de Trélazé.
+ 44649138,44649250
+])reperes.set(id,1925)
+
+export function batiBourgs(id,an){
+ const debut=reperes.get(id)
+ if(debut&&an>=debut&&an<=2010)return true
+ // Sans indice propre à l’emprise, laisser décider la chronologie de base.
+}
+
 const pierre=0xe6d7b8,tuile=0x465573,zinc=0x88969e,ombre=0x354153
 const tau=2*Math.PI
 function tour(g,[id,,a,w,h,haut,forme,pied]){
@@ -39,10 +62,25 @@ function tour(g,[id,,a,w,h,haut,forme,pied]){
    box((w/2-.16)*s,(w/2-.16)*t,h-3.85,.45,.45,3.55,0xf9ebcc)
  }
  if(detail){
-  const n=bois?1:2,largeur=w*.19
+  const n=bois||id===44317516?1:2,largeur=w*(n===1?.36:.19)
   for(let i=0;i<4;i++){
    const ang=i*tau/4,c=Math.cos(ang),s=Math.sin(ang)
    const face=(x,d,h)=>[c*x-s*(w*.5+d),s*x+c*(w*.5+d),h]
+   // Les cadrans sont portés par le fût et suivent la rotation de la nef.
+   if((i===1&&(id===44317516||id===44506768))||
+       (i===0&&(id===44649195||id===44599224))){
+    const milieu=h-5.31,r=Math.min(.99,.168*w)
+    const disque=(t,d)=>p(...face(r*Math.cos(t),d,milieu+r*Math.sin(t)))
+    const centre=p(...face(0,.1,milieu))
+    for(let k=0;k<16;k++){
+     const a=k*tau/16,b=(k+1)*tau/16
+     z.tri(centre,disque(a,.1),disque(b,.1),0xffedc5)
+     if(detail===2)z.bar(disque(a,.1),disque(b,.1),.065,ombre,4)
+    }
+    const axe=face(0,.15,milieu)
+    bar(axe,face(.41*r,.15,milieu+.34*r),.058,ombre,4)
+    bar(axe,face(-.63*r,.15,milieu+.45*r),.051,ombre,4)
+   }
    for(let j=0;j<n;j++){
     const u=(j-(n-1)/2)*w*.28,b=h-(bois?1.9:3.55),l=h-.72
     g.plaque(...face(u,.04,b),ang,largeur,l-b,ombre)
@@ -78,13 +116,14 @@ function tour(g,[id,,a,w,h,haut,forme,pied]){
 
 // Cour de la Perrière en 1923. Petites surfaces indépendantes du relief,
 // à la hauteur du terrain échantillonnée aux quatre angles de chaque bande.
-function perriere(g){
+function perriere(g,an){
  const {z,p}=g
  if(!z.level)return
  const sol=(x,y)=>{const [X,Y]=p(x,y);return [X,Y,z.level(X,Y)+.12]}
  // Bâtiments de service visibles sur le cliché 61. La seconde aile à
  // l'ouest, effacée en 1949, est ici réduite au pan de toiture lisible.
  for(const [x,y,w,d,h,angle] of [[-11.2,-46.6,24,11.6,5.9,90],[-39,8,21,5,3.8,0],[-38,15.2,15,5,3.7,0]]){
+  if(an>1925&&x< -30)continue
   const level=sol(x,y)[2]-p(0,0)[2]
   const a=angle*Math.PI/180
   g.box(x,y,level-1,w,d,h+1,pierre,a)
@@ -97,8 +136,11 @@ function perriere(g){
   for(const cote of [-1,1])for(let i=-1;i<=1;i++)
    g.box(x+i*.27*w*Math.cos(a)-cote*d*.5*Math.sin(a),y+i*.27*w*Math.sin(a)+cote*d*.5*Math.cos(a),level,1.8,.15,2.8,ombre,a)
  }
+ // Les rangs à l’ouest et les allées de 1923 changent sur les séries tardives.
+ if(an>1950)return
  if(z.m?.layers?.trees!==false){
   for(const [x,y,dx,dy,n]of [[3,13,0,5.2,6],[22,15,0,5.2,6],[5,42,5,0,4],[-44,-.8,5.8,0,4],[32,-42,0,8.5,9],[-46,-48,0,7.5,5]]){
+   if(an>1925&&x<0)continue
    for(let j=0;j<n;j++){
     const [X,Y,H]=sol(x+dx*j,y+dy*j)
     const r=2.2+.22*Math.sin(j)
@@ -123,9 +165,9 @@ function perriere(g){
 }
 
 export function bourgs1925(plan){
- const annees={debut:1925,fin:1926,empreintes:[]}
+ const annees={debut:1925,fin:1990,empreintes:[]}
  const sites=clochers.map(q=>({
-  ...annees,id:'clocher-'+q[0],xy:plan(q[1]),a:q[2],r:12,dessiner:g=>tour(g,q)
+  debut:debutTour(q[0]),fin:2011,empreintes:[],id:'clocher-'+q[0],xy:plan(q[1]),a:q[2],r:12,dessiner:g=>tour(g,q)
  }))
  sites.push({...annees,id:'cour-perriere',xy:plan([-.58001058,47.50919379]),a:-29,r:75,dessiner:perriere})
  // Deux rangs de couverture sur le bord occidental du parvis de Saint-Gilles.

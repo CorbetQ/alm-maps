@@ -3,7 +3,8 @@ package fr.angersloire.carte
 import androidx.compose.runtime.*
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +53,7 @@ internal fun lireVisites(texte:String):List<VisiteTemps>{
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun VisitesCommunes(liste:List<VisiteTemps>,ouvrir:(VisiteTemps)->Unit){
     var choix by remember{mutableStateOf("")}
     val lieux=remember(liste){liste.filter{it.commune.isNotEmpty()}.groupBy{it.commune}}
@@ -61,13 +63,24 @@ internal fun lireVisites(texte:String):List<VisiteTemps>{
             for((nom,sites) in lieux)Item(R.drawable.i_box,nom,"${sites.size} points de comparaison"){choix=nom}
         }else{
             Item(R.drawable.i_search,choix,"Changer de commune"){choix=""}
-            for(site in lieux[choix].orEmpty())Item(R.drawable.i_box,site.titre,"Comparer ${site.an} et aujourd’hui"){ouvrir(site)}
-            lieux[choix]?.firstOrNull{it.temoin.isNotEmpty()}?.let{PhotoBourg(it)}
+            val sites=lieux[choix].orEmpty()
+            val temoin=sites.firstOrNull{it.temoin.isNotEmpty()}
+            if(temoin!=null){
+                Heading(temoin.titre)
+                Label("Choisissez une année pour la comparer à aujourd’hui, au même endroit.",15,c=dim)
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    for(e in series)if(e.an!=0)Token(e.nom,R.drawable.i_calendar_days){ouvrir(temoin.copy(an=e.an))}
+                }
+            }
+            Heading("Autres points de vue")
+            for(site in sites)if(site.temoin.isEmpty())Item(R.drawable.i_box,site.titre,"Comparer ${site.an} et aujourd’hui"){ouvrir(site)}
+            if(temoin!=null)key(temoin.temoin){PhotoBourg(temoin)}
             Label("Les hauteurs, les matériaux et le relief sont estimés. Certains noms de rues actuels servent de repères.",15,c=dim)
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun VisitesReseaux(liste:List<VisiteTemps>,debut:Int,ouvrir:(VisiteTemps)->Unit){
     var an by remember{mutableIntStateOf(debut)}
     val lignes=remember(liste){liste.filter{it.commune.isEmpty()}.groupBy{it.an}}
@@ -86,7 +99,16 @@ internal fun lireVisites(texte:String):List<VisiteTemps>{
             2010 -> "Ligne A en travaux et en essais. Ouverture au public le 25 juin 2011."
             else -> "Le tramway a cessé de circuler le 30 avril 1949. Les trains restent visibles."
         },15,c=dim)
-        for(v in lignes[an].orEmpty().sortedByDescending{it.titre.startsWith("Tramway")})
+        val groupes=remember(lignes,an){lignes[an].orEmpty().groupBy{it.titre.substringBefore(" · ")}}
+        var filtre by remember(an){mutableStateOf("")}
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            for((type,nom) in listOf("Tramway" to "Tram", "Train" to "Trains", "Gare" to "Gares")){
+                val n=groupes[type]?.size?:continue
+                Token("$nom ($n)",R.drawable.i_train_front,filtre==type){filtre=if(filtre==type)"" else type}
+            }
+        }
+        val selection=groupes[filtre]?:lignes[an].orEmpty().sortedByDescending{it.titre.startsWith("Tramway")}
+        for(v in selection)
             Item(R.drawable.i_train_front,v.titre.substringAfter(" · ").substringAfter(" · "),
                 v.titre.substringBefore(" · ")+" · "+v.titre.substringAfter(" · ").substringBefore(" · ")){ouvrir(v)}
     }
